@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="NEBULA DROP MERGE">
+  <defs>
+    <linearGradient id="bg_nebula-drop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090518"/>
+      <stop offset="100%" stop-color="#1c0f40"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg_nebula-drop)"/>
+  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="3"/>
+  
+      <rect x="300" y="130" width="360" height="270" rx="22" fill="#0f0928" stroke="#a78bfa" stroke-width="4"/>
+      <circle cx="400" cy="325" r="56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="4"/>
+      <circle cx="535" cy="335" r="46" fill="#f472b6" stroke="#fce7f3" stroke-width="4"/>
+      <circle cx="475" cy="245" r="34" fill="#fbbf24" stroke="#fef3c7" stroke-width="4"/>
+      <circle cx="480" cy="165" r="22" fill="#2dd4bf" stroke="#ccfbf1" stroke-width="3"/>
+  <rect x="64" y="54" width="230" height="36" rx="18" fill="#2dd4bf" fill-opacity="0.18" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#2dd4bf" text-anchor="middle" letter-spacing="1.5">MERGE / PHYSICS</text>
+  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#f472b6" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">NEBULA DROP MERGE</text>
+  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Suika Cosmic Orb Merge • Custom Art</text>
+</svg>

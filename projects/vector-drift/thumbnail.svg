@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="VECTOR DRIFT">
+  <defs>
+    <linearGradient id="bg_vector-drift" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg_vector-drift)"/>
+  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="3"/>
+  
+      <g stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M250 320 L420 320 L420 190" stroke="#38bdf8"/><polygon points="420,160 400,202 440,202" fill="#38bdf8" stroke="none"/>
+        <path d="M680 180 L520 180 L520 320" stroke="#fb7185"/><polygon points="520,350 500,308 540,308" fill="#fb7185" stroke="none"/>
+        <path d="M250 210 L340 210" stroke="#2dd4bf"/><polygon points="370,210 328,190 328,230" fill="#2dd4bf" stroke="none"/>
+        <path d="M680 310 L590 310" stroke="#fbbf24"/><polygon points="560,310 602,290 602,330" fill="#fbbf24" stroke="none"/>
+      </g>
+  <rect x="64" y="54" width="230" height="36" rx="18" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
+  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#38bdf8" text-anchor="middle" letter-spacing="1.5">PUZZLE / LOGIC</text>
+  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#fb7185" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">VECTOR DRIFT</text>
+  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Swiss Dark-Slate Arrow Puzzle • Custom Art</text>
+</svg>

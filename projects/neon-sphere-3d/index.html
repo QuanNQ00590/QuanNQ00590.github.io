@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Sphere 2048 3D</title>
+  <meta name="description" content="Play Ball 2048 free in your browser: a 3D multiplayer-style ball merge arena. Collect balls, merge equal numbers, dodge holes and division traps, grab x2 pads and beat every rival to reach 2048 and beyond!" />
+  <meta name="theme-color" content="#09061a" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <!-- GameDistribution game hash from the developer panel. -->
+  <script>window.GD_GAME_ID = '620bc2ad63ca41b69bba637414be141f';</script>
+  <!-- Defines GD_OPTIONS and loads the GameDistribution SDK once, before the game starts. -->
+  
+  <link rel="stylesheet" href="style.css?v=20260728" />
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Port) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-port",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+</head>
+<body>
+  <div id="ui">
+    <button id="sound-btn" type="button" aria-label="Mute sound" title="Mute sound">🔊</button>
+
+    <div id="score-panel">
+      <div id="score-label" data-i18n="scoreLabel">Your Value</div>
+      <div id="score-value">2</div>
+    </div>
+
+    <div id="leaderboard">
+      <div id="lb-title" data-i18n="leaderboard">Leaderboard</div>
+      <ol id="lb-list"></ol>
+    </div>
+
+    <div id="boost-bar"><div id="boost-fill"></div></div>
+    <div id="boost-hint" data-i18n-html="boostHint">Hold <b>SPACE</b> or <b>Left Click</b> to boost</div>
+    <button id="boost-btn" data-i18n="boostButton">BOOST</button>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="panel">
+      <h1>2048 <span>BALL ARENA</span></h1>
+      <p data-i18n="description">Collect balls, merge equal numbers and eat your rivals in a 3D arena!</p>
+      <input id="name-input" type="text" maxlength="12" placeholder="Your name..." data-i18n-placeholder="namePlaceholder" value="" />
+      <button id="play-btn" data-i18n="play">PLAY</button>
+      <h2 class="how-to" data-i18n="howTo">How to Play 2048 Ball Arena</h2>
+      <div class="help">
+        <div data-i18n="helpMove">🎮 Move with Arrow keys / WASD / Mouse</div>
+        <div data-i18n="helpBoost">⚡ Hold SPACE or Left Click to boost</div>
+        <div data-i18n="helpHazard">➗ Avoid the division sign — it halves your value!</div>
+        <div data-i18n="helpDouble">✖️ Step on the green ×2 pad to double all your balls!</div>
+        <div data-i18n="helpHoles">🕳 Stay away from holes! They swallow balls up to the number shown</div>
+        <div data-i18n="helpPads">⚡ Orange pad = temporary speed, 🧲 Blue pad = pulls balls to you!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="panel">
+      <h2 class="gameover-title" data-i18n="gameOver">GAME OVER!</h2>
+      <p id="final-score">Score: 0</p>
+      <p id="final-best">Biggest ball: 2</p>
+      <p id="final-record">Record: 0</p>
+      <button id="restart-btn" data-i18n="playAgain">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script src="game-audio.js?v=20260728a"></script>
+  <script src="three.min.js?v=20260728"></script>
+  <script src="game.js?v=20260728a"></script>
+</body>
+</html>

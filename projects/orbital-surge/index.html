@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Orbital Surge 2048</title>
+    <style>
+        body {
+            margin: 0; overflow: hidden;
+            background-color: #080c1f;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+        }
+        canvas { display: block; }
+        
+        /* UI Elements */
+        #ui-container {
+            position: absolute; top: 15px; right: 15px;
+            pointer-events: none; user-select: none; z-index: 5;
+            display: none;
+        }
+        #leaderboard {
+            background: rgba(0, 0, 0, 0.4); color: white; padding: 15px;
+            border-radius: 8px; width: 160px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+        #leaderboard h3 {
+            margin: 0 0 10px 0; text-align: center;
+            font-size: 16px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 5px;
+            text-transform: uppercase;
+        }
+        #leaderboard ul { list-style: none; padding: 0; margin: 0; }
+        #leaderboard li { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+        #leaderboard li.me { color: #06b6d4; font-weight: bold; }
+
+        #cooldown-bar {
+            background: rgba(0,0,0,0.6); padding: 8px; border-radius: 8px;
+            text-align: center; color: white; font-size: 12px; font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        #cooldown-fill {
+            height: 12px; background: #06b6d4;
+            width: 100%; border-radius: 4px; margin-top: 5px;
+            transition: width 0.1s linear, background-color 0.1s;
+        }
+
+        /* Start Screen */
+        #startScreen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #080c1f; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: white; z-index: 20;
+        }
+        #startScreen h1 { font-size: 60px; margin: 0 0 10px 0; color: #e879f9; text-shadow: 0 4px 0 #a21caf; }
+        #startScreen p { font-size: 18px; margin-bottom: 30px; color: #aab7c4; }
+        #nicknameInput {
+            padding: 15px; font-size: 20px; border-radius: 8px; border: none;
+            width: 250px; text-align: center; margin-bottom: 20px;
+            outline: none; font-weight: bold;
+        }
+        .play-btn {
+            padding: 15px 40px; font-size: 24px; font-weight: bold;
+            background: #06b6d4; color: white; border: none;
+            border-radius: 8px; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 0 #0e7490;
+        }
+        .play-btn:active { transform: translateY(5px); box-shadow: none; }
+
+        /* Game Over Screen */
+        #gameOverScreen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(36, 52, 77, 0.9); display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: white; z-index: 10;
+        }
+        #gameOverScreen h1 { font-size: 50px; margin: 0; color: #ff5757; text-transform: uppercase; }
+        .score-box {
+            background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px;
+            text-align: center; margin: 20px 0 30px 0;
+        }
+        .score-box p { font-size: 22px; margin: 5px 0; }
+        .score-box .high-score { color: #f1c40f; font-weight: bold; font-size: 26px; }
+    </style>
+
+    <script>
+        // Oyunun durma/başlama durumunu kontrol etmek için
+        let isGamePausedByAd = false;
+
+        window["GD_OPTIONS"] = {
+            "gameId": "055561e9c9da4e69b8a724d06500fdd6", // Senin ID'n
+            "onEvent": function(event) {
+                switch (event.name) {
+                    case "SDK_GAME_START":
+                        // Reklam bitti, oyunu başlat. 
+                        // GD Kuralları: "Invoke a method to resume your game within the SDK_GAME_START event"
+                        isGamePausedByAd = false;
+                        realRestart(); // Oyun motorunu sıfırdan başlat
+                        break;
+                    case "SDK_GAME_PAUSE":
+                        // Reklam başladı, oyunu dondur.
+                        // GD Kuralları: "Invoke a method to pause AND mute your game within the SDK_GAME_PAUSE event"
+                        isGamePausedByAd = true;
+                        if(animationFrameId) cancelAnimationFrame(animationFrameId); // Döngüyü tamamen durdur (Mute'a gerek yok çünkü ses yok)
+                        break;
+                    case "SDK_ERROR":
+                        // Hata olursa veya AdBlock varsa bekletme, oyuna sok.
+                        isGamePausedByAd = false;
+                        realRestart();
+                        break;
+                }
+            },
+        };
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s);
+            js.id = id;
+            js.src = "data:text/javascript,void(0)";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'gamedistribution-jssdk'));
+    </script>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Port) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-port",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+</head>
+<body>
+
+    <div id="startScreen">
+        <h1>Orbital Surge 2048</h1>
+        <p>Collect cubes to grow, smash your rivals!</p>
+        <input type="text" id="nicknameInput" placeholder="Nickname" maxlength="12" autocomplete="off">
+        <button class="play-btn" id="startBtn">PLAY</button>
+    </div>
+
+    <div id="ui-container">
+        <div id="leaderboard">
+            <h3>Leaderboard</h3>
+            <ul id="scoreList"></ul>
+        </div>
+        <div id="cooldown-bar">
+            DASH (Click/Tap)
+            <div id="cooldown-fill"></div>
+        </div>
+    </div>
+
+    <div id="gameOverScreen">
+        <h1>SMASHED!</h1>
+        <div class="score-box">
+            <p id="currentScoreText">Max Cube: 0</p>
+            <p class="high-score" id="highScoreText">Best: 0</p>
+        </div>
+        <button class="play-btn" id="restartBtn">Play Again</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const uiContainer = document.getElementById('ui-container');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const scoreListElement = document.getElementById('scoreList');
+        const cooldownFill = document.getElementById('cooldown-fill');
+        const nicknameInput = document.getElementById('nicknameInput');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // --- SETTINGS AND LOCALSTORAGE ---
+        const MAP_SIZE = 3500;
+        const CUBE_SIZE = 40; 
+        const MAX_NATURAL_FOOD = 50; 
+        const BOT_COUNT = 25;
+        let cameraX = 0, cameraY = 0;
+        let isGameOver = false;
+        let animationFrameId = null; 
+        
+        let myNickname = "Player";
+        let bestScore = localStorage.getItem('cubes_highscore') || 0;
+
+        // Remember previous nickname on load
+        let savedNick = localStorage.getItem('cubes_nickname');
+        if(savedNick) nicknameInput.value = savedNick;
+
+        const cubeColors = {
+        2:    { top: '#22d3ee', bottom: '#0e7490', text: '#042f2e' },
+        4:    { top: '#38bdf8', bottom: '#0369a1', text: '#ffffff' },
+        8:    { top: '#818cf8', bottom: '#4338ca', text: '#ffffff' },
+        16:   { top: '#c084fc', bottom: '#7e22ce', text: '#ffffff' },
+        32:   { top: '#f472b6', bottom: '#be185d', text: '#ffffff' },
+        64:   { top: '#fb7185', bottom: '#be123c', text: '#ffffff' },
+        128:  { top: '#fbbf24', bottom: '#b45309', text: '#1c1917' },
+        256:  { top: '#34d399', bottom: '#047857', text: '#022c22' },
+        512:  { top: '#facc15', bottom: '#a16207', text: '#1c1917' },
+        1024: { top: '#e879f9', bottom: '#86198f', text: '#ffffff' },
+        2048: { top: '#fde047', bottom: '#ca8a04', text: '#1c1917' },
+        4096: { top: '#ffffff', bottom: '#475569', text: '#0f172a' }
+    };
+
+        function getColors(val) { return cubeColors[val] || { top: '#333', bottom: '#111', text: 'white' }; }
+
+        let canvasWidth, canvasHeight;
+        function resize() {
+            canvasWidth = window.innerWidth; canvasHeight = window.innerHeight;
+            canvas.width = canvasWidth; canvas.height = canvasHeight;
+        }
+        window.addEventListener('resize', resize); resize();
+
+        function draw3DCube(x, y, size, val, isSpecial = false, isHead = false, isSprinting = false) {
+            let colors = getColors(val); let depth = size * 0.4; let radius = 6; 
+            if(isHead && isSprinting) {
+                ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.fill();
+            }
+            ctx.fillStyle = colors.bottom; ctx.beginPath();
+            ctx.roundRect(x - size/2, y - size/2 + depth, size, size, radius); ctx.fill();
+            ctx.fillStyle = colors.top; ctx.beginPath();
+            ctx.roundRect(x - size/2, y - size/2, size, size, radius); ctx.fill();
+            ctx.fillStyle = colors.text; ctx.font = `bold ${isSpecial ? size*0.4 : size*0.5}px Arial`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(val, x, y);
+        }
+
+        function recalculateSnake(snake) {
+            let vals = snake.blocks.map(b => b.val);
+            let merged = true;
+            while(merged) {
+                merged = false;
+                vals.sort((a, b) => b - a);
+                for(let i=0; i<vals.length - 1; i++) {
+                    if(vals[i] === vals[i+1]) {
+                        vals[i] *= 2; vals.splice(i+1, 1);
+                        merged = true; break; 
+                    }
+                }
+            }
+            while(snake.blocks.length > vals.length) snake.blocks.pop(); 
+            while(snake.blocks.length < vals.length) { 
+                let lastBlock = snake.blocks[snake.blocks.length - 1];
+                snake.blocks.push({ x: lastBlock.x, y: lastBlock.y, val: 2 });
+            }
+            for(let i=0; i<vals.length; i++) snake.blocks[i].val = vals[i];
+            snake.baseSpeed = Math.max(4, 7 - (snake.blocks.length * 0.1));
+        }
+
+        class Snake {
+            constructor(x, y, isBot, name) {
+                this.isBot = isBot; this.name = name; this.isDead = false;
+                this.baseSpeed = 6;
+                this.blocks = [ { x: x, y: y, val: isBot ? (Math.random() > 0.6 ? 4 : 2) : 2 } ];
+                this.angle = Math.random() * Math.PI * 2;
+                this.sprintDuration = 0; this.sprintCooldown = 0; this.MAX_COOLDOWN = 180; 
+            }
+            get head() { return this.blocks[0]; }
+            get score() { return this.blocks.reduce((sum, b) => sum + b.val, 0); }
+            activateSprint(overrideDuration = 60) {
+                if (this.sprintCooldown <= 0) {
+                    this.sprintDuration = overrideDuration; this.sprintCooldown = this.MAX_COOLDOWN;
+                }
+            }
+            move(targetX, targetY) {
+                if(this.isDead || this.blocks.length === 0) return;
+                if(this.sprintDuration > 0) this.sprintDuration--;
+                if(this.sprintCooldown > 0) this.sprintCooldown--;
+
+                let currentSpeed = this.baseSpeed * (this.sprintDuration > 0 ? 1.8 : 1);
+                let head = this.blocks[0];
+                let targetAngle = Math.atan2(targetY - head.y, targetX - head.x);
+                let angleDiff = targetAngle - this.angle;
+                while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                
+                this.angle += angleDiff * 0.15; 
+                head.x += Math.cos(this.angle) * currentSpeed; head.y += Math.sin(this.angle) * currentSpeed;
+                head.x = Math.max(CUBE_SIZE, Math.min(MAP_SIZE - CUBE_SIZE, head.x));
+                head.y = Math.max(CUBE_SIZE, Math.min(MAP_SIZE - CUBE_SIZE, head.y));
+
+                let spacing = CUBE_SIZE * 0.90; 
+                for (let i = 1; i < this.blocks.length; i++) {
+                    let prev = this.blocks[i - 1]; let curr = this.blocks[i];
+                    let dx = prev.x - curr.x; let dy = prev.y - curr.y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist > spacing) {
+                        let followAngle = Math.atan2(dy, dx);
+                        curr.x = prev.x - Math.cos(followAngle) * spacing; curr.y = prev.y - Math.sin(followAngle) * spacing;
+                    }
+                }
+            }
+            draw() {
+                if(this.isDead || this.blocks.length === 0) return;
+                for (let i = this.blocks.length - 1; i >= 0; i--) {
+                    draw3DCube(this.blocks[i].x, this.blocks[i].y, CUBE_SIZE, this.blocks[i].val, false, i===0, this.sprintDuration > 0);
+                }
+                let head = this.blocks[0];
+                ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(this.angle);
+                ctx.beginPath(); ctx.moveTo(CUBE_SIZE/2 + 2, 0); ctx.lineTo(CUBE_SIZE/2 + 15, -8); ctx.lineTo(CUBE_SIZE/2 + 15, 8); ctx.closePath();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.fill(); ctx.restore();
+                ctx.fillStyle = '#fff'; ctx.font = '14px Arial'; ctx.textAlign = 'center'; ctx.fillText(this.name, head.x, head.y - CUBE_SIZE);
+            }
+        }
+
+        let player; let bots = []; let foods = [];
+        let mouseX = canvasWidth / 2, mouseY = canvasHeight / 2;
+        const botNames = ["Faker", "Ninja", "Alpha", "Pro", "Snake", "CubeMaster", "Guest_99", "Rex", "Mvp", "Zeus", "Ghost"];
+
+        // --- GAME FLOW CONTROLS ---
+
+        // GD Kuralları: "This showAd() call should be behind a touchUp/mouseUp event"
+        startBtn.addEventListener('mouseup', function() {
+            let nick = nicknameInput.value.trim();
+            if(nick.length > 0) {
+                myNickname = nick;
+                localStorage.setItem('cubes_nickname', myNickname); 
+            }
+            startScreen.style.display = 'none';
+            uiContainer.style.display = 'block';
+            
+            // İlk girişte Pre-roll reklam iste
+            if (typeof gdsdk !== 'undefined' && gdsdk.showAd) {
+                gdsdk.showAd(); 
+            } else {
+                realRestart(); 
+            }
+        });
+
+        restartBtn.addEventListener('mouseup', function() {
+            // Öldükten sonra Mid-roll reklam iste
+            if (typeof gdsdk !== 'undefined' && gdsdk.showAd) {
+                gdsdk.showAd(); 
+            } else {
+                realRestart(); 
+            }
+        });
+
+        function realRestart() {
+            // Oyun SDK_GAME_PAUSE tarafından dondurulduysa başlatma
+            if(isGamePausedByAd) return;
+
+            if(animationFrameId) cancelAnimationFrame(animationFrameId);
+            
+            isGameOver = false; 
+            gameOverScreen.style.display = 'none';
+            bots = []; foods = [];
+            
+            player = new Snake(MAP_SIZE / 2, MAP_SIZE / 2, false, myNickname); 
+            
+            for(let i=0; i<BOT_COUNT; i++) spawnBot();
+            for(let i=0; i<MAX_NATURAL_FOOD; i++) spawnFood(true);
+            
+            gameLoop(); 
+        }
+
+        function spawnBot() { bots.push(new Snake(Math.random() * MAP_SIZE, Math.random() * MAP_SIZE, true, botNames[Math.floor(Math.random()*botNames.length)])); }
+
+        function spawnFood(isNatural = false) {
+            if(isNatural && foods.filter(f=>f.type==='normal').length >= MAX_NATURAL_FOOD) return; 
+            let r = Math.random(); let type = 'normal'; let val = 2;
+            if(isNatural) {
+                if(r > 0.98) { type = '>>'; val = '>>'; } else if(r > 0.96) { type = '2x'; val = '2x'; } else if(r > 0.94) { type = '/2'; val = '/2'; }
+                else if (r > 0.90) val = 16; else if (r > 0.80) val = 8; else if (r > 0.50) val = 4;
+            }
+            foods.push({ x: Math.random() * MAP_SIZE, y: Math.random() * MAP_SIZE, val: val, type: type });
+        }
+
+        function getDist(x1, y1, x2, y2) { return Math.sqrt((x1 - x2)**2 + (y1 - y2)**2); }
+
+        function updateLogic() {
+            let snakes = [player, ...bots];
+
+            snakes.forEach(snake => {
+                if(snake.isDead) return;
+
+                if(!snake.isBot) {
+                    snake.move(mouseX + cameraX, mouseY + cameraY);
+                } else {
+                    let head = snake.head;
+                    let targetX = head.x + Math.cos(snake.angle) * 100; let targetY = head.y + Math.sin(snake.angle) * 100;
+                    let minDist = 600; let panic = false;
+
+                    foods.forEach(f => {
+                        let d = getDist(head.x, head.y, f.x, f.y);
+                        if(d < minDist) { minDist = d; targetX = f.x; targetY = f.y; }
+                    });
+
+                    snakes.forEach(other => {
+                        if(other === snake || other.isDead) return;
+                        for(let k=0; k<other.blocks.length; k++) {
+                            let vBlock = other.blocks[k];
+                            let d = getDist(head.x, head.y, vBlock.x, vBlock.y);
+                            if(d < 350 && snake.head.val < vBlock.val) {
+                                panic = true;
+                                let angleFromDanger = Math.atan2(head.y - vBlock.y, head.x - vBlock.x);
+                                targetX = head.x + Math.cos(angleFromDanger) * 300; targetY = head.y + Math.sin(angleFromDanger) * 300;
+                                if(d < 200) snake.activateSprint(); 
+                                break; 
+                            } else if (!panic && d < minDist && snake.head.val >= vBlock.val) {
+                                minDist = d; targetX = vBlock.x; targetY = vBlock.y;
+                                if(d < 150) snake.activateSprint(); 
+                            }
+                        }
+                    });
+                    snake.move(targetX, targetY);
+                }
+
+                for (let i = foods.length - 1; i >= 0; i--) {
+                    let f = foods[i];
+                    if (getDist(snake.head.x, snake.head.y, f.x, f.y) < CUBE_SIZE) {
+                        if(f.type === 'normal') {
+                            let lastBlock = snake.blocks[snake.blocks.length - 1];
+                            snake.blocks.push({ x: lastBlock.x, y: lastBlock.y, val: f.val });
+                        } else if (f.type === '2x') { snake.blocks[0].val *= 2; 
+                        } else if (f.type === '/2') { snake.blocks[0].val = Math.max(2, Math.floor(snake.blocks[0].val / 2)); 
+                        } else if (f.type === '>>') { snake.sprintCooldown = 0; snake.activateSprint(150); }
+
+                        recalculateSnake(snake); foods.splice(i, 1);
+                        if(f.type === 'normal') spawnFood(true); 
+                    }
+                }
+            });
+
+            for (let i = 0; i < snakes.length; i++) {
+                let attacker = snakes[i]; if (attacker.isDead) continue;
+                for (let j = 0; j < snakes.length; j++) {
+                    if (i === j) continue; let victim = snakes[j]; if (victim.isDead) continue;
+                    for (let k = 0; k < victim.blocks.length; k++) {
+                        let vBlock = victim.blocks[k];
+                        if (getDist(attacker.head.x, attacker.head.y, vBlock.x, vBlock.y) < CUBE_SIZE * 0.9) {
+                            if (attacker.head.val >= vBlock.val) {
+                                let lastAtt = attacker.blocks[attacker.blocks.length - 1];
+                                attacker.blocks.push({ x: lastAtt.x, y: lastAtt.y, val: vBlock.val });
+                                recalculateSnake(attacker); 
+                                for (let m = k + 1; m < victim.blocks.length; m++) {
+                                    let drop = victim.blocks[m];
+                                    foods.push({ x: drop.x + (Math.random()*15-7), y: drop.y + (Math.random()*15-7), val: drop.val, type: 'normal' });
+                                }
+                                victim.blocks = victim.blocks.slice(0, k); 
+                                if (k === 0) victim.isDead = true; 
+                                break; 
+                            } else {
+                                attacker.isDead = true;
+                                attacker.blocks.forEach(b => {
+                                    foods.push({ x: b.x + (Math.random()*15-7), y: b.y + (Math.random()*15-7), val: b.val, type: 'normal' });
+                                });
+                                break; 
+                            }
+                        }
+                    }
+                }
+            }
+
+            bots = bots.filter(b => !b.isDead);
+            while(bots.length < BOT_COUNT) spawnBot();
+
+            if(!player.isDead && player.blocks.length === 0) player.isDead = true; 
+
+            // --- GAME OVER AND HIGH SCORE SAVING ---
+            if(player.isDead && !isGameOver) {
+                isGameOver = true;
+                
+                let currentScore = player.blocks[0] ? player.blocks[0].val : 0;
+                
+                if(currentScore > bestScore) {
+                    bestScore = currentScore;
+                    localStorage.setItem('cubes_highscore', bestScore);
+                }
+
+                document.getElementById('currentScoreText').innerText = "Max Cube: " + currentScore;
+                document.getElementById('highScoreText').innerText = "Best: " + bestScore;
+                
+                gameOverScreen.style.display = 'flex';
+            }
+        }
+
+        let frameCount = 0;
+        function updateUI() {
+            frameCount++;
+            if(frameCount % 30 === 0) {
+                let sorted = [player, ...bots].filter(s=>!s.isDead && s.blocks.length > 0).sort((a, b) => b.score - a.score);
+                let top5 = sorted.slice(0, 5);
+                scoreListElement.innerHTML = '';
+                top5.forEach(s => {
+                    let li = document.createElement('li');
+                    li.innerHTML = `<span>${s.name.substring(0,10)}</span> <span>${s.blocks[0].val}</span>`;
+                    if(!s.isBot) li.className = 'me';
+                    scoreListElement.appendChild(li);
+                });
+            }
+            if(!player.isDead) {
+                if(player.sprintCooldown <= 0) {
+                    cooldownFill.style.width = '100%'; cooldownFill.style.backgroundColor = '#06b6d4';
+                } else {
+                    let percent = 100 - (player.sprintCooldown / player.MAX_COOLDOWN) * 100;
+                    cooldownFill.style.width = percent + '%'; cooldownFill.style.backgroundColor = '#ff5757';
+                }
+            }
+        }
+
+        function gameLoop() {
+            // GD Kuralı: Reklam çıkınca veya oyun bitince render döngüsünü durdur
+            if(isGameOver || isGamePausedByAd) return; 
+
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            updateLogic();
+            updateUI();
+
+            cameraX = player.isDead ? cameraX : player.head.x - canvasWidth / 2;
+            cameraY = player.isDead ? cameraY : player.head.y - canvasHeight / 2;
+
+            ctx.save(); ctx.translate(-cameraX, -cameraY);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.05)';
+            let startX = Math.floor(cameraX / 100) * 100; let startY = Math.floor(cameraY / 100) * 100;
+            for(let x = startX; x < startX + canvasWidth + 100; x += 100) {
+                for(let y = startY; y < startY + canvasHeight + 100; y += 100) {
+                    ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2); ctx.fill();
+                }
+            }
+
+            foods.forEach(f => draw3DCube(f.x, f.y, CUBE_SIZE * 0.7, f.val, f.type !== 'normal'));
+            bots.forEach(b => b.draw());
+            player.draw(); 
+
+            ctx.restore();
+            
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // Controls
+        canvas.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY; }, {passive: false});
+        canvas.addEventListener('mousedown', () => { if(player && !player.isDead) player.activateSprint(); });
+        canvas.addEventListener('touchstart', () => { if(player && !player.isDead) player.activateSprint(); });
+
+    </script>
+</body>
+</html>

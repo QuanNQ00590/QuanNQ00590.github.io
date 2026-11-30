@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Prism Breaker DX</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    background: #060414;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+}
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* iOS notch/home-indicator safe area */
+    padding-top:    env(safe-area-inset-top, 0);
+    padding-right:  env(safe-area-inset-right, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-left:   env(safe-area-inset-left, 0);
+}
+canvas {
+    display: block;
+    image-rendering: auto;
+    touch-action: none;
+}
+#rotate-overlay {
+    position: fixed;
+    inset: 0;
+    background: #060414;
+    color: #ffffff;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    font-family: sans-serif;
+    text-align: center;
+    padding: 24px;
+}
+#rotate-overlay.active { display: flex; }
+#rotate-overlay .icon {
+    width: 150px;
+    height: 90px;
+    border: 6px solid #00f5d4;
+    border-radius: 14px;
+    background: rgba(0,221,255,0.10);
+    transform: rotate(25deg);
+    margin-bottom: 36px;
+    box-shadow: 0 0 30px rgba(0,221,255,0.35);
+}
+#rotate-overlay .arrow {
+    color: #ff2a85;
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 24px;
+    text-shadow: 0 0 18px rgba(0,255,136,0.5);
+}
+#rotate-overlay .title {
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+#rotate-overlay .sub {
+    color: #aabbcc;
+    font-size: 18px;
+    font-weight: 600;
+}
+</style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Port) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-port",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+</head>
+<body>
+<canvas id="gc"></canvas>
+<div id="rotate-overlay" aria-hidden="true">
+    <div class="icon"></div>
+    <div class="arrow">&#x21BB;</div>
+    <div class="title">Please Rotate</div>
+    <div class="sub">Portrait mode required</div>
+</div>
+
+<script src="platform.js"></script>
+<script src="gdsdk_wrapper.js"></script>
+<!-- 게임 고유 JS 파일들 -->
+<script src="main.js"></script>
+<script src="mainmenu.js"></script>
+<script src="pause_menu.js"></script>
+<script src="gameover_ui.js"></script>
+<script src="dpad.js"></script>
+
+<script>
+/* CSS zoom 스케일링 — 1920x1080 기준, transform:scale 사용 금지 (GD 광고 오버레이 깨짐) */
+(function()
+{
+    var cv = document.getElementById('gc');
+    function get_visible_size()
+    {
+        // visualViewport는 iOS Safari에서 주소바 접힘/펼침을 정확히 반영
+        var vv = window.visualViewport;
+        var sw = vv ? vv.width  : window.innerWidth;
+        var sh = vv ? vv.height : window.innerHeight;
+        // safe-area padding 차감 (CSS env() 값을 JS에서 직접 읽어 보정)
+        var cs = getComputedStyle(document.body);
+        var pl = parseFloat(cs.paddingLeft)   || 0;
+        var pr = parseFloat(cs.paddingRight)  || 0;
+        var pt = parseFloat(cs.paddingTop)    || 0;
+        var pb = parseFloat(cs.paddingBottom) || 0;
+        return { w: Math.max(1, sw - pl - pr), h: Math.max(1, sh - pt - pb) };
+    }
+    var rot = document.getElementById('rotate-overlay');
+    function update_rotate_overlay(sz)
+    {
+        if (!rot) { return; }
+        // 모바일은 세로(portrait) 전용 — 가로(landscape)면 회전 안내 표시
+        var is_touch = (typeof APP !== 'undefined' && APP.is_touch);
+        var landscape = sz.w > sz.h;
+        if (is_touch && landscape) { rot.classList.add('active'); }
+        else                       { rot.classList.remove('active'); }
+    }
+    function fit()
+    {
+        var sz = get_visible_size();
+        // 캔버스 내부 해상도(main.js의 CW/CH) — 모바일은 1080x1920, PC는 1920x1080
+        var iw = (typeof window.CW === 'number') ? window.CW : (cv.width  || 1920);
+        var ih = (typeof window.CH === 'number') ? window.CH : (cv.height || 1080);
+        var scale = Math.min(sz.w / iw, sz.h / ih);
+        cv.style.width  = Math.floor(iw * scale) + 'px';
+        cv.style.height = Math.floor(ih * scale) + 'px';
+        update_rotate_overlay(sz);
+        // notify game (canvas-내 orientation flag 갱신)
+        if (typeof window.on_viewport_change === 'function') { window.on_viewport_change(); }
+    }
+    fit();
+    window.addEventListener('resize',            fit);
+    window.addEventListener('orientationchange', fit);
+    if (window.visualViewport)
+    {
+        window.visualViewport.addEventListener('resize', fit);
+        window.visualViewport.addEventListener('scroll', fit);
+    }
+    // 첫 페인트 후 iOS 주소바 접힘 대비 재호출
+    setTimeout(fit, 200);
+    setTimeout(fit, 600);
+})();
+</script>
+</body>
+</html>

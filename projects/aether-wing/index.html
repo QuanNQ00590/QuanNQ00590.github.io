@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Wing: Void Strike</title>
+    <style>
+        :root { --bg: #040816; --accent: #38bdf8; --gold: #fbbf24; --ui-bg: rgba(8,14,32,0.92); }
+        body { margin: 0; padding: 0; background: var(--bg); color: white; font-family: 'Courier New', monospace; overflow: hidden; user-select: none; }
+        #game-container { position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        canvas { box-shadow: 0 0 50px rgba(0,255,204,0.2); background: #060b1c; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; }
+        .screen { pointer-events: auto; background: var(--ui-bg); padding: 30px; border: 2px solid #333; border-radius: 10px; text-align: center; display: none; min-width: 300px; max-width: 90%; max-height: 90%; overflow-y: auto; box-shadow: 0 0 20px rgba(0,255,204,0.3); backdrop-filter: blur(5px); }
+        .active { display: block; animation: fadeIn 0.3s; }
+        h1 { margin: 0 0 10px; color: #38bdf8; text-shadow: 2px 2px #000; font-size: 32px; }
+        h2 { color: var(--accent); margin-bottom: 20px; font-size: 18px; }
+        p { color: #ccc; font-size: 14px; margin-bottom: 20px; }
+        button { background: #333; color: white; border: 1px solid #555; padding: 12px 24px; font-size: 16px; font-family: inherit; cursor: pointer; width: 100%; margin-bottom: 10px; transition: 0.2s; }
+        button:hover { background: var(--accent); color: black; border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        button.red:hover { background: #ff4757; border-color: #38bdf8; box-shadow: 0 0 10px #ff4757; }
+        button.gold { border-color: var(--gold); color: var(--gold); }
+        button.gold:hover { background: var(--gold); color: #000; box-shadow: 0 0 15px var(--gold); }
+        button:disabled { background: #222; color: #555; border-color: #444; pointer-events: none; box-shadow: none; }
+        
+        #shop-list { max-height: 300px; overflow-y: auto; padding-right: 5px; }
+        .shop-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding: 10px 0; }
+        .hud { position: absolute; top: 10px; left: 10px; font-size: 16px; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; text-align: left; background: rgba(0,0,0,0.6); padding: 10px; border: 1px solid #333; border-radius: 5px; }
+        .p1-stats { color: #fbbf24; } .p2-stats { color: #2dd4bf; }
+        #challenge-text { position: absolute; top: 20%; width: 100%; text-align: center; font-size: 40px; color: #f00; font-weight: bold; text-shadow: 2px 2px #000; display: none; }
+        
+        #ad-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: none; justify-content: center; align-items: center; flex-direction: column; }
+        .loader { border: 5px solid #333; border-top: 5px solid var(--accent); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+    </style>
+
+    <script>
+        window.onerror = function(message) { if (message === "Script error.") return true; return false; };
+        window["GD_OPTIONS"] = {
+            "gameId": "5af66c57218d4217812bb98762554c0d", 
+            "onEvent": function(event) {
+                try {
+                    switch (event.name) {
+                        case "SDK_GAME_START":
+                            document.getElementById('ad-overlay').style.display = 'none';
+                            if (typeof AudioSys !== 'undefined') AudioSys.resumeAudio();
+                            if (typeof Game !== 'undefined') { Game.resumeGame(); Game.executeAdCallback(); }
+                            break;
+                        case "SDK_GAME_PAUSE":
+                            document.getElementById('ad-overlay').style.display = 'none';
+                            if (typeof AudioSys !== 'undefined') AudioSys.pauseAudio();
+                            if (typeof Game !== 'undefined') Game.pauseGame();
+                            break;
+                        case "AD_ERROR":
+                            document.getElementById('ad-overlay').style.display = 'none';
+                            if (typeof Game !== 'undefined') { Game.resumeGame(); Game.executeAdCallback(); }
+                            break;
+                    }
+                } catch(e) { document.getElementById('ad-overlay').style.display = 'none'; }
+            },
+        };
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s); js.id = id; js.src = "data:text/javascript,void(0)";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'gamedistribution-jssdk'));
+    </script>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Port) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-port",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div id="ad-overlay"><div class="loader"></div><div style="color:white; font-family:'Courier New'; text-align:center">CONNECTING...<br><span style="font-size:12px; color:#aaa;">(Ad Loading)</span></div></div>
+    
+    <div id="ui-layer">
+        <div id="hud" class="hud" style="display:none;">
+            <div id="hud-p1" class="p1-stats">P1: HP 100 | AMMO 30</div>
+            <div id="hud-p2" class="p2-stats" style="display:none">P2: HP 100 | GRENADES 20</div>
+            <div class="game-stats">
+                LVL: <span id="hud-lvl">1</span> | $$$: <span id="hud-coins">0</span><br>
+                <span style="color:#ff4757">ENEMIES: <span id="hud-enemies">0</span></span>
+            </div>
+        </div>
+        
+        <div id="challenge-text">WARNING: LOW AMMO</div>
+
+        <div id="menu-screen" class="screen active">
+            <h1>AETHER WING: VOID STRIKE</h1>
+            <h2>Breach. Survive. Gear up. Get out.</h2>
+            <button onclick="Game.checkTutorialThenStart()">DEPLOY MISSION</button>
+            <button onclick="UI.show('shop-screen')">ARMORY</button>
+            <button onclick="UI.show('settings-screen')">SETTINGS</button>
+        </div>
+
+        <div id="shop-screen" class="screen">
+            <h2>BLACK MARKET</h2>
+            <div id="shop-list"></div>
+            <button onclick="UI.show('menu-screen')" style="margin-top:20px">BACK</button>
+        </div>
+
+        <div id="settings-screen" class="screen">
+            <h2>SETTINGS</h2>
+            <button id="btn-2p" onclick="UI.toggle2P()">MODE: 1 PLAYER</button>
+            <button id="btn-music" onclick="UI.toggleMusic()">MUSIC: ON</button>
+            <button id="btn-track" onclick="UI.cycleTrack()">TRACK: SYNTHWAVE</button>
+            <button class="red" onclick="SaveSystem.reset()">RESET DATA</button>
+            <button onclick="UI.show('menu-screen')">BACK</button>
+        </div>
+
+        <div id="win-screen" class="screen">
+            <h1 style="color:#0f0">AREA CLEARED</h1>
+            <p id="win-msg">Sector Secured.</p>
+            <button onclick="Game.nextLevel()">NEXT LEVEL</button>
+            <button onclick="Game.onExtract()">EXTRACT</button>
+        </div>
+
+        <div id="lose-screen" class="screen">
+            <h1 style="color:#f00">K.I.A.</h1>
+            <p>Mission Failed.</p>
+            <button onclick="Game.onReturnToBase()">RETURN TO BASE</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // --- CONFIG & DB ---
+    const Config = { width: 800, height: 600, wallWidth: 50 };
+    const ENEMY_DB = [
+        { name: "Soldier", color: "#c0392b", hp: 2, speed: 1.5, ai: "shooter", w:30, h:30 },
+        { name: "Rusher", color: "#f1c40f", hp: 3, speed: 4, ai: "rusher", w:30, h:30 },
+        { name: "Drone", color: "#00ffff", hp: 2, speed: 2, ai: "flyer", w:24, h:16 },
+        { name: "Shotgunner", color: "#3498db", hp: 4, speed: 2, ai: "shotgun", w:35, h:35 },
+        { name: "Jumper", color: "#2dd4bf", hp: 3, speed: 5, ai: "jumper", w:25, h:35 },
+        { name: "Sniper", color: "#ecf0f1", hp: 3, speed: 1.5, ai: "sniper", w:25, h:35 },
+        { name: "Tank", color: "#2980b9", hp: 12, speed: 0.8, ai: "tank", w:45, h:45 },
+        { name: "Ninja", color: "#2c3e50", hp: 4, speed: 6, ai: "jumper", w:25, h:25 },
+        { name: "Ghost", color: "rgba(255,255,255,0.4)", hp: 3, speed: 3, ai: "seeker", w:30, h:30 },
+        { name: "Teleporter", color: "#1abc9c", hp: 5, speed: 0, ai: "teleport", w:25, h:40 },
+        { name: "Elite", color: "#8e44ad", hp: 8, speed: 3, ai: "shooter", w:35, h:35 },
+        { name: "Bomber", color: "#16a085", hp: 3, speed: 1.5, ai: "flyer", w:35, h:25 },
+        { name: "Heavy", color: "#2c3e50", hp: 10, speed: 1, ai: "shooter", w:40, h:40 },
+        { name: "Slasher", color: "#fbbf24", hp: 5, speed: 4.5, ai: "rusher", w:25, h:25 },
+        { name: "Turret", color: "#95a5a6", hp: 8, speed: 0, ai: "turret", w:30, h:20 },
+        { name: "Seeker", color: "#9b59b6", hp: 2, speed: 3, ai: "seeker", w:20, h:20 },
+        { name: "Recruit", color: "#d35400", hp: 2, speed: 2, ai: "shooter", w:30, h:30 },
+        { name: "Guard", color: "#7f8c8d", hp: 4, speed: 0.5, ai: "patrol", w:35, h:35 },
+        { name: "Berzerk", color: "#c0392b", hp: 6, speed: 5, ai: "rusher", w:28, h:28 },
+        { name: "Psycho", color: "#8e44ad", hp: 7, speed: 3, ai: "rusher", w:35, h:35 },
+        { name: "Bot", color: "#34495e", hp: 5, speed: 1, ai: "shooter", w:30, h:30 },
+        { name: "Enforcer", color: "#2980b9", hp: 9, speed: 2, ai: "shotgun", w:38, h:38 },
+        { name: "Shield", color: "#27ae60", hp: 15, speed: 0.5, ai: "patrol", w:40, h:40 },
+        { name: "SpecOps", color: "#7f8c8d", hp: 8, speed: 2.5, ai: "rapid", w:30, h:30 },
+        { name: "Frogman", color: "#2dd4bf", hp: 6, speed: 4, ai: "jumper", w:30, h:30 },
+        { name: "Assassin", color: "#2c3e50", hp: 6, speed: 7, ai: "rusher", w:25, h:25 },
+        { name: "Cyborg", color: "#7f8c8d", hp: 18, speed: 2, ai: "shotgun", w:40, h:45 },
+        { name: "Terminator", color: "#c0392b", hp: 25, speed: 2, ai: "rapid", w:45, h:50 },
+        { name: "Vampire", color: "#720e1e", hp: 5, speed: 5, ai: "seeker", w:25, h:35 },
+        { name: "Scout", color: "#e67e22", hp: 2, speed: 3, ai: "patrol", w:25, h:25 }
+    ];
+
+    // --- AUDIO SYSTEM ---
+    const AudioSys = {
+        ctx: new (window.AudioContext || window.webkitAudioContext)(),
+        playTone(freq, type, duration, vol=0.1) {
+            if(this.ctx.state === 'suspended') this.ctx.resume();
+            const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(); osc.stop(this.ctx.currentTime + duration);
+        },
+        shoot() { this.playTone(400, 'square', 0.1, 0.05); this.playTone(200, 'sawtooth', 0.2, 0.05); },
+        shotgun: () => { AudioSys.playTone(150, 'sawtooth', 0.3, 0.2); },
+        grenade: () => { AudioSys.playTone(100, 'square', 0.1, 0.1); },
+        explode: () => { AudioSys.playTone(50, 'sawtooth', 0.5, 0.5); AudioSys.playTone(100, 'square', 0.3, 0.3); },
+        jump() { this.playTone(150, 'sine', 0.2, 0.1); },
+        hit() { this.playTone(100, 'sawtooth', 0.1, 0.1); },
+        breakWood: () => { AudioSys.playTone(200, 'square', 0.1, 0.1); },
+        coin() { this.playTone(1200, 'sine', 0.1, 0.05); this.playTone(1800, 'sine', 0.1, 0.05); },
+        heal: () => { AudioSys.playTone(400, 'sine', 0.2, 0.2); setTimeout(()=>AudioSys.playTone(600, 'sine', 0.3, 0.2), 100); },
+        powerup: () => { AudioSys.playTone(300, 'square', 0.1, 0.2); setTimeout(()=>AudioSys.playTone(500, 'square', 0.1, 0.2), 100); },
+        door: () => { const a = AudioSys; a.playTone(300, 'sine', 0.1); setTimeout(()=>a.playTone(600, 'sine', 0.2), 100); },
+        slash: () => { const a = AudioSys; a.playTone(1200, 'sawtooth', 0.05, 0.2); setTimeout(()=>a.playTone(800, 'sawtooth', 0.1, 0.2), 50); },
+        bossRoar: () => { const a = AudioSys; a.playTone(100, 'sawtooth', 1.0, 0.3); a.playTone(80, 'square', 1.0, 0.3); },
+        summon: () => { AudioSys.playTone(200, 'triangle', 0.5, 0.2); AudioSys.playTone(150, 'triangle', 0.5, 0.2); },
+        teleport: () => { AudioSys.playTone(600, 'sine', 0.1, 0.1); setTimeout(()=>AudioSys.playTone(300, 'sine', 0.1, 0.1), 50); },
+        shield: () => { AudioSys.playTone(300, 'sine', 0.3, 0.3); setTimeout(()=>AudioSys.playTone(500, 'sine', 0.5, 0.2), 100); },
+        charging: () => { AudioSys.playTone(200 + Math.random()*100, 'triangle', 0.1, 0.1); },
+        pauseAudio: function() { if(this.ctx.state === 'running') this.ctx.suspend(); },
+        resumeAudio: function() { if(this.ctx.state === 'suspended') this.ctx.resume(); }
+    };
+
+    const MusicSys = {
+        timer: 0, step: 0, state: 'MENU',
+        tracks: ['SYNTHWAVE', 'HEAVY', 'TECHNO', 'STEALTH', 'PANIC'],
+        update() {
+            if (!SaveSystem.data.musicOn) return;
+            let speed = this.state === 'BOSS' ? 8 : (this.state === 'PLAY' ? 12 : 30);
+            this.timer++; if(this.timer >= speed) { this.timer = 0; this.playStep(); this.step = (this.step + 1) % 16; }
+        },
+        playStep() {
+            const s = this.step;
+            const t = SaveSystem.data.musicTrack;
+            if(this.state === 'MENU') { 
+                if(s%8===0) AudioSys.playTone(55, 'sine', 1.0, 0.1); 
+                if(s%8===4) AudioSys.playTone(82, 'sine', 1.0, 0.05); 
+                return;
+            }
+            if (t === 0) {
+                if(s%4===0) AudioSys.playTone(60, 'square', 0.1, 0.1);
+                if(s%4===2) AudioSys.playTone(200, 'triangle', 0.05, 0.02);
+                let note = [110, 110, 130, 110, 146, 110, 130, 110][s % 8];
+                AudioSys.playTone(note, 'sawtooth', 0.1, 0.03);
+            }
+            else if (t === 1) {
+                 if(s%2===0) AudioSys.playTone(50, 'sawtooth', 0.2, 0.1); 
+                 if(s%4===2) AudioSys.playTone(150, 'square', 0.1, 0.1);
+            }
+            else if (t === 2) {
+                if(s%4===0) AudioSys.playTone(100, 'square', 0.05, 0.1);
+                if(s%4===2) AudioSys.playTone(300, 'triangle', 0.05, 0.05);
+                AudioSys.playTone(200 + (s%4)*50, 'sine', 0.05, 0.05);
+            }
+            else if (t === 3) {
+                if(s%8===0) AudioSys.playTone(40, 'sine', 0.5, 0.1);
+                if(s%16===12) AudioSys.playTone(60, 'triangle', 0.1, 0.05);
+            }
+            else if (t === 4) {
+                 if(s%2===0) AudioSys.playTone(60, 'sawtooth', 0.05, 0.1);
+                 AudioSys.playTone(400 + Math.random()*100, 'square', 0.05, 0.02);
+            }
+        }
+    };
+
+    // --- 3. SAVE SYSTEM ---
+    const SaveSystem = {
+        key: 'SkyAssault_V47',
+        data: { 
+            coins: 0, level: 1, hpMax: 100, dmg: 1, ammoMax: 30, tutorialSeen: false,
+            unlocks: { goldenGun: false, nanoArmor: false, rusherShield: false },
+            adWatchCounts: { goldenGun: 3, nanoArmor: 2, rusherShield: 5 },
+            adTimers: { goldenGun: 0, nanoArmor: 0, rusherShield: 0 },
+            twoPlayer: false, musicOn: true, musicTrack: 0
+        },
+        load() { 
+            try { 
+                const s = localStorage.getItem(this.key); 
+                if(s) {
+                    let d = JSON.parse(s);
+                    if(!d.adTimers) d.adTimers = { goldenGun: 0, nanoArmor: 0, rusherShield: 0 };
+                    if(d.musicOn === undefined) d.musicOn = true;
+                    if(d.musicTrack === undefined) d.musicTrack = 0;
+                    this.data = d;
+                }
+            } catch(e) {} 
+        },
+        save() { localStorage.setItem(this.key, JSON.stringify(this.data)); UI.updateShop(); },
+        reset() { if(confirm("Reset all data?")) { localStorage.removeItem(this.key); location.reload(); } }
+    };
+
+    // --- 4. UTILS & INPUT ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = Config.width; canvas.height = Config.height;
+    function rectIntersect(r1, r2) { return !(r2.x >= r1.x + r1.w || r2.x + r2.w <= r1.x || r2.y >= r1.y + r1.h || r2.y + r2.h <= r1.y); }
+    const Input = {
+        keys: {}, mouse: { x: 0, y: 0, down: false },
+        init() {
+            window.addEventListener('keydown', e => { 
+                Input.keys[e.key.toLowerCase()] = true; 
+                if(['arrowup','arrowdown','arrowleft','arrowright',' ','h'].includes(e.key.toLowerCase())) e.preventDefault(); 
+                if(Game.state==='TUTORIAL') Game.tutorialStep++; 
+            });
+            window.addEventListener('keyup', e => {
+                Input.keys[e.key.toLowerCase()] = false;
+                // P1 Release H (2P Mode) removed, now P1 aims with mouse
+                // P2 Release M to Shoot (Instant in V46/47)
+                if(Game.state==='PLAY' && e.key.toLowerCase() === 'm' && SaveSystem.data.twoPlayer && Game.players[1]) {
+                    Game.players[1].shoot();
+                }
+            });
+            window.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); Input.mouse.x = (e.clientX - r.left)*(canvas.width/r.width); Input.mouse.y = (e.clientY - r.top)*(canvas.height/r.height); });
+            window.addEventListener('mousedown', () => { 
+                Input.mouse.down = true; 
+                // 1P Mode: P1 Shoots
+                if(Game.state === 'PLAY' && !SaveSystem.data.twoPlayer && Game.players[0]) Game.players[0].shoot(); 
+                // 2P Mode: P1 ALSO Shoots with mouse now (User request in V46)
+                if(Game.state === 'PLAY' && SaveSystem.data.twoPlayer && Game.players[0]) Game.players[0].shoot();
+                
+                if(Game.state==='TUTORIAL') Game.tutorialStep++; 
+            });
+            window.addEventListener('mouseup', () => Input.mouse.down = false);
+        }
+    };
+
+    // --- 5. ENTITIES ---
+    class Entity { constructor(x, y, w, h, color) { this.x=x; this.y=y; this.w=w; this.h=h; this.color=color; this.vx=0; this.vy=0; this.markedForDeletion=false; } draw(ctx, camY) { ctx.fillStyle=this.color; ctx.fillRect(this.x, this.y-camY, this.w, this.h); } }
+    class Ladder extends Entity { constructor(x, y, h) { super(x, y, 40, h, '#555'); } draw(ctx, camY) { ctx.strokeStyle='#777'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(this.x+10, this.y-camY); ctx.lineTo(this.x+10, this.y+this.h-camY); ctx.moveTo(this.x+30, this.y-camY); ctx.lineTo(this.x+30, this.y+this.h-camY); ctx.stroke(); ctx.lineWidth=2; for(let i=0; i<this.h; i+=20) { ctx.beginPath(); ctx.moveTo(this.x+10, this.y+i-camY); ctx.lineTo(this.x+30, this.y+i-camY); ctx.stroke(); } } }
+    class Decor extends Entity { constructor(x, y) { super(x, y, 20, 20, '#333'); this.type = Math.random() > 0.5 ? 'pipe' : 'vent'; } draw(ctx, camY) { if(this.type === 'pipe') { ctx.fillStyle = '#444'; ctx.fillRect(this.x, this.y-camY, 10, 30); ctx.fillStyle = '#0ff'; ctx.fillRect(this.x+2, this.y-camY+5, 6, 20); } else { ctx.fillStyle = '#222'; ctx.fillRect(this.x, this.y+10-camY, 30, 10); ctx.strokeStyle = '#555'; ctx.lineWidth=2; for(let i=0; i<30; i+=5) { ctx.beginPath(); ctx.moveTo(this.x+i, this.y+10-camY); ctx.lineTo(this.x+i+3, this.y+20-camY); ctx.stroke(); } } } }
+    class Crate extends Entity {
+        constructor(x, y) { super(x, y, 40, 30, '#8d6e63'); this.opened=false; this.timer=0; this.maxTime=120; }
+        update(players) { 
+            if(this.opened) return;
+            let standing = players.some(p => rectIntersect(this, p));
+            if(standing) { this.timer++; if(this.timer >= this.maxTime) this.open(); } else { this.timer = Math.max(0, this.timer-1); } 
+        }
+        open() { 
+            this.opened=true; this.markedForDeletion=true; AudioSys.breakWood(); 
+            let r=Math.random(); 
+            if(r<0.2) Game.floatTexts.push({x:this.x, y:this.y, text:"EMPTY", life:60}); 
+            else if(r<0.5) {
+                Game.items.push(new Item(this.x, this.y, 'ammo'));
+                if(SaveSystem.data.twoPlayer) Game.items.push(new Item(this.x+15, this.y, 'grenade_pack'));
+            }
+            else if(r<0.7) Game.items.push(new Item(this.x, this.y, 'medkit')); 
+            else if(r<0.85) Game.items.push(new Item(this.x, this.y, 'cash')); 
+            else Game.items.push(new Item(this.x, this.y, 'shotgun')); 
+            
+            for(let i=0; i<3; i++) Game.particles.push(new Particle(this.x+15, this.y+15, '#8d6e63')); 
+        }
+        draw(ctx, camY) { super.draw(ctx, camY); ctx.strokeStyle='#334155'; ctx.lineWidth=2; ctx.strokeRect(this.x, this.y-camY, this.w, this.h); ctx.beginPath(); ctx.moveTo(this.x, this.y-camY); ctx.lineTo(this.x+this.w, this.y+this.h-camY); ctx.moveTo(this.x+this.w, this.y-camY); ctx.lineTo(this.x, this.y+this.h-camY); ctx.stroke(); if(this.timer>0 && !this.opened) { ctx.fillStyle='#000'; ctx.fillRect(this.x, this.y-10-camY, this.w, 5); ctx.fillStyle='#0f0'; ctx.fillRect(this.x, this.y-10-camY, (this.timer/this.maxTime)*this.w, 5); } }
+    }
+    class Item extends Entity { 
+        constructor(x, y, type) { 
+            let c='#f1c40f'; 
+            if(type==='medkit') c='#f43f5e'; 
+            if(type==='cash') c='#2dd4bf'; 
+            if(type==='shotgun') c='#9b59b6'; 
+            if(type==='grenade_pack') c='#27ae60'; 
+            super(x, y, 16, 16, c); this.type=type; 
+        } 
+        draw(ctx, camY) { 
+            super.draw(ctx, camY); ctx.fillStyle='#fff'; ctx.font='10px Arial'; ctx.textAlign='center'; 
+            let label="?"; 
+            if(this.type==='ammo') label="A"; 
+            if(this.type==='medkit') label="+"; 
+            if(this.type==='cash') label="$"; 
+            if(this.type==='shotgun') label="S"; 
+            if(this.type==='grenade_pack') label="G";
+            ctx.fillText(label, this.x+8, this.y+12-camY); 
+        } 
+    }
+    class Particle extends Entity { constructor(x, y, color) { super(x, y, 4, 4, color); const a=Math.random()*6.28; const s=Math.random()*5; this.vx=Math.cos(a)*s; this.vy=Math.sin(a)*s; this.life=1.0; } update() { this.x+=this.vx; this.y+=this.vy; this.life-=0.05; if(this.life<=0) this.markedForDeletion=true; } draw(ctx, camY) { ctx.globalAlpha=this.life; super.draw(ctx, camY); ctx.globalAlpha=1; } }
+    class Tile extends Entity { constructor(x, y) { super(x, y, 40, 40, '#222'); } draw(ctx, camY) { ctx.fillStyle='#0c142a'; ctx.fillRect(this.x, this.y-camY, this.w, this.h); ctx.strokeStyle='#444'; ctx.lineWidth=1; ctx.strokeRect(this.x, this.y-camY, this.w, this.h); } }
+    class Bullet extends Entity { 
+        constructor(x, y, angle, isPlayer, type='standard') { 
+            let c = isPlayer ? '#ff0' : '#f00'; if(type === 'grenade') c = '#e67e22'; super(x, y, 6, 6, c); 
+            this.vx = Math.cos(angle)*10; this.vy = Math.sin(angle)*10; 
+            this.isPlayer = isPlayer; this.life = 100; this.type = type; 
+            if(type === 'grenade') { this.w=10; this.h=10; } 
+        } 
+        update() { 
+            this.x += this.vx; this.y += this.vy; 
+            if(this.type === 'grenade') this.vy += 0.2; // Gravity
+            this.life--; if(this.life <= 0) { if(this.type === 'grenade') this.explode(); this.markedForDeletion = true; } 
+        } 
+        explode() { AudioSys.explode(); Game.shake = 15; for(let i=0; i<10; i++) Game.particles.push(new Particle(this.x, this.y, '#f43f5e')); let targets = this.isPlayer ? Game.enemies : Game.players; targets.forEach(t => { let d = Math.sqrt(Math.pow(t.x - this.x, 2) + Math.pow(t.y - this.y, 2)); if(d < 80) { t.vx = Math.sign(t.x - this.x) * 10; t.hp -= 50; AudioSys.hit(); } }); } 
+    }
+    
+    class Enemy extends Entity { 
+        constructor(x, y, stats) { super(x, y, stats.w, stats.h, stats.color); this.stats = stats; this.hp = stats.hp + Math.floor(SaveSystem.data.level / 5); this.startX = x; this.dir = 1; this.timer = 0; this.animState = 0; this.summonTimer = 0; this.aiType = stats.ai; if(this.aiType === 'boss') this.hp = 50 + (SaveSystem.data.level * 5); } 
+        update(players) { 
+            if(this.animState > 0) return; 
+            let activeTargets = players.filter(p => p.visible && p.hp > 0);
+            if (activeTargets.length === 0) return; 
+            let target = activeTargets[0];
+            let minDist = 9999;
+            activeTargets.forEach(p => { let d = Math.sqrt(Math.pow(p.x - this.x, 2) + Math.pow(p.y - this.y, 2)); if(d < minDist) { minDist = d; target = p; } });
+            const dx = target.x - this.x; const dy = target.y - this.y; const dist = minDist; 
+            
+            // Wall Collision Check
+            if (this.x < Config.wallWidth) { this.x = Config.wallWidth; this.dir = 1; }
+            if (this.x > Config.width - Config.wallWidth - this.w) { this.x = Config.width - Config.wallWidth - this.w; this.dir = -1; }
+
+            if(this.aiType === 'boss') { this.timer++; this.summonTimer++; if(this.summonTimer > 300) { AudioSys.summon(); Game.spawnMinion(this.x, this.y + 50); this.summonTimer = 0; Game.floatTexts.push({x:this.x, y:this.y-40, text:"MINION!", life:60}); } this.x += Math.sign(dx + (this.w/2 - target.w/2)) * 1.5; if(this.timer > 60) { AudioSys.shotgun(); for(let i=-2; i<=2; i++) { Game.bullets.push(new Bullet(this.x+40, this.y+40, Math.atan2(dy, dx)+(i*0.2), false)); } this.timer = 0; } return; } 
+            if(this.aiType === 'flyer' || this.aiType === 'seeker') { this.x += Math.sign(dx) * (this.stats.speed * 0.5); this.y += Math.sin(Date.now() / 200) * 0.5; if (this.aiType === 'seeker') { this.y += Math.sign(dy) * (this.stats.speed * 0.5); if(dist < 30) Game.triggerKnifeKill(this, target); } else { if(this.y < target.y - 150) this.y += 1; else if(this.y > target.y - 100) this.y -= 1; if(Math.abs(dx) < 20) { this.timer++; if(this.timer > 80) { Game.bullets.push(new Bullet(this.x+this.w/2, this.y+this.h, Math.PI/2, false)); this.timer = 0; } } } return; } 
+            if(this.aiType === 'teleport') { this.timer++; if(this.timer > 120) { AudioSys.teleport(); this.x = target.x + (Math.random() > 0.5 ? 100 : -100); this.y = target.y - 50; this.timer = 0; Game.bullets.push(new Bullet(this.x+15, this.y+15, Math.atan2(dy, dx), false)); } return; } 
+            if(this.aiType === 'jumper') { this.vy += 0.5; this.y += this.vy; if(this.y > this.startX + 50) { this.y = this.startX; this.vy = 0; } this.timer++; if(this.timer > 60) { this.vy = -10; this.vx = Math.sign(dx) * 5; this.timer = 0; } this.x += this.vx; this.vx *= 0.9; return; } 
+            if(this.aiType === 'sniper') { if(dist < 300) this.x -= Math.sign(dx) * this.stats.speed; if(Math.abs(dy) < 50 && dist < 600) { this.timer++; if(this.timer > 200) { let b = new Bullet(this.x+15, this.y+15, Math.atan2(dy, dx), false); b.vx *= 2.5; Game.bullets.push(b); this.timer = 0; } } return; } 
+            if(this.aiType === 'patrol' || this.aiType === 'rusher' || this.aiType === 'turret' || this.aiType === 'shotgun' || this.aiType === 'shooter' || this.aiType === 'rapid' || this.aiType === 'tank') { if (this.aiType !== 'turret') { if (this.aiType === 'rusher' && Math.abs(dy) < 60 && Math.abs(dx) < 400) { this.x += Math.sign(dx) * this.stats.speed; if(dist < 35) Game.triggerKnifeKill(this, target); } else { this.x += this.dir * this.stats.speed; if(Math.abs(this.x - this.startX) > 100) this.dir *= -1; } } if(dist < 400 && Math.abs(dy) < 100) { if (['shooter', 'shotgun', 'rapid', 'turret', 'tank'].includes(this.aiType)) { this.timer++; let rate = this.aiType === 'rapid' ? 15 : (this.aiType === 'shotgun' || this.aiType === 'tank' ? 150 : 100); if(this.timer > rate) { if(this.aiType === 'tank') { AudioSys.grenade(); let b = new Bullet(this.x+20, this.y, Math.atan2(dy-100, dx), false, 'grenade'); b.vx = Math.sign(dx) * 8; b.vy = -8; Game.bullets.push(b); } else if(this.aiType === 'shotgun') { AudioSys.shotgun(); for(let i=-1; i<=1; i++) Game.bullets.push(new Bullet(this.x+15, this.y+15, Math.atan2(dy, dx)+(i*0.15), false)); } else { Game.bullets.push(new Bullet(this.x+15, this.y+15, Math.atan2(dy, dx), false)); } this.timer = 0; } } } } } 
+        draw(ctx, camY) { super.draw(ctx, camY); ctx.fillStyle = 'white'; ctx.fillRect(this.x + (this.dir>0?18:4), this.y + 8, 4, 4); ctx.fillRect(this.x + (this.dir>0?24:10), this.y + 8, 4, 4); if(this.aiType === 'boss') { ctx.fillStyle = 'red'; ctx.fillRect(this.x, this.y - 20 - camY, this.w, 10); ctx.fillStyle = '#0f0'; let pct = this.hp / 100; ctx.fillRect(this.x, this.y - 20 - camY, this.w * pct, 10); } if(this.aiType === 'rusher') { ctx.fillStyle = '#bdc3c7'; let kx = this.x + (this.dir > 0 ? 25 : -15); let kw = 15; if(this.animState > 0) { ctx.fillStyle = '#f43f5e'; kw = 30; } ctx.fillRect(kx, this.y + 20 - camY, kw, 5); } } 
+    }
+
+    class Player extends Entity {
+        constructor(id) { 
+            super(0, 0, 24, 24, id===1 ? '#fbbf24' : '#2dd4bf'); 
+            this.id = id;
+            this.hp = SaveSystem.data.hpMax; 
+            this.ammo = SaveSystem.data.ammoMax; 
+            this.visible = false; this.climbing = false; this.weapon = 'pistol'; 
+        }
+        update() { 
+            if(!this.visible) return; 
+            let onLadder = Game.ladders.some(l => rectIntersect(this, l)); 
+            let up, down, left, right, jump, shootKey;
+            if (this.id === 1) { up = Input.keys['w']; down = Input.keys['s']; left = Input.keys['a']; right = Input.keys['d']; jump = Input.keys['w']; } 
+            else { up = Input.keys['arrowup']; down = Input.keys['arrowdown']; left = Input.keys['arrowleft']; right = Input.keys['arrowright']; jump = Input.keys['arrowup']; shootKey = Input.keys['m']; }
+
+            if(onLadder) { if(up) { this.climbing = true; this.vy = -3; } else if(down) { this.climbing = true; this.vy = 3; } else if(this.climbing) { this.vy = 0; } } else { this.climbing = false; } 
+            if(this.climbing) { if(left) this.vx = -3; else if(right) this.vx = 3; else this.vx = 0; this.x += this.vx; this.y += this.vy; } 
+            else { 
+                this.vy += 0.6; 
+                if(left) { this.vx = -5; this.dir = -1; } else if(right) { this.vx = 5; this.dir = 1; } else { this.vx *= 0.8; if(Math.abs(this.vx)<0.1) this.vx=0; } 
+                if(jump && (this.vy===0 || Math.abs(this.vy)<0.5)) { this.vy = -12; AudioSys.jump(); } 
+                this.x += this.vx; this.checkCollisions(true); this.y += this.vy; this.checkCollisions(false); 
+            } 
+            if(this.x < 0) this.x = 0; if(this.x > Config.width - this.w) this.x = Config.width - this.w; 
+            if(this.hp <= 0) { this.visible = false; } 
+        }
+
+        checkCollisions(horiz) { for(let t of Game.tiles) { if(rectIntersect(this, t)) { if(horiz) { if(this.vx>0) this.x=t.x-this.w-0.01; else this.x=t.x+t.w+0.01; this.vx=0; } else { if(this.vy > 0) { this.y = t.y - this.h - 0.01; this.vy = 0; } else if (this.vy < 0) { this.y = t.y + t.h + 0.01; this.vy = 0; } } } } }
+        shoot() { 
+            if(!this.visible || this.ammo <= 0) return; 
+            
+            // P2 Mouse Shooting (Grenade)
+            if (this.id === 2) {
+                this.ammo--; 
+                AudioSys.grenade();
+                let dir = this.dir || 1;
+                let b = new Bullet(this.x+12, this.y+12, 0, true, 'grenade'); // Start from center
+                b.vx = dir * 12; // Fast straight shot
+                b.vy = 0; // No gravity
+                Game.bullets.push(b);
+                return;
+            }
+
+            // P1
+            this.ammo--; 
+            let damage = SaveSystem.data.dmg; 
+            if (SaveSystem.data.unlocks.goldenGun) damage *= 2; 
+            if (SaveSystem.data.twoPlayer) damage *= 0.5; 
+
+            if(this.weapon === 'shotgun') { 
+                AudioSys.shotgun(); 
+                const base = Math.atan2(Input.mouse.y+Game.cameraY - (this.y+12), Input.mouse.x - (this.x+12)); 
+                for(let i=-1; i<=1; i++) { Game.bullets.push(new Bullet(this.x+12, this.y+12, base + (i*0.2), true)); } 
+                Game.shake = 10; 
+            } else { 
+                AudioSys.shoot(); 
+                // Mouse Aim for P1 Always
+                let worldMx = ((Input.mouse.x - Config.width/2) / Game.zoom) + Config.width/2 + Game.cameraX;
+                let worldMy = ((Input.mouse.y - Config.height/2) / Game.zoom) + Config.height/2 + Game.cameraY;
+                let angle = Math.atan2(worldMy - (this.y+12), worldMx - (this.x+12));
+
+                let b = new Bullet(this.x+12, this.y+12, angle, true); 
+                Game.bullets.push(b); 
+                Game.shake = 5; 
+            } 
+        }
+    }
+
+    // --- 8. GAME ENGINE ---
+    const Game = {
+        state: 'MENU', cameraY: 0, cameraX: 0, zoom: 1, shake: 0, tutorialStep: 0,
+        players: [], tiles: [], bullets: [], enemies: [], particles: [], ladders: [], crates: [], items: [], floatTexts: [], decorations: [],
+        door: null, helis: [], isBossLevel: false, previousState: null,
+        adToggleReturn: true, adToggleExtract: true, pendingAdCallback: null, shieldUsedInLevel: false,
+
+        init() { SaveSystem.load(); Input.init(); this.loop = this.loop.bind(this); requestAnimationFrame(this.loop); UI.initShop(); },
+        pauseGame() { if (this.state !== 'PAUSED') { this.previousState = this.state; this.state = 'PAUSED'; } },
+        resumeGame() { if (this.state === 'PAUSED' && this.previousState) { this.state = this.previousState; } },
+        executeAdCallback() { if (this.pendingAdCallback) { this.pendingAdCallback(); this.pendingAdCallback = null; } },
+        tryShowAd(callback) { 
+            this.pendingAdCallback = callback; 
+            if (typeof gdsdk !== 'undefined' && typeof gdsdk.showAd === 'function') { 
+                const overlay = document.getElementById('ad-overlay');
+                overlay.style.display = 'flex'; 
+                setTimeout(() => { if (overlay.style.display !== 'none') { overlay.style.display = 'none'; this.executeAdCallback(); if (this.state === 'PAUSED') this.resumeGame(); } }, 4000); 
+                try { gdsdk.showAd(); } catch(e) { console.log("Ad Error", e); overlay.style.display = 'none'; this.executeAdCallback(); } 
+            } else { this.executeAdCallback(); } 
+        },
+        onReturnToBase() { if (this.adToggleReturn) { this.tryShowAd(() => this.toMenu()); } else { this.toMenu(); } this.adToggleReturn = !this.adToggleReturn; },
+        onExtract() { if (this.adToggleExtract) { this.tryShowAd(() => this.toMenu()); } else { this.toMenu(); } this.adToggleExtract = !this.adToggleExtract; },
+        
+        checkTutorialThenStart() { if (!SaveSystem.data.tutorialSeen) { UI.show(null); this.state = 'TUTORIAL'; this.tutorialStep = 0; } else { this.startLevel(); } },
+
+        startLevel() {
+            UI.show('hud'); this.state = 'INTRO'; this.cameraY = 0; this.cameraX = 0; this.zoom = 1; MusicSys.state = 'PLAY';
+            this.tiles = []; this.bullets = []; this.enemies = []; this.particles = []; this.ladders = []; this.crates = []; this.items = []; this.floatTexts = []; this.decorations = [];
+            this.players = []; this.helis = []; this.shieldUsedInLevel = false;
+
+            let p1 = new Player(1);
+            p1.hp = SaveSystem.data.hpMax; if (SaveSystem.data.unlocks && SaveSystem.data.unlocks.nanoArmor) p1.hp += 50;
+            p1.ammo = SaveSystem.data.ammoMax;
+            this.players.push(p1);
+
+            if (SaveSystem.data.twoPlayer) {
+                let p2 = new Player(2);
+                p2.hp = p1.hp; p2.ammo = p1.ammo; 
+                this.players.push(p2);
+                document.getElementById('hud-p2').style.display = 'block';
+                this.helis.push({x: -150, y: 100, phase: 0, targetX: Config.width/2 - 50});
+                this.helis.push({x: -250, y: 150, phase: 0, targetX: Config.width/2 + 50});
+            } else {
+                document.getElementById('hud-p2').style.display = 'none';
+                this.helis.push({x: -150, y: 100, phase: 0, targetX: Config.width/2});
+            }
+
+            let challengeMsg = ""; let rnd = Math.random(); if(rnd < 0.2) { this.players.forEach(p=>p.ammo=5); challengeMsg = "CHALLENGE: SCARCITY"; } else if(rnd < 0.4) { this.players.forEach(p=>p.hp=20); challengeMsg = "CHALLENGE: CRITICAL HP"; }
+            if(challengeMsg) { const ct = document.getElementById('challenge-text'); ct.innerText = challengeMsg; ct.style.display = 'block'; setTimeout(() => ct.style.display = 'none', 4000); }
+            this.isBossLevel = (SaveSystem.data.level % 10 === 0); if(this.isBossLevel) { this.generateBossMap(); MusicSys.state = 'BOSS'; } else this.generateMap();
+            SaveSystem.save(); 
+        },
+
+        generateBossMap() { 
+            // Walls left and right
+            for(let c=0; c<20; c++) this.tiles.push(new Tile(c*40, 500)); 
+            for(let c=0; c<20; c++) this.tiles.push(new Tile(c*40, 0)); 
+            const bossStats = { w:80, h:80, color:'#8e44ad', hp:500, speed:1, ai:'boss' }; 
+            this.enemies.push(new Enemy(600, 420, bossStats)); AudioSys.bossRoar(); this.door = null; 
+        },
+
+        spawnMinion(x, y) { let maxIndex = Math.min(Math.floor(SaveSystem.data.level / 5), ENEMY_DB.length - 1); let stats = ENEMY_DB[Math.floor(Math.random() * (maxIndex + 1))]; this.enemies.push(new Enemy(x, y, stats)); for(let i=0; i<10; i++) this.particles.push(new Particle(x, y, '#f0f')); },
+        generateMap() { 
+            const floors = 5 + SaveSystem.data.level; const floorH = 160; 
+            let prevLadderX = Math.floor(Math.random() * 18) * 40 + 40; 
+            for(let f=1; f<floors; f++) { 
+                let fy = f * floorH + 200; 
+                let nextLadderX = Math.floor(Math.random() * 18) * 40 + 40; 
+                let validFloorX = []; 
+                for(let c=0; c<20; c++) { 
+                    let fx = c * 40; 
+                    if(fx === nextLadderX) continue; 
+                    if(fx === prevLadderX) { this.tiles.push(new Tile(fx, fy)); validFloorX.push(fx); continue; } 
+                    this.tiles.push(new Tile(fx, fy)); validFloorX.push(fx); 
+                } 
+                if (f > 1) this.ladders.push(new Ladder(prevLadderX, fy - floorH - 40, floorH + 40)); 
+                if(validFloorX.length > 0) { 
+                    if(Math.random() < 0.7) { let cx = validFloorX[Math.floor(Math.random() * validFloorX.length)]; this.crates.push(new Crate(cx, fy - 30)); } 
+                    let enemyCount = 1; if (SaveSystem.data.level > 5 && Math.random() > 0.5) enemyCount++; if (SaveSystem.data.level > 15) enemyCount++; 
+                    for(let e=0; e<enemyCount; e++) { 
+                        let ex = validFloorX[Math.floor(Math.random() * validFloorX.length)]; 
+                        let maxIndex = Math.floor(SaveSystem.data.level / 5); if (maxIndex >= ENEMY_DB.length) maxIndex = ENEMY_DB.length - 1; 
+                        let stats = ENEMY_DB[Math.floor(Math.random() * (maxIndex + 1))]; if (SaveSystem.data.level < 5) stats = ENEMY_DB[0]; 
+                        this.enemies.push(new Enemy(ex, fy - 30, stats)); 
+                    } 
+                    if(Math.random() < 0.5) { let dx = validFloorX[Math.floor(Math.random() * validFloorX.length)]; this.decorations.push(new Decor(dx, fy - 40)); } 
+                } 
+                prevLadderX = nextLadderX; 
+            } 
+            let doorY = (floors * floorH + 200) - 80; let doorTileY = doorY + 80; 
+            for(let c=0; c<20; c++) this.tiles.push(new Tile(c*40, doorTileY)); 
+            this.ladders.push(new Ladder(prevLadderX, doorTileY - floorH - 40, floorH + 40)); 
+            this.door = { x: Math.random()*(Config.width-100)+50, y: doorY, w: 60, h: 80, locked: true }; 
+        },
+        
+        triggerKnifeKill(enemy, victim) { 
+            if (SaveSystem.data.unlocks.rusherShield && !this.shieldUsedInLevel) { this.shieldUsedInLevel = true; enemy.hp = 0; AudioSys.shield(); Game.floatTexts.push({x:victim.x, y:victim.y-40, text:"SHIELD BLOCKED!", life:60}); return; }
+            if (this.state === 'DYING') return; 
+            this.state = 'DYING'; enemy.animState = 1; AudioSys.slash(); Game.shake = 20; 
+            for(let i=0; i<20; i++) { let p = new Particle(victim.x+12, victim.y+12, '#f43f5e'); p.vx=(Math.random()-0.5)*10; p.vy=(Math.random()-0.5)*10; this.particles.push(p); } 
+            victim.color = '#f43f5e'; setTimeout(() => this.gameOver(), 1000); 
+        },
+
+        update() {
+            if (this.state === 'PAUSED') return; 
+            MusicSys.update();
+            if (this.state === 'TUTORIAL') { if (this.tutorialStep > 2) { SaveSystem.data.tutorialSeen = true; SaveSystem.save(); this.startLevel(); } return; }
+
+            // HELI INTRO UPDATE
+            if(this.state === 'INTRO') {
+                let doneCount = 0;
+                this.helis.forEach((h, i) => {
+                    if (h.phase === 0) {
+                        h.x += (h.targetX - h.x) * 0.05;
+                        if(Math.abs(h.x - h.targetX) < 5) { 
+                            h.phase = 1; 
+                            this.players[i].x = h.x; this.players[i].y = h.y+20; this.players[i].visible = true; 
+                            setTimeout(()=>h.phase=2, 500); 
+                        }
+                    } else if (h.phase === 2) {
+                        h.x += 10; h.y -= 2;
+                        if(h.x > Config.width + 100) doneCount++;
+                    } else {
+                        // phase 1 waiting
+                    }
+                });
+                if (this.players.every(p => p.visible)) this.state = 'PLAY';
+                return;
+            }
+            if(this.state === 'DYING') { this.particles.forEach(p=>p.update()); return; }
+            if(this.state !== 'PLAY') return;
+
+            // Player Updates
+            this.players.forEach(p => p.update());
+            let activePlayers = this.players.filter(p => p.visible && p.hp > 0);
+            if (activePlayers.length === 0 && this.players.length > 0) this.gameOver(); // All dead
+
+            // Camera follows lowest active player
+            if (activePlayers.length > 0) {
+                let minX = Math.min(...activePlayers.map(p => p.x));
+                let maxX = Math.max(...activePlayers.map(p => p.x));
+                let minY = Math.min(...activePlayers.map(p => p.y));
+                let maxY = Math.max(...activePlayers.map(p => p.y));
+
+                let midX = (minX + maxX) / 2;
+                let midY = (minY + maxY) / 2;
+                let distX = (maxX - minX) + 200; 
+                let distY = (maxY - minY) + 200;
+
+                let zoomX = Config.width / distX;
+                let zoomY = Config.height / distY;
+                let targetZoom = Math.min(1, Math.min(zoomX, zoomY));
+                if (targetZoom < 0.5) targetZoom = 0.5;
+
+                this.cameraX += ( (midX - (Config.width/2)/targetZoom) - this.cameraX ) * 0.1;
+                this.cameraY += ( (midY - (Config.height/2)/targetZoom) - this.cameraY ) * 0.1;
+                this.zoom += (targetZoom - this.zoom) * 0.05;
+                if(this.cameraY < -100) this.cameraY = -100;
+            }
+            if(this.shake > 0) { this.shake *= 0.9; if(this.shake < 0.5) this.shake = 0; }
+            
+            this.enemies.forEach(e => e.update(activePlayers.length > 0 ? activePlayers : this.players)); 
+            this.bullets.forEach(b => b.update()); this.particles.forEach(p => p.update());
+            this.crates.forEach(c => c.update(this.players)); 
+            this.floatTexts.forEach(t => t.life--); this.floatTexts = this.floatTexts.filter(t => t.life > 0);
+            
+            if(this.isBossLevel) { if(this.enemies.length === 0 && !this.door) { this.door = { x: Config.width - 100, y: 420, w: 60, h: 80, locked: false }; } } else { if(this.door) this.door.locked = this.enemies.length > 0; }
+            
+            // Collision Logic
+            this.enemies.forEach(e => {
+                this.players.forEach(p => {
+                    if(p.visible && rectIntersect(p, e)) { p.vx = Math.sign(p.x - e.x) * 10; p.vy = -5; p.hp -= 5; AudioSys.hit(); Game.shake = 5; }
+                });
+            });
+
+            this.bullets.forEach(b => { 
+                let hitSolid = false; for(let t of this.tiles) if(rectIntersect(b, t)) hitSolid=true; 
+                // Check wall collision (left/right)
+                if (b.x < Config.wallWidth || b.x > Config.width - Config.wallWidth) hitSolid = true;
+
+                if(hitSolid) { if(b.type === 'grenade') b.explode(); b.markedForDeletion=true; for(let i=0; i<3; i++) this.particles.push(new Particle(b.x, b.y, '#ff0')); } 
+                else if(b.isPlayer) { 
+                    this.enemies.forEach(e => { 
+                        if(rectIntersect(b, e)) { 
+                            let dmg = SaveSystem.data.dmg; 
+                            if(SaveSystem.data.unlocks.goldenGun) dmg *= 2; 
+                            if(SaveSystem.data.twoPlayer) dmg *= 0.5; // NERF
+                            b.markedForDeletion = true; e.hp -= dmg; AudioSys.hit(); if(e.hp <= 0) { e.markedForDeletion=true; SaveSystem.data.coins+=10; AudioSys.coin(); } 
+                        } 
+                    }); 
+                } else { 
+                    this.players.forEach(p => {
+                        if(p.visible && rectIntersect(b, p)) { 
+                            b.markedForDeletion=true; if(b.type === 'grenade') b.explode(); else { p.hp-=10; Game.shake=10; AudioSys.hit(); } 
+                        }
+                    });
+                } 
+            });
+
+            this.items.forEach(i => { 
+                this.players.forEach(p => {
+                    if(p.visible && rectIntersect(p, i)) { 
+                        i.markedForDeletion = true; 
+                        if(i.type === 'ammo') { AudioSys.coin(); p.ammo += 10; Game.floatTexts.push({x:p.x, y:p.y-20, text:"+10 AMMO", life:60}); } 
+                        else if (i.type === 'medkit') { AudioSys.heal(); p.hp = Math.min(p.hp + 25, SaveSystem.data.hpMax); Game.floatTexts.push({x:p.x, y:p.y-20, text:"+25 HP", life:60}); } 
+                        else if (i.type === 'cash') { AudioSys.coin(); SaveSystem.data.coins += 50; Game.floatTexts.push({x:p.x, y:p.y-20, text:"$50", life:60}); } 
+                        else if (i.type === 'shotgun') { AudioSys.powerup(); p.weapon = 'shotgun'; Game.floatTexts.push({x:p.x, y:p.y-20, text:"SHOTGUN!", life:60}); } 
+                        else if (i.type === 'grenade_pack') { AudioSys.coin(); p.ammo += 10; Game.floatTexts.push({x:p.x, y:p.y-20, text:"+10 GRENADES", life:60}); } 
+                    }
+                });
+            });
+
+            this.bullets = this.bullets.filter(b => !b.markedForDeletion); this.enemies = this.enemies.filter(e => !e.markedForDeletion); this.crates = this.crates.filter(c => !c.markedForDeletion); this.items = this.items.filter(i => !i.markedForDeletion); this.particles = this.particles.filter(p => !p.markedForDeletion);
+            let anyoneReached = this.players.some(p => p.visible && this.door && rectIntersect(p, this.door));
+            if(anyoneReached && !this.door.locked) this.levelComplete();
+            
+            UI.updateHUD();
+        },
+
+        draw() {
+            ctx.fillStyle = '#111'; ctx.fillRect(0, 0, Config.width, Config.height);
+            
+            if (this.state === 'TUTORIAL') {
+                ctx.fillStyle = "#fff"; ctx.font = "30px Courier"; ctx.textAlign = "center";
+                if (this.tutorialStep === 0) {
+                    ctx.fillText("TRAINING: MOVEMENT", Config.width/2, Config.height/2 - 50);
+                    ctx.font = "20px Courier";
+                    ctx.fillText("P1: WASD | P2: ARROWS", Config.width/2, Config.height/2);
+                    ctx.fillText("Press Any Key or Click to Continue...", Config.width/2, Config.height/2 + 50);
+                } else if (this.tutorialStep === 1) {
+                    ctx.fillText("TRAINING: COMBAT", Config.width/2, Config.height/2 - 50);
+                    ctx.font = "20px Courier";
+                    ctx.fillText("P1: MOUSE CLICK | P2: M KEY (Straight Shot)", Config.width/2, Config.height/2);
+                    ctx.fillText("Click to Continue...", Config.width/2, Config.height/2 + 50);
+                } else {
+                    ctx.fillText("TRAINING: LOOT", Config.width/2, Config.height/2 - 50);
+                    ctx.font = "20px Courier";
+                    ctx.fillText("Stand on CRATES to Open them", Config.width/2, Config.height/2);
+                    ctx.fillText("Click to Start Mission", Config.width/2, Config.height/2 + 50);
+                }
+                return;
+            }
+
+            ctx.save(); 
+            
+            // APPLY DYNAMIC CAMERA TRANSFORM
+            ctx.translate(Config.width/2, Config.height/2);
+            ctx.scale(this.zoom, this.zoom);
+            ctx.translate(-Config.width/2, -Config.height/2);
+
+            ctx.translate(-this.cameraX, -this.cameraY);
+            ctx.translate((Math.random()-0.5)*this.shake, (Math.random()-0.5)*this.shake);
+            
+            // DRAW WALLS (Building Sides)
+            // Draw walls AFTER tiles to cover them? No, user said tiles "upper" or "behind"?
+            // "floor ke block diwar ke peeche hon uper na hon".
+            // Means walls should be drawn LAST to cover the edges of floors.
+            
+            this.decorations.forEach(d => d.draw(ctx, 0)); 
+            this.tiles.forEach(t => t.draw(ctx, 0)); 
+            
+            // DRAW WALLS NOW (On top of floors)
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, this.cameraY, Config.wallWidth, Config.height/this.zoom); // Left Wall
+            ctx.fillRect(Config.width - Config.wallWidth, this.cameraY, Config.wallWidth, Config.height/this.zoom); // Right Wall
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(Config.wallWidth, this.cameraY); ctx.lineTo(Config.wallWidth, this.cameraY + Config.height/this.zoom); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(Config.width - Config.wallWidth, this.cameraY); ctx.lineTo(Config.width - Config.wallWidth, this.cameraY + Config.height/this.zoom); ctx.stroke();
+
+            this.ladders.forEach(l => l.draw(ctx, 0)); 
+            this.crates.forEach(c => c.draw(ctx, 0)); 
+            this.items.forEach(i => i.draw(ctx, 0));
+            if(this.door) { ctx.fillStyle = '#333'; ctx.fillRect(this.door.x-5, this.door.y-5, this.door.w+10, this.door.h+5); ctx.fillStyle = this.door.locked ? '#f43f5e' : '#2dd4bf'; ctx.fillRect(this.door.x, this.door.y, this.door.w, this.door.h); ctx.fillStyle = '#fff'; ctx.font='12px Courier'; ctx.textAlign='center'; ctx.fillText(this.door.locked?"LOCKED":"EXIT", this.door.x+this.door.w/2, this.door.y-15); }
+            this.enemies.forEach(e => e.draw(ctx, 0)); 
+            this.bullets.forEach(b => b.draw(ctx, 0)); 
+            this.particles.forEach(p => p.draw(ctx, 0)); 
+            this.floatTexts.forEach(t => { ctx.fillStyle='#fff'; ctx.font='20px Courier'; ctx.fillText(t.text, t.x, t.y); });
+            this.players.forEach(p => { if(p.visible) p.draw(ctx, 0); });
+            
+            // Draw Helis
+            this.helis.forEach(h => {
+                let hx=h.x, hy=h.y; 
+                ctx.strokeStyle = '#555'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx-25, hy+25); ctx.lineTo(hx+25, hy+25); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx-15, hy+15); ctx.lineTo(hx-15, hy+25); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx+15, hy+15); ctx.lineTo(hx+15, hy+25); ctx.stroke(); ctx.fillStyle = '#34495e'; ctx.beginPath(); ctx.ellipse(hx, hy+5, 40, 20, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#3498db'; ctx.beginPath(); ctx.ellipse(hx+10, hy+5, 15, 10, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#2c3e50'; ctx.beginPath(); ctx.moveTo(hx-30, hy+5); ctx.lineTo(hx-70, hy-5); ctx.lineTo(hx-70, hy+10); ctx.fill(); ctx.fillStyle = '#95a5a6'; ctx.save(); ctx.translate(hx-70, hy); ctx.rotate(Date.now()/50); ctx.fillRect(-15, -2, 30, 4); ctx.fillRect(-2, -15, 4, 30); ctx.restore(); ctx.fillStyle = '#7f8c8d'; ctx.fillRect(hx-5, hy-20, 10, 10); ctx.save(); ctx.translate(hx, hy-20); ctx.scale(Math.sin(Date.now()/50), 1); ctx.fillStyle = '#000'; ctx.fillRect(-60, -2, 120, 4); ctx.restore();
+            });
+            ctx.restore();
+        },
+
+        loop() { this.update(); this.draw(); requestAnimationFrame(this.loop); },
+        levelComplete() { this.state = 'WIN'; MusicSys.state = 'MENU'; AudioSys.door(); SaveSystem.data.level++; SaveSystem.data.coins += (this.isBossLevel ? 500 : 150); SaveSystem.save(); UI.show('win-screen'); },
+        gameOver() { this.state = 'LOSE'; MusicSys.state = 'MENU'; UI.show('lose-screen'); },
+        nextLevel() { this.startLevel(); }, toMenu() { this.state = 'MENU'; MusicSys.state = 'MENU'; UI.show('menu-screen'); }
+    };
+
+    const UI = {
+        pendingReward: null,
+        show(id) { if(id==='shop-screen') this.updateShop(); document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('hud').style.display='none'; if(id) document.getElementById(id).classList.add('active'); if(id==='hud') document.getElementById('hud').style.display='block'; },
+        toggle2P() {
+            SaveSystem.data.twoPlayer = !SaveSystem.data.twoPlayer;
+            document.getElementById('btn-2p').innerText = "MODE: " + (SaveSystem.data.twoPlayer ? "2 PLAYER (CO-OP)" : "1 PLAYER");
+            SaveSystem.save();
+        },
+        toggleMusic() {
+            SaveSystem.data.musicOn = !SaveSystem.data.musicOn;
+            document.getElementById('btn-music').innerText = "MUSIC: " + (SaveSystem.data.musicOn ? "ON" : "OFF");
+            SaveSystem.save();
+        },
+        cycleTrack() {
+            SaveSystem.data.musicTrack = (SaveSystem.data.musicTrack + 1) % 5;
+            document.getElementById('btn-track').innerText = "TRACK: " + MusicSys.tracks[SaveSystem.data.musicTrack];
+            SaveSystem.save();
+        },
+        updateHUD() {
+            if(!Game.players[0]) return;
+            document.getElementById('hud-p1').innerText = `P1: HP ${Game.players[0].hp} | AMMO ${Game.players[0].ammo}`;
+            if(Game.players[1]) {
+                document.getElementById('hud-p2').innerText = `P2: HP ${Game.players[1].hp} | GRENADES ${Game.players[1].ammo}`;
+            }
+            document.getElementById('hud-lvl').innerText = SaveSystem.data.level;
+            document.getElementById('hud-coins').innerText = SaveSystem.data.coins;
+            document.getElementById('hud-enemies').innerText = Game.enemies.length;
+        },
+        initShop() { setInterval(() => { if (document.getElementById('shop-screen').classList.contains('active')) { this.updateShop(); } }, 1000); this.updateShop(); 
+            document.getElementById('btn-2p').innerText = "MODE: " + (SaveSystem.data.twoPlayer ? "2 PLAYER (CO-OP)" : "1 PLAYER");
+            document.getElementById('btn-music').innerText = "MUSIC: " + (SaveSystem.data.musicOn ? "ON" : "OFF");
+            document.getElementById('btn-track').innerText = "TRACK: " + MusicSys.tracks[SaveSystem.data.musicTrack];
+        },
+        updateShop() {
+            const list = document.getElementById('shop-list'); list.innerHTML = '';
+            [{id:'hpMax',n:'Max HP',c:150,i:20},{id:'dmg',n:'Damage',c:300,i:1},{id:'ammoMax',n:'Max Ammo',c:100,i:10}].forEach(x => { let d = document.createElement('div'); d.className='shop-item'; d.innerHTML=`<div>${x.n} (Lv ${SaveSystem.data[x.id]})</div><button style="width:auto" onclick="UI.buy('${x.id}',${x.c},${x.i})">$${x.c}</button>`; list.appendChild(d); });
+            const premiumItems = [{ id: 'goldenGun', n: 'Golden Gun (2x Dmg)', ads: 3 }, { id: 'nanoArmor', n: 'Nano Armor (+50 HP)', ads: 2 }, { id: 'rusherShield', n: 'Rusher Shield (Anti-1Hit)', ads: 5 }];
+            const now = Date.now();
+            premiumItems.forEach(item => {
+                let owned = SaveSystem.data.unlocks && SaveSystem.data.unlocks[item.id];
+                let adsLeft = SaveSystem.data.adWatchCounts[item.id];
+                let nextTime = SaveSystem.data.adTimers[item.id] || 0;
+                let remainingMs = nextTime - now;
+                let d = document.createElement('div'); d.className='shop-item'; 
+                if (owned) { d.innerHTML=`<div style="color:gold">${item.n}</div><button style="width:auto" disabled>OWNED</button>`; } 
+                else if (remainingMs > 0) { let mins = Math.floor(remainingMs / 60000); let secs = Math.floor((remainingMs % 60000) / 1000); d.innerHTML=`<div style="color:gold">${item.n}</div><button class="gold" style="width:auto" disabled>WAIT ${mins}:${secs<10?'0':''}${secs}</button>`; } 
+                else { d.innerHTML=`<div style="color:gold">${item.n}</div><button class="gold" style="width:auto" onclick="UI.watchAdFor('${item.id}')">WATCH AD (${adsLeft} LEFT)</button>`; }
+                list.appendChild(d);
+            });
+            document.getElementById('hud-coins').innerText = SaveSystem.data.coins;
+        },
+        buy(k,c,v) { if(SaveSystem.data.coins>=c){SaveSystem.data.coins-=c;SaveSystem.data[k]+=v;SaveSystem.save();AudioSys.coin();}else alert("Low Funds"); },
+        watchAdFor(itemId) { this.pendingReward = itemId; Game.tryShowAd(() => { this.claimReward(); }); },
+        claimReward() { if (!this.pendingReward) return; let id = this.pendingReward; SaveSystem.data.adWatchCounts[id]--; SaveSystem.data.adTimers[id] = Date.now() + 120000; if (SaveSystem.data.adWatchCounts[id] <= 0) { SaveSystem.data.unlocks[id] = true; alert(id + " UNLOCKED!"); } else { alert("Ad Watched! " + SaveSystem.data.adWatchCounts[id] + " more to go."); } SaveSystem.save(); this.pendingReward = null; this.updateShop(); }
+    };
+
+    window.Game = Game; window.UI = UI; window.SaveSystem = SaveSystem;
+    Game.init();
+})();
+</script>
+</body>
+</html>

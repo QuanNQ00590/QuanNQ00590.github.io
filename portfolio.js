@@ -1,16 +1,19 @@
 /**
  * portfolio.js - FULLY SYNCED WITH INDEX.HTML
- * - Filter + Search + Sort
- * - Hover → show "View Project" button (same as index)
- * - Click → open link in new tab
+ * - Filter + Search + Sort + Game Porting sub-genre filter + ?tab=game-porting support
+ * - Hover -> show "View Project" / "Play Project" button
+ * - Click -> open link in new tab
  */
 
 document.addEventListener('DOMContentLoaded', function () {
     const items = document.querySelectorAll('.portfolio-item');
     const filters = document.querySelectorAll('.filter-btn');
+    const subfilters = document.querySelectorAll('.subfilter-btn');
     const search = document.getElementById('portfolioSearch');
     const sort = document.getElementById('portfolioSort');
     const empty = document.getElementById('emptyState');
+
+    let activeSubgenre = 'all';
 
     // === HOVER + CLICK BEHAVIOR ===
     items.forEach(item => {
@@ -27,7 +30,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         item.style.cursor = 'pointer';
 
-        // Hover
         item.addEventListener('mouseenter', () => {
             if (overlay) overlay.style.opacity = '1';
             item.style.transform = 'translateY(-6px)';
@@ -40,18 +42,16 @@ document.addEventListener('DOMContentLoaded', function () {
             item.style.boxShadow = '';
         });
 
-        // Click card
         item.addEventListener('click', (e) => {
             e.preventDefault();
             window.open(link, '_blank', 'noopener,noreferrer');
         });
 
-        // Click button
         if (button) {
             button.addEventListener('click', (e) => {
                 e.stopPropagation();
                 window.open(link, '_blank', 'noopener,noreferrer');
-                       });
+            });
         }
     });
 
@@ -59,6 +59,13 @@ document.addEventListener('DOMContentLoaded', function () {
     filters.forEach(btn => btn.addEventListener('click', () => {
         filters.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        applyFilters();
+    }));
+
+    subfilters.forEach(btn => btn.addEventListener('click', () => {
+        subfilters.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeSubgenre = btn.getAttribute('data-subfilter') || 'all';
         applyFilters();
     }));
 
@@ -74,6 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let hasVisible = false;
 
         document.querySelectorAll('.portfolio-category').forEach(cat => {
+            const group = cat.getAttribute('data-group');
             const grid = cat.querySelector('.portfolio-grid');
             const catItems = Array.from(grid.querySelectorAll('.portfolio-item'));
             let visibleInCat = [];
@@ -88,17 +96,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 const desc = item.querySelector('.portfolio-item-description')?.textContent.toLowerCase() || '';
 
                 const matchesFilter = filter === 'all' || tagsArray.includes(filter);
-                const matchesSearch = !query || 
-                    title.includes(query) || 
+                const matchesSub = group !== 'game-porting' || activeSubgenre === 'all' || tagsArray.includes(activeSubgenre);
+                const matchesSearch = !query ||
+                    title.includes(query) ||
                     desc.includes(query) ||
                     tagsArray.some(tag => tag.includes(query));
 
-                if (matchesFilter && matchesSearch) {
+                if (matchesFilter && matchesSub && matchesSearch) {
                     visibleInCat.push(item);
                 }
             });
 
-            // Sort
             if (order === 'title-asc') {
                 visibleInCat.sort((a, b) => {
                     const A = a.querySelector('.portfolio-item-title')?.textContent || '';
@@ -133,6 +141,23 @@ document.addEventListener('DOMContentLoaded', function () {
     function debounce(fn, wait) {
         let t;
         return () => { clearTimeout(t); t = setTimeout(fn, wait); };
+    }
+
+    // Activate ?tab=game-porting or #game-porting automatically
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get('tab') || (window.location.hash ? window.location.hash.slice(1) : '');
+    if (requestedTab) {
+        const targetBtn = document.querySelector(`.filter-btn[data-filter="${requestedTab}"]`);
+        if (targetBtn) {
+            filters.forEach(b => b.classList.remove('active'));
+            targetBtn.classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(nl => {
+                if (nl.getAttribute('href')?.includes(`tab=${requestedTab}`)) {
+                    document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+                    nl.classList.add('active');
+                }
+            });
+        }
     }
 
     applyFilters();

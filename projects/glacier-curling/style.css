@@ -1,0 +1,28 @@
+html, body
+{
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #030914;
+    overflow: hidden;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* 캔버스를 화면 가운데로 정렬 — GD 광고가 한쪽으로 쏠리지 않게 함 */
+body
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 캔버스 크기는 layout.js 가 px 단위로 직접 설정 (transform:scale 금지) */
+#game_canvas
+{
+    display: block;
+    background: #030914;
+    image-rendering: auto;
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#120d17" />
+    <title>Drillfall</title>
+    <link rel="icon" href="./assets/gfx/icon_game.webp" />
+    
+    <style>
+      /* Critical CSS for the loader only; everything else is in src/ui/styles.css */
+      html, body { margin: 0; height: 100%; background: #120d17; overflow: hidden; }
+      #boot { position: fixed; inset: 0;
+        background: #120d17 url(./assets/gfx/loader_l_v2.webp) center / cover no-repeat; color: #fff;
+        font: 700 16px system-ui, sans-serif; z-index: 50; transition: opacity .25s; }
+      #boot .bar { position: absolute; left: 50%; top: 64%; transform: translateX(-50%);
+        width: clamp(220px, 36vw, 580px); height: clamp(16px, 2.1vw, 28px);
+        box-sizing: border-box; padding: 3px; border: 2px solid #aeb4d3; border-radius: 999px;
+        background: #11101e; overflow: hidden; box-shadow: 0 3px 0 #090813, 0 0 18px rgba(255,184,57,.25); }
+      #boot .fill { height: 100%; width: 4%; border-radius: 999px;
+        background: linear-gradient(180deg, #e3ff70, #6cf600 55%, #29bd18);
+        box-shadow: 0 0 12px rgba(136,255,49,.8); transition: width .15s; }
+      #boot.done { opacity: 0; pointer-events: none; }
+      /* portrait art for the "rotate" screen (only fetched when that screen is shown) */
+      body.portrait-blocked #rotate { background: linear-gradient(180deg, rgba(18,13,23,0) 45%, rgba(18,13,23,.85) 70%, #120d17 100%),
+        #120d17 url(./assets/gfx/rotate_bg.webp) center 30% / cover no-repeat; }
+    </style>
+    <script type="module" crossorigin src="./js/index-rB1WB53F.js"></script>
+    <link rel="stylesheet" crossorigin href="./js/index-Dm1DXRhr.css">
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <div id="rotate" aria-live="polite">
+      <div class="rot-card">
+        <div class="rot-anim"><div class="arc"></div><div class="phone"><div class="scr"><i></i><i></i><i></i></div></div></div>
+        <p class="rot-title" data-i18n="rotate_device">Turn your phone</p>
+        <p class="rot-sub" data-i18n="rotate_sub">Drillfall is played in landscape</p>
+        <div class="rot-bar"><div class="rot-fill"></div></div>
+        <p class="rot-ready" data-i18n="rotate_ready">Ready! Turn your phone to play</p>
+      </div>
+    </div>
+    <div id="boot"><div class="bar"><div class="fill"></div></div></div>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "firstLogin": "2020-05-22T17:29:49",
+  "lastLogin": "2020-05-22T17:29:49",
+  "settings": {
+    "musicOn": true,
+    "soundOn": true
+  },
+  "inventory": {
+    "gold": "0"
+  },
+  "upgrades": {
+    "clicking": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "passive": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tutorialProgress": {
+    "clickedElementFiveTimes": false,
+    "clickedFirstElementUpgrade": false
+  },
+  "doubleMoneyCountDown": 0,
+  "doubleMoneyCountDownStart": 0,
+  "playerStats": {
+    "currentLevel": 1,
+    "experience": 0,
+    "totalPlayTime": 0,
+    "totalLogins": 0
+  },
+  "highscore": "[]"
+}

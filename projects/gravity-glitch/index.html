@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0020">
+<title>Gravity Glitch</title>
+<link rel="stylesheet" href="css/style.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#ec4899;--port-bg:#110b1f;}</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" class="hide">
+    <button class="ibtn" data-act="pause" data-icon="pause" aria-label="Pause"></button>
+    <div class="hud-mid">
+      <div class="pbar"><div class="pfill" id="pfill"></div><div id="pmarks"></div></div>
+      <div class="ptxt" id="ptxt">0%</div>
+    </div>
+    <button class="btn ghost sm hide" id="bSkip" data-act="skipTut">SKIP TUTORIAL</button>
+    <div class="chip coin"><i data-icon="coin"></i><span id="hcoins">0</span></div>
+  </div>
+  <div id="attempt"></div>
+  <div id="tapStart" class="hide"><div class="tapring"><span></span></div><b>TAP TO CONTINUE</b><small>tap · click · space = flip gravity</small></div>
+
+  <section id="sLoad" class="screen">
+    <h1 class="logo"><span class="glitch" data-t="GRAVITY">GRAVITY</span><span class="glitch l2" data-t="GLITCH">GLITCH</span></h1>
+    <div class="loadbar"><i id="lbar"></i></div>
+    <p class="loadtxt">LOADING</p>
+  </section>
+
+  <section id="sMenu" class="screen hide">
+    <div class="topbar">
+      <div class="chip coin"><i data-icon="coin"></i><span class="v-coins">0</span></div>
+      <div class="chip star"><i data-icon="star"></i><span class="v-stars">0</span></div>
+      <div class="grow"></div>
+      <button class="ibtn" data-act="settings" data-icon="gear" aria-label="Settings"></button>
+    </div>
+    <div class="menu-center">
+      <h1 class="logo"><span class="glitch" data-t="GRAVITY">GRAVITY</span><span class="glitch l2" data-t="GLITCH">GLITCH</span></h1>
+      <p class="tagline">One tap. Flip gravity. Don't crash.</p>
+      <div class="menu-btns">
+        <button class="btn primary xl play" data-act="play"><span class="pl"><i data-icon="play"></i>PLAY</span><small id="playSub"></small></button>
+        <div class="row">
+          <button class="btn purple" data-act="levels"><i data-icon="grid"></i>LEVELS</button>
+          <button class="btn purple" data-act="endless"><i data-icon="inf"></i>ENDLESS</button>
+          <button class="btn pink" data-act="shop"><i data-icon="cube"></i>SKINS</button>
+        </div>
+      </div>
+      <div class="menu-foot">ENDLESS BEST <b class="v-best">0</b> m</div>
+    </div>
+    <div class="rotate-tip">Rotate your phone for a bigger view</div>
+  </section>
+
+  <section id="sLevels" class="screen hide" data-theme="easy">
+    <div class="topbar">
+      <button class="ibtn" data-act="back" data-icon="back" aria-label="Back"></button>
+      <h2 class="scr-title">SELECT LEVEL</h2>
+      <div class="grow"></div>
+      <div class="chip star"><i data-icon="star"></i><span class="v-stars">0</span></div>
+      <div class="chip coin"><i data-icon="coin"></i><span class="v-coins">0</span></div>
+    </div>
+    <div class="lv-wrap">
+      <div class="tabs" id="tabs"></div>
+      <div class="world" id="world"></div>
+      <div class="lgrid" id="lgrid"></div>
+    </div>
+  </section>
+
+  <section id="sShop" class="screen hide">
+    <div class="topbar">
+      <button class="ibtn" data-act="back" data-icon="back" aria-label="Back"></button>
+      <h2 class="scr-title">SKINS</h2>
+      <div class="grow"></div>
+      <div id="shopTop"></div>
+      <div class="chip coin"><i data-icon="coin"></i><span class="v-coins">0</span></div>
+    </div>
+    <div class="shop" id="shop"></div>
+  </section>
+
+  <div id="modal" class="hide"></div>
+  <div id="wipe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="toast"></div>
+  <div id="fakeAd" class="hide"><div class="fa-box"><b>AD</b><p>Rewarded ad placeholder<br><small>Real ads play when the game runs on a game portal</small></p><div class="fa-bar"><i></i></div></div></div>
+</div>
+
+<script src="js/portal.js"></script>
+<script src="js/util.js"></script>
+<script src="js/sdk.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

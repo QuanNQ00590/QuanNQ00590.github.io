@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>ECHO</title>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/manrope.css">
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#04060e;
+    -webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+  #game{position:fixed;inset:0}
+  canvas{display:block;touch-action:none}
+  /* Schermata d attesa: gia nel linguaggio del gioco (ottone su blu notte),
+     cosi il primo fotogramma non stona con tutto il resto. */
+  #boot{position:fixed;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;
+    background:radial-gradient(120% 80% at 50% 38%,#0d1428 0%,#04060e 70%);
+    color:#e6c882;font:800 30px/1 Manrope,system-ui,sans-serif;
+    letter-spacing:.42em;text-indent:.42em;z-index:10;transition:opacity .35s}
+  #boot .rule{width:132px;height:1px;background:linear-gradient(90deg,
+    transparent,#a9873c 50%,transparent)}
+  #boot .dots{display:flex;gap:9px}
+  #boot .dots i{width:7px;height:7px;border-radius:50%;background:#a9873c;opacity:.28;
+    animation:tick 1.5s infinite}
+  #boot .dots i:nth-child(2){animation-delay:.5s}
+  #boot .dots i:nth-child(3){animation-delay:1s}
+  @keyframes tick{0%,66%{opacity:.28;transform:scale(1)}
+                  22%{opacity:1;transform:scale(1.35)}}
+  #boot.gone{opacity:0;pointer-events:none}
+</style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#06b6d4;--port-bg:#140e09;}</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="boot"><div>ECHO</div><div class="rule"></div>
+  <div class="dots"><i></i><i></i><i></i></div></div>
+<!-- PORTAL-SDK:START -->
+<script>
+window.GD_OPTIONS = {
+  gameId: "3eeae00a3b174d2d96f3ccc082edb6b5",
+  advertisementSettings: { debug: false, autoplay: false },
+  onEvent: function (event) {
+    try {
+      var d = (event && (event.message || (event.status && event.status.message))) || "";
+      if (event && !d) { try { d = JSON.stringify(event).slice(0, 200); } catch (e2) { d = ""; } }
+      if (window.EC_GD_EVENT) window.EC_GD_EVENT(event.name, d);
+    } catch (e) {}
+  }
+};
+(function (d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "data:text/javascript,void(0)";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, "script", "gamedistribution-jssdk"));
+</script>
+<!-- PORTAL-SDK:END -->
+<script src="lib/phaser.min.js"></script>
+<script src="src/config.js"></script>
+<script src="src/i18n.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/sdk.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/levels-data.js"></script>
+<script src="src/levels.js"></script>
+<script src="src/scene-main.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

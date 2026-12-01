@@ -1,0 +1,549 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* (개선) 더 어둡고 깊이감 있는 다중 그라디언트 — 비네팅 + 미세 안개 효과 */
+body {
+    background:
+        radial-gradient(ellipse 70% 60% at 50% 35%, rgba(40,55,85,0.45) 0%, rgba(0,0,0,0) 70%),
+        radial-gradient(ellipse at center, #0E1523 0%, #06080F 55%, #000000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Arial Black', 'Arial', sans-serif;
+}
+
+/* 기본 해상도 1920x1080 — 16:9. 실제 픽셀 크기는 mobile_ui.js 의 fit_screen() 이
+   매번 정확히 계산해 px 단위로 직접 지정 (브라우저별 aspect-ratio 처리 차이 회피). */
+#screen_wrap {
+    position: relative;
+    width:  100vw;
+    height: 100vh;
+}
+
+#game_canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* (변경) 노란 테두리/글로우 제거 — 깔끔한 풀스크린 배경 */
+#game_canvas {
+    display: block;
+    background: #000;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#ui_overlay {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+}
+
+#pause_btn {
+    pointer-events: auto;
+    width: 56px;
+    height: 56px;
+    border: 2px solid rgba(255, 215, 0, 0.7);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #FFD700;
+    font-size: 28px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(255, 200, 0, 0.35);
+    transition: transform 0.08s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+#pause_btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 18px rgba(255, 200, 0, 0.6);
+}
+
+#pause_btn:active {
+    transform: scale(0.95);
+}
+
+#stage_display {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    align-items: flex-end;
+}
+
+#stage_display::before {
+    content: "STAGE";
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: rgba(255, 200, 0, 0.65);
+    text-shadow: 0 0 8px rgba(255,180,0,0.4);
+    margin-bottom: 1px;
+}
+
+/* 숫자 값 */
+#stage_val {
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: #FFE033;
+    text-shadow:
+        0 0 12px rgba(255,210,0,0.9),
+        0 0 28px rgba(255,160,0,0.5),
+        2px 2px 0 rgba(0,0,0,0.8);
+    letter-spacing: 2px;
+}
+
+#message_screen {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+}
+
+#message_screen.hidden {
+    display: none;
+}
+
+#message_icon {
+    font-size: 96px;
+}
+
+#message_text {
+    color: #FFD700;
+    font-size: 64px;
+    font-weight: bold;
+    text-shadow: 3px 3px 0 #333;
+}
+
+#message_sub {
+    color: #fff;
+    font-size: 40px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* ── Pause 팝업 ──────────────────────────────────────── */
+#pause_screen {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 5, 20, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+#pause_screen.hidden {
+    display: none;
+}
+
+#pause_panel {
+    width: 460px;
+    padding: 36px 40px 40px;
+    background: linear-gradient(180deg, #1A2236 0%, #0E1424 100%);
+    border: 2px solid #B8860B;
+    border-radius: 14px;
+    box-shadow: 0 0 36px rgba(255, 200, 0, 0.35),
+                0 0 80px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#pause_title {
+    text-align: center;
+    color: #FFD700;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 0 0 14px rgba(255, 200, 0, 0.6),
+                 3px 3px 0 rgba(0, 0, 0, 0.8);
+    margin-bottom: 12px;
+}
+
+.pause_item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 22px;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: #E3F2FD;
+    background: rgba(20, 35, 60, 0.8);
+    border: 2px solid rgba(100, 149, 237, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s,
+                box-shadow 0.15s, color 0.15s;
+    text-align: left;
+}
+
+.pause_item .pi_label {
+    flex: 1;
+}
+
+.pause_item .pi_state {
+    color: #FFD700;
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.pause_item.off .pi_state {
+    color: #B71C1C;
+}
+
+.pause_item:hover,
+.pause_item.focused {
+    background: rgba(50, 75, 120, 0.9);
+    border-color: #FFD700;
+    color: #FFD700;
+    box-shadow: 0 0 14px rgba(255, 200, 0, 0.45);
+    transform: translateX(4px);
+}
+
+.pause_item:active {
+    transform: scale(0.97);
+}
+
+/* ── Game Over 팝업 ───────────────────────────────────────────── */
+#gameover_screen {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(20, 0, 0, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+}
+
+#gameover_screen.hidden {
+    display: none;
+}
+
+#gameover_panel {
+    width: 480px;
+    padding: 36px 40px 40px;
+    background: linear-gradient(180deg, #2a0e1a 0%, #15080d 100%);
+    border: 2px solid #B71C1C;
+    border-radius: 14px;
+    box-shadow: 0 0 36px rgba(255, 60, 60, 0.35),
+                0 0 80px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#gameover_title {
+    text-align: center;
+    color: #FF5252;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 0 0 14px rgba(255, 60, 60, 0.6),
+                 3px 3px 0 rgba(0, 0, 0, 0.8);
+    margin-bottom: 12px;
+}
+
+.gameover_item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 22px;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: #FFE0E0;
+    background: rgba(60, 20, 25, 0.85);
+    border: 2px solid rgba(220, 100, 100, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s,
+                box-shadow 0.15s, color 0.15s;
+    text-align: left;
+}
+
+.gameover_item .gi_label {
+    flex: 1;
+}
+
+.gameover_item .gi_state {
+    color: #FFD700;
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.gameover_item:hover,
+.gameover_item.focused {
+    background: rgba(120, 30, 40, 0.95);
+    border-color: #FFD700;
+    color: #FFD700;
+    box-shadow: 0 0 14px rgba(255, 200, 0, 0.45);
+    transform: translateX(4px);
+}
+
+.gameover_item:active {
+    transform: scale(0.97);
+}
+
+/* ── 모바일 가상 컨트롤 ─────────────────────────────────── */
+/* PC 에서는 항상 숨김 — body.mobile 일 때만 노출 */
+#mobile_controls {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 80;
+    display: none;
+}
+
+body.mobile #mobile_controls {
+    display: block;
+}
+
+/* .hidden 은 항상 우위여야 함 — body.mobile 분기보다 specificity 를 높여 게임화면 외에서 확실히 숨김 */
+body.mobile #mobile_controls.hidden,
+#mobile_controls.hidden {
+    display: none;
+}
+
+/* 가상 조이스틱 — 좌측 하단 (모던 모바일 RPG 스타일) */
+#joystick {
+    position: absolute;
+    left:   4vmin;
+    bottom: 4vmin;
+    width:  30vmin;
+    height: 30vmin;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#joy_base {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 50%, rgba(30,55,95,0.55) 0%, rgba(10,20,40,0.55) 70%);
+    border: 0.4vmin solid rgba(255, 200, 0, 0.45);
+    box-shadow:
+        0 0 18px rgba(0, 0, 0, 0.55),
+        inset 0 0 12px rgba(255, 200, 0, 0.18);
+    pointer-events: none;
+}
+
+#joy_handle {
+    position: absolute;
+    left: 50%;
+    top:  50%;
+    width:  13vmin;
+    height: 13vmin;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 30%, rgba(255,235,150,0.95) 0%, rgba(255,180,40,0.95) 60%, rgba(180,110,0,0.95) 100%);
+    border: 0.4vmin solid rgba(255, 235, 150, 0.85);
+    box-shadow:
+        0 0 14px rgba(255, 200, 60, 0.75),
+        inset 0 0 8px rgba(255, 240, 200, 0.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: box-shadow 0.1s;
+}
+
+/* 발사 버튼 — 우측 하단 */
+#fire_btn {
+    position: absolute;
+    right:  4vmin;
+    bottom: 8vmin;
+    width:  22vmin;
+    height: 22vmin;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 80, 60, 0.7);
+    background: radial-gradient(circle at 35% 30%, rgba(255,140,90,0.85), rgba(180,30,20,0.9));
+    color: #fff;
+    font-size: 11vmin;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(255, 80, 0, 0.5),
+                inset 0 0 14px rgba(255, 200, 100, 0.45);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.06s, box-shadow 0.1s;
+}
+
+#fire_btn.pressed,
+#fire_btn:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 28px rgba(255, 120, 40, 0.85),
+                inset 0 0 22px rgba(255, 220, 130, 0.7);
+}
+
+/* 모바일 — Pause 버튼 크게 */
+body.mobile #pause_btn {
+    width: 11vmin;
+    height: 11vmin;
+    font-size: 5.5vmin;
+    border-radius: 18px;
+}
+
+body.mobile #stage_val {
+    font-size: 7vmin;
+}
+
+body.mobile #stage_display::before {
+    font-size: 2.6vmin;
+}
+
+/* ── 회전 안내 오버레이 (모바일 세로 화면 전용) ──────────── */
+#rotate_overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #07090F 0%, #020308 100%);
+    color: #fff;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+}
+
+#rotate_overlay.hidden {
+    display: none;
+}
+
+#rotate_overlay .rot_icon {
+    font-size: 22vmin;
+    margin-bottom: 4vmin;
+    animation: rot_tilt 1.6s ease-in-out infinite;
+    transform-origin: 50% 50%;
+}
+
+@keyframes rot_tilt {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-90deg); }
+}
+
+#rotate_overlay .rot_arrow {
+    font-size: 12vmin;
+    color: #00ff88;
+    margin-bottom: 3vmin;
+    text-shadow: 0 0 18px rgba(0, 255, 136, 0.6);
+}
+
+#rotate_overlay .rot_title {
+    font-size: 7vmin;
+    font-weight: 900;
+    color: #FFD700;
+    text-shadow: 0 0 12px rgba(255, 200, 0, 0.5);
+    margin-bottom: 1.5vmin;
+}
+
+#rotate_overlay .rot_sub {
+    font-size: 4vmin;
+    color: #B0BEC5;
+}
+
+/* 모바일 세로 — 회전 안내가 위를 덮으므로 mobile_controls 는 자동으로 가려짐 */
+
+/* ── 모바일 가로 — Pause / Game Over 패널 반응형 ─────────── */
+/* 가로 모바일(예: 800x360)에서 460px 고정폭 패널이 잘리는 문제 해결 */
+
+body.mobile #pause_screen,
+body.mobile #gameover_screen {
+    /* 패널이 화면을 벗어나면 스크롤 가능하도록 */
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.mobile #pause_panel,
+body.mobile #gameover_panel {
+    width:       auto;
+    min-width:   46vmin;
+    max-width:   85vw;
+    max-height:  92vh;
+    padding:     2.6vmin 3.4vmin 3.4vmin;
+    gap:         1.2vmin;
+    border-radius: 1.6vmin;
+    overflow-y:  auto;
+}
+
+body.mobile #pause_title,
+body.mobile #gameover_title {
+    font-size:    5.5vmin;
+    letter-spacing: 0.6vmin;
+    margin-bottom: 1.2vmin;
+}
+
+body.mobile .pause_item,
+body.mobile .gameover_item {
+    font-size:  3.6vmin;
+    padding:    1.6vmin 2.4vmin;
+    gap:        1.4vmin;
+    border-radius: 1vmin;
+    border-width: 0.25vmin;
+}
+
+body.mobile .pause_item .pi_state {
+    font-size: 3vmin;
+    letter-spacing: 0.25vmin;
+}
+
+body.mobile .gameover_item .gi_state {
+    font-size: 2.6vmin;
+}
+
+body.mobile .pause_item:hover,
+body.mobile .pause_item.focused,
+body.mobile .gameover_item:hover,
+body.mobile .gameover_item.focused {
+    /* 모바일에서는 translateX 줄여 겹침 방지 */
+    transform: translateX(0.4vmin);
+}
+
+/* 메시지 화면 (CLEAR / WIN) 도 모바일 친화 사이즈 */
+body.mobile #message_icon { font-size: 14vmin; }
+body.mobile #message_text { font-size: 8vmin; }
+body.mobile #message_sub  { font-size: 5vmin; }
+
+

@@ -1,0 +1,80 @@
+{
+"frames": {
+	"tema11.png": {
+		"frame": {"x":0, "y":878, "w":281, "h":282},
+		"spriteSourceSize": {"x":0,"y":0,"w":281,"h":282},
+		"sourceSize": {"w":281,"h":282}
+	},
+	"tema12.png": {
+		"frame": {"x":0, "y":297, "w":294, "h":295},
+		"spriteSourceSize": {"x":0,"y":0,"w":294,"h":295},
+		"sourceSize": {"w":294,"h":295}
+	},
+	"tema21.png": {
+		"frame": {"x":296, "y":297, "w":234, "h":237},
+		"spriteSourceSize": {"x":0,"y":0,"w":234,"h":237},
+		"sourceSize": {"w":234,"h":237}
+	},
+	"tema22.png": {
+		"frame": {"x":283, "y":878, "w":245, "h":263},
+		"spriteSourceSize": {"x":0,"y":0,"w":245,"h":263},
+		"sourceSize": {"w":245,"h":263}
+	},
+	"tema31.png": {
+		"frame": {"x":0, "y":594, "w":289, "h":282},
+		"spriteSourceSize": {"x":0,"y":0,"w":289,"h":282},
+		"sourceSize": {"w":289,"h":282}
+	},
+	"tema32.png": {
+		"frame": {"x":0, "y":0, "w":295, "h":295},
+		"spriteSourceSize": {"x":0,"y":0,"w":295,"h":295},
+		"sourceSize": {"w":295,"h":295}
+	},
+	"tema41.png": {
+		"frame": {"x":265, "y":1712, "w":252, "h":251},
+		"spriteSourceSize": {"x":0,"y":0,"w":252,"h":251},
+		"sourceSize": {"w":252,"h":251}
+	},
+	"tema42.png": {
+		"frame": {"x":0, "y":1731, "w":263, "h":265},
+		"spriteSourceSize": {"x":0,"y":0,"w":263,"h":265},
+		"sourceSize": {"w":263,"h":265}
+	},
+	"tema51.png": {
+		"frame": {"x":275, "y":1162, "w":251, "h":252},
+		"spriteSourceSize": {"x":0,"y":0,"w":251,"h":252},
+		"sourceSize": {"w":251,"h":252}
+	},
+	"tema52.png": {
+		"frame": {"x":0, "y":1449, "w":263, "h":280},
+		"spriteSourceSize": {"x":0,"y":0,"w":263,"h":280},
+		"sourceSize": {"w":263,"h":280}
+	},
+	"tema61.png": {
+		"frame": {"x":265, "y":1449, "w":261, "h":261},
+		"spriteSourceSize": {"x":0,"y":0,"w":261,"h":261},
+		"sourceSize": {"w":261,"h":261}
+	},
+	"tema62.png": {
+		"frame": {"x":0, "y":1162, "w":273, "h":285},
+		"spriteSourceSize": {"x":0,"y":0,"w":273,"h":285},
+		"sourceSize": {"w":273,"h":285}
+	},
+	"tema71.png": {
+		"frame": {"x":297, "y":0, "w":234, "h":234},
+		"spriteSourceSize": {"x":0,"y":0,"w":234,"h":234},
+		"sourceSize": {"w":234,"h":234}
+	},
+	"tema72.png": {
+		"frame": {"x":291, "y":594, "w":245, "h":251},
+		"spriteSourceSize": {"x":0,"y":0,"w":245,"h":251},
+		"sourceSize": {"w":245,"h":251}
+	}
+
+},
+"meta": {
+	"image": "dekor.png",
+	"size": {"w": 1024, "h": 2048},
+	"scale": "1"
+}
+}

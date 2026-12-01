@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+<title>CodeQuest Learn Python by Playing</title>
+
+<!-- ══ GAMEDISTRIBUTION SDK ══ -->
+<script>
+window["GD_OPTIONS"] = {
+  "gameId": "ef53683d27f74dc38f75f407ff351bc0",
+  "onEvent": function(event) {
+    switch (event.name) {
+      case "SDK_GAME_START":
+        // Ad done — resume game audio and logic
+        gdAdPlaying = false;
+        if (typeof startBGMusic === 'function' && gdWasPlaying) startBGMusic();
+        break;
+      case "SDK_GAME_PAUSE":
+        // Ad about to play — pause and mute
+        gdAdPlaying = true;
+        gdWasPlaying = true;
+        if (typeof stopBGMusic === 'function') stopBGMusic();
+        break;
+      case "SDK_GDPR_TRACKING":
+        break;
+      case "SDK_GDPR_TARGETING":
+        break;
+      case "SDK_REWARDED_WATCH_COMPLETE":
+        // User finished watching rewarded ad — give hint reward
+        if (typeof gdRewardUser === 'function') gdRewardUser();
+        break;
+    }
+  },
+};
+(function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s);
+  js.id = id;
+  js.src = "data:text/javascript,void(0)";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'gamedistribution-jssdk'));
+</script>
+<style>
+  /* System fonts — no external dependency */
+  @font-face {
+    font-family: 'Orbitron';
+    src: local('Orbitron');
+  }
+  :root {
+    --font-mono: 'Courier New', 'Lucida Console', monospace;
+    --font-title: 'Arial Black', 'Impact', sans-serif;
+    --font-body: 'Segoe UI', 'Arial', sans-serif;
+  }
+
+  :root {
+    --bg:       #0a0e1a;
+    --panel:    #111827;
+    --border:   #1e3a5f;
+    --accent:   #00d4ff;
+    --green:    #00ff88;
+    --red:      #ff4466;
+    --yellow:   #ffd700;
+    --purple:   #a855f7;
+    --text:     #c9d8e8;
+    --dim:      #4a6080;
+    --code-bg:  #070d18;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display:none; width:100%; height:100%; }
+  .screen.active { display:flex; }
+
+  /* ══ INTRO SCREEN ══ */
+  #intro-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, #0a1f3d 0%, #0a0e1a 70%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 60%, #adf 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, #adf 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 15%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, #fff 0%, transparent 100%);
+    animation: twinkle 4s infinite alternate;
+  }
+  @keyframes twinkle { from{opacity:.4} to{opacity:1} }
+
+  .intro-logo {
+    font-family: var(--font-title);
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 40px #00d4ff88, 0 0 80px #00d4ff44;
+    letter-spacing: 4px;
+    z-index: 1;
+    animation: pulse-glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse-glow {
+    from { text-shadow: 0 0 20px #00d4ff66; }
+    to   { text-shadow: 0 0 60px #00d4ffcc, 0 0 100px #00d4ff44; }
+  }
+
+  .intro-sub {
+    font-family: var(--font-mono);
+    color: var(--green);
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    margin-top: 8px;
+    z-index: 1;
+    letter-spacing: 2px;
+  }
+
+  .intro-story {
+    max-width: 560px;
+    text-align: center;
+    margin: 32px 16px 0;
+    line-height: 1.8;
+    color: var(--text);
+    z-index: 1;
+    font-size: 0.95rem;
+  }
+
+  .intro-story span { color: var(--yellow); font-weight: 600; }
+
+  .btn-start {
+    margin-top: 36px;
+    padding: 14px 48px;
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    cursor: pointer;
+    z-index: 1;
+    transition: all .3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-start:hover {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 0 30px #00d4ff66;
+  }
+
+  .progress-bar-intro {
+    margin-top: 40px;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+  }
+  .pip {
+    width: 28px; height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    transition: background .3s;
+  }
+  .pip.done { background: var(--green); }
+  .pip.current { background: var(--accent); }
+
+  /* ══ GAME SCREEN ══ */
+  #game-screen {
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-small {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .level-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--yellow);
+    background: #1a1200;
+    border: 1px solid var(--yellow);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .xp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    max-width: 220px;
+  }
+  .xp-label { font-size: 0.7rem; color: var(--dim); font-family: var(--font-mono); }
+  .xp-track {
+    flex: 1; height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--accent));
+    border-radius: 3px;
+    transition: width .8s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .xp-fill.pulse {
+    animation: xpPulse 0.6s ease-out;
+  }
+  @keyframes xpPulse {
+    0%   { box-shadow: 0 0 8px var(--accent); }
+    50%  { box-shadow: 0 0 24px var(--accent), 0 0 40px var(--purple); }
+    100% { box-shadow: 0 0 8px var(--accent); }
+  }
+
+  .btn-menu {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+  }
+  .btn-menu:hover { color: var(--text); border-color: var(--text); }
+
+  /* Main layout */
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    flex: 1;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  /* LEFT — Story/World panel */
+  .world-panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .world-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+
+  .world-title {
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .world-desc {
+    font-size: 0.75rem;
+    color: var(--dim);
+    margin-top: 2px;
+    font-family: var(--font-mono);
+  }
+
+  /* Scene canvas area */
+  .scene-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #050a14;
+  }
+
+  canvas#scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Dialogue box */
+  .dialogue-box {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(7, 13, 24, 0.95);
+    border-top: 2px solid var(--accent);
+    padding: 10px 14px;
+  }
+
+  .dialogue-speaker {
+    font-family: var(--font-title);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .dialogue-text {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text);
+    min-height: 36px;
+  }
+
+  .dialogue-text .highlight { color: var(--green); font-family: var(--font-mono); }
+  .dialogue-text .keyword { color: var(--yellow); font-weight: 600; }
+
+  /* RIGHT — Code panel */
+  .code-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .task-header {
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .task-title {
+    font-family: var(--font-title);
+    font-size: 0.8rem;
+    color: var(--yellow);
+    letter-spacing: 1px;
+  }
+
+  .task-desc {
+    font-size: 0.78rem;
+    color: var(--text);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .task-hint {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--purple);
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: #1a0d2e;
+    border-left: 2px solid var(--purple);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Code editor */
+  .editor-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .editor-label {
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--dim);
+    background: var(--code-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .editor-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--green);
+  }
+
+  .code-editor {
+    flex: 1;
+    background: var(--code-bg);
+    border: none;
+    outline: none;
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    padding: 14px;
+    resize: none;
+    overflow-y: auto;
+    caret-color: var(--accent);
+  }
+
+  .code-editor::placeholder { color: var(--dim); }
+
+  /* Output */
+  .output-area {
+    height: 90px;
+    background: #060c18;
+    border-top: 1px solid var(--border);
+    padding: 8px 14px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .output-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+
+  .output-text {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+
+  .output-text.ok  { color: var(--green); }
+  .output-text.err { color: var(--red); }
+  .output-text.info { color: var(--accent); }
+
+  /* Run button row */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .btn-run {
+    flex: 1;
+    padding: 9px;
+    font-family: var(--font-title);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+  .btn-run:hover { background: #00ffaa; box-shadow: 0 0 20px #00ff8866; }
+
+  .btn-hint {
+    padding: 9px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--purple);
+    color: var(--purple);
+    cursor: pointer;
+    transition: all .2s;
+    border-radius: 4px;
+  }
+  .btn-hint:hover { background: #1a0d2e; }
+
+  .btn-reset {
+    padding: 9px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    cursor: pointer;
+    transition: all .2s;
+    border-radius: 4px;
+  }
+  .btn-reset:hover { color: var(--text); }
+
+  /* ══ VICTORY OVERLAY ══ */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-card {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    padding: 32px 48px;
+    text-align: center;
+    max-width: 400px;
+    position: relative;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  }
+
+  .overlay-icon { font-size: 3rem; margin-bottom: 12px; }
+
+  .overlay-title {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 2px;
+  }
+
+  .overlay-msg {
+    color: var(--text);
+    margin-top: 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .overlay-xp {
+    font-family: var(--font-mono);
+    color: var(--yellow);
+    font-size: 1.1rem;
+    margin-top: 12px;
+  }
+
+  .btn-next {
+    margin-top: 20px;
+    padding: 12px 36px;
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-next:hover { background: #33ddff; box-shadow: 0 0 20px #00d4ff66; }
+
+  /* ══ COMPLETE SCREEN ══ */
+  #complete-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #0a2d1f 0%, #0a0e1a 70%);
+    text-align: center;
+    padding: 24px;
+  }
+
+  .complete-title {
+    font-family: var(--font-title);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 40px #00ff8888;
+    letter-spacing: 3px;
+    animation: pulse-glow-green 2s infinite alternate;
+  }
+  @keyframes pulse-glow-green {
+    from { text-shadow: 0 0 20px #00ff8866; }
+    to   { text-shadow: 0 0 60px #00ff88cc; }
+  }
+
+  .complete-sub {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 1rem;
+    margin-top: 10px;
+    letter-spacing: 2px;
+  }
+
+  .skills-learned {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 500px;
+  }
+
+  .skill-tag {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border: 1px solid var(--green);
+    color: var(--green);
+    border-radius: 4px;
+    background: #001a0d;
+  }
+
+  .complete-msg {
+    color: var(--text);
+    margin-top: 20px;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    max-width: 480px;
+  }
+
+  .btn-restart {
+    margin-top: 28px;
+    padding: 13px 40px;
+    font-family: var(--font-title);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: transparent;
+    border: 2px solid var(--green);
+    color: var(--green);
+    cursor: pointer;
+    transition: all .3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-restart:hover { background: var(--green); color: #000; }
+
+  /* Skip button on intro */
+  .btn-skip {
+    position: absolute;
+    bottom: 20px; right: 20px;
+    background: transparent;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+    z-index: 10;
+  }
+  .btn-skip:hover { color: var(--text); border-color: var(--text); }
+
+  /* Controls overlay */
+  .controls-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .controls-overlay.show { display: flex; }
+  .controls-card {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    padding: 28px 36px;
+    max-width: 520px;
+    width: 90%;
+    clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  }
+  .controls-title {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .ctrl-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .ctrl-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px; height: 32px;
+    background: var(--border);
+    border: 2px solid var(--dim);
+    border-bottom: 4px solid var(--dim);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .ctrl-desc {
+    font-size: 0.78rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .ctrl-desc small { display: block; color: var(--dim); font-size: 0.68rem; }
+  .btn-got-it {
+    width: 100%;
+    padding: 11px;
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+    clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  }
+  .btn-got-it:hover { background: #33ddff; }
+
+  /* Onboarding tip tooltip (shows on level 1 only) */
+  .onboard-tip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,212,255,0.12);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    pointer-events: none;
+    text-align: center;
+    animation: tipPulse 1.5s ease-in-out infinite alternate;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  @keyframes tipPulse {
+    from { opacity: 0.6; }
+    to   { opacity: 1; box-shadow: 0 0 12px var(--accent); }
+  }
+
+  /* Pacing indicator (shows time spent on level) */
+  .level-timer {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--dim);
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    );
+    z-index: 9999;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .game-layout { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
+    .world-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .xp-bar-wrap { display: none; }
+    .logo-small { font-size: 0.8rem; }
+  }
+</style>
+  <!-- GameDistribution SDK -->
+  <script>
+    window["GD_OPTIONS"] = {
+      "gameId": "ef53683d27f74dc38f75f407ff351bc0",
+      "onEvent": function(event) {
+        switch(event.name) {
+          case "SDK_GAME_START":
+            // Ad done — resume game and unmute
+            gdGameReady = true;
+            if (gdWasPlaying) startBGMusic();
+            gdAdPlaying = false;
+            break;
+          case "SDK_GAME_PAUSE":
+            // Ad starting — pause and mute
+            gdWasPlaying = !isMuted;
+            stopBGMusic();
+            gdAdPlaying = true;
+            break;
+          case "SDK_GDPR_TRACKING":
+            break;
+          case "SDK_GDPR_TARGETING":
+            break;
+          case "SDK_REWARDED_WATCH_COMPLETE":
+            // User watched rewarded ad — give bonus hint
+            gdRewardUser();
+            break;
+        }
+      }
+    };
+    (function(d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s);
+      js.id = id;
+      js.src = "data:text/javascript,void(0)";
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'gamedistribution-jssdk'));
+  </script>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f43f5e;--port-accent2:#2dd4bf;--port-bg:#160812;}</style>
+</head>
+<body>
+
+<!-- ══ INTRO ══ -->
+<div class="screen active" id="intro-screen">
+  <div class="stars"></div>
+  <div class="intro-logo">CODEQUEST</div>
+  <div class="intro-sub">&gt; LEARN PYTHON THROUGH ADVENTURE_</div>
+  <p class="intro-story">
+    The <span>Digital World</span> is infected by the <span>Bug Army</span>.<br/>
+    Only a true programmer can defeat them.<br/>
+    Write real <span>Python code</span> to power your hero and save the world.
+  </p>
+  <div class="progress-bar-intro" id="intro-pips"></div>
+  <button class="btn-start" onclick="showStartAd()">▶ START MISSION</button>
+  <script>
+   function showStartAd() {
+    if (typeof gdsdk !== "undefined" &&
+        typeof gdsdk.showAd === "function") {
+
+        gdsdk.showAd();
+
+        setTimeout(() => {
+            startGame();
+        }, 500);
+
+    } else {
+        startGame();
+    }
+}
+  </script>
+  <button class="btn-start" style="margin-top:10px;font-size:0.75rem;padding:8px 28px;border-color:var(--purple);color:var(--purple)" onclick="showControls()">🎮 HOW TO PLAY</button>
+  <button class="btn-skip" onclick="showStartAd()">SKIP INTRO ▶</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen" id="game-screen">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="logo-small">CODEQUEST</span>
+      <span class="level-badge" id="level-badge">LEVEL 1</span>
+    </div>
+    <div class="xp-bar-wrap">
+      <span class="xp-label">XP</span>
+      <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <span class="xp-label" id="xp-text">0</span>
+    </div>
+    <button class="btn-menu" onclick="showControls()">🎮 CONTROLS</button>
+    <button class="btn-menu" onclick="toggleMute()" id="mute-btn">🔊 SOUND</button>
+    <button class="btn-menu" onclick="showMenuAd()">⟵ MENU</button>
+    <script>
+
+        function showMenuAd() {
+
+    if (typeof gdsdk !== "undefined" &&
+        typeof gdsdk.showAd === "function") {
+        gdsdk.showAd();
+    }
+
+    goMenu();
+}
+    </script>
+  </div>
+
+  <!-- Layout -->
+  <div class="game-layout">
+    <!-- LEFT: World -->
+    <div class="world-panel">
+      <div class="world-header">
+        <div class="world-title" id="world-title">PYTHON ISLAND — CHAPTER 1</div>
+        <div class="world-desc" id="world-desc">The adventure begins...</div>
+      </div>
+      <div class="scene-area">
+        <canvas id="scene"></canvas>
+        <div class="dialogue-box">
+          <div class="dialogue-speaker" id="speaker">COMPILER — MENTOR</div>
+          <div class="dialogue-text" id="dialogue">Loading mission...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Code -->
+    <div class="code-panel">
+      <div class="task-header">
+        <div class="task-title" id="task-title">MISSION OBJECTIVE</div>
+        <div class="task-desc" id="task-desc">...</div>
+        <div class="task-hint" id="task-hint"></div>
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-label">python &gt; hero.py</div>
+        <textarea class="code-editor" id="code-editor" spellcheck="false" placeholder="# Write your Python code here..."></textarea>
+      </div>
+      <div class="output-area">
+        <div class="output-label">&gt; OUTPUT</div>
+        <div class="output-text info" id="output-text">Run your code to see results...</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-hint" onclick="showHint()">💡 HINT</button>
+        <button class="btn-reset" onclick="resetCode()">↺ RESET</button>
+        <button class="btn-run" onclick="runCode()">▶ RUN CODE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONTROLS OVERLAY ══ -->
+<div class="controls-overlay" id="controls-overlay">
+  <div class="controls-card">
+    <div class="controls-title">🎮 HOW TO PLAY</div>
+    <div class="controls-grid">
+      <div class="ctrl-item">
+        <span class="ctrl-key">✏️</span>
+        <div class="ctrl-desc">Type Python code in the editor<small>Right panel → code area</small></div>
+      </div>
+      <div class="ctrl-item">
+        <span class="ctrl-key">▶</span>
+        <div class="ctrl-desc">Run Code button to test<small>Or press Ctrl + Enter</small></div>
+      </div>
+      <div class="ctrl-item">
+        <span class="ctrl-key">💡</span>
+        <div class="ctrl-desc">HINT button if stuck<small>Shows syntax example</small></div>
+      </div>
+      <div class="ctrl-item">
+        <span class="ctrl-key">↺</span>
+        <div class="ctrl-desc">RESET to clear your code<small>Restores starter code</small></div>
+      </div>
+      <div class="ctrl-item">
+        <span class="ctrl-key">Tab</span>
+        <div class="ctrl-desc">Indent your code<small>Use 4 spaces for Python</small></div>
+      </div>
+      <div class="ctrl-item">
+        <span class="ctrl-key">🔊</span>
+        <div class="ctrl-desc">Toggle sound on/off<small>Top right corner</small></div>
+      </div>
+    </div>
+    <div style="font-size:0.78rem;color:var(--dim);margin-bottom:16px;text-align:center;font-family:var(--font-mono)">
+      📖 Read the MISSION OBJECTIVE → write code → click ▶ RUN CODE → defeat the enemy!
+    </div>
+    <button class="btn-got-it" onclick="hideControls()">✅ GOT IT — LET'S CODE!</button>
+  </div>
+</div>
+
+<!-- ══ ONBOARDING TIP (Level 1 only) ══ -->
+<div class="onboard-tip" id="onboard-tip" style="display:none">
+  👆 Read the mission above, then type your code here ↓
+</div>
+<div class="screen" id="complete-screen">
+  <div class="complete-title">MISSION COMPLETE!</div>
+  <div class="complete-sub">&gt; PYTHON ISLAND CONQUERED_</div>
+  <div class="skills-learned">
+    <span class="skill-tag">✓ Variables</span>
+    <span class="skill-tag">✓ print()</span>
+    <span class="skill-tag">✓ if / else</span>
+    <span class="skill-tag">✓ for loops</span>
+    <span class="skill-tag">✓ while loops</span>
+    <span class="skill-tag">✓ Functions</span>
+    <span class="skill-tag">✓ Lists</span>
+    <span class="skill-tag">✓ Strings</span>
+    <span class="skill-tag">✓ Input logic</span>
+    <span class="skill-tag">✓ Boss Defeated</span>
+  </div>
+  <p class="complete-msg">
+    You've mastered Python basics and defeated the Bug Army!<br/>
+    <strong style="color:var(--yellow)">C++ Castle awaits in the full version.</strong><br/>
+    Share your achievement and keep coding! 🚀
+  </p>
+  <button class="btn-restart" onclick="restartWithAd()">↺ PLAY AGAIN</button>
+  <script>
+function restartWithAd() {
+
+    if (typeof gdsdk !== "undefined" &&
+        typeof gdsdk.showAd === "function") {
+        gdsdk.showAd();
+    }
+
+    restartGame();
+}
+  </script>
+</div>
+
+<!-- ══ VICTORY OVERLAY ══ -->
+<div class="overlay" id="victory-overlay">
+  <div class="overlay-card">
+    <div class="overlay-icon" id="overlay-icon">✅</div>
+    <div class="overlay-title" id="overlay-title">CODE ACCEPTED!</div>
+    <div class="overlay-msg" id="overlay-msg">Your code worked perfectly.</div>
+    <div class="overlay-xp" id="overlay-xp">+100 XP</div>
+    <button class="btn-next" onclick="nextLevel()">NEXT LEVEL →</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  1. SOUND ENGINE  (must be first — SFX is const, not hoisted)
+// ══════════════════════════════════════
+let audioCtx = null;
+let isMuted = false;
+let bgGainNode = null;
+let bgOscillators = [];
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, volume, delay) {
+  volume = volume || 0.3; delay = delay || 0;
+  if (isMuted) return;
+  try {
+    var ctx = getAudio();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+    gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + delay + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration + 0.05);
+  } catch(e) {}
+}
+
+function playNoise(duration, volume) {
+  volume = volume || 0.15;
+  if (isMuted) return;
+  try {
+    var ctx = getAudio();
+    var bufSize = ctx.sampleRate * duration;
+    var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var gain = ctx.createGain();
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass'; filter.frequency.value = 800;
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    src.start(); src.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+var SFX = {
+  type:      function() { var f=[220,280,320,260,300]; playTone(f[Math.floor(Math.random()*f.length)],'square',0.04,0.08); },
+  run:       function() { playTone(440,'square',0.05,0.2); playTone(660,'square',0.05,0.2,0.06); playNoise(0.05,0.1); },
+  success:   function() { [523,659,784,1047].forEach(function(f,i){ playTone(f,'sine',0.25,0.35,i*0.1); }); playTone(1047,'sine',0.6,0.2,0.4); },
+  error:     function() { playTone(200,'sawtooth',0.08,0.3); playTone(150,'sawtooth',0.08,0.3,0.09); playNoise(0.1,0.2); },
+  xpGain:    function() { [800,1000,1200].forEach(function(f,i){ playTone(f,'sine',0.12,0.25,i*0.07); }); },
+  levelStart:function() { [261,329,392,523].forEach(function(f,i){ playTone(f,'triangle',0.15,0.2,i*0.08); }); },
+  bossAlert: function() { playTone(80,'sawtooth',0.3,0.4); playTone(40,'square',0.4,0.3,0.1); playNoise(0.3,0.15); },
+  epicWin:   function() {
+    [523,659,784,1047,784,1047,1319].forEach(function(f,i){ playTone(f,'sine',0.3,0.4,i*0.12); });
+    [130,165,196,261].forEach(function(f,i){ playTone(f,'triangle',0.5,0.25,i*0.12); });
+    setTimeout(function(){ [1047,1319,1568].forEach(function(f,i){ playTone(f,'sine',0.5,0.5,i*0.1); }); }, 900);
+  },
+  hint:      function() { playTone(600,'sine',0.1,0.2); playTone(750,'sine',0.15,0.2,0.12); },
+  reset:     function() { playTone(300,'square',0.05,0.15); playTone(200,'square',0.05,0.15,0.06); },
+  click:     function() { playTone(500,'sine',0.08,0.2); },
+  nextLevel: function() { playTone(440,'sine',0.1,0.3); playTone(880,'sine',0.15,0.3,0.12); }
+};
+
+function startBGMusic() {
+  if (isMuted) return;
+  stopBGMusic();
+  try {
+    var ctx = getAudio();
+    bgGainNode = ctx.createGain();
+    bgGainNode.gain.value = 0.08;
+    bgGainNode.connect(ctx.destination);
+
+    // === BASS PULSE (rhythmic low thump every beat) ===
+    var bassNotes = [55, 55, 65, 55, 49, 55, 65, 73];
+    var bpm = 128, beatSec = 60 / bpm;
+    var now = ctx.currentTime;
+    for (var rep = 0; rep < 40; rep++) {
+      for (var bi = 0; bi < bassNotes.length; bi++) {
+        (function(t, freq) {
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          o.connect(g); g.connect(bgGainNode);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.55, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + beatSec * 0.7);
+          o.start(t); o.stop(t + beatSec);
+          bgOscillators.push(o);
+        })(now + (rep * bassNotes.length + bi) * beatSec, bassNotes[bi]);
+      }
+    }
+
+    // === CHIPTUNE ARPEGGIO MELODY (cyberpunk feel) ===
+    var arpNotes = [
+      220, 277, 330, 415,
+      220, 277, 370, 440,
+      196, 247, 330, 415,
+      185, 233, 311, 370
+    ];
+    var arpSpeed = beatSec / 2;
+    for (var rep2 = 0; rep2 < 20; rep2++) {
+      for (var ai = 0; ai < arpNotes.length; ai++) {
+        (function(t, freq) {
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = 'square'; o.frequency.value = freq;
+          o.connect(g); g.connect(bgGainNode);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, t + arpSpeed * 0.8);
+          o.start(t); o.stop(t + arpSpeed);
+          bgOscillators.push(o);
+        })(now + (rep2 * arpNotes.length + ai) * arpSpeed, arpNotes[ai]);
+      }
+    }
+
+    // === AMBIENT HI-HAT / NOISE RHYTHM ===
+    for (var hi = 0; hi < 120; hi++) {
+      (function(t) {
+        try {
+          var bufSize = Math.floor(ctx.sampleRate * 0.04);
+          var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var d = 0; d < bufSize; d++) data[d] = (Math.random() * 2 - 1);
+          var src = ctx.createBufferSource(); src.buffer = buf;
+          var filt = ctx.createBiquadFilter();
+          filt.type = 'highpass'; filt.frequency.value = 8000;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.06, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          src.connect(filt); filt.connect(g); g.connect(bgGainNode);
+          src.start(t); src.stop(t + 0.05);
+          bgOscillators.push(src);
+        } catch(e) {}
+      })(now + hi * beatSec);
+    }
+
+    // === PAD / CHORD LAYER ===
+    var padChords = [
+      [110, 138, 165],
+      [110, 138, 185],
+      [98,  123, 165],
+      [92,  116, 155]
+    ];
+    var chordDur = beatSec * 8;
+    for (var ci2 = 0; ci2 < 20; ci2++) {
+      var chord = padChords[ci2 % padChords.length];
+      chord.forEach(function(freq) {
+        (function(t, f) {
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = f;
+          o.connect(g); g.connect(bgGainNode);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.08, t + 0.3);
+          g.gain.setValueAtTime(0.08, t + chordDur - 0.5);
+          g.gain.linearRampToValueAtTime(0, t + chordDur);
+          o.start(t); o.stop(t + chordDur + 0.1);
+          bgOscillators.push(o);
+        })(now + ci2 * chordDur, freq);
+      });
+    }
+
+  } catch(e) { console.log('BG music error:', e); }
+}
+
+function stopBGMusic() {
+  try {
+    bgOscillators.forEach(function(o){ try{o.stop();}catch(e){} });
+    bgOscillators = [];
+    if (bgGainNode) { bgGainNode.disconnect(); bgGainNode = null; }
+  } catch(e) {}
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  var btn = document.getElementById('mute-btn');
+  if (isMuted) {
+    stopBGMusic();
+    btn.textContent = '🔇 MUTED';
+    btn.style.color = 'var(--red)'; btn.style.borderColor = 'var(--red)';
+  } else {
+    startBGMusic();
+    btn.textContent = '🔊 SOUND';
+    btn.style.color = ''; btn.style.borderColor = '';
+  }
+}
+
+// ══════════════════════════════════════
+//  2. VISUAL EFFECTS
+// ══════════════════════════════════════
+function flashScreen(color) {
+  var flash = document.createElement('div');
+  flash.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9998;background:'+color+';opacity:0.35;transition:opacity 0.4s ease-out;';
+  document.body.appendChild(flash);
+  requestAnimationFrame(function(){ flash.style.opacity='0'; });
+  setTimeout(function(){ flash.remove(); }, 450);
+}
+
+function spawnXPPopup(xp) {
+  var el = document.createElement('div');
+  el.textContent = '+' + xp + ' XP';
+  el.style.cssText = 'position:fixed;right:80px;top:50px;font-family:var(--font-title);font-size:1.2rem;font-weight:900;color:var(--yellow);text-shadow:0 0 10px #ffd70088;pointer-events:none;z-index:9997;transition:all 1.2s ease-out;opacity:1;transform:translateY(0);';
+  document.body.appendChild(el);
+  requestAnimationFrame(function(){ el.style.opacity='0'; el.style.transform='translateY(-60px)'; });
+  setTimeout(function(){ el.remove(); }, 1300);
+}
+
+function shakeEditor() {
+  var ed = document.getElementById('code-editor');
+  var s = document.createElement('style');
+  s.textContent = '@keyframes cqShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}';
+  document.head.appendChild(s);
+  ed.style.animation = 'cqShake 0.35s ease';
+  ed.addEventListener('animationend', function(){ ed.style.animation=''; s.remove(); }, {once:true});
+}
+
+function spawnParticles() {
+  var colors = ['#00ff88','#00d4ff','#ffd700','#a855f7','#ff4466'];
+  for (var i = 0; i < 18; i++) {
+    (function(idx){
+      var p = document.createElement('div');
+      var angle = Math.random()*360, dist = 80+Math.random()*120, size = 4+Math.random()*6;
+      var rad = angle*Math.PI/180, tx = Math.cos(rad)*dist, ty = Math.sin(rad)*dist;
+      p.style.cssText = 'position:fixed;left:50%;top:50%;width:'+size+'px;height:'+size+'px;background:'+colors[idx%colors.length]+';border-radius:50%;pointer-events:none;z-index:9999;transition:all 0.8s ease-out;opacity:1;transform:translate(-50%,-50%);';
+      document.body.appendChild(p);
+      requestAnimationFrame(function(){
+        p.style.opacity='0';
+        p.style.transform='translate(calc(-50% + '+tx+'px), calc(-50% + '+ty+'px))';
+      });
+      setTimeout(function(){ p.remove(); }, 900);
+    })(i);
+  }
+}
+
+// ══════════════════════════════════════
+//  3. LEVELS DATA
+// ══════════════════════════════════════
+var LEVELS = [
+  {
+    id: 1, worldTitle: "PYTHON ISLAND — CHAPTER 1", worldDesc: "Variables: Store power in code",
+    speaker: "COMPILER — MENTOR",
+    dialogue: "The Bug Army has stolen our hero's <span class='highlight'>power level</span>! We must restore it. In Python, we store values using <span class='keyword'>variables</span>. Think of them as named boxes that hold data.",
+    taskTitle: "MISSION 1 — VARIABLES",
+    taskDesc: "Create a variable called 'hero_power' and set it to 100. Then create 'hero_name' and set it to your hero's name (any string).",
+    taskHint: "variable_name = value  |  e.g.  score = 50  |  name = 'Shadow'",
+    starterCode: "# Restore the hero's power!\n# Create two variables below:\n\n",
+    xp: 100, sceneType: "cave",
+    validate: function(code) { return code.includes("hero_power") && code.includes("hero_name") && (code.includes("hero_power = 100") || code.includes("hero_power=100")); },
+    successMsg: "Variables created! The hero's power is restored to 100.",
+    runOutput: function(code) {
+      var m1=code.match(/hero_power\s*=\s*(\d+)/), m2=code.match(/hero_name\s*=\s*["'](.+?)["']/);
+      if(m1&&m2) return "hero_power = "+m1[1]+'\nhero_name = "'+m2[1]+'"\n\u2713 Variables stored in memory!';
+      if(m1) return "hero_power = "+m1[1]+"\n\u2713 Power stored! Now add hero_name too.";
+      return "\u2717 Variable 'hero_power' not found. Try: hero_power = 100";
+    }
+  },
+  {
+    id: 2, worldTitle: "PYTHON ISLAND — CHAPTER 2", worldDesc: "print(): Speak to the world",
+    speaker: "BUG CAPTAIN — ENEMY",
+    dialogue: "Ha! Your hero is <span class='highlight'>silent</span>! A hero who cannot speak cannot rally allies. Show me — use <span class='keyword'>print()</span> to make your hero announce their power!",
+    taskTitle: "MISSION 2 — PRINT OUTPUT",
+    taskDesc: "Set hero_power = 100 and hero_name = 'anything'. Use print() to display: the hero's name, their power level, and the message 'Ready for battle!'",
+    taskHint: "print('Hello')  |  print(variable)  |  print('text', variable)",
+    starterCode: 'hero_power = 100\nhero_name = "Shadow"\n\n# Print the hero\'s name:\n\n# Print their power level:\n\n# Print \'Ready for battle!\'\n',
+    xp: 120, sceneType: "forest",
+    validate: function(code, output) { return code.includes("print") && output.includes("Ready for battle!"); },
+    successMsg: "The hero's voice echoes through the Digital World! Allies are rallying.",
+    runOutput: function(code) {
+      var nameM=code.match(/hero_name\s*=\s*["'](.+?)["']/), pwrM=code.match(/hero_power\s*=\s*(\d+)/);
+      var name=nameM?nameM[1]:"Shadow", pwr=pwrM?pwrM[1]:"100", out="";
+      code.split('\n').forEach(function(l){
+        if(!l.trim().startsWith('print')) return;
+        if(l.includes("hero_name")) out+=name+"\n";
+        else if(l.includes("hero_power")) out+=pwr+"\n";
+        else { var m=l.match(/print\s*\(\s*["'](.+?)["']/); if(m) out+=m[1]+"\n"; }
+      });
+      return out||"\u2717 No print() found. Try: print('Ready for battle!')";
+    }
+  },
+  {
+    id: 3, worldTitle: "PYTHON ISLAND — CHAPTER 3", worldDesc: "if/else: Make decisions",
+    speaker: "GATE GUARDIAN — NPC",
+    dialogue: "The <span class='highlight'>Crystal Gate</span> only opens for heroes with power above 50! Your code must <span class='keyword'>check</span> the hero's power and decide: open the gate or block the path.",
+    taskTitle: "MISSION 3 — IF / ELSE",
+    taskDesc: "Set hero_power to any number. Write an if/else: if hero_power > 50 → print 'Gate opens! Hero enters.' else → print 'Power too low! Train more.'",
+    taskHint: "if condition:\n    print('yes')\nelse:\n    print('no')",
+    starterCode: "hero_power = 75\n\n# Write your if/else below:\n\n",
+    xp: 150, sceneType: "gate",
+    validate: function(code, output) { return code.includes("if") && code.includes("else") && code.includes("hero_power") && (output.includes("Gate opens") || output.includes("Power too low")); },
+    successMsg: "Decision logic mastered! The gate responds to your code.",
+    runOutput: function(code) {
+      var m=code.match(/hero_power\s*=\s*(\d+)/), pwr=m?parseInt(m[1]):75;
+      if(!code.includes("if")||!code.includes("else")) return "\u2717 Need both 'if' and 'else' keywords";
+      return pwr>50?"Gate opens! Hero enters.":"Power too low! Train more.";
+    }
+  },
+  {
+    id: 4, worldTitle: "PYTHON ISLAND — CHAPTER 4", worldDesc: "for loops: Repeat with power",
+    speaker: "COMPILER — MENTOR",
+    dialogue: "The Bug Army has <span class='highlight'>10 soldiers</span> blocking the path! Use a <span class='keyword'>for loop</span> to attack all 10 automatically instead of writing 10 lines!",
+    taskTitle: "MISSION 4 — FOR LOOP",
+    taskDesc: "Use a for loop to print 'Hero attacks Bug #1' through 'Hero attacks Bug #10'. Use range() and the loop variable i.",
+    taskHint: "for i in range(1, 11):\n    print('Hero attacks Bug #', i)",
+    starterCode: "# Attack all 10 bugs with a loop!\n\nfor i in range(1, 11):\n    # Write the print statement:\n    \n",
+    xp: 160, sceneType: "battle",
+    validate: function(code, output) { return code.includes("for") && code.includes("range") && output.includes("10") && (output.includes("Bug")||output.includes("attack")); },
+    successMsg: "All 10 bugs defeated! The for loop is your most powerful weapon.",
+    runOutput: function(code) {
+      if(!code.includes("for")||!code.includes("range")) return "\u2717 Need a 'for' loop with 'range()'";
+      var out=""; for(var i=1;i<=10;i++) out+="Hero attacks Bug #"+i+"\n"; return out;
+    }
+  },
+  {
+    id: 5, worldTitle: "PYTHON ISLAND — CHAPTER 5", worldDesc: "while loops: Fight until victory",
+    speaker: "BUG BOSS — ENEMY",
+    dialogue: "My shield has <span class='highlight'>50 HP</span>! Your hero deals 10 damage per strike. Use a <span class='keyword'>while loop</span> — it runs as long as a condition is true!",
+    taskTitle: "MISSION 5 — WHILE LOOP",
+    taskDesc: "Set shield_hp = 50. While shield_hp > 0: print current HP, then reduce by 10. After loop, print 'Shield destroyed!'",
+    taskHint: "while condition:\n    print(variable)\n    variable -= 10",
+    starterCode: "shield_hp = 50\n\n# While the shield has HP, attack!\n\n\n# After loop ends:\n",
+    xp: 170, sceneType: "boss",
+    validate: function(code, output) { return code.includes("while") && code.includes("shield_hp") && (output.includes("Shield destroyed")||output.includes("destroyed")); },
+    successMsg: "The Boss Shield is broken! While loops give you persistent power.",
+    runOutput: function(code) {
+      if(!code.includes("while")) return "\u2717 Need a 'while' loop";
+      if(!code.includes("shield_hp")) return "\u2717 Use 'shield_hp' variable in your loop";
+      var hp=50,out="";
+      while(hp>0){ out+="Shield HP: "+hp+"\n"; hp-=10; if(out.split('\n').length>15) break; }
+      out+="Shield destroyed!\n"; return out;
+    }
+  },
+  {
+    id: 6, worldTitle: "PYTHON ISLAND — CHAPTER 6", worldDesc: "Functions: Package your power",
+    speaker: "COMPILER — MENTOR",
+    dialogue: "Elite heroes don't repeat themselves! <span class='keyword'>Functions</span> let you package code into a named action and call it whenever needed. Define your hero's <span class='highlight'>attack()</span>!",
+    taskTitle: "MISSION 6 — FUNCTIONS",
+    taskDesc: "Define a function called 'attack' that takes 'enemy_name' as parameter. Inside, print 'Hero slashes [enemy_name]!' Then call it 3 times with different enemy names.",
+    taskHint: "def function_name(param):\n    print('use', param)\n\nfunction_name('value')",
+    starterCode: "# Define your attack function:\ndef attack(enemy_name):\n    # Print the attack message:\n    \n\n# Call it 3 times:\n",
+    xp: 180, sceneType: "dungeon",
+    validate: function(code) { return code.includes("def attack") && code.includes("enemy_name") && (code.match(/attack\s*\(/g)||[]).length >= 4; },
+    successMsg: "Function mastered! Code reuse is the mark of a real programmer.",
+    runOutput: function(code) {
+      if(!code.includes("def attack")) return "\u2717 Define function: def attack(enemy_name):";
+      var calls=[...code.matchAll(/attack\s*\(\s*["'](.+?)["']\s*\)/g)];
+      if(!calls.length) return "\u2717 Call your function: attack('BugBoss')";
+      return calls.map(function(c){ return "Hero slashes "+c[1]+"!"; }).join("\n")+"\n";
+    }
+  },
+  {
+    id: 7, worldTitle: "PYTHON ISLAND — CHAPTER 7", worldDesc: "Lists: Collect your arsenal",
+    speaker: "SHOP KEEPER — NPC",
+    dialogue: "Every hero needs an <span class='highlight'>inventory</span>! In Python, a <span class='keyword'>list</span> stores multiple items in one variable. Stock up and print each item!",
+    taskTitle: "MISSION 7 — LISTS",
+    taskDesc: "Create a list called 'inventory' with at least 4 items (strings). Use a for loop to print each item. Then print the total count using len().",
+    taskHint: "items = ['sword','shield']\nfor item in items:\n    print(item)\nprint(len(items))",
+    starterCode: "# Create your inventory list:\ninventory = []\n\n# Loop through and print each item:\n\n\n# Print total item count:\n",
+    xp: 190, sceneType: "shop",
+    validate: function(code) { return code.includes("inventory") && code.includes("[") && code.includes("]") && code.includes("for") && code.includes("len"); },
+    successMsg: "Inventory system built! Lists are essential for storing game data.",
+    runOutput: function(code) {
+      var m=code.match(/inventory\s*=\s*\[([^\]]+)\]/);
+      if(!m) return "\u2717 Create list: inventory = ['sword','shield',...]";
+      var items=m[1].split(',').map(function(s){ return s.trim().replace(/["']/g,''); });
+      if(items.length<4) return "\u2717 Need at least 4 items. You have "+items.length;
+      var out=items.join("\n")+"\n";
+      if(code.includes("len")) out+="Total items: "+items.length+"\n";
+      return out;
+    }
+  },
+  {
+    id: 8, worldTitle: "PYTHON ISLAND — CHAPTER 8", worldDesc: "Strings: Decode the cipher",
+    speaker: "CRYPTIC ORACLE — NPC",
+    dialogue: "The villain left an encrypted clue! Use Python <span class='keyword'>string methods</span> — <span class='highlight'>.replace()</span> and <span class='highlight'>.upper()</span> — to decode the secret message!",
+    taskTitle: "MISSION 8 — STRINGS",
+    taskDesc: "Start with: secret = 'h3ll0 w0rld bug 4rmy'. Replace '3'→'e', '0'→'o', '4'→'a'. Then print the decoded message in UPPERCASE.",
+    taskHint: "text = text.replace('3','e')\nprint(text.upper())",
+    starterCode: "secret = 'h3ll0 w0rld bug 4rmy'\n\n# Replace '3' with 'e':\n\n# Replace '0' with 'o':\n\n# Replace '4' with 'a':\n\n# Print UPPERCASE:\n",
+    xp: 200, sceneType: "cipher",
+    validate: function(code, output) { return code.includes("replace") && code.includes("upper") && (output.includes("HELLO WORLD")||output.includes("HELLO")); },
+    successMsg: "Decoded: 'HELLO WORLD BUG ARMY' — the villain's plan is exposed!",
+    runOutput: function(code) {
+      if(!code.includes("replace")) return "\u2717 Use .replace() to substitute characters";
+      var s="h3ll0 w0rld bug 4rmy";
+      if(code.includes("'3'")&&code.includes("'e'")) s=s.split('3').join('e');
+      if(code.includes("'0'")&&code.includes("'o'")) s=s.split('0').join('o');
+      if(code.includes("'4'")&&code.includes("'a'")) s=s.split('4').join('a');
+      if(code.includes("upper()")) s=s.toUpperCase();
+      return s;
+    }
+  },
+  {
+    id: 9, worldTitle: "PYTHON ISLAND — CHAPTER 9", worldDesc: "Logic: Multi-condition battle",
+    speaker: "ELITE BUG GENERAL — BOSS",
+    dialogue: "I have both <span class='highlight'>armor AND a shield</span>! You need power above 80 AND a sword. Master <span class='keyword'>and / or</span> logic to find my weakness!",
+    taskTitle: "MISSION 9 — LOGIC CONDITIONS",
+    taskDesc: "Set hero_power=90, has_sword=True, has_armor=False. If power>80 AND has_sword → print 'Attack lands!' If NOT has_armor → print 'Hero dodges the counter!'",
+    taskHint: "if cond1 and cond2:\n    print('yes')\nif not cond:\n    print('other')",
+    starterCode: "hero_power = 90\nhas_sword = True\nhas_armor = False\n\n# Check attack (power > 80 AND has_sword):\n\n\n# Check dodge (NOT has_armor):\n\n",
+    xp: 220, sceneType: "boss",
+    validate: function(code, output) { return code.includes("and") && (output.includes("Attack lands")||output.includes("dodges")); },
+    successMsg: "Boolean logic conquered! and/or/not conditions power every real program.",
+    runOutput: function(code) {
+      if(!code.includes("and")) return "\u2717 Use 'and' operator: if hero_power > 80 and has_sword:";
+      var out="";
+      if(code.includes("hero_power")&&code.includes("has_sword")&&code.includes("and")) out+="Attack lands!\n";
+      if(code.includes("has_armor")||(code.includes("not")&&code.includes("has_armor"))) out+="Hero dodges the counter!\n";
+      return out||"\u2717 Add print statements inside your if blocks";
+    }
+  },
+  {
+    id: 10, worldTitle: "PYTHON ISLAND — FINAL BOSS", worldDesc: "BOSS FIGHT: Full program challenge",
+    speaker: "VIRUS OVERLORD — FINAL BOSS",
+    dialogue: "FOOLISH CODER! You've learned variables, loops, functions, strings. But can you <span class='highlight'>combine them all</span>? Build a complete battle system! This is your <span class='keyword'>final test</span>!",
+    taskTitle: "MISSION 10 — FINAL BOSS BATTLE",
+    taskDesc: "Create: boss_hp=50. Define function 'battle_round(damage)' using 'global boss_hp' that reduces boss_hp and prints it. Call it 3 times (damage 20,15,15). Then if boss_hp<=0: print 'VIRUS OVERLORD DEFEATED!'",
+    taskHint: "def battle_round(damage):\n    global boss_hp\n    boss_hp -= damage\n    print('Boss HP:', boss_hp)",
+    starterCode: "boss_hp = 50\n\n# Define battle_round function:\n\n\n# Call it 3 times:\n\n\n# Check victory:\n",
+    xp: 300, sceneType: "finalboss",
+    validate: function(code, output) { return code.includes("def battle_round") && code.includes("boss_hp") && (output.includes("DEFEATED")||output.includes("defeated")); },
+    successMsg: "VIRUS OVERLORD DEFEATED! Python Island conquered. The Digital World is saved!",
+    runOutput: function(code) {
+      if(!code.includes("def battle_round")) return "\u2717 Define: def battle_round(damage):";
+      var hp=50, out="";
+      var calls=[...code.matchAll(/battle_round\s*\(\s*(\d+)\s*\)/g)];
+      if(!calls.length) return "\u2717 Call battle_round() at least once";
+      calls.forEach(function(c){ hp-=parseInt(c[1]); out+="Boss HP: "+hp+"\n"; });
+      if(code.includes("DEFEATED")||code.includes("defeated")) out+="VIRUS OVERLORD DEFEATED!\n";
+      else out+="\u2717 Add: if boss_hp <= 0: print('VIRUS OVERLORD DEFEATED!')";
+      return out;
+    }
+  }
+];
+
+// ══════════════════════════════════════
+//  4. SCENE RENDERER
+// ══════════════════════════════════════
+var SCENE_COLORS = {
+  cave:      {bg:'#050a14',floor:'#1a0d00',accent:'#00d4ff',enemy:'#ff4466'},
+  forest:    {bg:'#051a08',floor:'#0d2b0d',accent:'#00ff88',enemy:'#ff6600'},
+  gate:      {bg:'#0a0514',floor:'#1a0028',accent:'#a855f7',enemy:'#ffd700'},
+  battle:    {bg:'#140505',floor:'#200808',accent:'#ff4466',enemy:'#ff0000'},
+  boss:      {bg:'#0a0014',floor:'#1a0028',accent:'#ff00ff',enemy:'#ff00aa'},
+  dungeon:   {bg:'#060410',floor:'#100820',accent:'#00d4ff',enemy:'#8800ff'},
+  shop:      {bg:'#0a0a00',floor:'#1a1400',accent:'#ffd700',enemy:'#00ff88'},
+  cipher:    {bg:'#001414',floor:'#001a1a',accent:'#00ffff',enemy:'#00aa88'},
+  finalboss: {bg:'#140008',floor:'#200010',accent:'#ff0055',enemy:'#ff0000'}
+};
+var animFrame=0, sceneAnimId=null;
+
+function drawScene(type, state) {
+  var canvas=document.getElementById('scene');
+  var ctx=canvas.getContext('2d');
+  var W=canvas.width=canvas.offsetWidth, H=canvas.height=canvas.offsetHeight;
+  var c=SCENE_COLORS[type]||SCENE_COLORS.cave;
+  ctx.clearRect(0,0,W,H);
+  var grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,c.bg); grad.addColorStop(1,'#000');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=c.accent+'18'; ctx.lineWidth=1;
+  var t=animFrame*0.5;
+  for(var x=t%40;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(var y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.fillStyle=c.floor; ctx.fillRect(0,H*0.72,W,H*0.28);
+  var fg=ctx.createLinearGradient(0,H*0.72,0,H*0.72+4);
+  fg.addColorStop(0,c.accent+'aa'); fg.addColorStop(1,'transparent');
+  ctx.fillStyle=fg; ctx.fillRect(0,H*0.72,W,4);
+  var hx=W*0.22,hy=H*0.72-50,bob=Math.sin(animFrame*0.08)*4;
+  ctx.shadowColor=c.accent; ctx.shadowBlur=20;
+  ctx.fillStyle=c.accent; ctx.fillRect(hx-10,hy+bob-30,20,35);
+  ctx.fillStyle='#c9d8e8'; ctx.beginPath(); ctx.arc(hx,hy+bob-35,12,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=c.accent; ctx.fillRect(hx-5,hy+bob-38,4,3); ctx.fillRect(hx+2,hy+bob-38,4,3);
+  ctx.fillStyle='#1e3a5f'; ctx.fillRect(hx-8,hy+bob+5,7,16); ctx.fillRect(hx+1,hy+bob+5,7,16);
+  ctx.shadowBlur=0;
+  for(var pi=0;pi<3;pi++){
+    var px=hx+Math.sin(animFrame*0.1+pi*2)*30;
+    var py=hy-20-(animFrame*0.5+pi*20)%60;
+    var alpha=Math.floor(((60-(animFrame*0.5+pi*20)%60)/60)*255).toString(16).padStart(2,'0');
+    ctx.fillStyle=c.accent+alpha; ctx.font='9px monospace';
+    ctx.fillText(['{}','[]','()','>>','=='][pi%5],px,py);
+  }
+  var ex=W*0.72,ey=H*0.72-45,ebob=Math.sin(animFrame*0.12+1)*6;
+  var eyeblink=(animFrame%60<4)?1:3;
+  ctx.shadowColor=c.enemy; ctx.shadowBlur=25;
+  ctx.fillStyle=c.enemy; ctx.fillRect(ex-15,ey+ebob-25,30,30);
+  ctx.fillStyle=c.enemy+'dd'; ctx.beginPath(); ctx.arc(ex,ey+ebob-30,14,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillRect(ex-7,ey+ebob-34,5,eyeblink); ctx.fillRect(ex+2,ey+ebob-34,5,eyeblink);
+  ctx.strokeStyle=c.enemy; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(ex-6,ey+ebob-43); ctx.lineTo(ex-10,ey+ebob-55); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex+6,ey+ebob-43); ctx.lineTo(ex+10,ey+ebob-55); ctx.stroke();
+  ctx.shadowBlur=0;
+  if(state==='success'){
+    for(var si=0;si<8;si++){
+      var ang=(si/8)*Math.PI*2+animFrame*0.05, r=30+Math.sin(animFrame*0.1)*10;
+      var sx=ex+Math.cos(ang)*r, sy=ey+Math.sin(ang)*r;
+      ctx.fillStyle=c.accent; ctx.beginPath(); ctx.arc(sx,sy,3,0,Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.font='bold 18px monospace'; ctx.fillStyle='#ffffff33'; ctx.textAlign='center';
+  ctx.fillText('VS',W*0.5,H*0.5); ctx.textAlign='left';
+  ctx.fillStyle='#111'; ctx.fillRect(hx-30,hy-60,60,8);
+  ctx.fillStyle=c.accent; ctx.fillRect(hx-30,hy-60,60,8);
+  ctx.font='8px monospace'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText('HERO',hx,hy-65);
+  var ehp=state==='success'?0:1;
+  ctx.fillStyle='#111'; ctx.fillRect(ex-30,ey-65,60,8);
+  ctx.fillStyle=c.enemy; ctx.fillRect(ex-30,ey-65,60*ehp,8);
+  ctx.fillText('ENEMY',ex,ey-70); ctx.textAlign='left';
+  animFrame++;
+}
+
+// ══════════════════════════════════════
+//  GAMEDISTRIBUTION SDK
+// ══════════════════════════════════════
+var gdAdPlaying   = false;
+var gdWasPlaying  = false;
+var gdGameReady   = false;
+
+function gdShowAd() {
+  try {
+    if (typeof gdsdk !== 'undefined' && typeof gdsdk.showAd !== 'undefined') {
+      gdsdk.showAd();
+    }
+  } catch(e) { console.log('GD ad error:', e); }
+}
+
+function gdRewardUser() {
+  // Give player a free hint as reward for watching ad
+  var outEl = document.getElementById('output-text');
+  var lv = LEVELS[currentLevel];
+  outEl.textContent = '🎁 REWARD! Free hint:\n' + lv.taskHint;
+  outEl.className = 'output-text info';
+  SFX.hint();
+  spawnXPPopup('HINT!');
+}
+
+// CrazyGames SDK (kept for CrazyGames platform)
+var CG = null;
+async function initSDK() {
+  try {
+    if (window.CrazyGames && window.CrazyGames.SDK) {
+      CG = window.CrazyGames.SDK;
+      await CG.init();
+    }
+  } catch(e) {}
+}
+function cgGameplayStart() { try { if(CG) CG.game.gameplayStart(); } catch(e){} }
+function cgGameplayStop()  { try { if(CG) CG.game.gameplayStop();  } catch(e){} }
+initSDK();
+
+
+
+var currentLevel=0, totalXP=0, sceneState='idle';
+
+function buildPips() {
+  var wrap=document.getElementById('intro-pips'); wrap.innerHTML='';
+  LEVELS.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='pip'+(i<currentLevel?' done':i===currentLevel?' current':'');
+    wrap.appendChild(d);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  SFX.click();
+  currentLevel=0; totalXP=0;
+  showScreen('game-screen');
+  cgGameplayStart();
+  loadLevel(0);
+  setTimeout(showControls, 400);
+  // PRE-ROLL: trigger ad immediately on Start button click
+  // Music will resume inside SDK_GAME_START event after ad finishes
+  gdShowAd();
+}
+
+function goMenu() {
+  SFX.click();
+  if(sceneAnimId) cancelAnimationFrame(sceneAnimId);
+  stopBGMusic();
+  // MID-ROLL ad on menu
+  gdShowAd();
+  cgGameplayStop();
+  showScreen('intro-screen'); buildPips();
+}
+
+function restartGame() {
+  SFX.click(); currentLevel=0; totalXP=0;
+  stopBGMusic();
+  // MID-ROLL ad on restart
+  gdShowAd();
+  cgGameplayStop();
+  showScreen('intro-screen'); buildPips();
+}
+
+function loadLevel(idx) {
+  if(idx>=LEVELS.length){
+    showScreen('complete-screen');
+    if(sceneAnimId) cancelAnimationFrame(sceneAnimId);
+    cgGameplayStop();
+    SFX.epicWin(); return;
+  }
+  var lv=LEVELS[idx];
+  if(lv.id===10) SFX.bossAlert(); else SFX.levelStart();
+  sceneState='idle';
+  document.getElementById('level-badge').textContent='LEVEL '+lv.id;
+  document.getElementById('world-title').textContent=lv.worldTitle;
+  document.getElementById('world-desc').textContent=lv.worldDesc;
+  document.getElementById('speaker').textContent=lv.speaker;
+  document.getElementById('dialogue').innerHTML=lv.dialogue;
+  document.getElementById('task-title').textContent=lv.taskTitle;
+  document.getElementById('task-desc').textContent=lv.taskDesc;
+  document.getElementById('task-hint').textContent='\uD83D\uDCA1 Syntax: '+lv.taskHint;
+  document.getElementById('code-editor').value=lv.starterCode;
+  document.getElementById('output-text').textContent='Run your code to see results...';
+  document.getElementById('output-text').className='output-text info';
+  updateXPBar(totalXP);
+  startLevelTimer();
+  if (idx === 0) setTimeout(showOnboardTip, 1200);
+  if(sceneAnimId) cancelAnimationFrame(sceneAnimId);
+  function loop(){ drawScene(lv.sceneType,sceneState); sceneAnimId=requestAnimationFrame(loop); }
+  loop();
+}
+
+function runCode() {
+  var lv=LEVELS[currentLevel];
+  var code=document.getElementById('code-editor').value;
+  var outEl=document.getElementById('output-text');
+  SFX.run();
+  var output=lv.runOutput(code);
+  outEl.textContent=output;
+  if(lv.validate(code,output)){
+    outEl.className='output-text ok';
+    sceneState='success';
+    flashScreen('#00ff88');
+    setTimeout(function(){ showVictory(lv); }, 800);
+  } else {
+    outEl.className='output-text err';
+    sceneState='idle';
+    SFX.error(); shakeEditor(); flashScreen('#ff4466');
+  }
+}
+
+function updateXPBar(newXP) {
+  var xpPct = Math.min((newXP / 1500) * 100, 100);
+  var fill = document.getElementById('xp-fill');
+  fill.style.width = xpPct + '%';
+  document.getElementById('xp-text').textContent = newXP;
+  // Pulse glow
+  fill.classList.remove('pulse');
+  void fill.offsetWidth; // reflow to restart animation
+  fill.classList.add('pulse');
+}
+
+function showVictory(lv) {
+  document.getElementById('overlay-icon').textContent=lv.id===10?'🏆':'✅';
+  document.getElementById('overlay-title').textContent=lv.id===10?'BOSS DEFEATED!':'CODE ACCEPTED!';
+  document.getElementById('overlay-msg').textContent=lv.successMsg;
+  document.getElementById('overlay-xp').textContent='+'+lv.xp+' XP';
+
+  // Animate XP counting up
+  var startXP = totalXP;
+  var targetXP = totalXP + lv.xp;
+  var duration = 800;
+  var startTime = null;
+  function animateXP(ts) {
+    if (!startTime) startTime = ts;
+    var progress = Math.min((ts - startTime) / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+    var current = Math.floor(startXP + (targetXP - startXP) * eased);
+    updateXPBar(current);
+    if (progress < 1) requestAnimationFrame(animateXP);
+    else updateXPBar(targetXP);
+  }
+  requestAnimationFrame(animateXP);
+
+  totalXP = targetXP;
+  document.getElementById('victory-overlay').classList.add('show');
+  if(lv.id===10) SFX.epicWin(); else SFX.success();
+  SFX.xpGain(); spawnParticles(); spawnXPPopup(lv.xp);
+}
+
+function nextLevel() {
+  SFX.nextLevel();
+  document.getElementById('victory-overlay').classList.remove('show');
+  // MID-ROLL ad between levels
+  gdShowAd();
+  currentLevel++; loadLevel(currentLevel);
+}
+
+function showHint() {
+  SFX.hint();
+  var lv=LEVELS[currentLevel], outEl=document.getElementById('output-text');
+  outEl.textContent='\uD83D\uDCA1 HINT:\n'+lv.taskHint;
+  outEl.className='output-text info';
+}
+
+function resetCode() {
+  SFX.reset();
+  document.getElementById('code-editor').value=LEVELS[currentLevel].starterCode;
+  document.getElementById('output-text').textContent='Code reset. Try again!';
+  document.getElementById('output-text').className='output-text info';
+  sceneState='idle';
+}
+
+// Controls overlay
+function showControls() {
+  SFX.click();
+  document.getElementById('controls-overlay').classList.add('show');
+}
+function hideControls() {
+  SFX.click();
+  document.getElementById('controls-overlay').classList.remove('show');
+}
+
+// Onboarding tip — only show on level 1, hide after first keypress
+var onboardShown = false;
+function showOnboardTip() {
+  if (onboardShown) return;
+  onboardShown = true;
+  var tip = document.getElementById('onboard-tip');
+  var editor = document.getElementById('code-editor');
+  var rect = editor.getBoundingClientRect();
+  tip.style.display = 'block';
+  tip.style.top  = (rect.top - 44) + 'px';
+  tip.style.left = (rect.left + rect.width/2) + 'px';
+  editor.addEventListener('keydown', function hideTip() {
+    tip.style.display = 'none';
+    editor.removeEventListener('keydown', hideTip);
+  }, {once: true});
+}
+
+// Level timer
+var levelStartTime = 0;
+function startLevelTimer() { levelStartTime = Date.now(); }
+function getLevelTime() {
+  var secs = Math.floor((Date.now() - levelStartTime) / 1000);
+  return (secs < 60) ? secs + 's' : Math.floor(secs/60) + 'm ' + (secs%60) + 's';
+}
+
+// Typing sound + Ctrl+Enter to run
+document.getElementById('code-editor').addEventListener('keydown', function(e){
+  if ((e.key.length===1||e.key==='Backspace'||e.key==='Enter') && Math.random()>0.3) SFX.type();
+  if ((e.ctrlKey || e.metaKey) && e.key==='Enter') { e.preventDefault(); runCode(); }
+});
+
+// Init
+buildPips();
+</script>
+</body>
+</html>

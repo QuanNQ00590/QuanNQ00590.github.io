@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Virtuoso: Virtual Piano</title>
+    <meta name="description" content="Master classical masterpieces on a virtual 3D piano. A rhythm game featuring Beethoven, Mozart, and Chopin." />
+    <meta name="theme-color" content="#020202" />
+    
+    <!-- ================================================================= -->
+    <!-- PORTAL SDK CONFIGURATION (GameDistribution)                       -->
+    <!-- ================================================================= -->
+    <script>
+      // Suppress Tone.js version log
+      (function() {
+        var originalLog = console.log;
+        console.log = function(...args) {
+          if (args.length > 0 && typeof args[0] === 'string' && args[0].includes('Tone.js v')) {
+            return;
+          }
+          originalLog.apply(console, args);
+        };
+      })();
+
+      window["GD_OPTIONS"] = {
+        "gameId": "bcd008af9a534b3ab02bff0097523a3b",
+        "onEvent": function(event) {
+          switch (event.name) {
+            case "SDK_GAME_START":
+              // advertisement done, resume game logic and unmute audio
+              window.dispatchEvent(new Event("gdsdk_resume_game"));
+              break;
+            case "SDK_GAME_PAUSE":
+              // pause game logic / mute audio
+              window.dispatchEvent(new Event("gdsdk_pause_game"));
+              break;
+            case "SDK_GDPR_TRACKING":
+              // this event is triggered when your user doesn't want to be tracked
+              break;
+            case "SDK_GDPR_TARGETING":
+              // this event is triggered when your user doesn't want personalised targeting of ads and such
+              break;
+            case "SDK_REWARDED_WATCH_COMPLETE":
+              // this event is triggered when your user completely watched rewarded ad
+              window.dispatchEvent(new Event("gdsdk_reward_complete"));
+              break;
+          }
+        },
+      };
+      (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s);
+        js.id = id;
+        js.src = "data:text/javascript,void(0)";
+        fjs.parentNode.insertBefore(js, fjs);
+      })(document, 'script', 'gamedistribution-jssdk');
+    </script>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="screen-orientation" content="landscape">
+
+    
+    <style>
+      /* Local Font Definitions: Cairo (WOFF2) */
+      /* Ensure files are placed in /assets/fonts/ */
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-ExtraLight.woff2') format('woff2'); font-weight: 200; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-ExtraBold.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Cairo'; src: url('/assets/fonts/Cairo-Black.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
+
+      :root {
+        --gold-primary: #d4af37;
+        --gold-light: #fbe69e;
+        --gold-dark: #8a6e2f;
+        --bg-deep: #050505;
+        --glass-border: rgba(255, 255, 255, 0.08);
+      }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      body { 
+        font-family: 'Cairo', sans-serif; 
+        background-color: var(--bg-deep); 
+        color: #e5e5e5;
+        touch-action: none; 
+        overscroll-behavior: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        position: fixed; /* Fix for iOS bounce */
+      }
+
+      #root { width: 100%; height: 100%; position: absolute; top:0; left:0; overflow: hidden; }
+
+      /* Noise Texture Overlay */
+      .bg-noise {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      }
+      
+      .bg-grid-pattern {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      /* Scrollbar */
+      .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--gold-primary); }
+      
+      .perspective-1000 { perspective: 1000px; }
+      .key-3d { transform-style: preserve-3d; }
+      
+      /* Typography Mapped to Cairo */
+      .font-display { font-family: 'Cairo', sans-serif; }
+      .font-serif { font-family: 'Cairo', sans-serif; }
+
+      .text-glow { text-shadow: 0 0 30px rgba(212, 175, 55, 0.6); }
+      .text-glow-white { text-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+
+      .gold-gradient-text {
+        background: linear-gradient(to bottom, #fff0c2, #d4af37, #8a6e2f);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Glassmorphism */
+      .glass-panel {
+        background: rgba(20, 20, 20, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+      
+      .glass-button {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .glass-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(212, 175, 55, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.3);
+      }
+      .glass-button:active { transform: translateY(1px); }
+
+      /* Loader */
+      .loader {
+        width: 60px; height: 60px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: inline-block; position: relative;
+        box-sizing: border-box;
+        animation: rotation 1.5s linear infinite;
+      }
+      .loader::after {
+        content: ''; position: absolute;
+        left: 50%; top: 50%; transform: translate(-50%, -50%);
+        width: 50px; height: 50px;
+        border-radius: 50%; border: 3px solid transparent;
+        border-bottom-color: var(--gold-primary);
+      }
+      @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      
+      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+      .animate-float { animation: float 8s ease-in-out infinite; }
+      
+      /* Organic Blobs */
+      @keyframes blob {
+        0% { transform: translate(0px, 0px) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+        100% { transform: translate(0px, 0px) scale(1); }
+      }
+      .animate-blob {
+        animation: blob 10s infinite;
+      }
+      .animation-delay-2000 { animation-delay: 2s; }
+      .animation-delay-4000 { animation-delay: 4s; }
+
+      @keyframes comboPulse {
+        0% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 0px rgba(212, 175, 55, 0)); }
+        50% { transform: scale(1.15); filter: brightness(1.3) drop-shadow(0 0 10px rgba(212, 175, 55, 0.5)); }
+        100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 0px rgba(212, 175, 55, 0)); }
+      }
+      .animate-combo-pulse {
+        animation: comboPulse 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      /* Entry Animations */
+      @keyframes slideUpFade {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-slide-up { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+      @keyframes slideDownFade {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-slide-down { animation: slideDownFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+      @keyframes revealUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes starPop {
+        0% { transform: scale(0); opacity: 0; }
+        60% { transform: scale(1.4); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .animate-star { animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+      /* Repertoire Animations */
+      @keyframes cardEntrance {
+        from { opacity: 0; transform: translateX(-20px) scale(0.95); }
+        to { opacity: 1; transform: translateX(0) scale(1); }
+      }
+      .animate-card { animation: cardEntrance 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+      @keyframes glowPulse {
+        0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.1); }
+        50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.3); }
+      }
+      .animate-glow { animation: glowPulse 3s infinite; }
+      
+      .vinyl-spin { animation: rotation 10s linear infinite; }
+      .vinyl-spin-slow { animation: rotation 20s linear infinite; }
+
+      /* HOME SCREEN ENHANCEMENTS */
+      .bg-radial-stage {
+        background: radial-gradient(circle at 50% 0%, #2a2a2a 0%, #050505 70%);
+      }
+      
+      .home-shimmer {
+        background: linear-gradient(90deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.1) 50%, rgba(212, 175, 55, 0) 100%);
+        background-size: 200% 100%;
+        animation: shimmer 4s infinite linear;
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      /* Floating particles for home screen */
+      .home-particle {
+        position: absolute;
+        pointer-events: none;
+        animation: floatUp linear infinite;
+        opacity: 0;
+      }
+      
+      @keyframes floatUp {
+        0% { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: 0; }
+        15% { opacity: 0.4; }
+        85% { opacity: 0.4; }
+        100% { transform: translateY(-10vh) scale(1.1) rotate(15deg); opacity: 0; }
+      }
+
+      @keyframes swayUp {
+        0% { transform: translate(0, 110vh) rotate(-15deg); opacity: 0; }
+        20% { opacity: 0.3; }
+        50% { transform: translate(40px, 50vh) rotate(15deg); opacity: 0.3; }
+        80% { opacity: 0.3; }
+        100% { transform: translate(-40px, -10vh) rotate(-15deg); opacity: 0; }
+      }
+      
+      .animate-sway-up {
+        animation-name: swayUp;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+      }
+      
+      @keyframes scrollVertical {
+        from { background-position: 0 0; }
+        to { background-position: 0 40px; }
+      }
+      .animate-scroll-vertical {
+        animation: scrollVertical 20s linear infinite;
+      }
+
+      .btn-gold-glow:hover {
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.4), inset 0 0 20px rgba(212, 175, 55, 0.2);
+      }
+
+      /* --- HEIGHT-AWARE RESPONSIVENESS (FORCE MOBILE VIEW ON SHORT SCREENS) --- */
+      /* Default State: Mobile View (Single Column, No Detail Panel) */
+      .layout-split-container { display: flex; flex-direction: column; }
+      .layout-list-panel { width: 100%; }
+      .layout-detail-panel { display: none; }
+      .mobile-unlock-btn { display: flex; } 
+
+      /* Desktop View: Only if screen is WIDE (>768px) AND TALL (>500px) */
+      /* This prevents landscape mobiles (e.g., 915x412) from using split view */
+      @media (min-width: 768px) and (min-height: 500px) {
+        .layout-split-container { flex-direction: row; }
+        .layout-list-panel { width: 45%; }
+        .layout-detail-panel { display: block; }
+        .mobile-unlock-btn { display: none; }
+      }
+
+      /* Large Desktop Adjustment */
+      @media (min-width: 1024px) {
+        .layout-list-panel { width: 40%; }
+      }
+
+    </style>
+  <script type="module" crossorigin src="./assets/index-BTkxdjE8.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/vendor-RNkSyQJT.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BuQRxZ0G.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#ec4899;--port-bg:#110b1f;}</style>
+</head>
+  <body class="bg-black text-white antialiased">
+    <div class="bg-noise"></div>
+    <div id="root" class="relative z-10 w-full h-full">
+        <div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #020202;">
+            <span class="loader"></span>
+        </div>
+    </div>
+</body>
+</html>

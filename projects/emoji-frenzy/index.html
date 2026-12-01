@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Emoji Frenzy!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#FF4D8D;--primary-dark:#D93070;
+  --yellow:#FFE04B;--yellow-dark:#F0C000;
+  --green:#00D68F;--green-dark:#00A86B;
+  --red:#FF4560;--red-dark:#CC2040;
+  --purple:#7B4BFF;--cyan:#00C8FF;
+  --text:#1A1A2E;--text-light:#6B7280;
+  --shadow:0 6px 24px rgba(0,0,0,0.14);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.20);
+  --r:22px;--rs:14px;
+}
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{
+  font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji','Segoe UI','Noto Sans','Helvetica Neue',Arial,sans-serif;
+  min-height:100vh;display:flex;align-items:flex-start;justify-content:center;
+  background:linear-gradient(135deg,#FF6B9D,#C44BFF);
+  animation:bgCycle 14s ease-in-out infinite;
+}
+@keyframes bgCycle{
+  0%  {background:linear-gradient(135deg,#FF6B9D,#C44BFF)}
+  33% {background:linear-gradient(135deg,#4B9EFF,#00D68F)}
+  66% {background:linear-gradient(135deg,#FF9E4B,#FF4D8D)}
+  100%{background:linear-gradient(135deg,#FF6B9D,#C44BFF)}
+}
+#app{width:min(100%,480px);max-width:480px;min-width:0;min-height:100vh;display:flex;flex-direction:column;position:relative;overflow-x:hidden}
+.screen{
+  display:none;flex-direction:column;align-items:center;width:100%;min-width:0;
+  min-height:100vh;padding:20px 16px 36px;
+  animation:screenIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+.screen.active{display:flex}
+@keyframes screenIn{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+/* ── HEADER & LANG ── */
+.top-bar{position:absolute;top:16px;right:16px;z-index:100;display:flex;gap:8px}
+.lang-select{background:rgba(255,255,255,0.92);border:none;border-radius:12px;padding:7px 10px;font-weight:800;font-size:13px;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,0.1);outline:none;cursor:pointer;max-width:min(160px,calc(100vw - 32px))}
+
+/* ── HOME ── */
+#home{padding-top:32px}
+.logo-wrap{text-align:center;margin-bottom:26px}
+.logo-icon{font-size:80px;display:block;animation:logoBounce 2s ease-in-out infinite;filter:drop-shadow(0 6px 16px rgba(0,0,0,0.3))}
+@keyframes logoBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.logo-title{font-size:42px;font-weight:900;letter-spacing:-1px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,0.2),0 6px 20px rgba(0,0,0,0.2);line-height:1;margin-top:8px;direction:ltr;unicode-bidi:isolate}
+.logo-sub{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-top:6px}
+.best-chip{background:rgba(255,255,255,.2);border-radius:50px;padding:6px 18px;font-size:13px;font-weight:800;color:#fff;margin-top:10px;display:inline-block;backdrop-filter:blur(8px)}
+.section-label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.75);align-self:flex-start;margin-bottom:10px;margin-top:4px}
+
+/* Theme grid */
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;min-width:0;margin-bottom:18px}
+.theme-card{
+  background:rgba(255,255,255,.92);border-radius:16px;border:3px solid transparent;
+  padding:11px 4px 10px;text-align:center;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.12);transition:transform .14s ease,box-shadow .14s,border-color .14s;
+  position:relative;user-select:none;min-width:0;overflow:hidden;
+}
+.theme-card:active{transform:scale(.9)}
+.theme-card.selected{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow),0 6px 20px rgba(255,224,75,.4)}
+.theme-card.locked{opacity:.78}
+.t-emoji{font-size:28px;display:block;margin-bottom:4px;line-height:1}
+.t-name{font-size:10px;font-weight:800;color:var(--text);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lock-badge{position:absolute;top:5px;right:5px;background:var(--yellow);border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.check-badge{position:absolute;top:5px;right:5px;background:var(--green);border-radius:50%;width:18px;height:18px;font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+
+/* Difficulty Toggle */
+.diff-toggle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin-bottom:12px}
+.diff-btn{min-width:0;background:rgba(255,255,255,.64);border:2px solid rgba(255,255,255,.42);border-radius:50px;padding:11px 7px;font-size:12px;font-weight:900;color:var(--text);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.diff-btn.active{background:var(--yellow);border-color:#fff;box-shadow:0 4px 12px rgba(255,224,75,.5);transform:scale(1.03)}
+.diff-btn.active[data-diff="easy"]{background:#9AF7D5;box-shadow:0 4px 12px rgba(0,214,143,.36)}
+.diff-btn.active[data-diff="normal"]{background:var(--yellow);box-shadow:0 4px 12px rgba(255,224,75,.5)}
+.diff-btn.active[data-diff="hard"]{background:#FF9AAB;box-shadow:0 4px 12px rgba(255,69,96,.34)}
+
+/* Buttons */
+.btn{border:none;border-radius:50px;cursor:pointer;font-weight:900;font-family:inherit;transition:all .13s ease;user-select:none;display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0;text-align:center}
+.btn span:not(.btn-icon){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.btn:active{transform:scale(.94) translateY(2px)}
+.btn-play{background:var(--yellow);color:var(--text);font-size:20px;padding:18px 32px;width:100%;box-shadow:0 6px 0 var(--yellow-dark),0 8px 24px rgba(255,224,75,.5);animation:playPulse 2s ease-in-out infinite}
+.btn-play:active{box-shadow:0 2px 0 var(--yellow-dark);transform:translateY(3px) scale(.98)}
+@keyframes playPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.btn-white{background:#fff;color:var(--text);font-size:15px;padding:14px 24px;box-shadow:var(--shadow);width:100%}
+.btn-green{background:var(--green);color:#fff;font-size:18px;padding:16px 28px;width:100%;box-shadow:0 6px 0 var(--green-dark),0 8px 24px rgba(0,214,143,.4)}
+.btn-green:active{box-shadow:0 2px 0 var(--green-dark);transform:translateY(3px) scale(.98)}
+.btn-red{background:var(--red);color:#fff;font-size:16px;padding:14px 24px;width:100%;box-shadow:0 5px 0 var(--red-dark)}
+.btn-icon{font-size:20px}
+.btn-home{background:rgba(255,255,255,.92);border:none;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.12);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.btn-home:active{transform:scale(.88)}
+
+/* ── GAME ── */
+#game{padding:12px 14px 14px;justify-content:space-between;gap:0}
+.game-header{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px}
+.stat-chip{background:rgba(255,255,255,.92);border-radius:50px;padding:7px 13px;font-size:12px;font-weight:800;color:var(--text);box-shadow:0 3px 10px rgba(0,0,0,.12);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sv{font-size:16px;color:var(--primary)}
+.streak-row{width:100%;display:flex;justify-content:center;margin-bottom:6px;min-height:26px}
+.streak-badge{background:linear-gradient(90deg,#FF9E4B,#FF4D8D);color:#fff;border-radius:50px;padding:4px 16px;font-size:13px;font-weight:900;letter-spacing:.5px;box-shadow:0 3px 12px rgba(255,107,53,.4);animation:badgePop .3s cubic-bezier(.34,1.56,.64,1);display:none}
+.streak-badge.show{display:inline-block}
+@keyframes badgePop{from{transform:scale(0) rotate(-10deg)}to{transform:scale(1) rotate(0)}}
+.round-progress{width:100%;margin-bottom:8px}
+.round-track{display:flex;gap:4px;justify-content:center;width:100%}
+.rdot{flex:1;height:8px;border-radius:50px;background:rgba(255,255,255,.3);transition:all .25s ease;max-width:32px}
+.rdot.done{background:var(--green);box-shadow:0 0 8px rgba(0,214,143,.6)}
+.rdot.current{background:var(--yellow);animation:dotPulse .7s ease-in-out infinite;box-shadow:0 0 8px rgba(255,224,75,.6)}
+@keyframes dotPulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.6)}}
+
+/* Timer */
+.timer-wrap{width:100%;margin-bottom:8px}
+.timer-bar-bg{width:100%;height:12px;background:rgba(255,255,255,.25);border-radius:50px;overflow:hidden}
+.timer-bar-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .12s linear,background .3s ease}
+.timer-bar-fill.warn{background:linear-gradient(90deg,var(--yellow),#FF9E4B)}
+.timer-bar-fill.danger{background:linear-gradient(90deg,var(--red),#FF7B4B)}
+.timer-num{text-align:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.2);margin-top:3px;transition:all .2s}
+.timer-num.danger{animation:timerDanger .4s ease-in-out infinite}
+@keyframes timerDanger{0%,100%{transform:scale(1);color:#fff}50%{transform:scale(1.2);color:var(--yellow)}}
+
+.almost-banner{width:100%;background:linear-gradient(90deg,#FF9E4B,#FF4D8D);border-radius:50px;padding:7px 16px;font-size:13px;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;animation:almostPulse 1s ease-in-out infinite;box-shadow:0 3px 16px rgba(255,107,53,.4);display:none;letter-spacing:.5px}
+.almost-banner.show{display:block}
+@keyframes almostPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+.word-box{background:rgba(255,255,255,.95);border-radius:var(--r);padding:14px 20px;text-align:center;width:100%;box-shadow:var(--shadow-lg);margin-bottom:10px;position:relative;overflow:hidden}
+.word-box::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:rgba(255,107,157,.08)}
+.round-label{font-size:11px;font-weight:700;color:var(--text-light);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.word-text{font-size:38px;font-weight:900;color:var(--text);letter-spacing:2px;line-height:1.1;animation:wordAppear .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes wordAppear{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.theme-tag{font-size:12px;color:var(--text-light);margin-top:3px;font-weight:600}
+
+.emoji-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;flex:1}
+.emoji-btn{
+  background:rgba(255,255,255,.95);border:3px solid rgba(255,255,255,.5);
+  border-radius:var(--r);font-size:50px;cursor:pointer;padding:10px 6px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow);transition:transform .1s ease,box-shadow .1s ease;
+  min-height:96px;position:relative;overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  animation:cardIn .3s cubic-bezier(.34,1.56,.64,1) both;
+}
+.emoji-btn:nth-child(1){animation-delay:.02s}
+.emoji-btn:nth-child(2){animation-delay:.06s}
+.emoji-btn:nth-child(3){animation-delay:.10s}
+.emoji-btn:nth-child(4){animation-delay:.14s}
+.emoji-btn:nth-child(5){animation-delay:.18s}
+.emoji-btn:nth-child(6){animation-delay:.22s}
+@keyframes cardIn{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.emoji-btn:active{transform:scale(.87);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.emoji-btn.correct{background:#D1FAE5;border-color:var(--green);animation:correctPop .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 0 4px rgba(0,214,143,.3),var(--shadow)}
+@keyframes correctPop{0%{transform:scale(1)}40%{transform:scale(1.22)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+.emoji-btn.wrong{background:#FFE0E6;border-color:var(--red);animation:wrongShake .4s ease}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.emoji-btn.disabled{pointer-events:none;opacity:.4;transform:scale(.94)}
+.emoji-btn.flash-correct{animation:flashGreen .6s ease}
+@keyframes flashGreen{0%{background:rgba(255,255,255,.95);border-color:transparent}50%{background:#D1FAE5;border-color:var(--green)}100%{background:rgba(255,255,255,.95);border-color:transparent}}
+.ripple{position:absolute;border-radius:50%;width:120px;height:120px;margin:-60px;pointer-events:none;animation:rippleAnim .5s ease-out forwards}
+@keyframes rippleAnim{0%{transform:scale(0);opacity:.4}100%{transform:scale(2.5);opacity:0}}
+
+.feedback-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:150}
+.feedback-emoji{font-size:96px;animation:feedbackPop .55s cubic-bezier(.34,1.56,.64,1) forwards;filter:drop-shadow(0 8px 24px rgba(0,0,0,.3))}
+@keyframes feedbackPop{0%{transform:scale(0) rotate(-20deg);opacity:0}55%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(0) rotate(10deg);opacity:0}}
+.score-pop{position:fixed;font-size:22px;font-weight:900;color:var(--yellow);text-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;z-index:160;animation:scoreFly .85s ease-out forwards;transform:translateX(-50%)}
+@keyframes scoreFly{0%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}100%{transform:translateX(-50%) translateY(-80px) scale(.7);opacity:0}}
+
+/* ── MODALS ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,0,30,.72);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-overlay.active{display:flex}
+.modal-card{background:#fff;border-radius:28px;padding:32px 22px;width:100%;max-width:360px;text-align:center;animation:modalPop .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.modal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#FF4D8D,#C44BFF,#4B9EFF)}
+@keyframes modalPop{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-emoji{font-size:60px;display:block;margin-bottom:8px;animation:logoBounce 1.5s ease-in-out infinite}
+.modal-title{font-size:26px;font-weight:900;color:var(--text);margin-bottom:6px}
+.modal-body{font-size:14px;color:var(--text-light);margin-bottom:20px;line-height:1.6}
+.modal-btns{display:flex;flex-direction:column;gap:10px}
+.continue-countdown{font-size:32px;font-weight:900;color:var(--primary);animation:timerDanger .6s ease-in-out infinite;margin-bottom:4px}
+#adModal .modal-card{background:linear-gradient(160deg,#1A1A2E,#2A1A3E)}
+#adModal .modal-title{color:#fff}
+#adModal .modal-body{color:rgba(255,255,255,.7)}
+
+/* ── GAME OVER ── */
+#gameover{padding-top:70px;padding-bottom:24px;justify-content:center;min-height:100vh;overflow-y:auto}
+.go-card{background:linear-gradient(165deg,rgba(255,255,255,.98),rgba(255,246,252,.98));border-radius:28px;padding:22px 18px 20px;width:100%;text-align:center;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.go-card::before{content:'';position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#FF4D8D,#C44BFF,#4B9EFF,#00D68F)}
+.go-emoji-big{font-size:66px;display:block;margin-bottom:4px;animation:logoBounce 1.8s ease-in-out infinite}
+.go-title{font-size:31px;font-weight:900;color:var(--text);margin-bottom:3px}
+.go-sub{font-size:13px;color:var(--text-light);margin-bottom:12px;line-height:1.35}
+.stats-row{display:flex;gap:8px;margin-bottom:12px}
+.stat-box{flex:1;background:linear-gradient(135deg,#FFF3C4,#EAF5FF);border-radius:14px;padding:12px 6px;text-align:center;min-width:0}
+.sv2{font-size:30px;font-weight:900;color:var(--purple);line-height:1}
+.sl{font-size:10px;color:var(--text-light);font-weight:800;margin-top:2px;text-transform:uppercase;letter-spacing:.3px;line-height:1.15}
+.result-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.result-pill{background:#fff;border-radius:14px;padding:9px 10px;box-shadow:0 3px 12px rgba(0,0,0,.07);min-width:0;text-align:left}
+.result-pill span{display:block;font-size:10px;text-transform:uppercase;font-weight:900;color:var(--text-light);letter-spacing:.4px;line-height:1.1}
+.result-pill strong{display:block;font-size:13px;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diff-pill-easy strong{color:#008E62}.diff-pill-normal strong{color:#A17700}.diff-pill-hard strong{color:#CC2040}
+.answer-reveal{background:linear-gradient(135deg,#FFF5F8,#FFF0FF);border-radius:14px;padding:11px 14px;margin-bottom:12px;font-size:13px;color:var(--text-light);border-left:4px solid var(--primary);line-height:1.35}
+.answer-reveal strong{color:var(--text)}
+.new-best{background:linear-gradient(90deg,var(--yellow),#FF9E4B);border-radius:50px;padding:8px 20px;font-size:13px;font-weight:900;color:var(--text);margin-bottom:12px;display:inline-block;animation:logoBounce 1s ease-in-out infinite}
+.go-btns{display:flex;flex-direction:column;gap:10px}
+.share-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.btn-share{background:linear-gradient(135deg,#4B9EFF,#00D68F);color:#fff;font-size:13px;padding:12px 10px;width:100%;box-shadow:0 4px 14px rgba(0,200,255,.28)}
+.btn-share.primary{grid-column:1/-1;background:linear-gradient(135deg,#FF4D8D,#C44BFF);box-shadow:0 0 18px rgba(255,77,141,.35),0 4px 14px rgba(196,75,255,.25)}
+.btn-share.download{background:linear-gradient(135deg,#FFE04B,#FF9E4B);color:var(--text)}
+.toast{position:fixed;left:50%;bottom:22px;z-index:420;transform:translate(-50%,18px);background:rgba(26,26,46,.94);color:#fff;border-radius:50px;padding:11px 18px;font-size:13px;font-weight:900;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Confetti */
+.confetti-piece{position:fixed;pointer-events:none;z-index:300;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(720deg) scale(.5);opacity:0}}
+
+@media(min-height:720px){.emoji-btn{min-height:108px;font-size:56px}.word-text{font-size:42px}}
+@media(max-height:700px){#gameover{justify-content:flex-start}.go-card{padding:18px 15px}.go-emoji-big{font-size:52px}.go-title{font-size:27px}.sv2{font-size:25px}.btn-green{padding:14px 22px}.btn-white,.btn-share{padding:11px 10px}.answer-reveal{display:none}}
+@media(max-height:620px){.emoji-btn{min-height:80px;font-size:42px}.word-text{font-size:30px}.logo-icon{font-size:60px}.logo-title{font-size:32px}.go-sub{display:none}.result-meta{margin-bottom:8px}.stats-row{margin-bottom:8px}}
+@media(max-width:380px){.diff-btn{font-size:11px;padding:10px 4px}.lang-select{max-width:138px}.stats-row{gap:6px}.result-meta{grid-template-columns:1fr}.share-panel{grid-template-columns:1fr}.btn-share.primary{grid-column:auto}.sl{font-size:9px}.sv2{font-size:25px}}
+/* ── RTL (Arabic) ── */
+[dir="rtl"] .top-bar{left:16px;right:auto}
+[dir="rtl"] .game-header{flex-direction:row-reverse}
+[dir="rtl"] .go-btns,[dir="rtl"] .modal-btns{direction:rtl}
+[dir="rtl"] .result-pill{text-align:right}
+[dir="rtl"] .word-text{letter-spacing:0}
+[dir="rtl"] .diff-toggle,[dir="rtl"] .theme-grid,[dir="rtl"] .emoji-grid,[dir="rtl"] .round-track{direction:ltr}
+[dir="rtl"] .diff-btn,[dir="rtl"] .theme-card{direction:rtl}
+[data-lang="zh"] .word-text,[data-lang="ja"] .word-text,[data-lang="ko"] .word-text,[data-lang="th"] .word-text,[data-lang="hi"] .word-text{letter-spacing:0;line-height:1.18;font-size:34px}
+
+</style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="top-bar">
+    <select id="langSelect" class="lang-select" onchange="setLang(this.value)">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="pt">Português</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="it">Italiano</option>
+      <option value="pl">Polski</option>
+      <option value="tr">Türkçe</option>
+      <option value="ar">العربية</option>
+      <option value="zh">简体中文</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="hi">हिन्दी</option>
+      <option value="id">Indonesia</option>
+      <option value="th">ไทย</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="ms">Melayu</option>
+      <option value="ru">Русский</option>
+      <option value="uk">Українська</option>
+      <option value="nl">Nederlands</option>
+    </select>
+  </div>
+
+  <div id="home" class="screen active">
+    <div class="logo-wrap">
+      <span class="logo-icon">🎯</span>
+      <div class="logo-title">EMOJI FRENZY!</div>
+      <div class="logo-sub" data-i18n="ui_sub">TAP FAST. DON'T MISS.</div>
+      <div class="best-chip" id="bestChip">🏆 Best: 0</div>
+    </div>
+    
+    <div class="diff-toggle">
+      <button id="btnEasy" class="diff-btn" data-diff="easy" onclick="setDiff('easy')">🟢 <span data-i18n="ui_easy">EASY</span></button>
+      <button id="btnNormal" class="diff-btn active" data-diff="normal" onclick="setDiff('normal')">🟡 <span data-i18n="ui_normal">NORMAL</span></button>
+      <button id="btnHard" class="diff-btn" data-diff="hard" onclick="setDiff('hard')">🔴 <span data-i18n="ui_hard">HARD</span></button>
+    </div>
+
+    <div class="section-label" data-i18n="ui_choose">Choose a Theme</div>
+    <div class="theme-grid" id="themeGrid"></div>
+    
+    <button class="btn btn-play" onclick="startGame()"><span class="btn-icon">🚀</span> <span data-i18n="ui_play">PLAY NOW</span></button>
+    <div style="font-size:12px;color:rgba(255,255,255,.8);text-align:center;margin-top:12px;line-height:1.6;font-weight:600" data-i18n="ui_hint">
+      Tap the correct emoji · One mistake = Game Over!
+    </div>
+  </div>
+
+  <div id="game" class="screen">
+    <div style="width:100%">
+      <div class="game-header">
+        <div class="stat-chip">⭐ <span class="sv" id="scoreDisplay">0</span></div>
+        <div class="stat-chip">🔥 <span class="sv" id="streakDisplay">0</span></div>
+        <div class="stat-chip">📍 <span class="sv" id="roundDisplay">1</span><span style="color:var(--text-light);font-size:11px">/10</span></div>
+        <button class="btn-home" onclick="goHome()">🏠</button>
+      </div>
+      <div class="streak-row"><span class="streak-badge" id="streakBadge"></span></div>
+      <div class="round-progress"><div class="round-track" id="roundTrack"></div></div>
+      <div class="timer-wrap">
+        <div class="timer-bar-bg"><div class="timer-bar-fill" id="timerBar"></div></div>
+        <div class="timer-num" id="timerNum">8.0s</div>
+      </div>
+      <div class="almost-banner" id="almostBanner">🔥 <span data-i18n="ui_almost">ALMOST THERE!</span></div>
+      <div class="word-box">
+        <div class="round-label" id="roundLabel">ROUND 1</div>
+        <div class="word-text" id="wordDisplay">LION</div>
+        <div class="theme-tag" id="themeTag"></div>
+      </div>
+    </div>
+    <div class="emoji-grid" id="emojiGrid"></div>
+  </div>
+
+  <div id="gameover" class="screen">
+    <div class="go-card">
+      <span class="go-emoji-big" id="goEmoji">💥</span>
+      <div class="go-title" id="goTitle" data-i18n="ui_gameover">Game Over!</div>
+      <div class="go-sub" id="goSub"></div>
+      <div class="new-best" id="newBest" style="display:none" data-i18n="ui_newbest">🏆 NEW BEST SCORE!</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="sv2" id="goRound">0</div><div class="sl" data-i18n="ui_round">Round</div></div>
+        <div class="stat-box"><div class="sv2" id="goScore">0</div><div class="sl" data-i18n="ui_score">Score</div></div>
+        <div class="stat-box"><div class="sv2" id="goStreak">0</div><div class="sl" data-i18n="ui_streak">Best Streak</div></div>
+      </div>
+      <div class="result-meta">
+        <div class="result-pill" id="goDiffPill"><span data-i18n="ui_difficulty">Difficulty</span><strong id="goDifficulty"></strong></div>
+        <div class="result-pill"><span data-i18n="ui_theme">Theme</span><strong id="goTheme"></strong></div>
+      </div>
+      <div class="answer-reveal" id="answerReveal"></div>
+      <div class="go-btns">
+        <button class="btn btn-green" onclick="startGame()"><span class="btn-icon">🔄</span> <span data-i18n="ui_again">PLAY AGAIN</span></button>
+        <div class="share-panel">
+          <button class="btn btn-share primary" onclick="shareScore()"><span class="btn-icon">📤</span> <span data-i18n="ui_share_score">Share Score</span></button>
+          <button class="btn btn-share" onclick="shareScreenshot()"><span class="btn-icon">📸</span> <span data-i18n="ui_share_screenshot">Share Screenshot</span></button>
+          <button class="btn btn-share download" onclick="downloadScreenshot()"><span class="btn-icon">⬇️</span> <span data-i18n="ui_download_screenshot">Download Screenshot</span></button>
+          <button class="btn btn-share" onclick="copyScoreText()"><span class="btn-icon">📋</span> <span data-i18n="ui_copy_score">Copy Score Text</span></button>
+        </div>
+        <button class="btn btn-white" onclick="goHome()">🏠 <span data-i18n="ui_change">Change Theme</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="continueModal">
+    <div class="modal-card">
+      <span class="modal-emoji">💔</span>
+      <div class="continue-countdown" id="continueCD">7</div>
+      <div class="modal-title" data-i18n="ui_continue">Continue?</div>
+      <div class="modal-body" id="continueBody"></div>
+      <div class="modal-btns">
+        <button class="btn btn-green" id="watchContinueBtn" onclick="watchContinueAd()"><span class="btn-icon">📺</span> <span data-i18n="ui_watch_cont">WATCH AD & CONTINUE</span></button>
+        <button class="btn btn-red" onclick="declineContinue()">❌ <span data-i18n="ui_nothanks">No Thanks</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="adModal">
+    <div class="modal-card" style="background:linear-gradient(160deg,#1A1A2E,#2A1A3E)">
+      <span class="modal-emoji" id="adEmoji">🔒</span>
+      <div class="modal-title" id="adTitle" style="color:#fff" data-i18n="ui_unlock">Unlock Theme!</div>
+      <div class="modal-body" id="adBody" style="color:rgba(255,255,255,.7)"></div>
+      <div class="modal-btns">
+        <button class="btn btn-green" id="watchAdBtn" onclick="watchThemeAd()"><span class="btn-icon">📺</span> <span data-i18n="ui_watch_unlock">WATCH & UNLOCK</span></button>
+        <button class="btn btn-white" onclick="closeAdModal()" data-i18n="ui_later">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="feedback-overlay" id="feedbackOverlay"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+// ══ CONSTANTS ══
+const TOTAL_ROUNDS = 10;
+const BASE_SCORE   = 100;
+const ALMOST_START = 7;
+const CONTINUE_SECS= 7;
+const DIFFICULTIES = {
+  easy:   { labelKey:'ui_easy',   icon:'🟢', multiplier:1.00, times:[8.2,7.2,6.2,5.2,4.7,3.7,3.2,2.7,2.2,1.7] },
+  normal: { labelKey:'ui_normal', icon:'🟡', multiplier:1.25, times:[7.4,6.4,5.4,4.6,4.0,3.3,2.8,2.3,1.8,1.35] },
+  hard:   { labelKey:'ui_hard',   icon:'🔴', multiplier:1.50, times:[7.0,6.0,5.0,4.2,3.6,2.9,2.35,1.85,1.35,1.05] }
+};
+
+// ══ DICTIONARY (I18N) ══
+const DICT = {
+  // UI STRINGS
+  "ui_sub": { en:"TAP FAST. DON'T MISS.", pt:"TOQUE RÁPIDO. NÃO ERRE.", es:"TOCA RÁPIDO. NO FALLES.", fr:"TAPE VITE. NE RATE PAS.", de:"TIPP SCHNELL. VERFEHLE NICHT.", it:"TOCCA VELOCE. NON SBAGLIARE.", ja:"早くタップ。ミスしないで。" ,zh:"快速点击，别出错。",ar:"اضغط بسرعة. لا تفوّت.",hi:"तेज़ टैप करो। मत चूको।"},
+  "ui_best": { en:"🏆 Best:", pt:"🏆 Recorde:", es:"🏆 Mejor:", fr:"🏆 Record:", de:"🏆 Bester:", it:"🏆 Migliore:", ja:"🏆 最高:" ,zh:"🏆 最高:",ar:"🏆 أفضل:",hi:"🏆 सर्वश्रेष्ठ:"},
+  "ui_easy": { en:"EASY", pt:"FÁCIL", es:"FÁCIL", fr:"FACILE", de:"LEICHT", it:"FACILE", ja:"簡単" ,zh:"简单",ar:"سهل",hi:"आसान"},
+  "ui_hard": { en:"HARD", pt:"DIFÍCIL", es:"DIFÍCIL", fr:"DIFFICILE", de:"SCHWER", it:"DIFFICILE", ja:"難しい" ,zh:"困难",ar:"صعب",hi:"कठिन"},
+  "ui_choose": { en:"Choose a Theme", pt:"Escolha um Tema", es:"Elige un Tema", fr:"Choisis un Thème", de:"Wähle ein Thema", it:"Scegli un Tema", ja:"テーマを選ぶ" ,zh:"选择主题",ar:"اختر موضوعاً",hi:"थीम चुनें"},
+  "ui_play": { en:"PLAY NOW", pt:"JOGAR AGORA", es:"JUGAR AHORA", fr:"JOUER", de:"SPIELEN", it:"GIOCA ORA", ja:"今すぐプレイ" ,zh:"立即游戏",ar:"العب الآن",hi:"अभी खेलें"},
+  "ui_hint": { en:"Tap the correct emoji · One mistake = Game Over!", pt:"Toque no emoji certo · Um erro = Fim de Jogo!", es:"Toca el emoji correcto · Un error = Fin", fr:"Touche le bon emoji · Une erreur = Fini", de:"Tippe aufs richtige Emoji · Ein Fehler = Ende", it:"Tocca l'emoji giusta · Un errore = Fine", ja:"正しい絵文字をタップ · 1ミスで終了!" ,zh:"点击正确的表情符号·一次错误=游戏结束！",ar:"اضغط على الإيموجي الصحيح·خطأ واحد=نهاية اللعبة!",hi:"सही इमोजी टैप करें·एक गलती=गेम खत्म!"},
+  "ui_gameover": { en:"Game Over!", pt:"Fim de Jogo!", es:"¡Juego Terminado!", fr:"Terminé!", de:"Spiel Vorbei!", it:"Game Over!", ja:"ゲームオーバー!" ,zh:"游戏结束！",ar:"انتهت اللعبة!",hi:"गेम ओवर!"},
+  "ui_timeout": { en:"Time's Up!", pt:"Tempo Esgotado!", es:"¡Tiempo Agotado!", fr:"Temps Écoulé!", de:"Zeit Abgelaufen!", it:"Tempo Scaduto!", ja:"時間切れ!" ,zh:"时间到！",ar:"انتهى الوقت!",hi:"समय समाप्त!"},
+  "ui_win": { en:"YOU WON!", pt:"VOCÊ VENCEU!", es:"¡GANASTE!", fr:"TU AS GAGNÉ!", de:"DU HAST GEWONNEN!", it:"HAI VINTO!", ja:"あなたの勝ち!" ,zh:"你赢了！",ar:"فزت!",hi:"आप जीत गए!"},
+  "ui_newbest": { en:"🏆 NEW BEST SCORE!", pt:"🏆 NOVO RECORDE!", es:"🏆 ¡NUEVO RÉCORD!", fr:"🏆 NOUVEAU RECORD!", de:"🏆 NEUER REKORD!", it:"🏆 NUOVO RECORD!", ja:"🏆 新記録!" ,zh:"🏆 新纪录！",ar:"🏆 أفضل نتيجة جديدة!",hi:"🏆 नया सर्वोच्च स्कोर!"},
+  "ui_round": { en:"Round", pt:"Rodada", es:"Ronda", fr:"Manche", de:"Runde", it:"Round", ja:"ラウンド" ,zh:"轮次",ar:"جولة",hi:"राउंड"},
+  "ui_score": { en:"Score", pt:"Pontos", es:"Puntos", fr:"Score", de:"Punkte", it:"Punti", ja:"スコア" ,zh:"分数",ar:"النقاط",hi:"स्कोर"},
+  "ui_streak": { en:"Best Streak", pt:"Maior Sequência", es:"Mejor Racha", fr:"Meilleure Série", de:"Beste Serie", it:"Miglior Serie", ja:"最高連続" ,zh:"最佳连击",ar:"أفضل سلسلة",hi:"सर्वश्रेष्ठ स्ट्रीक"},
+  "ui_again": { en:"PLAY AGAIN", pt:"JOGAR NOVAMENTE", es:"JUGAR OTRA VEZ", fr:"REJOUER", de:"NOCHMAL SPIELEN", it:"GIOCA DI NUOVO", ja:"もう一度プレイ" ,zh:"再玩一次",ar:"العب مجدداً",hi:"फिर खेलें"},
+  "ui_change": { en:"Change Theme", pt:"Mudar Tema", es:"Cambiar Tema", fr:"Changer Thème", de:"Thema Ändern", it:"Cambia Tema", ja:"テーマ変更" ,zh:"更换主题",ar:"غيّر الموضوع",hi:"थीम बदलें"},
+  "ui_continue": { en:"Continue?", pt:"Continuar?", es:"¿Continuar?", fr:"Continuer?", de:"Weiter?", it:"Continua?", ja:"続ける?" ,zh:"继续？",ar:"متابعة؟",hi:"जारी रखें?"},
+  "ui_watch_cont": { en:"WATCH AD & CONTINUE", pt:"VER ANÚNCIO E CONTINUAR", es:"VER ANUNCIO Y SEGUIR", fr:"VOIR PUB & CONTINUER", de:"WERBUNG SEHEN & WEITER", it:"GUARDA AD & CONTINUA", ja:"広告を見て続ける" ,zh:"看广告继续",ar:"شاهد إعلاناً وتابع",hi:"विज्ञापन देखें और जारी रखें"},
+  "ui_nothanks": { en:"No Thanks", pt:"Não, Obrigado", es:"No Gracias", fr:"Non Merci", de:"Nein Danke", it:"No Grazie", ja:"結構です" ,zh:"不，谢谢",ar:"لا، شكراً",hi:"नहीं, धन्यवाद"},
+  "ui_unlock": { en:"Unlock Theme!", pt:"Desbloquear Tema!", es:"¡Desbloquear Tema!", fr:"Débloquer Thème!", de:"Thema Freischalten!", it:"Sblocca Tema!", ja:"テーマを解放!" ,zh:"解锁主题！",ar:"أفتح الموضوع!",hi:"थीम अनलॉक करें!"},
+  "ui_watch_unlock": { en:"WATCH & UNLOCK", pt:"VER E DESBLOQUEAR", es:"VER Y DESBLOQUEAR", fr:"VOIR & DÉBLOQUER", de:"SEHEN & FREISCHALTEN", it:"GUARDA & SBLOCCA", ja:"見て解放" ,zh:"看广告解锁",ar:"شاهد وافتح",hi:"देखें और अनलॉक करें"},
+  "ui_later": { en:"Maybe Later", pt:"Talvez Depois", es:"Quizás Después", fr:"Plus Tard", de:"Vielleicht Später", it:"Forse Dopo", ja:"あとで" ,zh:"以后再说",ar:"ربما لاحقاً",hi:"बाद में"},
+  
+  // THEME NAMES
+  "Animals": { pt:"Animais", es:"Animales", fr:"Animaux", de:"Tiere", it:"Animali", ja:"動物" },
+  "Food": { pt:"Comida", es:"Comida", fr:"Nourriture", de:"Essen", it:"Cibo", ja:"食べ物" },
+  "Emotions": { pt:"Emoções", es:"Emociones", fr:"Émotions", de:"Emotionen", it:"Emozioni", ja:"感情" },
+  "Sweets": { pt:"Doces", es:"Dulces", fr:"Bonbons", de:"Süßigkeiten", it:"Dolci", ja:"スイーツ" },
+  "Nature": { pt:"Natureza", es:"Naturaleza", fr:"Nature", de:"Natur", it:"Natura", ja:"自然" },
+  "Fantasy": { pt:"Fantasia", es:"Fantasía", fr:"Fantaisie", de:"Fantasie", it:"Fantasia", ja:"ファンタジー" },
+  "Vehicles": { pt:"Veículos", es:"Vehículos", fr:"Véhicules", de:"Fahrzeuge", it:"Veicoli", ja:"乗り物" },
+  "Sports": { pt:"Esportes", es:"Deportes", fr:"Sports", de:"Sport", it:"Sport", ja:"スポーツ" },
+  "Galaxy": { pt:"Galáxia", es:"Galaxia", fr:"Galaxie", de:"Galaxie", it:"Galassia", ja:"銀河" },
+  "Objects": { pt:"Objetos", es:"Objetos", fr:"Objets", de:"Objekte", it:"Oggetti", ja:"オブジェクト" },
+  "Jobs": { pt:"Profissões", es:"Trabajos", fr:"Métiers", de:"Berufe", it:"Lavori", ja:"職業" },
+  "Flags": { pt:"Bandeiras", es:"Banderas", fr:"Drapeaux", de:"Flaggen", it:"Bandiere", ja:"国旗" },
+
+  // THEME WORDS
+  "LION":{pt:"LEÃO",es:"LEÓN",fr:"LION",de:"LÖWE",it:"LEONE",ja:"ライオン",zh:"狮子",ar:"أسد",hi:"शेर"},
+  "TIGER":{pt:"TIGRE",es:"TIGRE",fr:"TIGRE",de:"TIGER",it:"TIGRE",ja:"トラ",zh:"老虎",ar:"نمر",hi:"बाघ"},
+  "LEOPARD":{pt:"LEOPARDO",es:"LEOPARDO",fr:"LÉOPARD",de:"LEOPARD",it:"LEOPARDO",ja:"ヒョウ",zh:"豹",ar:"فهد",hi:"तेंदुआ"},
+  "CAT":{pt:"GATO",es:"GATO",fr:"CHAT",de:"KATZE",it:"GATTO",ja:"猫",zh:"猫",ar:"قطة",hi:"बिल्ली"},
+  "DOG":{pt:"CACHORRO",es:"PERRO",fr:"CHIEN",de:"HUND",it:"CANE",ja:"犬",zh:"狗",ar:"كلب",hi:"कुत्ता"},
+  "RABBIT":{pt:"COELHO",es:"CONEJO",fr:"LAPIN",de:"HASE",it:"CONIGLIO",ja:"うさぎ",zh:"兔子",ar:"أرنب",hi:"खरगोश"},
+  "HAMSTER":{pt:"HAMSTER",es:"HÁMSTER",fr:"HAMSTER",de:"HAMSTER",it:"CRICETO",ja:"ハムスター",zh:"仓鼠",ar:"هامستر",hi:"हैम्स्टर"},
+  "ELEPHANT":{pt:"ELEFANTE",es:"ELEFANTE",fr:"ÉLÉPHANT",de:"ELEFANT",it:"ELEFANTE",ja:"象",zh:"大象",ar:"فيل",hi:"हाथी"},
+  "GIRAFFE":{pt:"GIRAFA",es:"JIRAFA",fr:"GIRAFE",de:"GIRAFFE",it:"GIRAFFA",ja:"キリン",zh:"长颈鹿",ar:"زرافة",hi:"जिराफ"},
+  "HORSE":{pt:"CAVALO",es:"CABALLO",fr:"CHEVAL",de:"PFERD",it:"CAVALLO",ja:"馬",zh:"马",ar:"حصان",hi:"घोड़ा"},
+  "ZEBRA":{pt:"ZEBRA",es:"CEBRA",fr:"ZÈBRE",de:"ZEBRA",it:"ZEBRA",ja:"シマウマ",zh:"斑马",ar:"حمار وحشي",hi:"ज़ेबरा"},
+  "PANDA":{pt:"PANDA",es:"PANDA",fr:"PANDA",de:"PANDA",it:"PANDA",ja:"パンダ",zh:"熊猫",ar:"الباندا",hi:"पांडा"},
+  "BEAR":{pt:"URSO",es:"OSO",fr:"OURS",de:"BÄR",it:"ORSO",ja:"クマ",zh:"熊",ar:"دب",hi:"भालू"},
+  "MONKEY":{pt:"MACACO",es:"MONO",fr:"SINGE",de:"AFFE",it:"SCIMMIA",ja:"サル",zh:"猴子",ar:"قرد",hi:"बंदर"},
+  "PENGUIN":{pt:"PINGUIM",es:"PINGÜINO",fr:"PINGOUIN",de:"PINGUIN",it:"PINGUINO",ja:"ペンギン",zh:"企鹅",ar:"بطريق",hi:"पेंगुइन"},
+  "OWL":{pt:"CORUJA",es:"BÚHO",fr:"HIBOU",de:"EULE",it:"GUFO",ja:"フクロウ",zh:"猫头鹰",ar:"بومة",hi:"उल्लू"},
+  "FROG":{pt:"SAPO",es:"RANA",fr:"GRENOUILLE",de:"FROSCH",it:"RANA",ja:"カエル",zh:"青蛙",ar:"ضفدع",hi:"मेंढक"},
+  "SHARK":{pt:"TUBARÃO",es:"TIBURÓN",fr:"REQUIN",de:"HAI",it:"SQUALO",ja:"サメ",zh:"鲨鱼",ar:"قرش",hi:"शार्क"},
+  "OCTOPUS":{pt:"POLVO",es:"PULPO",fr:"PIEUVRE",de:"OKTOPUS",it:"POLPO",ja:"タコ",zh:"章鱼",ar:"أخطبوط",hi:"ऑक्टोपस"},
+  "FOX":{pt:"RAPOSA",es:"ZORRO",fr:"RENARD",de:"FUCHS",it:"VOLPE",ja:"キツネ",zh:"狐狸",ar:"ثعلب",hi:"लोमड़ी"},
+  "PIZZA":{pt:"PIZZA",es:"PIZZA",fr:"PIZZA",de:"PIZZA",it:"PIZZA",ja:"ピザ",zh:"披萨",ar:"بيتزا",hi:"पिज्जा"},
+  "BURGER":{pt:"HAMBÚRGUER",es:"HAMBURGUESA",fr:"BURGER",de:"BURGER",it:"BURGER",ja:"バーガー",zh:"汉堡",ar:"برغر",hi:"बर्गर"},
+  "SUSHI":{pt:"SUSHI",es:"SUSHI",fr:"SUSHI",de:"SUSHI",it:"SUSHI",ja:"寿司",zh:"寿司",ar:"سوشي",hi:"सुशी"},
+  "TACO":{pt:"TACO",es:"TACO",fr:"TACO",de:"TACO",it:"TACO",ja:"タコス",zh:"塔可",ar:"تاكو",hi:"टैको"},
+  "HOT DOG":{pt:"CACHORRO-QUENTE",es:"PERRITO CALIENTE",fr:"HOT-DOG",de:"HOT DOG",it:"HOT DOG",ja:"ホットドッグ",zh:"热狗",ar:"نقانق",hi:"हॉट डॉग"},
+  "FRIES":{pt:"BATATA FRITA",es:"PATATAS FRITAS",fr:"FRITES",de:"POMMES",it:"PATATINE",ja:"ポテト",zh:"薯条",ar:"بطاطس مقلية",hi:"फ्राइज़"},
+  "CAKE":{pt:"BOLO",es:"PASTEL",fr:"GÂTEAU",de:"KUCHEN",it:"TORTA",ja:"ケーキ",zh:"蛋糕",ar:"كعكة",hi:"केक"},
+  "ICE CREAM":{pt:"SORVETE",es:"HELADO",fr:"GLACE",de:"EISCREME",it:"GELATO",ja:"アイス",zh:"冰淇淋",ar:"آيس كريم",hi:"आइसक्रीम"},
+  "DONUT":{pt:"DONUT",es:"DONUT",fr:"DONUT",de:"DONUT",it:"DONUT",ja:"ドーナツ",zh:"甜甜圈",ar:"دونات",hi:"डोनट"},
+  "COOKIE":{pt:"BISCOITO",es:"GALLETA",fr:"BISCUIT",de:"KEKS",it:"BISCOTTO",ja:"クッキー",zh:"饼干",ar:"بسكويت",hi:"कुकी"},
+  "BANANA":{pt:"BANANA",es:"PLÁTANO",fr:"BANANE",de:"BANANE",it:"BANANA",ja:"バナナ",zh:"香蕉",ar:"موز",hi:"केला"},
+  "APPLE":{pt:"MAÇÃ",es:"MANZANA",fr:"POMME",de:"APFEL",it:"MELA",ja:"りんご",zh:"苹果",ar:"تفاحة",hi:"सेब"},
+  "STRAWBERRY":{pt:"MORANGO",es:"FRESA",fr:"FRAISE",de:"ERDBEERE",it:"FRAGOLA",ja:"いちご",zh:"草莓",ar:"فراولة",hi:"स्ट्रॉबेरी"},
+  "GRAPES":{pt:"UVA",es:"UVAS",fr:"RAISIN",de:"TRAUBEN",it:"UVA",ja:"ぶどう",zh:"葡萄",ar:"عنب",hi:"अंगूर"},
+  "WATERMELON":{pt:"MELANCIA",es:"SANDÍA",fr:"PASTÈQUE",de:"WASSERMELONE",it:"ANGURIA",ja:"スイカ",zh:"西瓜",ar:"بطيخ",hi:"तरबूज"},
+  "CORN":{pt:"MILHO",es:"MAÍZ",fr:"MAÏS",de:"MAIS",it:"MAIS",ja:"トウモロコシ",zh:"玉米",ar:"ذرة",hi:"मक्का"},
+  "IN LOVE":{pt:"APAIXONADO",es:"ENAMORADO",fr:"AMOUREUX",de:"VERLIEBT",it:"INNAMORATO",ja:"恋してる",zh:"恋爱中",ar:"مغرم",hi:"प्यार में"},
+  "SLEEPY":{pt:"SONOLENTO",es:"SONOLIENTO",fr:"ENDORMI",de:"SCHLÄFRIG",it:"ASSONNATO",ja:"眠い",zh:"困倦",ar:"نعسان",hi:"नींद में"},
+  "LAUGHING":{pt:"RINDO",es:"RIENDO",fr:"RIANT",de:"LACHEND",it:"RIDENTE",ja:"笑う",zh:"大笑",ar:"يضحك",hi:"हंसना"},
+  "ANGRY":{pt:"IRADO",es:"ENOJADO",fr:"EN COLÈRE",de:"WÜTEND",it:"ARRABBIATO",ja:"怒る",zh:"生气",ar:"غاضب",hi:"गुस्सा"},
+  "SAD":{pt:"TRISTE",es:"TRISTE",fr:"TRISTE",de:"TRAURIG",it:"TRISTE",ja:"悲しい",zh:"悲伤",ar:"حزين",hi:"दुखी"},
+  "SCARED":{pt:"ASSUSTADO",es:"ASUSTADO",fr:"EFFRAYÉ",de:"VERÄNGSTIGT",it:"SPAVENTATO",ja:"怖い",zh:"害怕",ar:"خائف",hi:"डरा हुआ"},
+  "HAPPY":{pt:"FELIZ",es:"FELIZ",fr:"HEUREUX",de:"GLÜCKLICH",it:"FELICE",ja:"幸せ",zh:"开心",ar:"سعيد",hi:"खुश"},
+  "COOL":{pt:"ESTILOSO",es:"GENIAL",fr:"COOL",de:"COOL",it:"FICO",ja:"クール",zh:"酷",ar:"رائع",hi:"कूल"},
+  "SICK":{pt:"DOENTE",es:"ENFERMO",fr:"MALADE",de:"KRANK",it:"MALATO",ja:"病気",zh:"生病",ar:"مريض",hi:"बीमार"},
+  "EXCITED":{pt:"ANIMADO",es:"EMOCIONADO",fr:"EXCITÉ",de:"AUFGEREGT",it:"ECCITATO",ja:"興奮する",zh:"兴奋",ar:"متحمس",hi:"उत्साहित"},
+  "WORRIED":{pt:"PREOCUPADO",es:"PREOCUPADO",fr:"INQUIET",de:"BESORGT",it:"PREOCCUPATO",ja:"心配",zh:"担心",ar:"قلق",hi:"चिंतित"},
+  "CONFUSED":{pt:"CONFUSO",es:"CONFUNDIDO",fr:"CONFUS",de:"VERWIRRT",it:"CONFUSO",ja:"混乱",zh:"困惑",ar:"محتار",hi:"भ्रमित"},
+  "SHOCKED":{pt:"CHOCADO",es:"CONMOCIONADO",fr:"CHOQUÉ",de:"GESCHOCKT",it:"SCIACCATO",ja:"ショック",zh:"震惊",ar:"صدمة",hi:"चौंका"},
+  "SILLY":{pt:"BOBO",es:"TONTO",fr:"FOU",de:"ALBERN",it:"BUFFO",ja:"おどけた",zh:"傻乎乎",ar:"مضحك",hi:"मूर्ख"},
+  "CAR":{pt:"CARRO",es:"COCHE",fr:"VOITURE",de:"AUTO",it:"AUTO",ja:"車",zh:"汽车",ar:"سيارة",hi:"कार"},
+  "BUS":{pt:"ÔNIBUS",es:"AUTOBÚS",fr:"BUS",de:"BUS",it:"AUTOBUS",ja:"バス",zh:"公共汽车",ar:"حافلة",hi:"बस"},
+  "TRUCK":{pt:"CAMINHÃO",es:"CAMIÓN",fr:"CAMION",de:"LKW",it:"CAMION",ja:"トラック",zh:"卡车",ar:"شاحنة",hi:"ट्रक"},
+  "AMBULANCE":{pt:"AMBULÂNCIA",es:"AMBULANCIA",fr:"AMBULANCE",de:"KRANKENWAGEN",it:"AMBULANZA",ja:"救急車",zh:"救护车",ar:"سيارة إسعاف",hi:"एम्बुलेंस"},
+  "BICYCLE":{pt:"BICICLETA",es:"BICICLETA",fr:"VÉLO",de:"FAHRRAD",it:"BICICLETTA",ja:"自転車",zh:"自行车",ar:"دراجة",hi:"साइकिल"},
+  "MOTORCYCLE":{pt:"MOTO",es:"MOTO",fr:"MOTO",de:"MOTORRAD",it:"MOTO",ja:"バイク",zh:"摩托车",ar:"دراجة نارية",hi:"मोटरसाइकिल"},
+  "SCOOTER":{pt:"SCOOTER",es:"SCOOTER",fr:"SCOOTER",de:"ROLLER",it:"SCOOTER",ja:"スクーター",zh:"摩托踏板车",ar:"سكوتر",hi:"स्कूटर"},
+  "TRAIN":{pt:"TREM",es:"TREN",fr:"TRAIN",de:"ZUG",it:"TRENO",ja:"電車",zh:"火车",ar:"قطار",hi:"ट्रेन"},
+  "SUBWAY":{pt:"METRÔ",es:"METRO",fr:"MÉTRO",de:"U-BAHN",it:"METROPOLITANA",ja:"地下鉄",zh:"地铁",ar:"مترو",hi:"सबवे"},
+  "AIRPLANE":{pt:"AVIÃO",es:"AVIÓN",fr:"AVION",de:"FLUGZEUG",it:"AEREO",ja:"飛行機",zh:"飞机",ar:"طائرة",hi:"हवाई जहाज"},
+  "HELICOPTER":{pt:"HELICÓPTERO",es:"HELICÓPTERO",fr:"HÉLICOPTÈRE",de:"HUBSCHRAUBER",it:"ELICOTTERO",ja:"ヘリコプター",zh:"直升机",ar:"طائرة مروحية",hi:"हेलीकॉप्टर"},
+  "SAILBOAT":{pt:"BARCO A VELA",es:"VELERO",fr:"VOILIER",de:"SEGELBOOT",it:"BARCA A VELA",ja:"ヨット",zh:"帆船",ar:"قارب شراعي",hi:"नौकायान"},
+  "SHIP":{pt:"NAVIO",es:"BARCO",fr:"NAVIRE",de:"SCHIFF",it:"NAVE",ja:"船",zh:"船",ar:"سفينة",hi:"जहाज"},
+  "FENCING":{pt:"ESGRIMA",es:"ESGRIMA",fr:"ESCRIME",de:"FECHTEN",it:"SCHERMA",ja:"フェンシング",zh:"击剑",ar:"المبارزة",hi:"तलवारबाजी"},
+  "SURFING":{pt:"SURFE",es:"SURF",fr:"SURF",de:"SURFEN",it:"SURF",ja:"サーフィン",zh:"冲浪",ar:"ركوب الأمواج",hi:"सर्फिंग"},
+  "GOLF":{pt:"GOLFE",es:"GOLF",fr:"GOLF",de:"GOLF",it:"GOLF",ja:"ゴルフ",zh:"高尔夫",ar:"الغولف",hi:"गोल्फ"},
+  "GYMNASTICS":{pt:"GINÁSTICA",es:"GIMNASIA",fr:"GYMNASTIQUE",de:"TURNEN",it:"GINNASTICA",ja:"体操",zh:"体操",ar:"الجمباز",hi:"जिम्नास्टिक्स"},
+  "WEIGHTLIFTING":{pt:"HALTEROFILISMO",es:"HALTEROFILIA",fr:"HALTÉROPHILIE",de:"GEWICHTHEBEN",it:"SOLLEVAMENTO PESI",ja:"重量挙げ",zh:"举重",ar:"رفع الأثقال",hi:"भारोत्तोलन"},
+  "CLIMBING":{pt:"ESCALADA",es:"ESCALADA",fr:"ESCALADE",de:"KLETTERN",it:"ARRAMPICATA",ja:"クライミング",zh:"攀岩",ar:"تسلق الصخور",hi:"चढ़ाई"},
+  "SKIING":{pt:"ESQUI",es:"ESQUÍ",fr:"SKI",de:"SKILAUFEN",it:"SCI",ja:"スキー",zh:"滑雪",ar:"التزلج",hi:"स्कीइंग"},
+  "WRESTLING":{pt:"LUTA LIVRE",es:"LUCHA",fr:"LUTTE",de:"RINGEN",it:"LOTTA",ja:"レスリング",zh:"摔跤",ar:"المصارعة",hi:"कुश्ती"},
+  "CYCLING":{pt:"CICLISMO",es:"CICLISMO",fr:"CYCLISME",de:"RADFAHREN",it:"CICLISMO",ja:"サイクリング",zh:"骑行",ar:"ركوب الدراجات",hi:"साइक्लिंग"},
+  "ARCHERY":{pt:"ARCO E FLECHA",es:"TIRO CON ARCO",fr:"TIR À L'ARC",de:"BOGENSCHIESSEN",it:"TIRO CON L'ARCO",ja:"アーチェリー",zh:"射箭",ar:"الرماية",hi:"तीरंदाजी"},
+  "SWIMMING":{pt:"NATAÇÃO",es:"NATACIÓN",fr:"NATATION",de:"SCHWIMMEN",it:"NUOTO",ja:"水泳",zh:"游泳",ar:"السباحة",hi:"तैराकी"},
+  "BOXING":{pt:"BOXE",es:"BOXEO",fr:"BOXE",de:"BOXEN",it:"PUGILATO",ja:"ボクシング",zh:"拳击",ar:"الملاكمة",hi:"बॉक्सिंग"},
+  "HORSE RIDING":{pt:"HIPISMO",es:"EQUITACIÓN",fr:"ÉQUITATION",de:"REITEN",it:"EQUITAZIONE",ja:"乗馬",zh:"骑马",ar:"ركوب الخيل",hi:"घुड़सवारी"},
+  "SKATEBOARDING":{pt:"SKATE",es:"SKATEBOARD",fr:"SKATE",de:"SKATEBOARDEN",it:"SKATEBOARD",ja:"スケボー",zh:"滑板",ar:"التزلج على الألواح",hi:"स्केटबोर्डिंग"},
+  "PLANET":{pt:"PLANETA",es:"PLANETA",fr:"PLANÈTE",de:"PLANET",it:"PIANETA",ja:"惑星",zh:"星球",ar:"كوكب",hi:"ग्रह"},
+  "STAR":{pt:"ESTRELA",es:"ESTRELLA",fr:"ÉTOILE",de:"STERN",it:"STELLA",ja:"星",zh:"星星",ar:"نجمة",hi:"तारा"},
+  "COMET":{pt:"COMETA",es:"COMETA",fr:"COMÈTE",de:"KOMET",it:"COMETA",ja:"彗星",zh:"彗星",ar:"مذنب",hi:"धूमकेतु"},
+  "MOON":{pt:"LUA",es:"LUNA",fr:"LUNE",de:"MOND",it:"LUNA",ja:"月",zh:"月亮",ar:"قمر",hi:"चांद"},
+  "SUN":{pt:"SOL",es:"SOL",fr:"SOLEIL",de:"SONNE",it:"SOLE",ja:"太陽",zh:"太阳",ar:"شمس",hi:"सूरज"},
+  "ALIEN":{pt:"ALIENÍGENA",es:"ALIEN",fr:"EXTRATERRESTRE",de:"ALIEN",it:"ALIENO",ja:"宇宙人",zh:"外星人",ar:"كائن فضائي",hi:"एलियन"},
+  "UFO":{pt:"ÓVNI",es:"OVNI",fr:"OVNI",de:"UFO",it:"UFO",ja:"UFO",zh:"飞碟",ar:"طبق طائر",hi:"UFO"},
+  "GALAXY":{pt:"GALÁXIA",es:"GALAXIA",fr:"GALAXIE",de:"GALAXIE",it:"GALASSIA",ja:"銀河",zh:"星系",ar:"مجرة",hi:"आकाशगंगा"},
+  "ROCKET":{pt:"FOGUETE",es:"COHETE",fr:"FUSÉE",de:"RAKETE",it:"RAZZO",ja:"ロケット",zh:"火箭",ar:"صاروخ",hi:"रॉकेट"},
+  "ASTRONAUT":{pt:"ASTRONAUTA",es:"ASTRONAUTA",fr:"ASTRONAUTE",de:"ASTRONAUT",it:"ASTRONAUTA",ja:"宇宙飛行士",zh:"宇航员",ar:"رائد فضاء",hi:"अंतरिक्ष यात्री"},
+  "ROBOT":{pt:"ROBÔ",es:"ROBOT",fr:"ROBOT",de:"ROBOTER",it:"ROBOT",ja:"ロボット",zh:"机器人",ar:"روبوت",hi:"रोबोट"},
+  "METEOR":{pt:"METEORO",es:"METEORO",fr:"MÉTÉORE",de:"METEOR",it:"METEORA",ja:"流星",zh:"流星",ar:"نيزك",hi:"उल्का"},
+  "TELESCOPE":{pt:"TELESCÓPIO",es:"TELESCOPIO",fr:"TÉLÉSCOPE",de:"TELESKOP",it:"TELESCOPIO",ja:"望遠鏡",zh:"望远镜",ar:"تلسكوب",hi:"दूरबीन"},
+  "SATELLITE":{pt:"SATÉLITE",es:"SATÉLITE",fr:"SATELLITE",de:"SATELLIT",it:"SATELLITE",ja:"衛星",zh:"卫星",ar:"قمر اصطناعي",hi:"उपग्रह"},
+  "PHONE":{pt:"CELULAR",es:"TELÉFONO",fr:"TÉLÉPHONE",de:"TELEFON",it:"TELEFONO",ja:"電話",zh:"手机",ar:"هاتف",hi:"फोन"},
+  "CAMERA":{pt:"CÂMERA",es:"CÁMARA",fr:"APPAREIL PHOTO",de:"KAMERA",it:"FOTOCAMERA",ja:"カメラ",zh:"相机",ar:"كاميرا",hi:"कैमरा"},
+  "HOUSE":{pt:"CASA",es:"CASA",fr:"MAISON",de:"HAUS",it:"CASA",ja:"家",zh:"房子",ar:"منزل",hi:"घर"},
+  "BED":{pt:"CAMA",es:"CAMA",fr:"LIT",de:"BETT",it:"LETTO",ja:"ベッド",zh:"床",ar:"سرير",hi:"बिस्तर"},
+  "CLOCK":{pt:"RELÓGIO",es:"RELOJ",fr:"HORLOGE",de:"UHR",it:"OROLOGIO",ja:"時計",zh:"时钟",ar:"ساعة",hi:"घड़ी"},
+  "LAMP":{pt:"LÂMPADA",es:"LÁMPARA",fr:"LAMPE",de:"LAMPE",it:"LAMPADA",ja:"ランプ",zh:"灯",ar:"مصباح",hi:"दीपक"},
+  "KEY":{pt:"CHAVE",es:"LLAVE",fr:"CLÉ",de:"SCHLÜSSEL",it:"CHIAVE",ja:"鍵",zh:"钥匙",ar:"مفتاح",hi:"चाबी"},
+  "UMBRELLA":{pt:"GUARDA-CHUVA",es:"PARAGUAS",fr:"PARAPLUIE",de:"REGENSCHIRM",it:"OMBRELLO",ja:"傘",zh:"雨伞",ar:"مظلة",hi:"छाता"},
+  "BACKPACK":{pt:"MOCHILA",es:"MOCHILA",fr:"SAC À DOS",de:"RUCKSACK",it:"ZAINO",ja:"リュック",zh:"背包",ar:"حقيبة ظهر",hi:"बैकपैक"},
+  "CUP":{pt:"XÍCARA",es:"TAZA",fr:"TASSE",de:"TASSE",it:"TAZZA",ja:"カップ",zh:"杯子",ar:"كوب",hi:"कप"},
+  "SCISSORS":{pt:"TESOURA",es:"TIJERAS",fr:"CISEAUX",de:"SCHERE",it:"FORBICI",ja:"ハサミ",zh:"剪刀",ar:"مقص",hi:"कैंची"},
+  "BOOK":{pt:"LIVRO",es:"LIBRO",fr:"LIVRE",de:"BUCH",it:"LIBRO",ja:"本",zh:"书",ar:"كتاب",hi:"किताब"},
+  "BALL":{pt:"BOLA",es:"PELOTA",fr:"BALLON",de:"BALL",it:"PALLA",ja:"ボール",zh:"球",ar:"كرة",hi:"गेंद"},
+  "GUITAR":{pt:"VIOLÃO",es:"GUITARRA",fr:"GUITARE",de:"GITARRE",it:"CHITARRA",ja:"ギター",zh:"吉他",ar:"غيتار",hi:"गिटार"},
+  "MAGNET":{pt:"ÍMÃ",es:"IMÁN",fr:"AIMANT",de:"MAGNET",it:"MAGNETE",ja:"磁石",zh:"磁铁",ar:"مغناطيس",hi:"चुंबक"},
+  "DOCTOR":{pt:"MÉDICO",es:"MÉDICO",fr:"MÉDECIN",de:"ARZT",it:"MEDICO",ja:"医者",zh:"医生",ar:"طبيب",hi:"डॉक्टर"},
+  "CHEF":{pt:"CHEFE",es:"CHEF",fr:"CHEF",de:"KOCH",it:"CHEF",ja:"シェフ",zh:"厨师",ar:"طاهٍ",hi:"शेफ"},
+  "POLICE":{pt:"POLÍCIA",es:"POLICÍA",fr:"POLICE",de:"POLIZEI",it:"POLIZIA",ja:"警察",zh:"警察",ar:"شرطي",hi:"पुलिस"},
+  "FIREFIGHTER":{pt:"BOMBEIRO",es:"BOMBERO",fr:"POMPIER",de:"FEUERWEHR",it:"POMPIERE",ja:"消防士",zh:"消防员",ar:"رجل إطفاء",hi:"फायरफाइटर"},
+  "PILOT":{pt:"PILOTO",es:"PILOTO",fr:"PILOTE",de:"PILOT",it:"PILOTA",ja:"パイロット",zh:"飞行员",ar:"طيار",hi:"पायलट"},
+  "FARMER":{pt:"FAZENDEIRO",es:"GRANJERO",fr:"FERMIER",de:"BAUER",it:"CONTADINO",ja:"農家",zh:"农民",ar:"مزارع",hi:"किसान"},
+  "SCIENTIST":{pt:"CIENTISTA",es:"CIENTÍFICO",fr:"SCIENTIFIQUE",de:"WISSENSCHAFTLER",it:"SCIENZIATO",ja:"科学者",zh:"科学家",ar:"عالم",hi:"वैज्ञानिक"},
+  "TEACHER":{pt:"PROFESSOR",es:"PROFESOR",fr:"PROFESSEUR",de:"LEHRER",it:"INSEGNANTE",ja:"先生",zh:"老师",ar:"معلم",hi:"शिक्षक"},
+  "JUDGE":{pt:"JUIZ",es:"JUEZ",fr:"JUGE",de:"RICHTER",it:"GIUDICE",ja:"裁判官",zh:"法官",ar:"قاضٍ",hi:"जज"},
+  "ARTIST":{pt:"ARTISTA",es:"ARTISTA",fr:"ARTISTE",de:"KÜNSTLER",it:"ARTISTA",ja:"芸術家",zh:"艺术家",ar:"فنان",hi:"कलाकार"},
+  "MECHANIC":{pt:"MECÂNICO",es:"MECÁNICO",fr:"MÉCANICIEN",de:"MECHANIKER",it:"MECCANICO",ja:"整備士",zh:"机械师",ar:"ميكانيكي",hi:"मैकेनिक"},
+  "GUARD":{pt:"GUARDA",es:"GUARDIA",fr:"GARDE",de:"WÄCHTER",it:"GUARDIA",ja:"警備員",zh:"警卫",ar:"حارس",hi:"गार्ड"},
+  "WORKER":{pt:"OPERÁRIO",es:"OBRERO",fr:"OUVRIER",de:"ARBEITER",it:"OPERAIO",ja:"労働者",zh:"工人",ar:"عامل",hi:"कार्यकर्ता"},
+  "BRAZIL":{pt:"BRASIL",es:"BRASIL",fr:"BRÉSIL",de:"BRASILIEN",it:"BRASILE",ja:"ブラジル",zh:"巴西",ar:"البرازيل",hi:"ब्राज़ील"},
+  "USA":{pt:"EUA",es:"EE. UU.",fr:"ÉTATS-UNIS",de:"USA",it:"STATI UNITI",ja:"アメリカ",zh:"美国",ar:"الولايات المتحدة",hi:"अमेरिका"},
+  "JAPAN":{pt:"JAPÃO",es:"JAPÓN",fr:"JAPON",de:"JAPAN",it:"GIAPPONE",ja:"日本",zh:"日本",ar:"اليابان",hi:"जापान"},
+  "FRANCE":{pt:"FRANÇA",es:"FRANCIA",fr:"FRANCE",de:"FRANKREICH",it:"FRANCIA",ja:"フランス",zh:"法国",ar:"فرنسا",hi:"फ्रांस"},
+  "ITALY":{pt:"ITÁLIA",es:"ITALIA",fr:"ITALIE",de:"ITALIEN",it:"ITALIA",ja:"イタリア",zh:"意大利",ar:"إيطاليا",hi:"इटली"},
+  "GERMANY":{pt:"ALEMANHA",es:"ALEMANIA",fr:"ALLEMAGNE",de:"DEUTSCHLAND",it:"GERMANIA",ja:"ドイツ",zh:"德国",ar:"ألمانيا",hi:"जर्मनी"},
+  "UK":{pt:"REINO UNIDO",es:"REINO UNIDO",fr:"ROYAUME-UNI",de:"GROSSBRITANNIEN",it:"REGNO UNITO",ja:"イギリス",zh:"英国",ar:"المملكة المتحدة",hi:"ब्रिटेन"},
+  "CANADA":{pt:"CANADÁ",es:"CANADÁ",fr:"CANADA",de:"KANADA",it:"CANADA",ja:"カナダ",zh:"加拿大",ar:"كندا",hi:"कनाडा"},
+  "MEXICO":{pt:"MÉXICO",es:"MÉXICO",fr:"MEXIQUE",de:"MEXIKO",it:"MESSICO",ja:"メキシコ",zh:"墨西哥",ar:"المكسيك",hi:"मेक्सिको"},
+  "SPAIN":{pt:"ESPANHA",es:"ESPAÑA",fr:"ESPAGNE",de:"SPANIEN",it:"SPAGNA",ja:"スペイン",zh:"西班牙",ar:"إسبانيا",hi:"स्पेन"},
+  "PORTUGAL":{pt:"PORTUGAL",es:"PORTUGAL",fr:"PORTUGAL",de:"PORTUGAL",it:"PORTOGALLO",ja:"ポルトガル",zh:"葡萄牙",ar:"البرتغال",hi:"पुर्तगाल"},
+  "AUSTRALIA":{pt:"AUSTRÁLIA",es:"AUSTRALIA",fr:"AUSTRALIE",de:"AUSTRALIEN",it:"AUSTRALIA",ja:"オーストラリア",zh:"澳大利亚",ar:"أستراليا",hi:"ऑस्ट्रेलिया"},
+  "CHINA":{pt:"CHINA",es:"CHINA",fr:"CHINE",de:"CHINA",it:"CINA",ja:"中国",zh:"中国",ar:"الصين",hi:"चीन"},
+  "ARGENTINA":{pt:"ARGENTINA",es:"ARGENTINA",fr:"ARGENTINE",de:"ARGENTINIEN",it:"ARGENTINA",ja:"アルゼンチン",zh:"阿根廷",ar:"الأرجنتين",hi:"अर्जेंटीना"},
+  "SOUTH KOREA":{pt:"COREIA DO SUL",es:"COREA DEL SUR",fr:"CORÉE DU SUD",de:"SÜDKOREA",it:"COREA DEL SUD",ja:"韓国",zh:"韩国",ar:"كوريا الجنوبية",hi:"दक्षिण कोरिया"},
+  "INDIA":{pt:"ÍNDIA",es:"INDIA",fr:"INDE",de:"INDIEN",it:"INDIA",ja:"インド",zh:"印度",ar:"الهند",hi:"भारत"},
+
+  // NEW THEMES
+  "CUPCAKE":{pt:"CUPCAKE",es:"MAGDALENA",fr:"CUPCAKE",de:"CUPCAKE",it:"CUPCAKE",ja:"カップケーキ",zh:"杯型蛋糕",ar:"كاب كيك",hi:"कपकेक"},
+  "CHOCOLATE":{pt:"CHOCOLATE",es:"CHOCOLATE",fr:"CHOCOLAT",de:"SCHOKOLADE",it:"CIOCCOLATO",ja:"チョコレート",zh:"巧克力",ar:"شوكولاتة",hi:"चॉकलेट"},
+  "CANDY":{pt:"BALA",es:"CARAMELO",fr:"BONBON",de:"SÜSSIGKEIT",it:"CARAMELLA",ja:"キャンディー",zh:"糖果",ar:"حلوى",hi:"कैंडी"},
+  "LOLLIPOP":{pt:"PIRULITO",es:"PIRULETA",fr:"SUCETTE",de:"LUTSCHER",it:"LECCA LECCA",ja:"ペロペロキャンディ",zh:"棒棒糖",ar:"مصاصة",hi:"लॉलीपॉप"},
+  "PUDDING":{pt:"PUDIM",es:"PUDÍN",fr:"PUDDING",de:"PUDDING",it:"BUDINO",ja:"プリン",zh:"布丁",ar:"بودينغ",hi:"पुडिंग"},
+  "HONEY":{pt:"MEL",es:"MIEL",fr:"MIEL",de:"HONIG",it:"MIELE",ja:"はちみつ",zh:"蜂蜜",ar:"عسل",hi:"शहद"},
+  "CROISSANT":{pt:"CROISSANT",es:"CROISSANT",fr:"CROISSANT",de:"CROISSANT",it:"CROISSANT",ja:"クロワッサン",zh:"牛角面包",ar:"كرواسان",hi:"क्रोइसां"},
+  "PANCAKE":{pt:"PANQUECA",es:"PANQUEQUE",fr:"CRÊPE",de:"PFANNKUCHEN",it:"PANCAKE",ja:"パンケーキ",zh:"煎饼",ar:"فطيرة",hi:"पैनकेक"},
+  "WAFFLE":{pt:"WAFFLE",es:"GOFRE",fr:"GAUFRE",de:"WAFFEL",it:"WAFFEL",ja:"ワッフル",zh:"华夫饼",ar:"وافل",hi:"वफ़ल"},
+
+  "TREE":{pt:"ÁRVORE",es:"ÁRBOL",fr:"ARBRE",de:"BAUM",it:"ALBERO",ja:"木",zh:"树",ar:"شجرة",hi:"पेड़"},
+  "PALM TREE":{pt:"PALMEIRA",es:"PALMERA",fr:"PALMIER",de:"PALME",it:"PALMA",ja:"ヤシの木",zh:"棕榈树",ar:"نخلة",hi:"ताड़ का पेड़"},
+  "CACTUS":{pt:"CACTO",es:"CACTUS",fr:"CACTUS",de:"KAKTUS",it:"CACTUS",ja:"サボテン",zh:"仙人掌",ar:"صبار",hi:"कैक्टस"},
+  "HERB":{pt:"ERVA",es:"HIERBA",fr:"HERBE",de:"KRAUT",it:"ERBA",ja:"ハーブ",zh:"草药",ar:"عشب",hi:"जड़ी-बूटी"},
+  "CLOVER":{pt:"TREVO",es:"TRÉBOL",fr:"TRÈFLE",de:"KLEE",it:"TRIFOGLIO",ja:"クローバー",zh:"三叶草",ar:"نبتة البرسيم",hi:"तिपतिया घास"},
+  "LEAF":{pt:"FOLHA",es:"HOJA",fr:"FEUILLE",de:"BLATT",it:"FOGLIA",ja:"葉",zh:"叶子",ar:"ورقة",hi:"पत्ता"},
+  "HIBISCUS":{pt:"HIBISCO",es:"HIBISCO",fr:"HIBISCUS",de:"HIBISKUS",it:"IBISCO",ja:"ハイビスカス",zh:"木槿花",ar:"الكركديه",hi:"गुड़हल"},
+  "SUNFLOWER":{pt:"GIRASSOL",es:"GIRASOL",fr:"TOURNESOL",de:"SONNENBLUME",it:"GIRASOLE",ja:"ひまわり",zh:"向日葵",ar:"عباد الشمس",hi:"सूरजमुखी"},
+  "ROSE":{pt:"ROSA",es:"ROSA",fr:"ROSE",de:"ROSE",it:"ROSA",ja:"バラ",zh:"玫瑰",ar:"وردة",hi:"गुलाब"},
+  "TULIP":{pt:"TULIPA",es:"TULIPÁN",fr:"TULIPE",de:"TULPE",it:"TULIPANO",ja:"チューリップ",zh:"郁金香",ar:"زنبق",hi:"ट्यूलिप"},
+  "MUSHROOM":{pt:"COGUMELO",es:"CHAMPIÑÓN",fr:"CHAMPIGNON",de:"PILZ",it:"FUNGO",ja:"キノコ",zh:"蘑菇",ar:"فطر",hi:"मशरूम"},
+  "CHERRY BLOSSOM":{pt:"FLOR DE CEREJEIRA",es:"FLOR DE CEREZO",fr:"FLEUR DE CERISIER",de:"KIRSCHBLÜTE",it:"FIORE DI CILIEGIO",ja:"桜",zh:"樱花",ar:"زهر الكرز",hi:"चेरी ब्लॉसम"},
+
+  "UNICORN":{pt:"UNICÓRNIO",es:"UNICORNIO",fr:"LICORNE",de:"EINHORN",it:"UNICORNO",ja:"ユニコーン",zh:"独角兽",ar:"وحيد القرن",hi:"यूनिकॉर्न"},
+  "FAIRY":{pt:"FADA",es:"HADA",fr:"FÉE",de:"FEE",it:"FATA",ja:"妖精",zh:"仙女",ar:"جنية",hi:"परी"},
+  "MERMAID":{pt:"SEREIA",es:"SIRENA",fr:"SIRÈNE",de:"MEERJUNGFRAU",it:"SIRENA",ja:"人魚",zh:"美人鱼",ar:"حورية البحر",hi:"जलपरी"},
+  "GENIE":{pt:"GÊNIO",es:"GENIO",fr:"GÉNIE",de:"FLASCHENGEIST",it:"GENIO",ja:"魔人",zh:"精灵",ar:"مارد",hi:"जिन्न"},
+  "VAMPIRE":{pt:"VAMPIRO",es:"VAMPIRO",fr:"VAMPIRE",de:"VAMPIR",it:"VAMPIRO",ja:"吸血鬼",zh:"吸血鬼",ar:"مصاص دماء",hi:"वैम्पायर"},
+  "GHOST":{pt:"FANTASMA",es:"FANTASMA",fr:"FANTÔME",de:"GEIST",it:"FANTASMA",ja:"おばけ",zh:"鬼魂",ar:"شبح",hi:"भूत"},
+  "DRAGON":{pt:"DRAGÃO",es:"DRAGÓN",fr:"DRAGON",de:"DRACHE",it:"DRAGO",ja:"ドラゴン",zh:"龙",ar:"تنين",hi:"ड्रैगन"},
+  "MAGE":{pt:"MAGO",es:"MAGO",fr:"MAGE",de:"MAGIER",it:"MAGO",ja:"魔法使い",zh:"法师",ar:"ساحر",hi:"जादूगर"},
+  "ELF":{pt:"ELFO",es:"ELFO",fr:"ELFE",de:"ELF",it:"ELFO",ja:"エルフ",zh:"精灵",ar:"قزم",hi:"एल्फ"},
+  "TROLL":{pt:"TROLL",es:"TROL",fr:"TROLL",de:"TROLL",it:"TROLL",ja:"トロール",zh:"食人妖",ar:"ترول",hi:"ट्रॉल"},
+  "GOBLIN":{pt:"DUENDE",es:"DUENDE",fr:"LUTIN",de:"KOBOLD",it:"GOBLIN",ja:"ゴブリン",zh:"地精",ar:"غوبلن",hi:"गॉब्लिन"}
+};
+
+const LANGS = [
+  {code:'en', label:'English', html:'en', dir:'ltr'},
+  {code:'es', label:'Español', html:'es', dir:'ltr'},
+  {code:'pt', label:'Português', html:'pt-BR', dir:'ltr'},
+  {code:'fr', label:'Français', html:'fr', dir:'ltr'},
+  {code:'de', label:'Deutsch', html:'de', dir:'ltr'},
+  {code:'it', label:'Italiano', html:'it', dir:'ltr'},
+  {code:'pl', label:'Polski', html:'pl', dir:'ltr'},
+  {code:'tr', label:'Türkçe', html:'tr', dir:'ltr'},
+  {code:'ar', label:'العربية', html:'ar', dir:'rtl'},
+  {code:'zh', label:'简体中文', html:'zh-CN', dir:'ltr'},
+  {code:'ja', label:'日本語', html:'ja', dir:'ltr'},
+  {code:'ko', label:'한국어', html:'ko', dir:'ltr'},
+  {code:'hi', label:'हिन्दी', html:'hi', dir:'ltr'},
+  {code:'id', label:'Indonesia', html:'id', dir:'ltr'},
+  {code:'th', label:'ไทย', html:'th', dir:'ltr'},
+  {code:'vi', label:'Tiếng Việt', html:'vi', dir:'ltr'},
+  {code:'ms', label:'Melayu', html:'ms', dir:'ltr'},
+  {code:'ru', label:'Русский', html:'ru', dir:'ltr'},
+  {code:'uk', label:'Українська', html:'uk', dir:'ltr'},
+  {code:'nl', label:'Nederlands', html:'nl', dir:'ltr'}
+];
+const LANG_CODES = LANGS.map(l=>l.code);
+function byLang(values){
+  const out={};
+  LANG_CODES.forEach((code,i)=>{out[code]=values[i]||values[0]||''});
+  return out;
+}
+
+const FULL_UI_TRANSLATIONS = {
+  ui_sub: byLang(["TAP FAST. DON'T MISS.","TOCA RÁPIDO. NO FALLES.","TOQUE RÁPIDO. NÃO ERRE.","TAPE VITE. NE RATE PAS.","TIPP SCHNELL. NICHT VERFEHLEN.","TOCCA VELOCE. NON SBAGLIARE.","KLIKAJ SZYBKO. NIE POMYL SIĘ.","HIZLI DOKUN. KAÇIRMA.","اضغط بسرعة. لا تخطئ.","快速点击，别出错。","すばやくタップ。ミスしないで。","빠르게 탭하세요. 놓치지 마세요.","तेज़ टैप करें। गलती न करें।","Ketuk cepat. Jangan salah.","แตะให้ไว อย่าพลาด","Chạm nhanh. Đừng sai.","Ketik pantas. Jangan tersilap.","Жми быстро. Не ошибайся.","Тисни швидко. Не помились.","Tik snel. Mis niet."]),
+  ui_best: byLang(["🏆 Best:","🏆 Mejor:","🏆 Recorde:","🏆 Record:","🏆 Bester:","🏆 Migliore:","🏆 Rekord:","🏆 En iyi:","🏆 الأفضل:","🏆 最佳:","🏆 最高:","🏆 최고:","🏆 सर्वश्रेष्ठ:","🏆 Terbaik:","🏆 ดีที่สุด:","🏆 Kỷ lục:","🏆 Terbaik:","🏆 Рекорд:","🏆 Рекорд:","🏆 Beste:"]),
+  ui_easy: byLang(["EASY","FÁCIL","FÁCIL","FACILE","LEICHT","FACILE","ŁATWY","KOLAY","سهل","简单","かんたん","쉬움","आसान","MUDAH","ง่าย","DỄ","MUDAH","ЛЕГКО","ЛЕГКО","MAKKELIJK"]),
+  ui_normal: byLang(["NORMAL","NORMAL","NORMAL","NORMAL","NORMAL","NORMALE","NORMALNY","NORMAL","عادي","普通","ノーマル","보통","सामान्य","NORMAL","ปกติ","THƯỜNG","NORMAL","НОРМАЛЬНО","НОРМАЛЬНО","NORMAAL"]),
+  ui_hard: byLang(["HARD","DIFÍCIL","DIFÍCIL","DIFFICILE","SCHWER","DIFFICILE","TRUDNY","ZOR","صعب","困难","むずかしい","어려움","कठिन","SULIT","ยาก","KHÓ","SUKAR","СЛОЖНО","ВАЖКО","MOEILIJK"]),
+  ui_choose: byLang(["Choose a Theme","Elige un tema","Escolha um tema","Choisis un thème","Wähle ein Thema","Scegli un tema","Wybierz motyw","Tema seç","اختر سمة","选择主题","テーマを選ぶ","테마 선택","थीम चुनें","Pilih tema","เลือกธีม","Chọn chủ đề","Pilih tema","Выберите тему","Оберіть тему","Kies een thema"]),
+  ui_play: byLang(["PLAY NOW","JUGAR AHORA","JOGAR AGORA","JOUER","JETZT SPIELEN","GIOCA ORA","GRAJ TERAZ","ŞİMDİ OYNA","العب الآن","立即开始","今すぐプレイ","지금 플레이","अभी खेलें","MAIN SEKARANG","เล่นเลย","CHƠI NGAY","MAIN SEKARANG","ИГРАТЬ","ГРАТИ ЗАРАЗ","SPEEL NU"]),
+  ui_hint: byLang(["Tap the correct emoji · One mistake = Game Over!","Toca el emoji correcto · Un error = fin","Toque no emoji certo · Um erro = fim de jogo!","Touche le bon emoji · Une erreur = terminé","Tippe das richtige Emoji · Ein Fehler = vorbei","Tocca l'emoji giusta · Un errore = fine","Kliknij właściwe emoji · Jeden błąd = koniec","Doğru emojiye dokun · Bir hata = oyun biter","اضغط الإيموجي الصحيح · خطأ واحد = انتهت اللعبة","点击正确表情 · 一次错误 = 游戏结束！","正しい絵文字をタップ · 1ミスで終了！","정답 이모지를 탭 · 한 번 틀리면 종료!","सही इमोजी टैप करें · एक गलती = गेम ओवर!","Ketuk emoji yang benar · Satu salah = tamat!","แตะอีโมจิที่ถูกต้อง · พลาดครั้งเดียวจบเกม!","Chạm emoji đúng · Sai một lần = kết thúc!","Ketik emoji yang betul · Satu silap = tamat!","Нажми правильный эмодзи · Одна ошибка = конец!","Натисни правильний емодзі · Одна помилка = кінець!","Tik de juiste emoji · Een fout = game over!"]),
+  ui_gameover: byLang(["Game Over!","¡Juego terminado!","Fim de jogo!","Partie terminée!","Spiel vorbei!","Game over!","Koniec gry!","Oyun bitti!","انتهت اللعبة!","游戏结束！","ゲームオーバー！","게임 오버!","गेम ओवर!","Game over!","จบเกม!","Kết thúc!","Tamat permainan!","Игра окончена!","Гру закінчено!","Game over!"]),
+  ui_timeout: byLang(["Time's Up!","¡Se acabó el tiempo!","Tempo esgotado!","Temps écoulé!","Zeit abgelaufen!","Tempo scaduto!","Czas minął!","Süre doldu!","انتهى الوقت!","时间到！","時間切れ！","시간 종료!","समय समाप्त!","Waktu habis!","หมดเวลา!","Hết giờ!","Masa tamat!","Время вышло!","Час вийшов!","Tijd is om!"]),
+  ui_win: byLang(["YOU WON!","¡GANASTE!","VOCÊ VENCEU!","TU AS GAGNÉ!","GEWONNEN!","HAI VINTO!","WYGRANA!","KAZANDIN!","فزت!","你赢了！","勝利！","승리!","आप जीत गए!","KAMU MENANG!","คุณชนะ!","BẠN THẮNG!","ANDA MENANG!","ПОБЕДА!","ПЕРЕМОГА!","JE HEBT GEWONNEN!"]),
+  ui_newbest: byLang(["🏆 NEW BEST SCORE!","🏆 ¡NUEVO RÉCORD!","🏆 NOVO RECORDE!","🏆 NOUVEAU RECORD!","🏆 NEUER REKORD!","🏆 NUOVO RECORD!","🏆 NOWY REKORD!","🏆 YENİ REKOR!","🏆 نتيجة قياسية جديدة!","🏆 新纪录！","🏆 新記録！","🏆 신기록!","🏆 नया सर्वश्रेष्ठ स्कोर!","🏆 SKOR TERBAIK BARU!","🏆 สถิติใหม่!","🏆 KỶ LỤC MỚI!","🏆 SKOR TERBAIK BARU!","🏆 НОВЫЙ РЕКОРД!","🏆 НОВИЙ РЕКОРД!","🏆 NIEUWE BESTE SCORE!"]),
+  ui_round: byLang(["Round","Ronda","Rodada","Manche","Runde","Round","Runda","Tur","جولة","回合","ラウンド","라운드","राउंड","Ronde","รอบ","Vòng","Pusingan","Раунд","Раунд","Ronde"]),
+  ui_score: byLang(["Score","Puntos","Pontos","Score","Punkte","Punti","Wynik","Skor","النقاط","分数","スコア","점수","स्कोर","Skor","คะแนน","Điểm","Skor","Счёт","Рахунок","Score"]),
+  ui_streak: byLang(["Best Streak","Mejor racha","Maior sequência","Meilleure série","Beste Serie","Miglior serie","Najlepsza seria","En iyi seri","أفضل سلسلة","最佳连击","最高連続","최고 연속","सबसे अच्छी स्ट्रीक","Rangkaian terbaik","คอมโบสูงสุด","Chuỗi tốt nhất","Rentetan terbaik","Лучшая серия","Найкраща серія","Beste reeks"]),
+  ui_again: byLang(["PLAY AGAIN","JUGAR OTRA VEZ","JOGAR NOVAMENTE","REJOUER","NOCHMAL SPIELEN","GIOCA DI NUOVO","ZAGRAJ PONOWNIE","TEKRAR OYNA","العب مجدداً","再玩一次","もう一度プレイ","다시 플레이","फिर खेलें","MAIN LAGI","เล่นอีกครั้ง","CHƠI LẠI","MAIN LAGI","ИГРАТЬ СНОВА","ГРАТИ ЗНОВУ","SPEEL OPNIEUW"]),
+  ui_change: byLang(["Change Theme","Cambiar tema","Mudar tema","Changer de thème","Thema ändern","Cambia tema","Zmień motyw","Temayı değiştir","غيّر السمة","更换主题","テーマ変更","테마 변경","थीम बदलें","Ganti tema","เปลี่ยนธีม","Đổi chủ đề","Tukar tema","Сменить тему","Змінити тему","Thema wijzigen"]),
+  ui_continue: byLang(["Continue?","¿Continuar?","Continuar?","Continuer?","Weiter?","Continuare?","Kontynuować?","Devam?","متابعة؟","继续？","続ける？","계속할까요?","जारी रखें?","Lanjut?","เล่นต่อไหม?","Tiếp tục?","Teruskan?","Продолжить?","Продовжити?","Doorgaan?"]),
+  ui_watch_cont: byLang(["WATCH AD & CONTINUE","VER ANUNCIO Y SEGUIR","VER ANÚNCIO E CONTINUAR","VOIR PUB & CONTINUER","WERBUNG SEHEN & WEITER","GUARDA AD & CONTINUA","OBEJRZYJ REKLAMĘ I GRAJ","REKLAM İZLE VE DEVAM ET","شاهد إعلاناً وتابع","看广告继续","広告を見て続行","광고 보고 계속","विज्ञापन देखें और जारी रखें","TONTON IKLAN & LANJUT","ดูโฆษณาแล้วเล่นต่อ","XEM QUẢNG CÁO & TIẾP TỤC","TONTON IKLAN & TERUSKAN","РЕКЛАМА И ПРОДОЛЖИТЬ","РЕКЛАМА І ПРОДОВЖИТИ","KIJK ADVERTENTIE & GA DOOR"]),
+  ui_nothanks: byLang(["No Thanks","No gracias","Não, obrigado","Non merci","Nein danke","No grazie","Nie, dziękuję","Hayır, teşekkürler","لا، شكراً","不，谢谢","いいえ","아니요","नहीं, धन्यवाद","Tidak, terima kasih","ไม่ ขอบคุณ","Không, cảm ơn","Tidak, terima kasih","Нет, спасибо","Ні, дякую","Nee bedankt"]),
+  ui_unlock: byLang(["Unlock Theme!","¡Desbloquear tema!","Desbloquear tema!","Débloquer le thème!","Thema freischalten!","Sblocca tema!","Odblokuj motyw!","Temayı aç!","افتح السمة!","解锁主题！","テーマを解放！","테마 잠금 해제!","थीम अनलॉक करें!","Buka tema!","ปลดล็อกธีม!","Mở khóa chủ đề!","Buka tema!","Открыть тему!","Розблокувати тему!","Ontgrendel thema!"]),
+  ui_watch_unlock: byLang(["WATCH & UNLOCK","VER Y DESBLOQUEAR","VER E DESBLOQUEAR","VOIR & DÉBLOQUER","SEHEN & FREISCHALTEN","GUARDA & SBLOCCA","OBEJRZYJ I ODBLOKUJ","İZLE VE AÇ","شاهد وافتح","观看并解锁","見て解放","보고 해제","देखें और अनलॉक करें","TONTON & BUKA","ดูแล้วปลดล็อก","XEM & MỞ KHÓA","TONTON & BUKA","СМОТРЕТЬ И ОТКРЫТЬ","ДИВИТИСЬ І ВІДКРИТИ","KIJK & ONTGRENDEL"]),
+  ui_later: byLang(["Maybe Later","Quizá después","Talvez depois","Plus tard","Vielleicht später","Forse dopo","Może później","Belki sonra","ربما لاحقاً","稍后再说","あとで","나중에","शायद बाद में","Nanti saja","ไว้ทีหลัง","Để sau","Mungkin nanti","Позже","Можливо пізніше","Misschien later"]),
+  ui_almost: byLang(["ALMOST THERE!","¡CASI LISTO!","QUASE LÁ!","PRESQUE!","FAST GESCHAFFT!","CI SEI QUASI!","JUŻ PRAWIE!","AZ KALDI!","اقتربت!","快到了！","あと少し！","거의 다 왔어요!","लगभग हो गया!","HAMPIR!","ใกล้แล้ว!","SẮP XONG!","HAMPIR SAMPAI!","ПОЧТИ ГОТОВО!","МАЙЖЕ ГОТОВО!","BIJNA!"]),
+  ui_difficulty: byLang(["Difficulty","Dificultad","Dificuldade","Difficulté","Schwierigkeit","Difficoltà","Trudność","Zorluk","الصعوبة","难度","難易度","난이도","कठिनाई","Kesulitan","ความยาก","Độ khó","Kesukaran","Сложность","Складність","Moeilijkheid"]),
+  ui_theme: byLang(["Theme","Tema","Tema","Thème","Thema","Tema","Motyw","Tema","السمة","主题","テーマ","테마","थीम","Tema","ธีม","Chủ đề","Tema","Тема","Тема","Thema"]),
+  ui_share_score: byLang(["Share Score","Compartir puntuación","Compartilhar score","Partager le score","Punktzahl teilen","Condividi score","Udostępnij wynik","Skoru paylaş","شارك النتيجة","分享分数","スコア共有","점수 공유","स्कोर साझा करें","Bagikan skor","แชร์คะแนน","Chia sẻ điểm","Kongsi skor","Поделиться счётом","Поділитися рахунком","Score delen"]),
+  ui_share_screenshot: byLang(["Share Screenshot","Compartir captura","Compartilhar print","Partager capture","Screenshot teilen","Condividi schermata","Udostępnij zrzut","Ekran görüntüsü paylaş","شارك لقطة الشاشة","分享截图","画像を共有","스크린샷 공유","स्क्रीनशॉट साझा करें","Bagikan tangkapan layar","แชร์ภาพหน้าจอ","Chia sẻ ảnh chụp","Kongsi tangkapan skrin","Поделиться скриншотом","Поділитися скриншотом","Screenshot delen"]),
+  ui_download_screenshot: byLang(["Download Screenshot","Descargar captura","Baixar print","Télécharger capture","Screenshot laden","Scarica schermata","Pobierz zrzut","Ekran görüntüsünü indir","نزّل لقطة الشاشة","下载截图","画像を保存","스크린샷 다운로드","स्क्रीनशॉट डाउनलोड करें","Unduh tangkapan layar","ดาวน์โหลดภาพ","Tải ảnh chụp","Muat turun tangkapan","Скачать скриншот","Завантажити скриншот","Screenshot downloaden"]),
+  ui_copy_score: byLang(["Copy Score Text","Copiar texto","Copiar texto","Copier le texte","Text kopieren","Copia testo","Kopiuj tekst","Metni kopyala","انسخ نص النتيجة","复制文字","テキストコピー","텍스트 복사","स्कोर टेक्स्ट कॉपी करें","Salin teks skor","คัดลอกข้อความ","Sao chép văn bản","Salin teks skor","Скопировать текст","Скопіювати текст","Scoretekst kopiëren"]),
+  ui_score_copied: byLang(["Score copied!","¡Puntuación copiada!","Score copiado!","Score copié!","Punktzahl kopiert!","Score copiato!","Wynik skopiowany!","Skor kopyalandı!","تم نسخ النتيجة!","分数已复制！","スコアをコピーしました！","점수 복사됨!","स्कोर कॉपी हुआ!","Skor disalin!","คัดลอกคะแนนแล้ว!","Đã sao chép điểm!","Skor disalin!","Счёт скопирован!","Рахунок скопійовано!","Score gekopieerd!"]),
+  ui_share_failed: byLang(["Share blocked. Text copied instead.","Compartir bloqueado. Se copió el texto.","Compartilhamento bloqueado. Texto copiado.","Partage bloqué. Texte copié.","Teilen blockiert. Text kopiert.","Condivisione bloccata. Testo copiato.","Udostępnianie zablokowane. Skopiowano tekst.","Paylaşım engellendi. Metin kopyalandı.","تم حظر المشاركة. تم نسخ النص.","分享受限，已复制文字。","共有できないためコピーしました。","공유가 차단되어 텍스트를 복사했습니다.","शेयर ब्लॉक हुआ। टेक्स्ट कॉपी हुआ।","Berbagi diblokir. Teks disalin.","แชร์ไม่ได้ คัดลอกข้อความแล้ว","Chia sẻ bị chặn. Đã sao chép văn bản.","Perkongsian disekat. Teks disalin.","Поделиться нельзя. Текст скопирован.","Поширення заблоковано. Текст скопійовано.","Delen geblokkeerd. Tekst gekopieerd."]),
+  ui_screenshot_saved: byLang(["Screenshot downloaded!","¡Captura descargada!","Print baixado!","Capture téléchargée!","Screenshot gespeichert!","Schermata scaricata!","Zrzut pobrany!","Ekran görüntüsü indirildi!","تم تنزيل الصورة!","截图已下载！","画像を保存しました！","스크린샷 다운로드됨!","स्क्रीनशॉट डाउनलोड हुआ!","Tangkapan layar diunduh!","ดาวน์โหลดภาพแล้ว!","Đã tải ảnh!","Tangkapan skrin dimuat turun!","Скриншот скачан!","Скриншот завантажено!","Screenshot gedownload!"]),
+  ui_win_sub: byLang(["Amazing! All {rounds} rounds complete!","¡Genial! ¡{rounds} rondas completas!","Incrível! {rounds} rodadas completas!","Super! {rounds} manches terminées!","Stark! Alle {rounds} Runden geschafft!","Fantastico! {rounds} round completati!","Świetnie! Ukończono {rounds} rund!","Harika! {rounds} turun hepsi bitti!","رائع! اكتملت {rounds} جولات!","太棒了！完成 {rounds} 回合！","すごい！{rounds}ラウンド完了！","대단해요! {rounds}라운드 완료!","कमाल! {rounds} राउंड पूरे!","Hebat! {rounds} ronde selesai!","ยอดเยี่ยม! ครบ {rounds} รอบ!","Tuyệt! Hoàn thành {rounds} vòng!","Hebat! {rounds} pusingan lengkap!","Отлично! Пройдено раундов: {rounds}!","Клас! Пройдено {rounds} раундів!","Geweldig! Alle {rounds} rondes voltooid!"]),
+  ui_perfect_run: byLang(["Perfect run!","¡Ronda perfecta!","Partida perfeita!","Parcours parfait!","Perfekter Lauf!","Run perfetta!","Perfekcyjna gra!","Kusursuz tur!","جولة مثالية!","完美通关！","パーフェクト！","완벽한 플레이!","परफेक्ट रन!","Lari sempurna!","เล่นได้สมบูรณ์แบบ!","Lượt chơi hoàn hảo!","Permainan sempurna!","Идеальный забег!","Ідеальна гра!","Perfecte run!"]),
+  ui_answer_correct: byLang(["Correct answer","Respuesta correcta","Resposta correta","Bonne réponse","Richtige Antwort","Risposta corretta","Poprawna odpowiedź","Doğru cevap","الإجابة الصحيحة","正确答案","正解","정답","सही उत्तर","Jawaban benar","คำตอบที่ถูก","Đáp án đúng","Jawapan betul","Правильный ответ","Правильна відповідь","Juiste antwoord"]),
+  ui_continue_body: byLang(["Watch a short video to continue from Round {round} with your current score!","Mira un video corto para seguir desde la ronda {round} con tu puntuación actual.","Veja um vídeo curto para continuar da rodada {round} com seu score atual!","Regarde une courte vidéo pour reprendre à la manche {round} avec ton score.","Sieh ein kurzes Video und spiele ab Runde {round} mit deinem Punktestand weiter.","Guarda un breve video per continuare dal round {round} con il tuo score.","Obejrzyj krótki film, aby grać dalej od rundy {round} z obecnym wynikiem.","Kısa bir video izle, {round}. turdan mevcut skorla devam et.","شاهد فيديو قصيراً للمتابعة من الجولة {round} بنتيجتك الحالية!","观看短视频，从第 {round} 回合和当前分数继续！","短い動画を見て、現在のスコアでラウンド{round}から続行！","짧은 영상을 보고 현재 점수로 {round}라운드부터 계속하세요!","एक छोटा वीडियो देखें और मौजूदा स्कोर के साथ राउंड {round} से जारी रखें!","Tonton video singkat untuk lanjut dari ronde {round} dengan skor saat ini!","ดูวิดีโอสั้นเพื่อเล่นต่อจากรอบ {round} ด้วยคะแนนเดิม!","Xem video ngắn để tiếp tục từ vòng {round} với điểm hiện tại!","Tonton video pendek untuk terus dari pusingan {round} dengan skor semasa!","Посмотри короткое видео и продолжай с раунда {round} с текущим счётом!","Подивись коротке відео й продовж із раунду {round} з поточним рахунком!","Bekijk een korte video en ga verder vanaf ronde {round} met je score!"]),
+  ui_unlock_body: byLang(["Watch a short video to unlock this theme!","Mira un video corto para desbloquear este tema.","Veja um vídeo curto para desbloquear este tema!","Regarde une courte vidéo pour débloquer ce thème!","Sieh ein kurzes Video, um dieses Thema freizuschalten!","Guarda un breve video per sbloccare questo tema!","Obejrzyj krótki film, aby odblokować ten motyw!","Bu temayı açmak için kısa bir video izle!","شاهد فيديو قصيراً لفتح هذه السمة!","观看短视频解锁此主题！","短い動画を見てこのテーマを解放！","짧은 영상을 보고 이 테마를 여세요!","इस थीम को अनलॉक करने के लिए छोटा वीडियो देखें!","Tonton video singkat untuk membuka tema ini!","ดูวิดีโอสั้นเพื่อปลดล็อกธีมนี้!","Xem video ngắn để mở khóa chủ đề này!","Tonton video pendek untuk buka tema ini!","Посмотри короткое видео, чтобы открыть тему!","Подивись коротке відео, щоб розблокувати тему!","Bekijk een korte video om dit thema te ontgrendelen!"]),
+  ui_loading: byLang(["Loading...","Cargando...","Carregando...","Chargement...","Lädt...","Caricamento...","Ładowanie...","Yükleniyor...","جار التحميل...","加载中...","読み込み中...","로딩 중...","लोड हो रहा है...","Memuat...","กำลังโหลด...","Đang tải...","Memuatkan...","Загрузка...","Завантаження...","Laden..."]),
+  ui_ad_failed: byLang(["Ad failed. Try again later.","El anuncio falló. Intenta más tarde.","Anúncio falhou. Tente depois.","La pub a échoué. Réessaie plus tard.","Werbung fehlgeschlagen. Versuch es später.","Annuncio non riuscito. Riprova più tardi.","Reklama nie zadziałała. Spróbuj później.","Reklam başarısız. Sonra tekrar dene.","فشل الإعلان. حاول لاحقاً.","广告失败，请稍后再试。","広告に失敗しました。あとで再試行してください。","광고 실패. 나중에 다시 시도하세요.","विज्ञापन विफल। बाद में कोशिश करें।","Iklan gagal. Coba lagi nanti.","โฆษณาล้มเหลว ลองใหม่ภายหลัง","Quảng cáo lỗi. Thử lại sau.","Iklan gagal. Cuba lagi nanti.","Реклама не сработала. Попробуй позже.","Реклама не спрацювала. Спробуй пізніше.","Advertentie mislukt. Probeer later opnieuw."]),
+  ui_unlocked: byLang(["Theme unlocked!","¡Tema desbloqueado!","Tema desbloqueado!","Thème débloqué!","Thema freigeschaltet!","Tema sbloccato!","Motyw odblokowany!","Tema açıldı!","تم فتح السمة!","主题已解锁！","テーマ解放！","테마 열림!","थीम अनलॉक हुई!","Tema terbuka!","ปลดล็อกธีมแล้ว!","Đã mở khóa chủ đề!","Tema dibuka!","Тема открыта!","Тему розблоковано!","Thema ontgrendeld!"]),
+  ui_streak_word: byLang(["STREAK!","¡RACHA!","SEQUÊNCIA!","SÉRIE!","SERIE!","SERIE!","SERIA!","SERİ!","سلسلة!","连击！","連続！","연속!","स्ट्रीक!","BERUNTUN!","คอมโบ!","CHUỖI!","RENTETAN!","СЕРИЯ!","СЕРІЯ!","REEKS!"]),
+  ui_share_title: byLang(["Emoji Frenzy score","Puntuación de Emoji Frenzy","Score do Emoji Frenzy","Score Emoji Frenzy","Emoji Frenzy Punktzahl","Score Emoji Frenzy","Wynik Emoji Frenzy","Emoji Frenzy skoru","نتيجة Emoji Frenzy","Emoji Frenzy 分数","Emoji Frenzy スコア","Emoji Frenzy 점수","Emoji Frenzy स्कोर","Skor Emoji Frenzy","คะแนน Emoji Frenzy","Điểm Emoji Frenzy","Skor Emoji Frenzy","Счёт Emoji Frenzy","Рахунок Emoji Frenzy","Emoji Frenzy score"]),
+  ui_can_you_beat: byLang(["Can you beat me?","¿Puedes superarme?","Você consegue me superar?","Peux-tu me battre?","Kannst du mich schlagen?","Riesci a battermi?","Pobijesz mnie?","Beni geçebilir misin?","هل يمكنك هزيمتي؟","你能超过我吗？","超えられる？","나를 이길 수 있나요?","क्या आप मुझे हरा सकते हैं?","Bisa mengalahkanku?","ชนะฉันได้ไหม?","Bạn thắng được tôi không?","Boleh kalahkan saya?","Сможешь побить?","Зможеш перевершити?","Kun jij mij verslaan?"]),
+  ui_better_luck: byLang(["Better luck next time!","¡Suerte la próxima!","Boa sorte na próxima!","Bonne chance la prochaine fois!","Mehr Glück beim nächsten Mal!","Sarà per la prossima!","Powodzenia następnym razem!","Bir dahaki sefere şansın bol olsun!","حظاً أوفر في المرة القادمة!","下次好运！","次はがんばって！","다음엔 더 잘할 수 있어요!","अगली बार शुभकामनाएँ!","Semoga lebih beruntung lain kali!","คราวหน้าขอให้โชคดี!","May mắn lần sau!","Semoga berjaya lain kali!","Повезёт в следующий раз!","Пощастить наступного разу!","Volgende keer beter!"]),
+  share_text: byLang(["I scored {score} in Emoji Frenzy! Round {round}/10, {difficulty}, {theme}, best streak {streak}. Can you beat me? 🎯🔥","¡Logré {score} en Emoji Frenzy! Ronda {round}/10, {difficulty}, {theme}, mejor racha {streak}. ¿Puedes superarme? 🎯🔥","Fiz {score} no Emoji Frenzy! Rodada {round}/10, {difficulty}, {theme}, maior sequência {streak}. Você consegue me superar? 🎯🔥","J'ai marqué {score} dans Emoji Frenzy! Manche {round}/10, {difficulty}, {theme}, meilleure série {streak}. Peux-tu me battre? 🎯🔥","Ich habe {score} in Emoji Frenzy erzielt! Runde {round}/10, {difficulty}, {theme}, beste Serie {streak}. Kannst du mich schlagen? 🎯🔥","Ho fatto {score} in Emoji Frenzy! Round {round}/10, {difficulty}, {theme}, miglior serie {streak}. Riesci a battermi? 🎯🔥","Mam {score} punktów w Emoji Frenzy! Runda {round}/10, {difficulty}, {theme}, najlepsza seria {streak}. Pobijesz mnie? 🎯🔥","Emoji Frenzy'de {score} yaptım! Tur {round}/10, {difficulty}, {theme}, en iyi seri {streak}. Beni geçebilir misin? 🎯🔥","سجلت {score} في Emoji Frenzy! الجولة {round}/10، {difficulty}، {theme}، أفضل سلسلة {streak}. هل يمكنك هزيمتي؟ 🎯🔥","我在 Emoji Frenzy 得了 {score} 分！第 {round}/10 回合，{difficulty}，{theme}，最佳连击 {streak}。你能超过我吗？🎯🔥","Emoji Frenzyで{score}点！ラウンド{round}/10、{difficulty}、{theme}、最高連続{streak}。超えられる？🎯🔥","Emoji Frenzy에서 {score}점! {round}/10라운드, {difficulty}, {theme}, 최고 연속 {streak}. 이길 수 있나요? 🎯🔥","मैंने Emoji Frenzy में {score} स्कोर किया! राउंड {round}/10, {difficulty}, {theme}, बेस्ट स्ट्रीक {streak}. क्या आप मुझे हरा सकते हैं? 🎯🔥","Aku mendapat {score} di Emoji Frenzy! Ronde {round}/10, {difficulty}, {theme}, rangkaian terbaik {streak}. Bisa mengalahkanku? 🎯🔥","ฉันทำได้ {score} ใน Emoji Frenzy! รอบ {round}/10, {difficulty}, {theme}, คอมโบสูงสุด {streak}. ชนะฉันได้ไหม? 🎯🔥","Tôi đạt {score} trong Emoji Frenzy! Vòng {round}/10, {difficulty}, {theme}, chuỗi tốt nhất {streak}. Bạn thắng được tôi không? 🎯🔥","Saya dapat {score} dalam Emoji Frenzy! Pusingan {round}/10, {difficulty}, {theme}, rentetan terbaik {streak}. Boleh kalahkan saya? 🎯🔥","Я набрал {score} в Emoji Frenzy! Раунд {round}/10, {difficulty}, {theme}, лучшая серия {streak}. Сможешь побить? 🎯🔥","Я набрав {score} в Emoji Frenzy! Раунд {round}/10, {difficulty}, {theme}, найкраща серія {streak}. Зможеш перевершити? 🎯🔥","Ik scoorde {score} in Emoji Frenzy! Ronde {round}/10, {difficulty}, {theme}, beste reeks {streak}. Kun jij mij verslaan? 🎯🔥"])
+};
+
+const THEME_NAME_TRANSLATIONS = {
+  Animals: byLang(["Animals","Animales","Animais","Animaux","Tiere","Animali","Zwierzęta","Hayvanlar","حيوانات","动物","動物","동물","जानवर","Hewan","สัตว์","Động vật","Haiwan","Животные","Тварини","Dieren"]),
+  Food: byLang(["Food","Comida","Comida","Nourriture","Essen","Cibo","Jedzenie","Yiyecek","طعام","食物","食べ物","음식","भोजन","Makanan","อาหาร","Đồ ăn","Makanan","Еда","Їжа","Eten"]),
+  Emotions: byLang(["Emotions","Emociones","Emoções","Émotions","Emotionen","Emozioni","Emocje","Duygular","مشاعر","情绪","感情","감정","भावनाएँ","Emosi","อารมณ์","Cảm xúc","Emosi","Эмоции","Емоції","Emoties"]),
+  Sweets: byLang(["Sweets","Dulces","Doces","Sucreries","Süßes","Dolci","Słodycze","Tatlılar","حلويات","甜点","スイーツ","간식","मिठाइयाँ","Manisan","ของหวาน","Đồ ngọt","Manisan","Сладости","Солодощі","Zoetigheid"]),
+  Nature: byLang(["Nature","Naturaleza","Natureza","Nature","Natur","Natura","Natura","Doğa","طبيعة","自然","自然","자연","प्रकृति","Alam","ธรรมชาติ","Thiên nhiên","Alam","Природа","Природа","Natuur"]),
+  Fantasy: byLang(["Fantasy","Fantasía","Fantasia","Fantaisie","Fantasie","Fantasia","Fantazja","Fantastik","خيال","幻想","ファンタジー","판타지","फैंटेसी","Fantasi","แฟนตาซี","Kỳ ảo","Fantasi","Фэнтези","Фентезі","Fantasie"]),
+  Vehicles: byLang(["Vehicles","Vehículos","Veículos","Véhicules","Fahrzeuge","Veicoli","Pojazdy","Araçlar","مركبات","交通工具","乗り物","탈것","वाहन","Kendaraan","ยานพาหนะ","Phương tiện","Kenderaan","Транспорт","Транспорт","Voertuigen"]),
+  Sports: byLang(["Sports","Deportes","Esportes","Sports","Sport","Sport","Sport","Spor","رياضة","运动","スポーツ","스포츠","खेल","Olahraga","กีฬา","Thể thao","Sukan","Спорт","Спорт","Sport"]),
+  Galaxy: byLang(["Galaxy","Galaxia","Galáxia","Galaxie","Galaxie","Galassia","Galaktyka","Galaksi","مجرة","银河","銀河","은하","आकाशगंगा","Galaksi","กาแล็กซี","Thiên hà","Galaksi","Галактика","Галактика","Sterrenstelsel"]),
+  Objects: byLang(["Objects","Objetos","Objetos","Objets","Objekte","Oggetti","Przedmioty","Nesneler","أشياء","物品","もの","물건","वस्तुएँ","Benda","สิ่งของ","Đồ vật","Objek","Предметы","Предмети","Voorwerpen"]),
+  Jobs: byLang(["Jobs","Trabajos","Profissões","Métiers","Berufe","Lavori","Zawody","Meslekler","مهن","职业","仕事","직업","पेशे","Pekerjaan","อาชีพ","Nghề nghiệp","Pekerjaan","Профессии","Професії","Beroepen"]),
+  Flags: byLang(["Flags","Banderas","Bandeiras","Drapeaux","Flaggen","Bandiere","Flagi","Bayraklar","أعلام","旗帜","旗","국기","झंडे","Bendera","ธง","Cờ","Bendera","Флаги","Прапори","Vlaggen"])
+};
+
+Object.assign(FULL_UI_TRANSLATIONS, THEME_NAME_TRANSLATIONS);
+Object.entries(FULL_UI_TRANSLATIONS).forEach(([key,value])=>{
+  DICT[key]=Object.assign({},DICT[key]||{},value);
+});
+function ensureLocaleCoverage(){
+  Object.keys(DICT).forEach(key=>{
+    const entry=DICT[key];
+    if(!entry || typeof entry!=='object') return;
+    if(!entry.en) entry.en=key;
+    LANG_CODES.forEach(code=>{
+      if(!entry[code]) entry[code]=entry.en;
+    });
+  });
+}
+ensureLocaleCoverage();
+
+let currentLang = 'en';
+
+function applyVars(text,vars){
+  if(!vars) return text;
+  return String(text).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!==undefined?vars[k]:m);
+}
+function t(key,vars){
+  const entry=DICT[key];
+  const text=(entry&&(entry[currentLang]||entry.en))||key;
+  return applyVars(text,vars);
+}
+function getLangMeta(code){
+  return LANGS.find(l=>l.code===code)||LANGS[0];
+}
+function renderLangOptions(){
+  const select=document.getElementById('langSelect');
+  if(!select) return;
+  select.innerHTML=LANGS.map(l=>`<option value="${l.code}">${l.label}</option>`).join('');
+}
+function detectBrowserLang(){
+  const raw=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();
+  const base=raw.split('-')[0];
+  if(raw.startsWith('pt')) return 'pt';
+  if(raw.startsWith('zh')) return 'zh';
+  return LANG_CODES.includes(base)?base:'en';
+}
+
+function updateUI(){
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.getElementById('bestChip').textContent = t('ui_best') + ' ' + getBestScore();
+  updateModalCopy();
+  updateDiffButtons();
+  renderThemeGrid();
+  if(lastResult) refreshGameOverUI();
+}
+
+function setLang(lang,skipSave=false){
+  if(!LANG_CODES.includes(lang)) lang='en';
+  currentLang = lang;
+  const meta=getLangMeta(lang);
+  try{ if(!skipSave) localStorage.setItem('em_lang', lang); }catch(e){}
+  document.documentElement.lang=meta.html;
+  document.documentElement.dir=meta.dir;
+  document.getElementById('app').setAttribute('dir', meta.dir);
+  document.getElementById('app').setAttribute('data-lang', lang);
+  const select=document.getElementById('langSelect');
+  if(select) select.value=lang;
+  updateUI();
+}
+
+function updateModalCopy(){
+  const cont=document.getElementById('continueBody');
+  if(cont) cont.textContent=t('ui_continue_body',{round:currentRound||1});
+  const ad=document.getElementById('adBody');
+  if(ad) ad.textContent=t('ui_unlock_body');
+}
+
+// ══ THEME DATA ══
+// 6 Unlocked (Row 1 & 2) / 6 Locked (Row 3 & 4)
+const THEMES = [
+  // ── ROW 1 (Unlocked) ──
+  {
+    id:'animals',name:'Animals',emoji:'🐾',locked:false,
+    items:[
+      {word:'LION',correct:'🦁',distractors:['🐯','🐻','🦊','🐺','🦝','🐘']},
+      {word:'TIGER',correct:'🐯',distractors:['🦁','🐆','🦊','🐼','🐘','🦏']},
+      {word:'LEOPARD',correct:'🐆',distractors:['🐯','🦁','🐻','🦝','🦊','🐘']},
+      {word:'CAT',correct:'🐱',distractors:['🦊','🐻','🐰','🐶','🐹','🦔']},
+      {word:'DOG',correct:'🐶',distractors:['🐼','🐱','🐻','🐑','🦝','🦊']},
+      {word:'RABBIT',correct:'🐰',distractors:['🐹','🐭','🐿️','🦔','🐱','🐻']},
+      {word:'HAMSTER',correct:'🐹',distractors:['🐼','🐰','🐿️','🦔','🐱','🦡']},
+      {word:'ELEPHANT',correct:'🐘',distractors:['🦛','🦏','🐪','🦒','🦬','🦙']},
+      {word:'GIRAFFE',correct:'🦒',distractors:['🐘','🦬','🦙','🐪','🐄','🦏']},
+      {word:'HORSE',correct:'🐴',distractors:['🦒','🦙','🦌','🐄','🦬','🐘']},
+      {word:'ZEBRA',correct:'🦓',distractors:['🐘','🦒','🐄','🦙','🦌','🦬']},
+      {word:'PANDA',correct:'🐼',distractors:['🐨','🐻','🦝','🦡','🦊','🐘']}
+    ]
+  },
+  {
+    id:'food',name:'Food',emoji:'🍔',locked:false,
+    items:[
+      {word:'PIZZA',correct:'🍕',distractors:['🥙','🫓','🥞','🧇','🥗','🥚']},
+      {word:'BURGER',correct:'🍔',distractors:['🥪','🌮','🥙','🍞','🥗','🫔']},
+      {word:'SUSHI',correct:'🍣',distractors:['🍱','🍜','🍛','🍝','🍙','🥡']},
+      {word:'TACO',correct:'🌮',distractors:['🥙','🥪','🍔','🥗','🌭','🧆']},
+      {word:'HOT DOG',correct:'🌭',distractors:['🥖','🫓','🥨','🥪','🍞','🍕']},
+      {word:'FRIES',correct:'🍟',distractors:['🌽','🥕','🥖','🫑','🧂','🥦']},
+      {word:'CAKE',correct:'🎂',distractors:['🥐','🍩','🍪','🍫','🥮','🍭']},
+      {word:'ICE CREAM',correct:'🍦',distractors:['🥐','🍩','🍪','🍭','🥤','🍫']},
+      {word:'BANANA',correct:'🍌',distractors:['🍋','🌽','🍍','🥝','🥦','🫛']},
+      {word:'APPLE',correct:'🍎',distractors:['🍊','🍇','🍑','🥭','🍅','🫐']},
+      {word:'STRAWBERRY',correct:'🍓',distractors:['🫐','🍑','🍇','🥝','🥕','🌶️']},
+      {word:'WATERMELON',correct:'🍉',distractors:['🍊','🍑','🍅','🥭','🥝','🫐']}
+    ]
+  },
+  {
+    id:'emotions',name:'Emotions',emoji:'😍',locked:false,
+    items:[
+      {word:'IN LOVE',correct:'😍',distractors:['😂','😢','😡','😱','🤢','😎']},
+      {word:'SLEEPY',correct:'😴',distractors:['😃','😡','😱','🤩','😎','🤔']},
+      {word:'LAUGHING',correct:'😂',distractors:['😢','😡','😴','🤢','😱','😎']},
+      {word:'ANGRY',correct:'😡',distractors:['😂','😢','😍','😴','😎','🤩']},
+      {word:'SAD',correct:'😢',distractors:['😂','😡','😍','🤩','😎','😴']},
+      {word:'SCARED',correct:'😱',distractors:['😂','😡','😍','😎','🤩','😴']},
+      {word:'HAPPY',correct:'😃',distractors:['😢','😡','😴','🤢','😱','😰']},
+      {word:'COOL',correct:'😎',distractors:['😂','😢','😡','😍','🤢','😱']},
+      {word:'SICK',correct:'🤢',distractors:['😂','😢','😡','😍','😎','😴']},
+      {word:'EXCITED',correct:'🤩',distractors:['😢','😡','😴','🤢','😱','😎']},
+      {word:'WORRIED',correct:'😰',distractors:['😂','😡','😍','🤩','😎','😴']},
+      {word:'CONFUSED',correct:'🤔',distractors:['😂','😢','😡','😍','🤩','😎']}
+    ]
+  },
+
+  // ── ROW 2 (Unlocked) ──
+  {
+    id:'nature',name:'Nature',emoji:'🌿',locked:false,
+    items:[
+      {word:'TREE',correct:'🌳',distractors:['🌺','🌻','🍄','🌿','🍀','🍁']},
+      {word:'PALM TREE',correct:'🌴',distractors:['🌺','🌻','🍄','🌿','🍀','🍁']},
+      {word:'CACTUS',correct:'🌵',distractors:['🌺','🌻','🍄','🌿','🍀','🍁']},
+      {word:'HERB',correct:'🌿',distractors:['🌺','🌻','🍄','🌳','🌵','🍁']},
+      {word:'CLOVER',correct:'🍀',distractors:['🌺','🌻','🍄','🌳','🌵','🍁']},
+      {word:'LEAF',correct:'🍁',distractors:['🌺','🌻','🍄','🌳','🌵','🌿']},
+      {word:'HIBISCUS',correct:'🌺',distractors:['🌳','🌴','🌵','🍄','🌿','🍁']},
+      {word:'SUNFLOWER',correct:'🌻',distractors:['🌳','🌴','🌵','🍄','🌿','🍁']},
+      {word:'ROSE',correct:'🌹',distractors:['🌳','🌴','🌵','🍄','🌿','🍁']},
+      {word:'TULIP',correct:'🌷',distractors:['🌳','🌴','🌵','🍄','🌿','🍁']},
+      {word:'MUSHROOM',correct:'🍄',distractors:['🌺','🌻','🌹','🌷','🌸','🌿']},
+      {word:'CHERRY BLOSSOM',correct:'🌸',distractors:['🌳','🌴','🌵','🍄','🌿','🍁']}
+    ]
+  },
+  {
+    id:'sweets',name:'Sweets',emoji:'🧁',locked:false,
+    items:[
+      {word:'CUPCAKE',correct:'🧁',distractors:['🍩','🍪','🍫','🍬','🍭','🍯']},
+      {word:'CHOCOLATE',correct:'🍫',distractors:['🧁','🍩','🍪','🍬','🍭','🍮']},
+      {word:'CANDY',correct:'🍬',distractors:['🧁','🍩','🍪','🍫','🍯','🍮']},
+      {word:'LOLLIPOP',correct:'🍭',distractors:['🧁','🍩','🍪','🍫','🍯','🍮']},
+      {word:'PUDDING',correct:'🍮',distractors:['🧁','🍩','🍪','🍫','🍬','🍯']},
+      {word:'HONEY',correct:'🍯',distractors:['🧁','🍩','🍪','🍫','🍬','🥞']},
+      {word:'CROISSANT',correct:'🥐',distractors:['🥞','🧇','🍞','🥖','🥨','🥯']},
+      {word:'PANCAKE',correct:'🥞',distractors:['🥐','🧇','🍞','🥖','🥨','🥯']},
+      {word:'WAFFLE',correct:'🧇',distractors:['🥐','🥞','🍞','🥖','🥨','🥯']},
+      {word:'DONUT',correct:'🍩',distractors:['🧁','🍪','🍫','🍬','🍭','🍯']},
+      {word:'COOKIE',correct:'🍪',distractors:['🧁','🍩','🍫','🍬','🍭','🍯']}
+    ]
+  },
+  {
+    id:'fantasy',name:'Fantasy',emoji:'🦄',locked:false,
+    items:[
+      {word:'UNICORN',correct:'🦄',distractors:['🧚','🧜‍♀️','🧞','🧛','👻','👽']},
+      {word:'FAIRY',correct:'🧚',distractors:['🦄','🧜‍♀️','🧞','🧛','👻','👽']},
+      {word:'MERMAID',correct:'🧜‍♀️',distractors:['🦄','🧚','🧞','🧛','👻','👽']},
+      {word:'GENIE',correct:'🧞',distractors:['🦄','🧚','🧜‍♀️','🧛','👻','👽']},
+      {word:'VAMPIRE',correct:'🧛',distractors:['🦄','🧚','🧜‍♀️','🧞','👻','👽']},
+      {word:'GHOST',correct:'👻',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👽']},
+      {word:'DRAGON',correct:'🐉',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👻']},
+      {word:'MAGE',correct:'🧙',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👻']},
+      {word:'ELF',correct:'🧝',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👻']},
+      {word:'TROLL',correct:'🧌',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👻']},
+      {word:'GOBLIN',correct:'👺',distractors:['🦄','🧚','🧜‍♀️','🧞','🧛','👻']}
+    ]
+  },
+
+  // ── ROW 3 (Locked) ──
+  {
+    id:'vehicles',name:'Vehicles',emoji:'🚗',locked:true,
+    items:[
+      {word:'CAR',correct:'🚗',distractors:['✈️','🚁','⛵','🚢','🚲','🚌']},
+      {word:'BUS',correct:'🚌',distractors:['✈️','🚁','⛵','🚢','🚗','🚲']},
+      {word:'TRUCK',correct:'🚛',distractors:['✈️','🚁','⛵','🚢','🚗','🚌']},
+      {word:'AMBULANCE',correct:'🚑',distractors:['✈️','🚁','⛵','🚢','🚗','🚲']},
+      {word:'BICYCLE',correct:'🚲',distractors:['✈️','🚁','⛵','🚢','🚗','🚌']},
+      {word:'MOTORCYCLE',correct:'🏍️',distractors:['✈️','🚁','⛵','🚢','🚗','🚌']},
+      {word:'TRAIN',correct:'🚆',distractors:['✈️','🚁','⛵','🚢','🚗','🚲']},
+      {word:'AIRPLANE',correct:'✈️',distractors:['🚁','⛵','🚢','🚗','🚌','🚲']},
+      {word:'HELICOPTER',correct:'🚁',distractors:['✈️','⛵','🚢','🚗','🚌','🚲']},
+      {word:'SHIP',correct:'🚢',distractors:['✈️','🚁','🚗','🚌','🚲','🚒']}
+    ]
+  },
+  {
+    id:'sports',name:'Sports',emoji:'🏅',locked:true,
+    items:[
+      {word:'FENCING',correct:'🤺',distractors:['🏄','🏌️','🤸','🏋️','🧗','🤼']},
+      {word:'SURFING',correct:'🏄',distractors:['🤺','🏌️','🤸','🏋️','🧗','🎿']},
+      {word:'GOLF',correct:'🏌️',distractors:['🤺','🏄','🤸','🏋️','🎿','🤼']},
+      {word:'GYMNASTICS',correct:'🤸',distractors:['🤺','🏄','🏌️','🏋️','🧗','🎿']},
+      {word:'WEIGHTLIFTING',correct:'🏋️',distractors:['🤺','🏄','🏌️','🤸','🧗','🤼']},
+      {word:'CLIMBING',correct:'🧗',distractors:['🤺','🏄','🏌️','🤸','🏋️','🎿']},
+      {word:'SKIING',correct:'🎿',distractors:['🤺','🏄','🏌️','🤸','🏋️','🧗']},
+      {word:'CYCLING',correct:'🚴',distractors:['🤺','🏄','🏌️','🤸','🏋️','🎿']},
+      {word:'SWIMMING',correct:'🏊',distractors:['🤺','🏄','🏌️','🤸','🏋️','🎿']},
+      {word:'BOXING',correct:'🥊',distractors:['🤺','🏄','🏌️','🤸','🏋️','🎿']}
+    ]
+  },
+  {
+    id:'galaxy',name:'Galaxy',emoji:'🪐',locked:true,
+    items:[
+      {word:'PLANET',correct:'🪐',distractors:['⭐','☀️','🌙','☄️','🌌','👽']},
+      {word:'STAR',correct:'⭐',distractors:['🪐','🚀','🌙','☄️','🌌','🛸']},
+      {word:'COMET',correct:'☄️',distractors:['⭐','🪐','🌙','☀️','🌌','👾']},
+      {word:'MOON',correct:'🌙',distractors:['⭐','🪐','☀️','☄️','🌌','👽']},
+      {word:'SUN',correct:'☀️',distractors:['⭐','🪐','🌙','☄️','🌌','🛸']},
+      {word:'ALIEN',correct:'👽',distractors:['🚀','👨‍🚀','🤖','🌌','🪐','☄️']},
+      {word:'UFO',correct:'🛸',distractors:['👽','👨‍🚀','🤖','🌌','🪐','☄️']},
+      {word:'ROCKET',correct:'🚀',distractors:['🛸','✈️','🛩️','🪂','💺','🛟']},
+      {word:'ASTRONAUT',correct:'👨‍🚀',distractors:['👽','🤖','👾','🛸','🪐','🌌']},
+      {word:'ROBOT',correct:'🤖',distractors:['👽','👾','👨‍🚀','🛸','🪐','🌌']}
+    ]
+  },
+
+  // ── ROW 4 (Locked) ──
+  {
+    id:'objects',name:'Objects',emoji:'📦',locked:true,
+    items:[
+      {word:'PHONE',correct:'📱',distractors:['💻','🖥️','🎮','📻','📠','🔦']},
+      {word:'CAMERA',correct:'📷',distractors:['💻','📱','🔭','🎮','📻','🖥️']},
+      {word:'HOUSE',correct:'🏠',distractors:['🏢','🏛️','🏰','🏕️','⛺','🏗️']},
+      {word:'BED',correct:'🛏️',distractors:['🛋️','🪑','🚪','🛁','🪟','🪞']},
+      {word:'CLOCK',correct:'🕐',distractors:['📅','📱','🔔','💡','🎯','🗓️']},
+      {word:'LAMP',correct:'💡',distractors:['🔋','🔌','📱','🎮','🔔','🎯']},
+      {word:'KEY',correct:'🗝️',distractors:['🔒','🔓','🔧','🪝','🔩','🪤']},
+      {word:'UMBRELLA',correct:'☂️',distractors:['🧤','🎩','🛡️','🪁','🧣','🪃']},
+      {word:'BOOK',correct:'📚',distractors:['🎮','📱','🎸','⚽','🗝️','🎨']},
+      {word:'BALL',correct:'⚽',distractors:['🎮','🎯','🎨','🪀','🏆','🪁']}
+    ]
+  },
+  {
+    id:'jobs',name:'Jobs',emoji:'👷',locked:true,
+    items:[
+      {word:'DOCTOR',correct:'👨‍⚕️',distractors:['👨‍🔬','👨‍🏫','👮','👷','👨‍⚖️','🧑‍🚀']},
+      {word:'CHEF',correct:'👨‍🍳',distractors:['👨‍⚕️','👨‍🔬','👮','👷','👨‍🏫','👨‍⚖️']},
+      {word:'POLICE',correct:'👮',distractors:['👨‍⚕️','👨‍🍳','👷','👨‍🏫','💂','👨‍🚒']},
+      {word:'FIREFIGHTER',correct:'👨‍🚒',distractors:['👮','👨‍⚕️','👷','🧑‍🚀','💂','👨‍🍳']},
+      {word:'PILOT',correct:'👨‍✈️',distractors:['🧑‍🚀','👮','👨‍🚒','👷','💂','👨‍⚕️']},
+      {word:'FARMER',correct:'👨‍🌾',distractors:['👨‍🍳','👷','👨‍🔧','👨‍⚕️','👨‍🏫','👨‍🎨']},
+      {word:'SCIENTIST',correct:'👨‍🔬',distractors:['👨‍⚕️','👨‍🏫','👷','👨‍🍳','👨‍⚖️','👨‍🎨']},
+      {word:'TEACHER',correct:'👨‍🏫',distractors:['👨‍⚕️','👨‍🔬','👮','👨‍🍳','👷','👨‍⚖️']},
+      {word:'ARTIST',correct:'👨‍🎨',distractors:['👨‍🏫','👨‍🔬','👨‍🌾','👷','👨‍🍳','👨‍⚕️']},
+      {word:'MECHANIC',correct:'👨‍🔧',distractors:['👷','👨‍🌾','👨‍🍳','👨‍⚕️','👮','👨‍🏫']}
+    ]
+  },
+  {
+    id:'flags',name:'Flags',emoji:'🌍',locked:true,
+    items:[
+      {word:'BRAZIL',correct:'🇧🇷',distractors:['🇦🇷','🇨🇴','🇵🇹','🇲🇽','🇺🇾','🇧🇴']},
+      {word:'USA',correct:'🇺🇸',distractors:['🇦🇺','🇬🇧','🇨🇦','🇳🇿','🇮🇪','🇩🇰']},
+      {word:'JAPAN',correct:'🇯🇵',distractors:['🇨🇳','🇰🇷','🇻🇳','🇹🇭','🇵🇭','🇲🇾']},
+      {word:'FRANCE',correct:'🇫🇷',distractors:['🇧🇪','🇨🇭','🇱🇺','🇮🇹','🇳🇱','🇩🇰']},
+      {word:'ITALY',correct:'🇮🇹',distractors:['🇫🇷','🇧🇬','🇭🇺','🇲🇽','🇮🇪','🇦🇹']},
+      {word:'GERMANY',correct:'🇩🇪',distractors:['🇧🇪','🇳🇱','🇦🇹','🇨🇭','🇵🇱','🇸🇮']},
+      {word:'UK',correct:'🇬🇧',distractors:['🇦🇺','🇳🇿','🇨🇦','🇺🇸','🇮🇪','🇫🇯']},
+      {word:'CANADA',correct:'🇨🇦',distractors:['🇺🇸','🇦🇺','🇳🇿','🇬🇧','🇩🇰','🇸🇪']},
+      {word:'MEXICO',correct:'🇲🇽',distractors:['🇮🇹','🇧🇷','🇦🇷','🇨🇴','🇵🇪','🇨🇱']},
+      {word:'SPAIN',correct:'🇪🇸',distractors:['🇵🇹','🇫🇷','🇲🇽','🇦🇷','🇨🇴','🇧🇴']}
+    ]
+  }
+];
+
+// ══ STATE ══
+let selectedThemeId = 'animals';
+let unlockedThemes  = ['animals','food','emotions','nature','sweets','fantasy'];
+let bestScore       = 0;
+let bestScores      = {easy:0,normal:0,hard:0};
+let currentRound    = 0;
+let score           = 0;
+let correctAnswers  = 0;
+let streak          = 0;
+let bestStreak      = 0;
+let timerInterval   = null;
+let continueTimer   = null;
+let timeLeft        = 0;
+let maxTime         = 0;
+let gameActive      = false;
+let roundItems      = [];
+let currentItem     = null;
+let pendingUnlockId = null;
+let canContinue     = true;
+let cdSecsLeft      = 0;
+let savedState      = null;
+let difficulty      = 'normal';
+let wasPausedByAd   = false;
+let rewardedBusy    = false;
+let lastResult      = null;
+let lastNewBest     = false;
+let toastTimer      = null;
+
+// ══ LOCALSTORAGE ══
+function saveLS(){
+  try{
+    localStorage.setItem('em_theme',selectedThemeId);
+    localStorage.setItem('em_unlocked',JSON.stringify(unlockedThemes));
+    localStorage.setItem('em_diff',difficulty);
+    Object.keys(DIFFICULTIES).forEach(mode=>{
+      localStorage.setItem('em_best_'+mode,String(bestScores[mode]||0));
+    });
+  }catch(e){}
+}
+function loadLS(){
+  try{
+    const th=localStorage.getItem('em_theme');
+    const un=localStorage.getItem('em_unlocked');
+    const df=localStorage.getItem('em_diff');
+    const lg=localStorage.getItem('em_lang');
+    if(th) selectedThemeId=th;
+    if(un) unlockedThemes=JSON.parse(un);
+    const legacy=parseInt(localStorage.getItem('em_best')||'0',10)||0;
+    Object.keys(DIFFICULTIES).forEach(mode=>{
+      const saved=parseInt(localStorage.getItem('em_best_'+mode)||'',10);
+      bestScores[mode]=Number.isFinite(saved)?saved:(mode==='hard'?legacy:0);
+    });
+    setDiff(DIFFICULTIES[df]?df:'normal',true);
+    setLang(lg&&LANG_CODES.includes(lg)?lg:detectBrowserLang(),!!(lg&&LANG_CODES.includes(lg)));
+  }catch(e){}
+}
+
+// ══ HOME ══
+function getBestScore(mode=difficulty){
+  return bestScores[mode]||0;
+}
+function setBestScore(value,mode=difficulty){
+  bestScores[mode]=Math.max(0,Math.floor(value)||0);
+  if(mode===difficulty) bestScore=bestScores[mode];
+}
+function updateDiffButtons(){
+  Object.keys(DIFFICULTIES).forEach(mode=>{
+    const btn=document.querySelector(`.diff-btn[data-diff="${mode}"]`);
+    if(btn) btn.classList.toggle('active',mode===difficulty);
+  });
+}
+function renderHome(){
+  document.getElementById('bestChip').textContent = t('ui_best') + ' ' + getBestScore();
+  updateDiffButtons();
+  renderThemeGrid();
+}
+function renderThemeGrid(){
+  const grid=document.getElementById('themeGrid');
+  grid.innerHTML='';
+  THEMES.forEach(th=>{
+    const locked=th.locked&&!unlockedThemes.includes(th.id);
+    const sel=th.id===selectedThemeId;
+    const card=document.createElement('div');
+    card.className='theme-card'+(locked?' locked':'')+(sel?' selected':'');
+    card.innerHTML=`<span class="t-emoji">${th.emoji}</span><div class="t-name">${t(th.name)}</div>${locked?'<div class="lock-badge">🔒</div>':(sel?'<div class="check-badge">✓</div>':'')}`;
+    card.addEventListener('click',()=>selectTheme(th.id,locked));
+    grid.appendChild(card);
+  });
+}
+function selectTheme(id,locked){
+  if(locked){openAdModal(id);return}
+  selectedThemeId=id;
+  saveLS();
+  renderThemeGrid();
+}
+function setDiff(mode,skipSave=false){
+  if(!DIFFICULTIES[mode]) mode='normal';
+  difficulty = mode;
+  bestScore=getBestScore();
+  updateDiffButtons();
+  const chip=document.getElementById('bestChip');
+  if(chip) chip.textContent=t('ui_best')+' '+getBestScore();
+  if(!skipSave) saveLS();
+  const btn=document.querySelector(`.diff-btn[data-diff="${mode}"]`);
+  if(btn){
+    btn.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1.03)'}],{duration:180,easing:'ease-out'});
+  }
+}
+
+// ══ NAV ══
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const topBar=document.querySelector('.top-bar');
+  if(topBar) topBar.style.display=id==='game'?'none':'flex';
+  window.scrollTo(0,0);
+}
+function goHome(){
+  clearAllTimers();
+  gameActive=false;
+  showScreen('home');
+  renderHome();
+}
+
+// ══ GAME START ══
+function startGame(){
+  const theme=THEMES.find(th=>th.id===selectedThemeId);
+  if(!theme) return;
+  currentRound=0;score=0;correctAnswers=0;
+  streak=0;bestStreak=0;canContinue=true;savedState=null;wasPausedByAd=false;lastResult=null;lastNewBest=false;
+  roundItems=[...theme.items];
+  shuffle(roundItems);
+  buildRoundDots();
+  showScreen('game');
+  nextRound();
+}
+function buildRoundDots(){
+  const track=document.getElementById('roundTrack');
+  track.innerHTML='';
+  for(let i=0;i<TOTAL_ROUNDS;i++){
+    const d=document.createElement('div');
+    d.className='rdot';d.id='rdot'+i;
+    track.appendChild(d);
+  }
+}
+function updateRoundDots(){
+  for(let i=0;i<TOTAL_ROUNDS;i++){
+    const d=document.getElementById('rdot'+i);
+    if(!d) continue;
+    d.className='rdot'+(i<currentRound-1?' done':(i===currentRound-1?' current':''));
+  }
+}
+
+// ══ ROUND ══
+function nextRound(){
+  if(currentRound>=TOTAL_ROUNDS){endGame(true);return}
+  currentRound++;
+  gameActive=true;
+  const idx=(currentRound-1)%roundItems.length;
+  currentItem=roundItems[idx];
+  document.getElementById('scoreDisplay').textContent=score;
+  document.getElementById('roundDisplay').textContent=currentRound;
+  document.getElementById('roundLabel').textContent=t('ui_round').toUpperCase()+' '+currentRound;
+  const th=THEMES.find(t=>t.id===selectedThemeId);
+  document.getElementById('themeTag').textContent=th?th.emoji+' '+t(th.name):'';
+  
+  // Translating the word
+  document.getElementById('wordDisplay').textContent = t(currentItem.word);
+  
+  updateRoundDots();
+  updateStreakUI();
+  
+  const banner=document.getElementById('almostBanner');
+  if(currentRound>=ALMOST_START){
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+  
+  buildEmojiGrid();
+  
+  const diff=DIFFICULTIES[difficulty]||DIFFICULTIES.normal;
+  maxTime = diff.times[Math.min(currentRound-1,diff.times.length-1)];
+  timeLeft = maxTime;
+  startTimer();
+}
+function updateStreakUI(){
+  document.getElementById('streakDisplay').textContent=streak;
+  const badge=document.getElementById('streakBadge');
+  if(streak>=3){
+    badge.textContent='🔥 '+streak+' '+t('ui_streak_word');
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+}
+
+// ══ EMOJI GRID ══
+function buildEmojiGrid(){
+  const grid=document.getElementById('emojiGrid');
+  grid.innerHTML='';
+  const seen=new Set([currentItem.correct]);
+  const unique=currentItem.distractors.filter(d=>{if(seen.has(d))return false;seen.add(d);return true});
+  shuffle(unique);
+  const options=[currentItem.correct,...unique.slice(0,5)];
+  shuffle(options);
+  options.forEach(em=>{
+    const btn=document.createElement('button');
+    btn.className='emoji-btn';btn.textContent=em;
+    btn.addEventListener('click',()=>onAnswer(em,btn));
+    grid.appendChild(btn);
+  });
+}
+
+// ══ ANSWER HANDLER ══
+function onAnswer(em,btn){
+  if(!gameActive) return;
+  gameActive=false;
+  clearTimer();
+  addRipple(btn,em===currentItem.correct?'rgba(0,214,143,.4)':'rgba(255,69,96,.4)');
+  if(em===currentItem.correct){
+    btn.classList.add('correct');
+    const timeBonus=Math.floor((timeLeft/maxTime)*60);
+    const comboBonus=streak>=3?20*(streak-2):0;
+    const rawGained=BASE_SCORE+timeBonus+comboBonus;
+    const gained=Math.round(rawGained*((DIFFICULTIES[difficulty]||DIFFICULTIES.normal).multiplier));
+    score+=gained;correctAnswers++;streak++;
+    if(streak>bestStreak) bestStreak=streak;
+    showScorePop('+'+gained,btn);
+    showFeedback(streak>=5?'🤩':streak>=3?'⭐':'✅');
+    playTone(880,.12,'sine');
+    setTimeout(()=>playTone(1100,.10,'sine'),140);
+    if(streak>=3) spawnMini(6);
+    setTimeout(()=>{clearFeedback();nextRound()},550);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.emoji-btn').forEach(b=>{
+      if(b.textContent===currentItem.correct) b.classList.add('flash-correct');
+      else if(b!==btn) b.classList.add('disabled');
+    });
+    streak=0;
+    showFeedback('💥');
+    playTone(200,.25,'sawtooth');
+    setTimeout(()=>{
+      clearFeedback();
+      if(canContinue) showContinueModal();
+      else endGame(false);
+    },900);
+  }
+}
+
+// ══ TIMER ══
+function startTimer(){
+  clearTimer();
+  updateTimerUI();
+  timerInterval=setInterval(()=>{
+    timeLeft=Math.max(0,parseFloat((timeLeft-.1).toFixed(1)));
+    updateTimerUI();
+    if(timeLeft<=0){
+      clearTimer();
+      if(!gameActive) return;
+      gameActive=false;streak=0;
+      document.querySelectorAll('.emoji-btn').forEach(b=>{
+        if(b.textContent===currentItem.correct) b.classList.add('flash-correct');
+        else b.classList.add('disabled');
+      });
+      playTone(180,.3,'sawtooth');
+      setTimeout(()=>{if(canContinue) showContinueModal(); else endGame(false,true)},900);
+    }
+  },100);
+}
+function clearTimer(){clearInterval(timerInterval);timerInterval=null}
+function clearAllTimers(){clearTimer();clearInterval(continueTimer);continueTimer=null}
+function updateTimerUI(){
+  const pct=timeLeft/maxTime;
+  const bar=document.getElementById('timerBar');
+  const num=document.getElementById('timerNum');
+  bar.style.width=(pct*100)+'%';
+  num.textContent=timeLeft.toFixed(maxTime<2?2:1)+'s';
+  const danger=pct<.25,warn=pct<.5;
+  bar.className='timer-bar-fill'+(danger?' danger':warn?' warn':'');
+  num.className='timer-num'+(danger?' danger':'');
+}
+
+// ══ CONTINUE SYSTEM ══
+function showContinueModal(){
+  clearInterval(continueTimer);
+  canContinue=false;
+  savedState={round:currentRound,item:currentItem,score,correctAnswers,maxTime,timeLeft:maxTime};
+  const contRound=document.getElementById('continueRound');
+  if(contRound) contRound.textContent=currentRound;
+  updateModalCopy();
+  cdSecsLeft=CONTINUE_SECS;
+  document.getElementById('continueCD').textContent=cdSecsLeft;
+  document.getElementById('continueModal').classList.add('active');
+  continueTimer=setInterval(()=>{
+    cdSecsLeft--;
+    document.getElementById('continueCD').textContent=cdSecsLeft;
+    if(cdSecsLeft<=0){clearInterval(continueTimer);declineContinue()}
+  },1000);
+}
+function watchContinueAd(){
+  clearInterval(continueTimer);
+  const btn=document.getElementById('watchContinueBtn');
+  btn.textContent='⏳ '+t('ui_loading');btn.disabled=true;
+  function resetBtn(){ btn.innerHTML=`<span class="btn-icon">📺</span> ${t('ui_watch_cont')}`; btn.disabled=false; }
+  showRewardedAd()
+    .then(function(){ resetBtn(); onContinueOK(); })
+    .catch(function(){ resetBtn(); onContinueFail(); });
+}
+function onContinueOK(){
+  closeContinueModal();
+  if(!savedState) return;
+  currentRound=savedState.round;
+  currentItem=savedState.item;
+  score=savedState.score;
+  correctAnswers=savedState.correctAnswers;
+  maxTime=savedState.maxTime;
+  timeLeft=savedState.timeLeft; 
+  streak=0;
+  document.getElementById('scoreDisplay').textContent=score;
+  document.getElementById('roundDisplay').textContent=currentRound;
+  document.getElementById('wordDisplay').textContent=t(currentItem.word);
+  updateRoundDots();updateStreakUI();
+  buildEmojiGrid();
+  gameActive=true;
+  startTimer();
+}
+function onContinueFail(){showToast(t('ui_ad_failed'));closeContinueModal();endGame(false)}
+function declineContinue(){clearInterval(continueTimer);closeContinueModal();endGame(false)}
+function closeContinueModal(){
+  document.getElementById('continueModal').classList.remove('active');
+  const btn=document.getElementById('watchContinueBtn');
+  btn.innerHTML=`<span class="btn-icon">📺</span> ${t('ui_watch_cont')}`; btn.disabled=false;
+}
+
+// ══ GAME OVER ══
+function refreshGameOverUI(){
+  if(!lastResult) return;
+  const theme=THEMES.find(th=>th.id===lastResult.themeId)||THEMES[0];
+  const diff=DIFFICULTIES[lastResult.difficulty]||DIFFICULTIES.normal;
+  if(lastResult.won){
+    document.getElementById('goEmoji').textContent='🏆';
+    document.getElementById('goTitle').textContent=t('ui_win');
+    document.getElementById('goSub').textContent=t('ui_win_sub',{rounds:TOTAL_ROUNDS});
+    document.getElementById('answerReveal').innerHTML='🎉 <strong>'+t('ui_perfect_run')+'</strong>';
+  } else {
+    document.getElementById('goEmoji').textContent=lastResult.timedOut?'⏰':'💥';
+    document.getElementById('goTitle').textContent=lastResult.timedOut?t('ui_timeout'):t('ui_gameover');
+    document.getElementById('goSub').textContent=t('ui_better_luck');
+    const ce=currentItem?currentItem.correct:'?';
+    const cw=currentItem?t(currentItem.word):'?';
+    document.getElementById('answerReveal').innerHTML=`${t('ui_answer_correct')}: <strong>${ce} ${cw}</strong>`;
+  }
+  document.getElementById('goRound').textContent=lastResult.round;
+  document.getElementById('goScore').textContent=lastResult.score;
+  document.getElementById('goStreak').textContent=lastResult.streak;
+  document.getElementById('goDifficulty').textContent=diff.icon+' '+t(diff.labelKey);
+  const diffPill=document.getElementById('goDiffPill');
+  diffPill.className='result-pill diff-pill-'+lastResult.difficulty;
+  document.getElementById('goTheme').textContent=theme.emoji+' '+t(theme.name);
+  document.getElementById('newBest').style.display=(lastNewBest&&lastResult.score>0)?'inline-block':'none';
+}
+function endGame(won,timedOut=false){
+  clearAllTimers();gameActive=false;
+  const theme=THEMES.find(th=>th.id===selectedThemeId)||THEMES[0];
+  const isNewBest=score>getBestScore();
+  if(isNewBest) setBestScore(score);
+  lastNewBest=isNewBest;
+  lastResult={score,round:currentRound,streak:bestStreak,difficulty,themeId:theme.id,won,timedOut};
+  saveLS();
+  if(window.sdk && typeof window.sdk.showInterstitial==='function') window.sdk.showInterstitial();
+  refreshGameOverUI();
+  if(won){
+    spawnConfetti(55);
+    playTone(660,.14,'sine');
+    setTimeout(()=>playTone(880,.14,'sine'),180);
+    setTimeout(()=>playTone(1100,.2,'sine'),360);
+  }
+  if(isNewBest&&score>0&&!won) spawnConfetti(36);
+  showScreen('gameover');
+}
+
+// ══ VISUAL FX ══
+function showFeedback(emoji){document.getElementById('feedbackOverlay').innerHTML=`<span class="feedback-emoji">${emoji}</span>`}
+function clearFeedback(){document.getElementById('feedbackOverlay').innerHTML=''}
+function addRipple(btn,color){
+  const r=document.createElement('span');
+  r.className='ripple';r.style.cssText=`background:${color};left:50%;top:50%`;
+  btn.appendChild(r);setTimeout(()=>r.remove(),500);
+}
+function showScorePop(text,btn){
+  const r=btn.getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className='score-pop';el.textContent=text;
+  el.style.cssText=`left:${r.left+r.width/2}px;top:${r.top-10}px`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),900);
+}
+function spawnMini(n){
+  const emojis=['⭐','✨','💫','🌟','🎉'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const e=document.createElement('div');
+      e.style.cssText=`position:fixed;font-size:20px;pointer-events:none;z-index:200;
+        left:${Math.random()*90}vw;top:${Math.random()*60+10}vh;
+        animation:confettiFall ${.8+Math.random()*.6}s ease-out forwards`;
+      e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      document.body.appendChild(e);
+      setTimeout(()=>e.remove(),1500);
+    },i*60);
+  }
+}
+function spawnConfetti(n){
+  const colors=['#FF4D8D','#FFE04B','#4B9EFF','#00D68F','#C44BFF','#FF9E4B','#00C8FF'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='confetti-piece';
+      const sz=8+Math.random()*8;
+      p.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius:${Math.random()>.5?'50%':'3px'};
+        animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.4}s;
+        transform:rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),4000);
+    },i*35);
+  }
+}
+
+// ══ SHARE / SCREENSHOT ══
+function showToast(msg){
+  const el=document.getElementById('toast');
+  if(!el) return;
+  clearTimeout(toastTimer);
+  el.textContent=msg;
+  el.classList.add('show');
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function getResultSnapshot(){
+  const themeId=(lastResult&&lastResult.themeId)||selectedThemeId;
+  const theme=THEMES.find(th=>th.id===themeId)||THEMES[0];
+  const mode=(lastResult&&lastResult.difficulty)||difficulty;
+  const diff=DIFFICULTIES[mode]||DIFFICULTIES.normal;
+  return {
+    score:(lastResult&&lastResult.score)||score||0,
+    round:(lastResult&&lastResult.round)||currentRound||0,
+    streak:(lastResult&&lastResult.streak)||bestStreak||0,
+    difficulty:mode,
+    difficultyLabel:t(diff.labelKey),
+    difficultyIcon:diff.icon,
+    theme,
+    themeLabel:t(theme.name),
+    won:!!(lastResult&&lastResult.won)
+  };
+}
+function composeShareText(){
+  const r=getResultSnapshot();
+  return t('share_text',{
+    score:r.score,
+    round:r.round,
+    difficulty:r.difficultyLabel,
+    theme:r.themeLabel,
+    streak:r.streak
+  });
+}
+async function copyText(text){
+  if(navigator.clipboard&&window.isSecureContext){
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area=document.createElement('textarea');
+  area.value=text;
+  area.setAttribute('readonly','');
+  area.style.cssText='position:fixed;left:-9999px;top:0';
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand('copy');
+  area.remove();
+}
+async function shareScore(){
+  const text=composeShareText();
+  const title=t('ui_share_title');
+  try{
+    if(navigator.share){
+      await navigator.share({title,text});
+      return;
+    }
+    await copyText(text);
+    showToast(t('ui_score_copied'));
+  }catch(e){
+    try{
+      await copyText(text);
+      showToast(t('ui_share_failed'));
+    }catch(err){
+      showToast(t('ui_share_failed'));
+    }
+  }
+}
+async function copyScoreText(){
+  try{
+    await copyText(composeShareText());
+    showToast(t('ui_score_copied'));
+  }catch(e){
+    showToast(t('ui_share_failed'));
+  }
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function createResultCanvas(){
+  const r=getResultSnapshot();
+  const canvas=document.createElement('canvas');
+  canvas.width=1200;canvas.height=900;
+  const ctx=canvas.getContext('2d');
+  const bg=ctx.createLinearGradient(0,0,1200,900);
+  bg.addColorStop(0,'#FF4D8D');
+  bg.addColorStop(.45,'#7B4BFF');
+  bg.addColorStop(1,'#00D68F');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,1200,900);
+  const dots=['🎯','🔥','⭐','✨','🎉'];
+  ctx.globalAlpha=.18;
+  ctx.font='64px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  for(let i=0;i<28;i++){
+    ctx.fillText(dots[i%dots.length],60+Math.random()*1080,70+Math.random()*760);
+  }
+  ctx.globalAlpha=1;
+  roundRect(ctx,110,95,980,710,46);
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.fill();
+  ctx.textAlign='center';
+  ctx.fillStyle='#1A1A2E';
+  ctx.font='900 58px "Segoe UI",Arial,sans-serif';
+  ctx.fillText('EMOJI FRENZY!',600,190);
+  ctx.font='96px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  ctx.fillText(r.won?'🏆':r.theme.emoji,600,292);
+  ctx.fillStyle='#7B4BFF';
+  ctx.font='900 150px "Segoe UI",Arial,sans-serif';
+  ctx.fillText(String(r.score),600,445);
+  ctx.fillStyle='#6B7280';
+  ctx.font='800 38px "Segoe UI",Arial,sans-serif';
+  ctx.fillText(t('ui_score'),600,492);
+  const meta=[
+    [t('ui_round'),r.round+'/'+TOTAL_ROUNDS],
+    [t('ui_difficulty'),r.difficultyIcon+' '+r.difficultyLabel],
+    [t('ui_streak'),String(r.streak)],
+    [t('ui_theme'),r.theme.emoji+' '+r.themeLabel]
+  ];
+  ctx.textAlign='left';
+  meta.forEach((item,i)=>{
+    const x=i%2===0?190:620;
+    const y=i<2?575:665;
+    roundRect(ctx,x,y,390,64,22);
+    ctx.fillStyle=i%2===0?'#FFF3C4':'#EAF5FF';
+    ctx.fill();
+    ctx.fillStyle='#6B7280';
+    ctx.font='800 22px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(item[0].toUpperCase(),x+26,y+25);
+    ctx.fillStyle='#1A1A2E';
+    ctx.font='900 28px "Segoe UI Emoji","Segoe UI",Arial,sans-serif';
+    ctx.fillText(item[1],x+26,y+52);
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#1A1A2E';
+  ctx.font='900 34px "Segoe UI",Arial,sans-serif';
+  ctx.fillText(t('ui_can_you_beat'),600,770);
+  return canvas;
+}
+function canvasToBlob(canvas){
+  return new Promise(resolve=>{
+    if(canvas.toBlob) canvas.toBlob(blob=>resolve(blob),'image/png');
+    else{
+      const data=canvas.toDataURL('image/png').split(',')[1];
+      const bin=atob(data);
+      const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      resolve(new Blob([bytes],{type:'image/png'}));
+    }
+  });
+}
+function downloadCanvas(canvas){
+  const a=document.createElement('a');
+  a.download='emoji-frenzy-score.png';
+  a.href=canvas.toDataURL('image/png');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+async function shareScreenshot(){
+  const canvas=createResultCanvas();
+  const text=composeShareText();
+  const title=t('ui_share_title');
+  try{
+    const blob=await canvasToBlob(canvas);
+    if(blob&&window.File&&navigator.share){
+      const file=new File([blob],'emoji-frenzy-score.png',{type:'image/png'});
+      let canShareFile=false;
+      try{canShareFile=!navigator.canShare||navigator.canShare({files:[file]})}catch(e){canShareFile=false}
+      if(canShareFile){
+        await navigator.share({files:[file],title,text});
+        return;
+      }
+    }
+    downloadCanvas(canvas);
+    showToast(t('ui_screenshot_saved'));
+  }catch(e){
+    try{
+      downloadCanvas(canvas);
+      showToast(t('ui_screenshot_saved'));
+    }catch(err){
+      showToast(t('ui_share_failed'));
+    }
+  }
+}
+function downloadScreenshot(){
+  try{
+    downloadCanvas(createResultCanvas());
+    showToast(t('ui_screenshot_saved'));
+  }catch(e){
+    showToast(t('ui_share_failed'));
+  }
+}
+
+// ══ THEME UNLOCK AD ══
+function openAdModal(id){
+  pendingUnlockId=id;
+  const th=THEMES.find(t=>t.id===id);
+  document.getElementById('adEmoji').textContent=th.emoji;
+  document.getElementById('adModal').classList.add('active');
+}
+function closeAdModal(){
+  document.getElementById('adModal').classList.remove('active');
+  pendingUnlockId=null;
+}
+function watchThemeAd(){
+  const btn=document.getElementById('watchAdBtn');
+  btn.textContent='⏳ '+t('ui_loading');btn.disabled=true;
+  function resetBtn(){ btn.innerHTML=`<span class="btn-icon">📺</span> ${t('ui_watch_unlock')}`; btn.disabled=false; }
+  showRewardedAd()
+    .then(function(){ resetBtn(); onThemeAdOK(); })
+    .catch(function(){ resetBtn(); showToast(t('ui_ad_failed')); closeAdModal(); });
+}
+function onThemeAdOK(){
+  if(!pendingUnlockId) return;
+  if(!unlockedThemes.includes(pendingUnlockId)) unlockedThemes.push(pendingUnlockId);
+  selectedThemeId=pendingUnlockId;
+  saveLS();closeAdModal();
+  renderThemeGrid();
+  showToast(t('ui_unlocked'));
+  spawnConfetti(28);
+}
+
+// ══ AUDIO ══
+let audioCtx=null;
+function getAudio(){if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return audioCtx}
+function playTone(freq,dur,type='sine'){
+  try{
+    const ctx=getAudio();if(!ctx)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.14,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);
+    o.start(ctx.currentTime);o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+// ══ UTILS ══
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ══ GAMEDISTRIBUTION SDK ══
+function showRewardedAd(){
+  return new Promise(function(resolve, reject){
+    if(rewardedBusy){
+      reject(new Error('ad busy'));
+      return;
+    }
+    rewardedBusy=true;
+    var settled=false;
+    var resumeAudio=audioCtx&&audioCtx.state==='running';
+    if(resumeAudio&&audioCtx.suspend) audioCtx.suspend().catch(function(){});
+    var safety = setTimeout(function(){
+      done(false);
+    }, 15000);
+    function done(ok){
+      if(settled) return;
+      settled=true;
+      rewardedBusy=false;
+      clearTimeout(safety);
+      if(resumeAudio&&audioCtx&&audioCtx.resume) audioCtx.resume().catch(function(){});
+      if(ok) resolve(); else reject(new Error('ad failed'));
+    }
+    if(window._gdReady && typeof gdsdk !== 'undefined'){
+      try{
+        gdsdk.showAd(gdsdk.AdType.Rewarded).then(function(){ done(true); }).catch(function(){ done(false); });
+      }catch(e){ done(false); }
+    } else {
+      setTimeout(function(){ done(true); }, 1600);
+    }
+  });
+}
+
+(function(){
+  window._gdReady = false;
+  window.GD_OPTIONS = {
+    gameId: '59c9c46de0c744e9ae989546e860d7e8',
+    advertisementSettings: { autoplay: false },
+    onEvent: function(event){
+      switch(event.name){
+        case 'SDK_READY':
+          window._gdReady = true;
+          break;
+        case 'SDK_ERROR':
+          window._gdReady = false;
+          break;
+        case 'SDK_GAME_PAUSE':
+          // FIX DO TRAVAMENTO: Se o jogo estava rodando, pausamos e marcamos a flag.
+          if(gameActive && timerInterval !== null){
+            wasPausedByAd = true;
+            clearTimer();
+            gameActive = false;
+          }
+          break;
+        case 'SDK_GAME_START':
+          // FIX DO TRAVAMENTO: Retoma o relógio de onde parou.
+          if(wasPausedByAd){
+            wasPausedByAd = false;
+            gameActive = true;
+            startTimer();
+          }
+          break;
+      }
+    }
+  };
+  window.sdk = {
+    showInterstitial: function(){
+      if(!window._gdReady || typeof gdsdk === 'undefined') return;
+      try{ gdsdk.showAd(gdsdk.AdType.Interstitial); }catch(e){}
+    }
+  };
+  var s = document.createElement('script');
+  s.src = "data:text/javascript,void(0)";
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+// ══ INIT ══
+renderLangOptions();
+loadLS();
+updateUI(); // Inicia o jogo já no idioma salvo/correto
+</script>
+</body>
+</html>

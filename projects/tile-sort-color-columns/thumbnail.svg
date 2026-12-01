@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Tile Sort Color Columns prototype thumbnail</title>
+  <desc id="desc">Puzzle &amp; Logic playable web prototype (Crimson Jade theme)</desc>
+  <rect width="960" height="540" fill="#160812"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#261020" stroke="#f43f5e" stroke-width="4"/>
+  <text x="92" y="102" fill="#f43f5e" font-family="Arial, sans-serif" font-size="34" font-weight="800">TILE SORT COLOR COLUMNS</text>
+  
+        <g stroke="#3b4158" stroke-width="3">
+          <rect x="120" y="136" width="78" height="78" rx="10" fill="#f43f5e" fill-opacity="0.85"/>
+          <rect x="210" y="136" width="78" height="78" rx="10" fill="#2dd4bf" fill-opacity="0.85"/>
+          <rect x="300" y="136" width="78" height="78" rx="10" fill="#fbbf24" fill-opacity="0.85"/>
+          <rect x="390" y="136" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
+          <rect x="120" y="226" width="78" height="78" rx="10" fill="#2dd4bf" fill-opacity="0.85"/>
+          <rect x="210" y="226" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
+          <rect x="300" y="226" width="78" height="78" rx="10" fill="#f43f5e" fill-opacity="0.85"/>
+          <rect x="390" y="226" width="78" height="78" rx="10" fill="#2dd4bf" fill-opacity="0.85"/>
+          <rect x="120" y="316" width="78" height="78" rx="10" fill="#fbbf24" fill-opacity="0.85"/>
+          <rect x="210" y="316" width="78" height="78" rx="10" fill="#f43f5e" fill-opacity="0.85"/>
+          <rect x="300" y="316" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
+          <rect x="390" y="316" width="78" height="78" rx="10" fill="#232838"/>
+        </g>
+        <rect x="530" y="136" width="300" height="118" rx="12" fill="#1f2433" stroke="#f43f5e" stroke-width="3"/>
+        <rect x="530" y="276" width="300" height="118" rx="12" fill="#1f2433" stroke="#38bdf8" stroke-width="3"/>
+        <text x="680" y="204" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#f43f5e" text-anchor="middle">LOGIC GRID</text>
+        <text x="680" y="344" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#38bdf8" text-anchor="middle">SOLVE + LEVEL</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Puzzle &amp; Logic playable web prototype (Crimson Jade theme)</text>
+</svg>

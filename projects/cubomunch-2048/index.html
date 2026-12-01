@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr" class="poki-booting">
+  <head>
+    <style>html.poki-booting, html.poki-booting body { background: #071739; }
+html.poki-booting #app { visibility: hidden; pointer-events: none; }
+#poki-startup { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #15386a 0%, #0a2048 46%, #071739 85%); color: white; font: 800 15px/1.4 Nunito, system-ui, sans-serif; text-align: center; touch-action: manipulation; transition: opacity 180ms ease; }
+#poki-startup[hidden] { display: none; }
+#poki-startup.is-leaving { opacity: 0; }
+.spl-stage { position: relative; width: min(88vw, 720px, 130vh); aspect-ratio: 1942 / 809; }
+.spl-art { position: absolute; inset: 0; }
+.spl-art img { position: absolute; object-fit: contain; pointer-events: none; transform-origin: 50% 50%; }
+.spl-art img:not([data-part]) { inset: 0; width: 100%; height: 100%; }
+.spl-art img[data-part] { animation: spl-drop 680ms cubic-bezier(.18,.7,.3,1.1) both; }
+.spl-art img[data-part="wordmark"] { animation-name: spl-title; }
+.spl-foot { min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.spl-status { margin: 0; min-height: 22px; letter-spacing: .07em; padding: 0 24px; }
+.spl-dots { display: flex; gap: 9px; height: 14px; align-items: center; }
+.spl-dots i { width: 10px; height: 10px; border-radius: 50%; background: #ff527c; animation: spl-pulse 1s ease-in-out infinite alternate; }
+.spl-dots i:nth-child(2) { background: #11d6e7; animation-delay: 150ms; }
+.spl-dots i:nth-child(3) { background: #ffe124; animation-delay: 300ms; }
+.spl-dots i:nth-child(4) { background: #a7e52b; animation-delay: 450ms; }
+.spl-retry { display: inline-block; padding: 12px 24px; border: 3px solid #030e28; border-radius: 18px; color: #09245a; background: #ffe124; font: inherit; text-decoration: none; }
+.spl-retry[hidden], .spl-fallback[hidden] { display: none; }
+#poki-startup .spl-retry[hidden] { display: inline-block; visibility: hidden; animation: spl-retry-late 0s 45s forwards; }
+@keyframes spl-retry-late { to { visibility: visible; } }
+.spl-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.spl-fallback strong { font-size: clamp(24px, 6vw, 66px); color: #ffde26; text-shadow: 0 3px #09245a; }
+.spl-fallback span { display: flex; gap: 6px; }
+.spl-fallback b { background: #ff527c; border: 3px solid #030e28; border-radius: 16px; font-size: clamp(23px, 5vw, 46px); width: 1.25em; line-height: 1.4; transform: rotate(-8deg); }
+.spl-fallback b:nth-child(2) { background: #11cce6; transform: rotate(8deg); }
+.spl-fallback b:nth-child(3) { background: #ffd521; transform: rotate(-8deg); }
+.spl-fallback b:nth-child(4) { background: #97d81a; transform: rotate(8deg); }
+@keyframes spl-title { 0% { transform: translateY(-70vh); opacity: 0; } 68% { transform: translateY(8px); opacity: 1; } 86% { transform: translateY(-4px); } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes spl-drop { 0% { transform: translateY(-42vh) scale(.6); opacity: 0; } 62% { transform: translateY(12px) scale(1.04,.9); opacity: 1; } 80% { transform: translateY(-7px) scale(.97,1.03); } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes spl-pulse { to { transform: translateY(-5px); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #poki-startup { transition: none; } .spl-art img[data-part], .spl-dots i { animation: none; } }
+</style>
+
+    <style>html,body,#app,#poki-startup{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}img{user-drag:none;-webkit-user-drag:none}.ime-bridge{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}</style>
+    <script>(function(w,d,id){var block=function(event){event.preventDefault();},editable=function(target){return target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable);};d.addEventListener("contextmenu",block,{capture:true});d.addEventListener("dragstart",block,{capture:true});d.addEventListener("selectstart",function(event){if(!editable(event.target))block(event);},{capture:true});d.addEventListener("keydown",function(event){if(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10"))block(event);},{capture:true});var key=Symbol.for("cubomunch.gamedistribution.bridge"),bridge=w[key]||(w[key]={events:[],listeners:[]}),emit=function(event){if(bridge.listeners.length)bridge.listeners.slice().forEach(function(listener){listener(event);});else bridge.events.push(event);},options={"gameId":"fc557c02a75d44d78cba1107e032652e","advertisementSettings":{"autoplay":false}};options.onEvent=emit;w.GD_OPTIONS=options;if(d.getElementById(id))return;var js=d.createElement("script"),first=d.getElementsByTagName("script")[0];js.id=id;js.src="data:text/javascript,void(0)";js.onerror=function(){emit({name:"SDK_ERROR"});};first.parentNode.insertBefore(js,first);})(window,document,"gamedistribution-jssdk");</script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071739" />
+    <link rel="icon" href="data:," />
+    <title>CuboMunch 2048</title>
+    <script type="module" crossorigin src="./assets/index-BsQVlmPm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DJdumCXp.css">
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#ec4899;--port-bg:#110b1f;}</style>
+</head>
+  <body>
+    <section id="poki-startup" role="status" aria-live="polite" aria-label="CuboMunch 2048" data-phase="loading"><div class="spl-stage"><div class="spl-art"></div><div class="spl-fallback" hidden><strong>CUBOMUNCH</strong><span><b>2</b><b>0</b><b>4</b><b>8</b></span></div></div><div class="spl-foot"><div class="spl-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="spl-status">LOADING…</p><a class="spl-retry" href="" hidden>RETRY</a></div></section>
+
+    <main id="app" inert aria-label="CuboMunch 2048"></main>
+  </body>
+</html>

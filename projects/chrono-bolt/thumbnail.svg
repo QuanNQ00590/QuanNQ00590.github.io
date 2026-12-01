@@ -1,22 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="CHRONO BOLT WORKSHOP">
-  <defs>
-    <linearGradient id="bg_chrono-bolt" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#140e09"/>
-      <stop offset="100%" stop-color="#2d1e12"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="540" fill="url(#bg_chrono-bolt)"/>
-  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Chrono Bolt Workshop prototype thumbnail</title>
+  <desc id="desc">Tactile mechanical unscrew and color-sorting puzzle</desc>
+  <rect width="960" height="540" fill="#140e09"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#221811" stroke="#f59e0b" stroke-width="4"/>
+  <text x="92" y="102" fill="#f59e0b" font-family="Arial, sans-serif" font-size="42" font-weight="800">CHRONO BOLT WORKSHOP</text>
   
-      <rect x="260" y="150" width="440" height="220" rx="22" fill="#3b2618" stroke="#f59e0b" stroke-width="4"/>
-      <circle cx="340" cy="215" r="28" fill="#f43f5e" stroke="#fde68a" stroke-width="4"/><line x1="326" y1="215" x2="354" y2="215" stroke="#1c1917" stroke-width="6"/>
-      <circle cx="480" cy="215" r="28" fill="#06b6d4" stroke="#fde68a" stroke-width="4"/><line x1="466" y1="215" x2="494" y2="215" stroke="#1c1917" stroke-width="6"/>
-      <circle cx="620" cy="215" r="28" fill="#fbbf24" stroke="#fef3c7" stroke-width="4"/><line x1="606" y1="215" x2="634" y2="215" stroke="#1c1917" stroke-width="6"/>
-      <circle cx="410" cy="310" r="28" fill="#10b981" stroke="#fde68a" stroke-width="4"/>
-      <circle cx="550" cy="310" r="28" fill="#a855f7" stroke="#fde68a" stroke-width="4"/>
-  <rect x="64" y="54" width="230" height="36" rx="18" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="2"/>
-  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#f59e0b" text-anchor="middle" letter-spacing="1.5">PUZZLE / SORTING</text>
-  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#06b6d4" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">CHRONO BOLT WORKSHOP</text>
-  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Brass &amp; Copper Unscrew Puzzle • Custom Art</text>
+      <rect x="240" y="146" width="480" height="240" rx="18" fill="#332216" stroke="#f59e0b" stroke-width="4"/>
+      <circle cx="340" cy="216" r="28" fill="#f43f5e" stroke="#fde68a" stroke-width="4"/><line x1="326" y1="216" x2="354" y2="216" stroke="#1c1917" stroke-width="6"/>
+      <circle cx="480" cy="216" r="28" fill="#06b6d4" stroke="#fde68a" stroke-width="4"/><line x1="466" y1="216" x2="494" y2="216" stroke="#1c1917" stroke-width="6"/>
+      <circle cx="620" cy="216" r="28" fill="#fbbf24" stroke="#fef3c7" stroke-width="4"/><line x1="606" y1="216" x2="634" y2="216" stroke="#1c1917" stroke-width="6"/>
+      <circle cx="410" cy="316" r="28" fill="#10b981" stroke="#fde68a" stroke-width="4"/>
+      <circle cx="550" cy="316" r="28" fill="#a855f7" stroke="#fde68a" stroke-width="4"/>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Tactile mechanical unscrew and color-sorting puzzle</text>
 </svg>

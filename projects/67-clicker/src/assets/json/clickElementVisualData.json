@@ -1,0 +1,59 @@
+[
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-2.png",
+    "tintColor": "0x2EC4D6",
+    "backgroundColorHash": "0x48DEF0"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-3.png",
+    "tintColor": "0xE63946",
+    "backgroundColorHash": "0xFF5360"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-5.png",
+    "tintColor": "0xF4C430",
+    "backgroundColorHash": "0xFFDE4A"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-6.png",
+    "tintColor": "0x2A9D8F",
+    "backgroundColorHash": "0x44B7A9"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-8.png",
+    "tintColor": "0xFF6FAE",
+    "backgroundColorHash": "0xFF89C8"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-9.png",
+    "tintColor": "0x7B2CBF",
+    "backgroundColorHash": "0x9546D9"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-10.png",
+    "tintColor": "0x3A86FF",
+    "tintColor7": "0xFF3B3B",
+    "backgroundColorHash": "0x54A0FF"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-11.png",
+    "tintColor": "0xFF4DA6",
+    "tintColor7": "0xFFD166",
+    "backgroundColorHash": "0xFF67C0"
+  },
+  {
+    "key": "six-seven-click-element.png",
+    "iconKey": "icon-67-12.png",
+    "tintColor": "0x2EC4B6",
+    "tintColor7": "0x9D4EDD",
+    "backgroundColorHash": "0x48DED0"
+  }
+]

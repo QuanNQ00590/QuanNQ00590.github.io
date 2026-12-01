@@ -1,24 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="EMBERPAW CAVERN">
-  <defs>
-    <linearGradient id="bg_emberpaw-cavern" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1522"/>
-      <stop offset="100%" stop-color="#1b2840"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="540" fill="url(#bg_emberpaw-cavern)"/>
-  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Emberpaw Cavern prototype thumbnail</title>
+  <desc id="desc">Subterranean crystal-mining expedition with gear upgrades</desc>
+  <rect width="960" height="540" fill="#0c121e"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#161e2e" stroke="#f97316" stroke-width="4"/>
+  <text x="92" y="102" fill="#f97316" font-family="Arial, sans-serif" font-size="42" font-weight="800">EMBERPAW CAVERN</text>
   
-      <g fill="#1e293b" stroke="#334155" stroke-width="3">
-        <rect x="140" y="290" width="76" height="76" rx="10"/><rect x="224" y="290" width="76" height="76" rx="10"/>
-        <rect x="308" y="290" width="76" height="76" rx="10"/><rect x="576" y="290" width="76" height="76" rx="10"/>
-        <rect x="660" y="290" width="76" height="76" rx="10"/><rect x="744" y="290" width="76" height="76" rx="10"/>
+      <g fill="#232f45" stroke="#3b4c6b" stroke-width="3">
+        <rect x="130" y="290" width="76" height="76" rx="10"/><rect x="218" y="290" width="76" height="76" rx="10"/>
+        <rect x="306" y="290" width="76" height="76" rx="10"/><rect x="578" y="290" width="76" height="76" rx="10"/>
+        <rect x="666" y="290" width="76" height="76" rx="10"/><rect x="754" y="290" width="76" height="76" rx="10"/>
       </g>
-      <polygon points="262,306 286,328 262,350 238,328" fill="#38bdf8"/>
-      <polygon points="698,306 722,328 698,350 674,328" fill="#2dd4bf"/>
-      <polygon points="480,185 526,255 480,275 434,255" fill="#f97316" stroke="#fed7aa" stroke-width="4"/>
-  <rect x="64" y="54" width="230" height="36" rx="18" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
-  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#38bdf8" text-anchor="middle" letter-spacing="1.5">PLATFORMER / MINER</text>
-  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#f97316" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">EMBERPAW CAVERN</text>
-  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Crystal Cavern Miner • Custom Art</text>
+      <polygon points="256,306 280,328 256,350 232,328" fill="#38bdf8"/>
+      <polygon points="704,306 728,328 704,350 680,328" fill="#2dd4bf"/>
+      <polygon points="480,175 524,242 480,264 436,242" fill="#f97316" stroke="#fed7aa" stroke-width="4"/>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Subterranean crystal-mining expedition with gear upgrades</text>
 </svg>

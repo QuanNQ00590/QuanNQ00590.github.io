@@ -1,0 +1,25 @@
+{
+"frames": {
+	"blink.png": {
+		"frame": {"x":0, "y":795, "w":107, "h":134},
+		"spriteSourceSize": {"x":0,"y":0,"w":107,"h":134},
+		"sourceSize": {"w":107,"h":134}
+	},
+	"circle.png": {
+		"frame": {"x":0, "y":0, "w":652, "h":653},
+		"spriteSourceSize": {"x":0,"y":0,"w":652,"h":653},
+		"sourceSize": {"w":652,"h":653}
+	},
+	"star.png": {
+		"frame": {"x":0, "y":655, "w":138, "h":138},
+		"spriteSourceSize": {"x":0,"y":0,"w":138,"h":138},
+		"sourceSize": {"w":138,"h":138}
+	}
+
+},
+"meta": {
+	"image": "blinkdone.png",
+	"size": {"w": 1024, "h": 1024},
+	"scale": "1"
+}
+}

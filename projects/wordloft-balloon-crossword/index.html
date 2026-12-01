@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#9cc3e4" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>Wordloft: Balloon Crossword</title>
+    <!--
+      Заставка загрузки инлайн (рисуется до CSS и JS, ADR-022): серый шар с ниточкой по центру,
+      загрузка наливает его цветом снизу вверх; готово — шар долит до конца и улетает вверх,
+      небо заставки растворяется, под ним уже игра.
+    -->
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%;
+        background: linear-gradient(#9cc3e4, #cfe3f1 55%, #f6e3d3); }
+      #loader { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        z-index: 100; pointer-events: none; }
+      /* Небо заставки — отдельный слой: на вылете растворяется он, а шар остаётся видимым и улетает. */
+      #loader::before { content: ''; position: absolute; inset: 0;
+        background: linear-gradient(#9cc3e4, #cfe3f1 55%, #f6e3d3); transition: opacity .9s ease .3s; }
+      #loader[hidden] { display: none; }
+      /* Вылет и покачивание — на разных элементах: если снять анимацию и задать transform одному
+         элементу разом, браузер пропускает переход, и шар исчезает мгновенно. */
+      #loader-flight { position: relative; margin-top: -40px; transition: transform 1.5s cubic-bezier(.45, 0, .8, .4); }
+      #loader-balloon { display: flex; flex-direction: column; align-items: center;
+        animation: bob 2.4s ease-in-out infinite; }
+      /* Шар: серая основа, цвет наливается снизу вверх (высота — прогресс загрузки). */
+      #loader-body { position: relative; width: 84px; height: 98px; border-radius: 50% 50% 47% 47%; overflow: hidden;
+        background: radial-gradient(circle at 35% 28%, #fff 0 7%, #d9dee6 24%, #aab3c0 100%); }
+      #loader-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+        background: radial-gradient(circle at 35% 10%, #f6b3a3 0 10%, #ee907a 40%, #c96f5b 100%); }
+      /* Блик поверх цвета — шар остаётся шаром. */
+      #loader-body::after { content: ''; position: absolute; left: 20%; top: 14%; width: 18%; height: 22%;
+        border-radius: 50%; background: rgba(255, 255, 255, .5); transform: rotate(-25deg); }
+      #loader-knot { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+        border-bottom: 9px solid #aab3c0; margin-top: -2px; transition: border-bottom-color .3s ease; }
+      /* Ниточка — гибкая линия SVG: слегка колышется и в покое, и в полёте (при взлёте чуть
+         вытягивается, отставая от шара). */
+      #loader-string { display: block; width: 40px; height: 116px; margin-top: -1px; overflow: visible;
+        transform-origin: 50% 0; transition: transform .6s ease; }
+      #loader-string path { fill: none; stroke: rgba(60, 70, 90, .5); stroke-width: 1.6; stroke-linecap: round; }
+      #loader.is-done #loader-string { transform: scaleY(1.25); }
+      @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg) } 50% { transform: translateY(-6px) rotate(1.5deg) } }
+      #loader.is-full #loader-knot { border-bottom-color: #c96f5b; }
+      #loader.is-done::before { opacity: 0; }
+      /* Вылет: сначала мягко трогается, потом разгоняется и уходит за верх экрана. */
+      #loader.is-done #loader-flight { transform: translateY(-125vh) rotate(5deg); }
+      /* «Играть» под полным шаром — только на площадках с preroll (ADR-034); вид — .btn-primary. */
+      #loader-play { position: absolute; top: calc(50% + 100px); pointer-events: auto; cursor: pointer;
+        animation: fade .3s ease; }
+      @media (max-height: 500px) { #loader-play { top: auto; bottom: 16px; } }
+      #loader[data-error] #loader-balloon { animation: none; opacity: .5; }
+      @media (prefers-reduced-motion: reduce) {
+        #loader-balloon { animation: none }
+        #loader-flight { transition: none; }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-CB2ZrmI0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C-9fKNQ9.css">
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#818cf8;--port-accent2:#2dd4bf;--port-bg:#070a19;}</style>
+</head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+    <div id="loader" role="status" aria-live="polite">
+      <div id="loader-flight">
+        <div id="loader-balloon">
+          <div id="loader-body"><div id="loader-fill"></div></div>
+          <div id="loader-knot"></div>
+          <svg id="loader-string" viewBox="0 0 40 116" aria-hidden="true">
+            <path class="idle" d="M20 0 C18 38 22 78 20 116">
+              <animate attributeName="d" dur="2.2s" repeatCount="indefinite"
+                values="M20 0 C18 38 22 78 20 116; M20 0 C22 38 17 78 22 116; M20 0 C18 38 22 78 20 116" />
+            </path>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <noscript><div style="padding:24px;text-align:center">Для игры нужен JavaScript. / JavaScript is required.</div></noscript>
+  </body>
+</html>

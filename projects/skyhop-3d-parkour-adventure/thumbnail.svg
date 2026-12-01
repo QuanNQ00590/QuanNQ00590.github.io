@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">SkyHop 3D Parkour Adventure prototype thumbnail</title>
+  <desc id="desc">3D WebGL playable web prototype (Emerald Arcane theme)</desc>
+  <rect width="960" height="540" fill="#071412"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#0f2421" stroke="#10b981" stroke-width="4"/>
+  <text x="92" y="102" fill="#10b981" font-family="Arial, sans-serif" font-size="34" font-weight="800">SKYHOP 3D PARKOUR ADVENTURE</text>
+  
+        <polygon points="120,378 820,378 720,210 220,210" fill="#121629" stroke="#10b981" stroke-width="3"/>
+        <line x1="270" y1="378" x2="320" y2="210" stroke="#10b981" stroke-opacity="0.3" stroke-width="2"/>
+        <line x1="470" y1="378" x2="470" y2="210" stroke="#10b981" stroke-opacity="0.3" stroke-width="2"/>
+        <line x1="670" y1="378" x2="620" y2="210" stroke="#10b981" stroke-opacity="0.3" stroke-width="2"/>
+        <circle cx="330" cy="260" r="40" fill="#2dd4bf" stroke="#fff" stroke-width="3"/>
+        <circle cx="480" cy="242" r="54" fill="#10b981" stroke="#fff" stroke-width="4"/>
+        <circle cx="640" cy="272" r="34" fill="#fbbf24" stroke="#fff" stroke-width="3"/>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">3D WebGL playable web prototype (Emerald Arcane theme)</text>
+</svg>

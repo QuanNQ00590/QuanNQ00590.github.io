@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Halloween Match</title>
+<style>
+/* Visible while the entry module and portal SDK are still downloading. */
+html,body{margin:0;background:#21193f;color:#facf8d}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:#21193f;z-index:100;font:600 22px system-ui}
+#loading.hidden{display:none}
+#loading.behind-ad{visibility:hidden;pointer-events:none}
+</style>
+  
+  
+  <script type="module" crossorigin src="./assets/index-C5mRbsTf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BVL1qZXP.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f43f5e;--port-accent2:#2dd4bf;--port-bg:#160812;}</style>
+</head>
+<body>
+<!-- One shared video glyph for boost badges and dialog actions. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="icon-reward-video" viewBox="0 0 28 24">
+      <rect x="2" y="4" width="24" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="m11 8 7 4-7 4Z" fill="currentColor"/>
+      <path d="M6 8v1m0 3v1m0 3v1M22 8v1m0 3v1m0 3v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<div id="app">
+  <canvas id="stage"></canvas>
+
+  <!-- HUD (DOM, drawn over the canvas) -->
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="hud-left">
+        <div class="level-label">
+          <span class="level-caption">Level</span>
+          <span class="level-num" id="hud-level">1</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="icon-btn" id="btn-sound" title="Mute" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+        <button class="icon-btn" id="btn-pause" title="Pause" aria-label="Pause game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+      </div>
+    </div>
+    <div class="hint" id="hud-hint"></div>
+  </div>
+
+  <div id="boosts" class="hidden" aria-label="Optional boosts">
+    <button id="boost-shuffle" class="boost hidden">
+      <span class="boost-cloth" aria-hidden="true"></span>
+      <span class="boost-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <path d="M4 9h4.5c3 0 4.8 2.1 6.4 4.6M17.1 18.4c1.6 2.5 3.4 4.6 6.4 4.6H28"/>
+          <path d="M4 23h4.5c7.5 0 7.5-14 15-14H28M24.5 5.5 28 9l-3.5 3.5M24.5 19.5 28 23l-3.5 3.5"/>
+        </svg>
+      </span>
+      <span class="boost-copy">Shuffle</span>
+      <span class="boost-tag boost-free">Free</span>
+      <span class="boost-tag boost-ad" aria-hidden="true"><svg class="video-icon" viewBox="0 0 28 24" focusable="false" aria-hidden="true"><use href="#icon-reward-video"/><circle class="reward-spinner" cx="14" cy="12" r="7"/></svg></span>
+    </button>
+    <button id="boost-undo" class="boost">
+      <span class="boost-cloth" aria-hidden="true"></span>
+      <span class="boost-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M12.5 6 6 12.5l6.5 6.5M6 12.5h12.5a7.5 7.5 0 0 1 0 15H14"/></svg></span>
+      <span class="boost-copy">Undo</span>
+      <span class="boost-tag boost-free">Free</span>
+      <span class="boost-tag boost-ad" aria-hidden="true"><svg class="video-icon" viewBox="0 0 28 24" focusable="false" aria-hidden="true"><use href="#icon-reward-video"/><circle class="reward-spinner" cx="14" cy="12" r="7"/></svg></span>
+    </button>
+    <button id="boost-slot" class="boost boost-slot hidden" aria-label="Unlock extra space">
+      <span class="boost-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="shackle" d="M8.2 10.5V7.7a3.8 3.8 0 0 1 7.6 0v2.8"/><path fill-rule="evenodd" d="M5.5 9.9h13a2.1 2.1 0 0 1 2.1 2.1v7.4a2.1 2.1 0 0 1-2.1 2.1h-13a2.1 2.1 0 0 1-2.1-2.1V12a2.1 2.1 0 0 1 2.1-2.1Zm6.5 3.5a1.6 1.6 0 0 0-.7 3v1.7a.7.7 0 0 0 1.4 0v-1.7a1.6 1.6 0 0 0-.7-3Z"/></svg></span>
+      <span class="boost-tag boost-free">Free</span>
+      <span class="boost-tag boost-ad" aria-hidden="true"><svg class="video-icon" viewBox="0 0 28 24" focusable="false" aria-hidden="true"><use href="#icon-reward-video"/><circle class="reward-spinner" cx="14" cy="12" r="7"/></svg></span>
+    </button>
+  </div>
+  <div id="tutorial" class="hidden">
+    <button id="tutorial-target" aria-label="Match the first pumpkin">
+      <svg class="tutorial-hand" viewBox="0 0 64 76" aria-hidden="true"><path d="M22 40V10c0-8 11-8 11 0v21-7c0-7 10-7 10 0v9-5c0-6 10-6 10 0v8-3c0-5 9-5 9 1v20c0 9-6 15-9 20H28c-1-7-6-13-11-18L6 45c-5-6 3-13 9-7l7 7z"/></svg>
+    </button>
+    <button id="tutorial-alt" aria-label="Match the other pumpkin"></button>
+    <p class="tutorial-say" id="tutorial-say" role="status">Tap the bubbles</p>
+  </div>
+  <!-- Non-blocking level banner -->
+  <!-- The gargoyles speak here: one bubble each, pinned over their heads
+       every frame by BM.voice. -->
+  <div id="voices" aria-hidden="true">
+    <div class="voice" id="voice-0"><span class="voice-text"></span></div>
+    <div class="voice" id="voice-1"><span class="voice-text"></span></div>
+  </div>
+
+  <div id="banner"></div>
+
+  <!-- Overlay cards: title, pause and results -->
+  <div id="overlay" role="dialog" aria-modal="true" aria-label="Game menu"></div>
+
+  <!-- Only the current board's characters block startup. -->
+  <div id="loading"><div class="spinner"></div><span>Halloween Match</span><small>Match two. Fill your haunted courtyard.</small></div>
+  <div id="app-version" class="app-version-overlay" aria-label="Game version"></div>
+</div>
+
+</body>
+</html>

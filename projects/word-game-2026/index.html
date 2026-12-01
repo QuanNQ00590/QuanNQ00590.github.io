@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>WORD PUZZLE</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        window["GD_OPTIONS"] = {
+            "gameId": "26a55f4431144dd3a7230222c772e676",
+            "onEvent": function(event) {
+                switch (event.name) {
+                    case "SDK_GAME_START":
+                        // Advertisement done, resume game audio
+                        if (typeof window.resumeGameAudio === 'function') window.resumeGameAudio();
+                        break;
+                    case "SDK_GAME_PAUSE":
+                        // Pause game audio during ad
+                        if (typeof window.pauseGameAudio === 'function') window.pauseGameAudio();
+                        break;
+                }
+            },
+        };
+        (function(d, s, id) {
+            var js, fjs = d.getElementsByTagName(s)[0];
+            if (d.getElementById(id)) return;
+            js = d.createElement(s);
+            js.id = id;
+            js.src = "data:text/javascript,void(0)";
+            fjs.parentNode.insertBefore(js, fjs);
+        }(document, 'script', 'gamedistribution-jssdk'));
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0f1c 0%, #1a1f35 50%, #2a2f4f 100%);
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 0; /* full screen */
+            margin: 0;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        #canvas-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .game-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 100%; /* full width */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background: rgba(20, 25, 45, 0.3);
+            border: none; /* remove border for full screen */
+            border-radius: 0; /* no rounded corners */
+            padding: clamp(12px, 4vw, 24px) clamp(10px, 3vw, 20px) clamp(20px, 5vw, 36px);
+            box-shadow: none;
+            min-height: 100vh; /* cover full height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .game-card {
+            background: rgba(12, 15, 28, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: min(6vw, 36px);
+            padding: clamp(16px, 5vw, 30px) clamp(12px, 4vw, 20px);
+            border: 1px solid rgba(255, 220, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px #8f7fe0 inset;
+            color: #f3e9ff;
+        }
+
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 8px;
+            margin-bottom: clamp(16px, 4vh, 28px);
+            padding: 0 4px;
+        }
+
+        .level-badge, .score-badge, .timer-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 60px;
+            padding: clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 22px);
+            font-weight: 600;
+            font-size: clamp(1rem, 4vw, 1.4rem);
+            letter-spacing: 1px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 215, 255, 0.4);
+            box-shadow: 0 8px 14px rgba(0,0,0,0.5);
+            color: #fff0e0;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .timer-badge {
+            background: rgba(80, 40, 120, 0.6);
+            border-color: #ffb87c;
+        }
+        .timer-badge span {
+            color: #ffb347;
+            font-weight: 800;
+            margin-left: 6px;
+            font-size: 1.4em;
+        }
+
+        .level-badge span, .score-badge span {
+            color: #ffd78c;
+            font-weight: 800;
+            margin-left: 8px;
+            font-size: 1.4em;
+            text-shadow: 0 0 12px #ffb347;
+        }
+
+        /* sound button inside header */
+        .sound-btn-header {
+            background: rgba(25, 20, 40, 0.95);
+            border: 2px solid #b79aff;
+            border-radius: 60px;
+            padding: clamp(6px, 1.5vw, 10px) clamp(12px, 3vw, 22px);
+            font-size: clamp(1rem, 4vw, 1.4rem);
+            font-weight: 600;
+            color: #f3e3ff;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #2d2342, 0 5px 15px black;
+            transition: 0.05s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            border: 2px solid #c6adff;
+        }
+        .sound-btn-header:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #2d2342, 0 5px 12px black;
+        }
+
+        .word-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(8px, 2vw, 16px) clamp(6px, 1.5vw, 18px);
+            margin: clamp(20px, 5vh, 40px) 0;
+            perspective: 800px;
+            min-height: 120px;
+            transition: background-color 0.2s;
+        }
+        .word-display.wrong-flash {
+            background-color: rgba(255, 80, 80, 0.5);
+            border-radius: 60px;
+            box-shadow: 0 0 40px red;
+        }
+
+        .letter-tile {
+            width: clamp(50px, 15vw, 100px);
+            height: clamp(60px, 18vw, 120px);
+            background: linear-gradient(145deg, #292f51, #1b1f3b);
+            border-radius: clamp(18px, 4vw, 32px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2.8rem, 10vw, 5.2rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fbe9d2;
+            text-shadow: 0 4px 0 #6b4f8f, 0 8px 12px black;
+            box-shadow: 0 10px 0 #0f0c1f, 0 15px 25px rgba(0, 0, 0, 0.6), 0 0 0 2px #cdb5ff inset;
+            transition: all 0.12s ease;
+            line-height: 1;
+            border: 1px solid rgba(255, 200, 255, 0.5);
+            flex-shrink: 1;
+        }
+
+        .letter-tile.underscore {
+            background: linear-gradient(145deg, #1f2442, #13162b);
+            color: #b0a5d1;
+            text-shadow: 0 0 0 transparent;
+            box-shadow: 0 8px 0 #0a0818, 0 12px 20px rgba(0, 0, 0, 0.6), 0 0 0 2px #a58bd1 inset;
+            font-size: clamp(3rem, 11vw, 5.5rem);
+            transform: scale(0.98);
+        }
+
+        .letter-tile.filled {
+            animation: pop 0.25s cubic-bezier(0.2, 1.3, 0.8, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); filter: brightness(1.5); }
+            100% { transform: scale(1); }
+        }
+
+        .success-glow {
+            animation: successPulse 0.5s ease 2;
+        }
+
+        @keyframes successPulse {
+            0% { box-shadow: 0 0 0 0 #c39eff; }
+            50% { box-shadow: 0 0 50px 20px #dcb5ff; }
+            100% { box-shadow: 0 0 0 0 #c39eff; }
+        }
+
+        /* SPLASH OVERLAY */
+        .splash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0s 0.3s;
+            pointer-events: none;
+        }
+        .splash-overlay.show {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity 0.3s, visibility 0s 0s;
+            pointer-events: all;
+        }
+        .splash-card {
+            background: linear-gradient(145deg, #1e1a3b, #2f2560);
+            padding: clamp(30px, 10vw, 70px) clamp(20px, 8vw, 60px);
+            border-radius: 70px;
+            border: 4px solid #ffd966;
+            box-shadow: 0 30px 50px black, 0 0 70px #c39eff;
+            text-align: center;
+            color: #fff2b5;
+            font-size: clamp(1.6rem, 7vw, 3.2rem);
+            font-weight: 800;
+            text-shadow: 0 0 20px magenta;
+            max-width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .splash-overlay.show .splash-card {
+            transform: scale(1);
+        }
+        .splash-card small {
+            display: block;
+            font-size: 1rem;
+            color: #ffe2a3;
+            margin-top: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(12px, 3vw, 20px);
+            margin: clamp(20px, 4vh, 30px) 0 15px;
+        }
+
+        .btn {
+            background: rgba(35, 30, 55, 0.8);
+            backdrop-filter: blur(12px);
+            border: 2px solid #c6adff;
+            color: #f3e3ff;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: 600;
+            padding: clamp(12px, 3vw, 18px) clamp(18px, 5vw, 32px);
+            border-radius: 60px;
+            box-shadow: 0 10px 0 #2d2342, 0 8px 20px black;
+            cursor: pointer;
+            transition: 0.08s linear;
+            min-width: 140px;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+            border: 2px solid #b79aff;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #2d2342, 0 8px 18px black;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            transform: translateY(4px);
+            box-shadow: 0 6px 0 #2d2342;
+            pointer-events: none;
+        }
+
+        /* Hidden input fix: visible but invisible */
+        #hiddenInput {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+            border: none;
+            outline: none;
+            background: transparent;
+            caret-color: transparent;
+        }
+
+        .congrats-message {
+            text-align: center;
+            font-size: clamp(1.8rem, 7vw, 3rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffe99c, #ffd5b5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px gold;
+            margin: 30px 0;
+            padding: 20px;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #bbadde;
+            margin-top: 20px;
+        }
+
+        .tap-hint {
+            font-size: 1rem;
+            color: #ccb5ff;
+            margin-top: 10px;
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#06b6d4;--port-bg:#140e09;}</style>
+</head>
+<body>
+    <div id="canvas-3d"></div>
+
+    <input type="text" id="hiddenInput" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value=" ">
+
+    <div class="splash-overlay" id="splashOverlay">
+        <div class="splash-card">
+            ✨ This Game Create By – Aman Bhai ✨
+            <small>level complete · next level starting</small>
+        </div>
+    </div>
+
+    <div class="game-wrapper" id="gameWrapper">
+        <div class="game-card">
+            <div class="header-stats">
+                <div class="level-badge">🌌 LEVEL <span id="levelDisplay">1</span> / 100</div>
+                <div class="timer-badge">⏳ <span id="timerDisplay">30</span>s</div>
+                <div class="score-badge">🏆 <span id="scoreDisplay">0</span></div>
+                <div class="sound-btn-header" id="soundToggleHeader">🔇 SOUND OFF</div>
+            </div>
+
+            <div id="wordContainer" class="word-display"></div>
+
+            <div class="controls">
+                <button class="btn" id="restartBtn">⟲ RESTART</button>
+            </div>
+
+            <div id="messageArea" class="footer-note"></div>
+            <div class="tap-hint">👆 Tap anywhere & type</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 100 words ----------
+            const WORD_BANK = [
+                "APPLE", "BANANA", "ORANGE", "MANGO", "CHERRY", "GRAPES", "PINEAPPLE", "STRAWBERRY", "WATERMELON", "KIWI",
+                "PEAR", "PEACH", "PLUM", "LEMON", "LIME", "COCONUT", "FIG", "DATE", "RASPBERRY", "BLUEBERRY",
+                "BLACKBERRY", "CRANBERRY", "APRICOT", "NECTARINE", "TANGERINE", "PAPAYA", "GUAVA", "POMEGRANATE", "PASSIONFRUIT", "DRAGONFRUIT",
+                "STARFRUIT", "PERSIMMON", "LYCHEE", "DURIAN", "JACKFRUIT", "MULBERRY", "CANTALOUPE", "HONEYDEW", "TOMATO", "POTATO",
+                "CARROT", "BROCCOLI", "CAULIFLOWER", "CUCUMBER", "EGGPLANT", "ONION", "GARLIC", "PEPPER", "MUSHROOM", "CORIANDER",
+                "MINT", "BASIL", "OREGANO", "ROSEMARY", "THYME", "PARSLEY", "SAGE", "CELERY", "SPINACH", "KALE",
+                "LETTUCE", "BEETROOT", "RADISH", "TURNIP", "PARSNIP", "SQUASH", "PUMPKIN", "ZUCCHINI", "ASPARAGUS", "ARTICHOKE",
+                "OKRA", "LEEK", "SHALLOT", "SCALLION", "WASABI", "GINGER", "TURMERIC", "CARDAMOM", "CINNAMON", "NUTMEG",
+                "CLOVE", "PAPRIKA", "SAFFRON", "VANILLA", "CHOCOLATE", "COFFEE", "TEA", "MILK", "CHEESE", "BUTTER",
+                "YOGURT", "HONEY", "SYRUP", "SUGAR", "SALT", "FLOUR", "RICE", "BEANS", "LENTILS", "QUINOA"
+            ];
+            const WORDS = WORD_BANK.slice(0, 100);
+
+            // state
+            let currentLevel = 1;
+            let currentScore = 0;
+            let currentWordObj = null;          
+            let gameFinished = false;
+            let levelSolved = false;
+            let splashTimer = null;
+            let timeOutOccurred = false;         
+            let timerInterval = null;
+            let timeLeft = 30;
+
+            // DOM elements
+            const levelSpan = document.getElementById('levelDisplay');
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const timerSpan = document.getElementById('timerDisplay');
+            const wordContainer = document.getElementById('wordContainer');
+            const messageDiv = document.getElementById('messageArea');
+            const restartBtn = document.getElementById('restartBtn');
+            const soundHeaderBtn = document.getElementById('soundToggleHeader');
+            const hiddenInput = document.getElementById('hiddenInput');
+            const splashOverlay = document.getElementById('splashOverlay');
+            const gameWrapper = document.getElementById('gameWrapper');
+
+            // Audio
+            let bgm = new Audio('music.mp3');
+            bgm.loop = true;
+            bgm.volume = 0.4;
+            let soundEnabled = false;
+            soundHeaderBtn.innerHTML = '🔇 SOUND OFF';
+            
+            // Expose audio controls for GameDistribution SDK
+            window.pauseGameAudio = () => { if (soundEnabled) bgm.pause(); };
+            window.resumeGameAudio = () => { if (soundEnabled) bgm.play().catch(()=>{}); };
+
+            // ---------- three.js background ----------
+            function initThree() {
+                const container = document.getElementById('canvas-3d');
+                if (!container) return;
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+
+                const scene = new THREE.Scene();
+                scene.background = null;
+
+                const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 1000);
+                camera.position.set(0, 0, 12);
+
+                const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                container.appendChild(renderer.domElement);
+
+                const particlesGeo = new THREE.BufferGeometry();
+                const particlesCount = 600;
+                const posArray = new Float32Array(particlesCount * 3);
+                for (let i = 0; i < particlesCount * 3; i += 3) {
+                    posArray[i] = (Math.random() - 0.5) * 50;
+                    posArray[i+1] = (Math.random() - 0.5) * 50;
+                    posArray[i+2] = (Math.random() - 0.5) * 40;
+                }
+                particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                const particlesMat = new THREE.PointsMaterial({
+                    color: 0xad9eff,
+                    size: 0.15,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending
+                });
+                const particles = new THREE.Points(particlesGeo, particlesMat);
+                scene.add(particles);
+
+                const knotGeo = new THREE.TorusKnotGeometry(1.4, 0.35, 128, 16);
+                const knotMat = new THREE.MeshPhongMaterial({
+                    color: 0x7f6aff,
+                    emissive: 0x1f1840,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.2
+                });
+                const knot = new THREE.Mesh(knotGeo, knotMat);
+                knot.position.set(0, 0, -2);
+                scene.add(knot);
+
+                const light1 = new THREE.PointLight(0xbb88ff, 1.2);
+                light1.position.set(3, 4, 5);
+                scene.add(light1);
+                const light2 = new THREE.PointLight(0x88aaff, 1);
+                light2.position.set(-4, -3, 5);
+                scene.add(light2);
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    particles.rotation.y += 0.0002;
+                    particles.rotation.x += 0.0001;
+                    knot.rotation.x += 0.002;
+                    knot.rotation.y += 0.003;
+                    renderer.render(scene, camera);
+                }
+                animate();
+
+                window.addEventListener('resize', () => {
+                    const w = container.clientWidth;
+                    const h = container.clientHeight;
+                    renderer.setSize(w, h);
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                });
+            }
+            initThree();
+
+            // ---------- helper: generate display ----------
+            function generateDisplayArray(word) {
+                const arr = word.split('');
+                const len = arr.length;
+                if (len === 1) return ['_'];
+                const display = [];
+                for (let i = 0; i < len; i++) {
+                    if (i === 0 || i === len - 1) {
+                        display.push(arr[i]);
+                    } else {
+                        display.push( (i % 2 === 1) ? '_' : arr[i] );
+                    }
+                }
+                if (!display.includes('_') && len > 2) {
+                    display[Math.floor(len/2)] = '_';
+                }
+                return display;
+            }
+
+            // Timer functions
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function startTimer(levelTime = 30) {
+                stopTimer();
+                timeLeft = levelTime;
+                timerSpan.textContent = timeLeft;
+                timerInterval = setInterval(() => {
+                    timeLeft -= 1;
+                    timerSpan.textContent = timeLeft;
+
+                    if (timeLeft <= 0) {
+                        stopTimer();
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            function resetTimer() {
+                stopTimer();
+                startTimer(30);
+            }
+
+            // Time out handler
+            function handleTimeOut() {
+                if (gameFinished || levelSolved) return;
+                timeOutOccurred = true;
+                hiddenInput.blur();
+                messageDiv.innerHTML = '<div style="color:#ff8888; font-size:2rem;">⏰ TIME OVER! TRY AGAIN ⏰</div>';
+                wordContainer.classList.add('wrong-flash');
+                setTimeout(() => wordContainer.classList.remove('wrong-flash'), 500);
+                
+                // 🎮 Trigger GameDistribution Ad on Timeout
+                if (typeof gdsdk !== 'undefined' && typeof gdsdk.showAd !== 'undefined') {
+                    gdsdk.showAd();
+                }
+
+                setTimeout(() => {
+                    messageDiv.innerHTML = '';
+                    timeOutOccurred = false;
+                    loadLevel(currentLevel);
+                    hiddenInput.focus();
+                }, 2000);
+            }
+
+            // ---------- load level ----------
+            function loadLevel(level) {
+                if (splashTimer) clearTimeout(splashTimer);
+                splashOverlay.classList.remove('show');
+                stopTimer();
+                levelSolved = false;
+                gameFinished = false;
+                timeOutOccurred = false;
+                messageDiv.innerHTML = '';
+
+                const index = level - 1;
+                const original = WORDS[index];
+                const display = generateDisplayArray(original);
+                currentWordObj = {
+                    original: original,
+                    display: display.slice()
+                };
+                renderWordTiles(display);
+                startTimer(30);
+                setTimeout(() => {
+                    if (!gameFinished && !timeOutOccurred) hiddenInput.focus();
+                }, 200);
+            }
+
+            function renderWordTiles(displayArr) {
+                wordContainer.innerHTML = '';
+                displayArr.forEach((ch) => {
+                    const tile = document.createElement('div');
+                    tile.className = 'letter-tile' + (ch === '_' ? ' underscore' : ' filled');
+                    tile.textContent = ch === '_' ? '_' : ch;
+                    wordContainer.appendChild(tile);
+                });
+            }
+
+            function updateDisplayFromState() {
+                if (!currentWordObj) return;
+                renderWordTiles(currentWordObj.display);
+            }
+
+            function isWordComplete() {
+                return currentWordObj.display.every(ch => ch !== '_');
+            }
+
+            // splash and advance
+            function showSplashAndAdvance() {
+                if (gameFinished) return;
+
+                splashOverlay.classList.add('show');
+                hiddenInput.blur();
+                stopTimer(); 
+                
+                // 🎮 Trigger GameDistribution Ad on Level Complete
+                if (typeof gdsdk !== 'undefined' && typeof gdsdk.showAd !== 'undefined') {
+                    gdsdk.showAd();
+                }
+
+                if (splashTimer) clearTimeout(splashTimer);
+                splashTimer = setTimeout(() => {
+                    splashOverlay.classList.remove('show');
+                    if (!gameFinished && currentLevel < 100) {
+                        currentLevel++;
+                        loadLevel(currentLevel);
+                        updateScoreAndLevel();
+                        saveToLocalStorage();
+                    } else if (currentLevel === 100 && !gameFinished) {
+                        gameFinished = true;
+                        messageDiv.innerHTML = '<div class="congrats-message">🎉 CONGRATULATIONS! ALL 100 LEVELS COMPLETE 🎉</div>';
+                    }
+                    splashTimer = null;
+                }, 5000);
+            }
+
+            // win handler
+            function handleWin() {
+                if (levelSolved || gameFinished) return;
+                levelSolved = true;
+                stopTimer();
+                wordContainer.classList.add('success-glow');
+                setTimeout(() => wordContainer.classList.remove('success-glow'), 600);
+
+                currentScore += 10;
+                updateScoreAndLevel();
+                saveToLocalStorage();
+
+                if (currentLevel === 100) {
+                    gameFinished = true;
+                    messageDiv.innerHTML = '<div class="congrats-message">🎉 CONGRATULATIONS! ALL 100 LEVELS COMPLETE 🎉</div>';
+                } else {
+                    showSplashAndAdvance();
+                }
+            }
+
+            function handleGuess(letter) {
+                if (gameFinished || !currentWordObj || levelSolved || timeOutOccurred) return;
+
+                const display = currentWordObj.display;
+                const original = currentWordObj.original;
+
+                let firstUnderscoreIdx = -1;
+                for (let i = 0; i < display.length; i++) {
+                    if (display[i] === '_') {
+                        firstUnderscoreIdx = i;
+                        break;
+                    }
+                }
+
+                if (firstUnderscoreIdx === -1) {
+                    if (isWordComplete()) handleWin();
+                    return;
+                }
+
+                if (original[firstUnderscoreIdx] === letter) {
+                    display[firstUnderscoreIdx] = letter;
+                    updateDisplayFromState();
+
+                    const tiles = document.querySelectorAll('.letter-tile');
+                    tiles.forEach(t => t.classList.add('filled'));
+                    setTimeout(() => tiles.forEach(t => t.classList.remove('filled')), 200);
+
+                    if (isWordComplete()) {
+                        handleWin();
+                    }
+                } else {
+                    wordContainer.classList.add('wrong-flash');
+                    setTimeout(() => wordContainer.classList.remove('wrong-flash'), 300);
+                }
+            }
+
+            function updateScoreAndLevel() {
+                levelSpan.textContent = currentLevel;
+                scoreSpan.textContent = currentScore;
+            }
+
+            // ---------- LocalStorage ----------
+            function saveToLocalStorage() {
+                try {
+                    localStorage.setItem('wordPuzzle_level', currentLevel);
+                    localStorage.setItem('wordPuzzle_score', currentScore);
+                } catch (e) {}
+            }
+
+            function loadFromLocalStorage() {
+                try {
+                    const savedLevel = localStorage.getItem('wordPuzzle_level');
+                    const savedScore = localStorage.getItem('wordPuzzle_score');
+                    if (savedLevel !== null) {
+                        const lvl = parseInt(savedLevel, 10);
+                        if (!isNaN(lvl) && lvl >= 1 && lvl <= 100) currentLevel = lvl;
+                    }
+                    if (savedScore !== null) {
+                        const sc = parseInt(savedScore, 10);
+                        if (!isNaN(sc)) currentScore = sc;
+                    }
+                } catch (e) {}
+                updateScoreAndLevel();
+                loadLevel(currentLevel);
+            }
+
+            // restart
+            function restartGame() {
+                if (splashTimer) clearTimeout(splashTimer);
+                splashOverlay.classList.remove('show');
+                stopTimer();
+                currentLevel = 1;
+                currentScore = 0;
+                gameFinished = false;
+                levelSolved = false;
+                timeOutOccurred = false;
+                updateScoreAndLevel();
+                loadLevel(1);
+                saveToLocalStorage();
+            }
+
+            function focusHiddenInput() {
+                if (!gameFinished && !timeOutOccurred && !splashOverlay.classList.contains('show')) {
+                    hiddenInput.focus();
+                }
+            }
+
+            gameWrapper.addEventListener('click', focusHiddenInput);
+            gameWrapper.addEventListener('touchstart', focusHiddenInput, { passive: true });
+
+            restartBtn.addEventListener('click', () => {
+                restartGame();
+                setTimeout(focusHiddenInput, 100);
+            });
+
+            soundHeaderBtn.addEventListener('click', () => {
+                if (!soundEnabled) {
+                    bgm.play().then(() => {
+                        soundEnabled = true;
+                        soundHeaderBtn.innerHTML = '🔊 SOUND ON';
+                    }).catch(() => {});
+                } else {
+                    bgm.pause();
+                    soundEnabled = false;
+                    soundHeaderBtn.innerHTML = '🔇 SOUND OFF';
+                }
+                setTimeout(focusHiddenInput, 50);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                const key = e.key;
+                if (gameFinished || levelSolved || timeOutOccurred) return;
+                if (/^[a-zA-Z]$/.test(key)) {
+                    e.preventDefault();
+                    handleGuess(key.toUpperCase());
+                }
+            });
+
+            hiddenInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if (val.length > 0) {
+                    const lastChar = val.slice(-1).toUpperCase();
+                    if (/[A-Z]/.test(lastChar)) {
+                        handleGuess(lastChar);
+                    }
+                }
+                hiddenInput.value = ' ';
+            });
+
+            hiddenInput.addEventListener('focus', () => {
+                hiddenInput.value = ' ';
+            });
+
+            window.addEventListener('load', () => {
+                loadFromLocalStorage();
+                setTimeout(focusHiddenInput, 500);
+            });
+
+            setInterval(() => {
+                if (!gameFinished && !timeOutOccurred && !splashOverlay.classList.contains('show') && document.activeElement !== hiddenInput) {
+                    hiddenInput.focus();
+                }
+            }, 300);
+        })();
+    </script>
+</body>
+</html>

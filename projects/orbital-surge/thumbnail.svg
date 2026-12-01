@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="ORBITAL SURGE 2048">
-  <defs>
-    <linearGradient id="bg_orbital-surge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#080c1f"/>
-      <stop offset="100%" stop-color="#0c2438"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="540" fill="url(#bg_orbital-surge)"/>
-  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#06b6d4" stroke-opacity="0.35" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Orbital Surge 2048 prototype thumbnail</title>
+  <desc id="desc">Real-time 2048 snake-arena .io battle with boosts</desc>
+  <rect width="960" height="540" fill="#090e1c"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#151c2e" stroke="#06b6d4" stroke-width="4"/>
+  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="42" font-weight="800">ORBITAL SURGE 2048</text>
   
-      <g stroke="#06b6d4" stroke-opacity="0.14" stroke-width="2"><line x1="80" y1="180" x2="880" y2="180"/><line x1="80" y1="270" x2="880" y2="270"/><line x1="80" y1="360" x2="880" y2="360"/><line x1="280" y1="80" x2="280" y2="440"/><line x1="480" y1="80" x2="480" y2="440"/><line x1="680" y1="80" x2="680" y2="440"/></g>
-      <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
-        <rect x="255" y="220" width="76" height="76" rx="16" fill="#818cf8" stroke="#e0e7ff" stroke-width="3"/><text x="293" y="272" font-size="30" fill="#fff">64</text>
-        <rect x="345" y="210" width="84" height="84" rx="18" fill="#c084fc" stroke="#f3e8ff" stroke-width="3"/><text x="387" y="266" font-size="32" fill="#fff">128</text>
-        <rect x="445" y="198" width="96" height="96" rx="20" fill="#22d3ee" stroke="#ecfeff" stroke-width="4"/><text x="493" y="260" font-size="34" fill="#042f2e">512</text>
-        <circle cx="670" cy="240" r="32" fill="#e879f9" stroke="#fdf4ff" stroke-width="3"/><text x="670" y="250" font-size="24" fill="#fff">16</text>
+      <rect x="112" y="132" width="480" height="270" rx="14" fill="#0b1222" stroke="#1e3a5f" stroke-width="3"/>
+      <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle">
+        <rect x="160" y="228" width="72" height="72" rx="12" fill="#818cf8" stroke="#e0e7ff" stroke-width="3"/><text x="196" y="274" font-size="28" fill="#fff">64</text>
+        <rect x="248" y="218" width="84" height="84" rx="14" fill="#c084fc" stroke="#f3e8ff" stroke-width="3"/><text x="290" y="271" font-size="30" fill="#fff">128</text>
+        <rect x="348" y="206" width="96" height="96" rx="16" fill="#22d3ee" stroke="#ecfeff" stroke-width="4"/><text x="396" y="266" font-size="34" fill="#042f2e">512</text>
+        <rect x="480" y="170" width="60" height="60" rx="12" fill="#e879f9"/><text x="510" y="209" font-size="24" fill="#fff">16</text>
       </g>
-  <rect x="64" y="54" width="230" height="36" rx="18" fill="#06b6d4" fill-opacity="0.18" stroke="#06b6d4" stroke-width="2"/>
-  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#06b6d4" text-anchor="middle" letter-spacing="1.5">ARCADE / .IO ARENA</text>
-  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#e879f9" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">ORBITAL SURGE 2048</text>
-  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Bioluminescent .IO Arena • Custom Art</text>
+      <rect x="620" y="132" width="214" height="270" rx="14" fill="#1e293b" stroke="#06b6d4" stroke-width="3"/>
+      <g font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff">
+        <text x="646" y="176" fill="#06b6d4">ARENA TOP</text>
+        <text x="646" y="226">1. YOU  1024</text>
+        <text x="646" y="266" fill="#94a3b8">2. NOVA  512</text>
+        <text x="646" y="306" fill="#94a3b8">3. APEX  256</text>
+      </g>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Real-time 2048 snake-arena .io battle with boosts</text>
 </svg>

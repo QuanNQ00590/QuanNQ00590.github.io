@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Quest</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- platform.js 가장 먼저 로드 (APP 전역 변수) -->
+    <script src="platform.js"></script>
+
+    <!-- GameDistribution SDK 래퍼 (GD_OPTIONS 정의 + SDK 비동기 로드) -->
+    <script src="gdsdk_wrapper.js"></script>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#38bdf8;--port-accent2:#34d399;--port-bg:#050d1a;}</style>
+</head>
+<body>
+<!-- 게임 컨테이너 — 1920x1080 고정, JS의 fit_screen이 이 컨테이너에만 zoom 적용
+     (body 자체에는 zoom 적용하지 않음 — GD 광고 iframe이 풀스크린으로 표시되도록) -->
+<div id="game_root">
+
+    <!-- ── Screen 1: Main ───────────────────────────────────── -->
+    <div id="screen_main" class="screen">
+        <div id="main_header">
+            <h1 id="main_title">Sudoku Quest</h1>
+            <p id="main_sub">Number Puzzle Game</p>
+        </div>
+
+        <!-- 게임 미리보기 카드 (자동 플레이 데모) -->
+        <div id="preview_card">
+            <div id="preview_label">PREVIEW</div>
+            <div id="preview_board"></div>
+            <div id="preview_caption">Auto-play demo</div>
+        </div>
+
+        <button id="btn_start" class="big_btn">Start</button>
+    </div>
+
+    <!-- ── Screen 2: Difficulty ─────────────────────────────── -->
+    <div id="screen_diff" class="screen hidden">
+        <h2 id="diff_heading">Select Difficulty</h2>
+        <div id="diff_cards">
+            <button class="diff_card" id="diff_card_easy"   data-diff="easy"   data-idx="0">
+                <span class="diff_stars">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                </span>
+                <span class="diff_name">Easy</span>
+                <span class="diff_desc">36 cells open</span>
+            </button>
+            <button class="diff_card" id="diff_card_medium" data-diff="medium" data-idx="1">
+                <span class="diff_stars">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                </span>
+                <span class="diff_name">Normal</span>
+                <span class="diff_desc">27 cells open</span>
+            </button>
+            <button class="diff_card" id="diff_card_hard"   data-diff="hard"   data-idx="2">
+                <span class="diff_stars">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                </span>
+                <span class="diff_name">Hard</span>
+                <span class="diff_desc">20 cells open</span>
+            </button>
+            <button class="diff_card" id="diff_card_expert" data-diff="expert" data-idx="3">
+                <span class="diff_stars">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                    <img src="image/icon_star.png" class="diff_star_img">
+                </span>
+                <span class="diff_name">Expert</span>
+                <span class="diff_desc">17 cells open</span>
+            </button>
+        </div>
+        <button id="btn_back_main" class="back_btn">Back</button>
+    </div>
+
+    <!-- ── Screen 3: Game ──────────────────────────────────── -->
+    <div id="screen_game" class="screen hidden">
+
+        <!-- Header -->
+        <div id="header">
+            <div id="header_diff">
+                <span id="cur_diff_label"></span>
+            </div>
+            <div id="header_row">
+                <div class="stat_box">
+                    <img src="image/icon_clock.png" class="stat_icon_img">
+                    <span id="timer_text">00:00</span>
+                </div>
+                <div class="stat_box stat_box_right">
+                    <span id="mistake_text"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sudoku board -->
+        <div id="board"></div>
+
+        <!-- Action bar -->
+        <div id="action_bar">
+            <button class="action_btn" id="btn_pause">
+                <span class="btn_icon">⏸</span>
+                <span class="btn_label">Pause</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ── Number picker popup ──────────────────────────────── -->
+    <div id="picker_overlay" class="hidden">
+        <div id="picker_box">
+            <div id="picker_title">Select Number</div>
+            <div id="picker_grid">
+                <button class="picker_btn" data-num="1">1</button>
+                <button class="picker_btn" data-num="2">2</button>
+                <button class="picker_btn" data-num="3">3</button>
+                <button class="picker_btn" data-num="4">4</button>
+                <button class="picker_btn" data-num="5">5</button>
+                <button class="picker_btn" data-num="6">6</button>
+                <button class="picker_btn" data-num="7">7</button>
+                <button class="picker_btn" data-num="8">8</button>
+                <button class="picker_btn" data-num="9">9</button>
+            </div>
+            <button class="picker_erase_btn" id="picker_erase">Erase</button>
+            <div id="picker_actions">
+                <button class="picker_action_btn" id="picker_note">
+                    <span class="btn_action_icon">✏</span>
+                    <span class="btn_action_label">Notes</span>
+                </button>
+                <button class="picker_action_btn" id="picker_hint">
+                    <span class="btn_action_icon">✦</span>
+                    <span class="btn_action_label">Hint <span id="hint_count"></span></span>
+                </button>
+                <button class="picker_action_btn picker_close_btn" id="picker_close">
+                    <span class="btn_action_icon">✕</span>
+                    <span class="btn_action_label">Close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Pause overlay ──────────────────────────────────────── -->
+    <div id="pause_overlay" class="hidden">
+        <div id="pause_box">
+            <div id="pause_emoji">⏸</div>
+            <div id="pause_title">Paused</div>
+            <div id="pause_btns">
+                <button class="modal_btn pause_modal_btn" id="pause_resume">Resume</button>
+                <button class="modal_btn modal_btn_sec pause_modal_btn" id="pause_sound">Sound: ON</button>
+                <button class="modal_btn modal_btn_sec pause_modal_btn" id="pause_diff">Difficulty</button>
+                <button class="modal_btn modal_btn_sec pause_modal_btn" id="pause_home">Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Game result modal ────────────────────────────────── -->
+    <div id="modal_overlay" class="hidden">
+        <div id="modal">
+            <div id="modal_emoji">🎉</div>
+            <div id="modal_title">Complete!</div>
+            <div id="modal_stats"></div>
+            <div id="modal_btns">
+                <button class="modal_btn" id="modal_retry">▶ Retry</button>
+                <button class="modal_btn" id="modal_diff">Difficulty</button>
+                <button class="modal_btn modal_btn_sec" id="modal_close">✕</button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /#game_root -->
+
+    <!-- 게임 고유 JS -->
+    <script src="sfx.js"></script>
+    <script src="game.js"></script>
+    <script src="mainmenu.js"></script>
+    <script src="input.js"></script>
+
+</body>
+</html>

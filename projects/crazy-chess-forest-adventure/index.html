@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Crazy Chess Forest Adventure</title>
+  <meta name="description"
+    content="Crazy Chess: a wild chess variant with HP-based combat, crazy piece movement, power-ups, crazy events, and dramatic dust-flying kill animations. Destroy the enemy Boss to win!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Luckiest+Guy&family=Baloo+2:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f43f5e;--port-accent2:#2dd4bf;--port-bg:#160812;}</style>
+</head>
+
+<body>
+  <!-- Animated background glows -->
+  <div class="bg-glows" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <button id="themeToggle" class="btn-round theme-toggle" title="Toggle Day/Night"
+    aria-label="Toggle Day/Night">☀️</button>
+
+  <!-- Main -->
+  <main class="game-main">
+    <!-- ===== MAIN MENU ===== -->
+    <section id="screen-menu" class="screen screen-menu active">
+      <div class="menu-content">
+        <img src="img/king.png" alt="Crazy Chess King" class="king-mascot" />
+        <!-- <div class="wood-plank-title">
+          <span class="crown-icon">👑</span>
+          <h1 class="game-title">Crazy Chess</h1>
+          <div class="game-sub">Dust · Fury · Glory</div>
+        </div> -->
+        <p class="game-desc">
+          Forget everything you know about chess. Pieces have <b>HP</b>, crazy movement,
+          <b>power-ups</b>, and every kill triggers a <b>dust-flying battle scene</b>.
+          Destroy the enemy Boss to win.
+        </p>
+
+        <!-- Mode selection (2 Player / Computer) -->
+        <div class="mode-selector">
+          <div class="mode-label">Choose Game Mode</div>
+          <div class="mode-cards">
+            <button class="mode-card" data-mode="2player">
+              <span class="mode-emoji">👥</span>
+              <span class="mode-name">2 Player</span>
+              <span class="mode-desc">Play with a friend</span>
+            </button>
+            <button class="mode-card active" data-mode="computer">
+              <span class="mode-emoji">🖥️</span>
+              <span class="mode-name">vs Computer</span>
+              <span class="mode-desc">Play against the AI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty selector (only shown in Computer mode) -->
+        <div id="difficultyWrap" class="difficulty-selector">
+          <div class="difficulty-label">
+            <span>Difficulty</span>
+            <span id="difficultyDesc" class="difficulty-desc">Greedy tactical AI</span>
+          </div>
+          <div class="difficulty-cards">
+            <button class="diff-card" data-difficulty="easy"><span class="diff-emoji">🌱</span><span
+                class="diff-name">Easy</span></button>
+            <button class="diff-card active" data-difficulty="medium"><span class="diff-emoji">⚔️</span><span
+                class="diff-name">Medium</span></button>
+            <button class="diff-card" data-difficulty="hard"><span class="diff-emoji">🔥</span><span
+                class="diff-name">Hard</span></button>
+            <button class="diff-card" data-difficulty="expert"><span class="diff-emoji">💀</span><span
+                class="diff-name">Expert</span></button>
+          </div>
+        </div>
+
+        <!-- Menu buttons -->
+        <div class="menu-buttons">
+          <div id="welcomeMsg" class="welcome-msg"></div>
+          <button id="btnPlay" class="btn btn-primary btn-lg">▶ Play Game</button>
+          <div class="btn-row">
+            <button id="btnRules" class="btn btn-wood">📖 How to Play</button>
+            <button id="btnLeaderboard" class="btn btn-wood">🏆 Score Board</button>
+          </div>
+          <button id="btnAchievements" class="btn btn-wood">🎖️ Achievements</button>
+          <button id="btnSettingsMenu" class="btn btn-wood">⚙️ Settings</button>
+        </div>
+        <!-- Total stats -->
+        <div id="menuStats" class="menu-stats-bar"></div>
+        <!-- <div class="branding">By 9Five Games</div> -->
+      </div>
+    </section>
+
+    <!-- ===== TUTORIAL ===== -->
+    <section id="screen-tutorial" class="screen screen-tutorial">
+      <div class="tutorial-wrap">
+        <div class="tutorial-top">
+          <span id="tutorialStepLabel" class="tutorial-label">How to Play · Step 1/10</span>
+          <button id="btnSkipTutorial" class="btn btn-wood btn-sm">✕ Skip</button>
+        </div>
+        <div class="tutorial-progress">
+          <div id="tutorialProgress" class="tutorial-progress-fill"></div>
+        </div>
+        <div class="tutorial-card">
+          <h2 id="tutorialTitle" class="tutorial-title"></h2>
+          <div id="tutorialBody" class="tutorial-body"></div>
+        </div>
+        <div class="tutorial-nav">
+          <button id="btnTutorialBack" class="btn btn-wood">← Back</button>
+          <div id="tutorialDots" class="tutorial-dots"></div>
+          <button id="btnTutorialNext" class="btn btn-primary">Next →</button>
+        </div>
+        <div id="tutorialPieces" class="tutorial-pieces"></div>
+      </div>
+    </section>
+
+    <!-- ===== GAME ===== -->
+    <section id="screen-game" class="screen screen-game">
+      <div class="game-grid">
+        <!-- Board + overlays -->
+        <div class="board-area">
+          <div class="canvas-wrap">
+            <canvas id="board" width="640" height="640"></canvas>
+            <div id="turnHint" class="turn-hint"></div>
+            <div id="crazyBanner" class="crazy-banner" hidden>
+              <div class="crazy-emoji">🌀</div>
+              <div class="crazy-title">Crazy Event!</div>
+              <div id="crazyDesc" class="crazy-desc"></div>
+            </div>
+            <!-- Game over overlay -->
+            <div id="gameOver" class="game-over" hidden>
+              <div id="gameOverCard" class="game-over-card">
+                <div id="gameOverIcon" class="go-icon">🏆</div>
+                <div class="go-banner"><span id="gameOverTitle">Victory!</span></div>
+                <p id="gameOverMsg" class="go-msg"></p>
+                <div id="gameOverStats" class="go-stats"></div>
+                <div class="go-buttons">
+                  <button id="btnPlayAgain" class="btn btn-primary">🔄 Play Again</button>
+                  <button id="btnReviveAd" class="btn btn-wood btn-amber" hidden>📺 Watch Ad &amp; Revive</button>
+                  <button id="btnViewLeaderboardGO" class="btn btn-wood btn-emerald" hidden>🏆 Score Board</button>
+                  <button id="btnGoMenu" class="btn btn-wood">🏠 Main Menu</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD sidebar -->
+        <aside class="hud">
+          <!-- Top status bar -->
+          <div class="hud-topbar">
+            <div class="hud-turn">
+              <span id="turnBadge" class="badge">Turn 1</span>
+              <span id="turnLabel" class="turn-label">🟡 Your turn</span>
+            </div>
+            <div class="hud-actions">
+              <span id="crazyCounter" class="badge badge-purple" title="Turns until a crazy event">🌀 5</span>
+              <button id="btnSettings" class="btn btn-wood btn-sm" title="Settings">⚙️</button>
+              <button id="btnMuteGame" class="btn btn-wood btn-sm" title="Sound">🔊</button>
+              <button id="btnResign" class="btn btn-wood btn-sm btn-danger" title="Resign">🏳️</button>
+            </div>
+          </div>
+
+          <!-- Difficulty + theme + mode badges -->
+          <div class="hud-badges">
+            <span id="modeBadge" class="badge badge-blue">🤖 vs Computer</span>
+            <span id="diffBadge" class="badge badge-amber" hidden>⚔️ medium AI</span>
+          </div>
+
+          <!-- Boss HP -->
+          <div class="boss-row">
+            <div id="bossWhite" class="boss-card boss-blue">
+              <div class="boss-name"><span>👑</span> <span id="bossWhiteLabel">Player 1</span> <span
+                  class="boss-hp">100/100</span></div>
+              <div class="hp-bar">
+                <div class="hp-fill" style="width:100%"></div>
+              </div>
+            </div>
+            <div id="bossBlack" class="boss-card boss-red">
+              <div class="boss-name"><span>👑</span> <span id="bossBlackLabel">Enemy Boss</span> <span
+                  class="boss-hp">100/100</span></div>
+              <div class="hp-bar">
+                <div class="hp-fill" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Piece counters -->
+          <div class="counter-row">
+            <div id="counterWhite" class="counter-card counter-blue"></div>
+            <div id="counterBlack" class="counter-card counter-red"></div>
+          </div>
+
+          <!-- Battle log -->
+          <div class="log-card">
+            <div class="log-title">Battle Log</div>
+            <div id="battleLog" class="log-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== SETTINGS MODAL (centered) — Theme, Sound, Music only ===== -->
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ Settings</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-group">
+          <div class="settings-label">Player</div>
+          <button id="settingsEditName" class="settings-item">✏️ Change Name</button>
+        </div>
+        <div class="settings-sep"></div>
+        <div class="settings-group">
+          <div class="settings-label">Theme</div>
+          <button class="settings-item" data-set-theme="dark"><span class="swatch"
+              style="background:#fbbf24"></span>Crazy Dark</button>
+          <button class="settings-item" data-set-theme="light"><span class="swatch"
+              style="background:#b45309"></span>Daylight</button>
+          <button class="settings-item" data-set-theme="neon"><span class="swatch"
+              style="background:#22d3ee"></span>Neon Cyber</button>
+        </div>
+        <div class="settings-sep"></div>
+        <div class="settings-group">
+          <div class="settings-label">Audio</div>
+          <button id="settingsMute" class="settings-item">🔊 Sound: On</button>
+          <button id="settingsMusic" class="settings-item">🎵 Music: On</button>
+        </div>
+        <div class="settings-sep"></div>
+        <button id="settingsLeaderboard" class="settings-item">🏆 Score Board</button>
+        <button id="settingsHowToPlay" class="settings-item">📖 How to Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RULES / HOW TO PLAY MODAL ===== -->
+  <div id="rulesModal" class="modal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2>📖 How to Play</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div id="rulesBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== LEADERBOARD MODAL — only 2 categories: 2 Player / Computer ===== -->
+  <div id="leaderboardModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🏆 Score Board</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div class="lb-tabs">
+        <button class="lb-tab active" data-lb-filter="computer">💻 Computer</button>
+        <button class="lb-tab" data-lb-filter="2player">👥 2 Player</button>
+      </div>
+      <div id="leaderboardBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== 2 PLAYER NAME ENTRY MODAL ===== -->
+  <div id="nameModal" class="modal" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>👥 2 Player Match</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="name-intro">Enter both player names to begin.</p>
+        <div class="name-field">
+          <label for="p1Name">Player 1</label>
+          <input id="p1Name" class="input" type="text" maxlength="16" placeholder="Player 1" autocomplete="off" />
+        </div>
+        <div class="name-field">
+          <label for="p2Name">Player 2</label>
+          <input id="p2Name" class="input" type="text" maxlength="16" placeholder="Player 2" autocomplete="off" />
+        </div>
+        <p id="nameError" class="name-error" hidden></p>
+        <div class="name-buttons">
+          <button id="btnStart2P" class="btn btn-primary">▶ Start Match</button>
+          <button id="btnCancel2P" class="btn btn-wood" data-close>Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KILL ANIMATION OVERLAY ===== -->
+  <div id="killOverlay" class="kill-overlay" hidden>
+    <div class="kill-vignette"></div>
+    <div class="kill-flash"></div>
+    <div class="kill-stage">
+      <div class="kill-piece kill-attacker">
+        <div class="kill-emoji" id="killAttackerEmoji"></div>
+        <div class="kill-name" id="killAttackerName"></div>
+      </div>
+      <div class="kill-center">
+        <span class="kill-ring"></span>
+        <span class="kill-ring kill-ring-2"></span>
+        <div class="kill-ko" id="killKoText">K.O!</div>
+        <div class="kill-damage" id="killDamage"></div>
+      </div>
+      <div class="kill-piece kill-victim">
+        <div class="kill-emoji" id="killVictimEmoji"></div>
+        <div class="kill-name kill-name-strike" id="killVictimName"></div>
+      </div>
+    </div>
+    <div id="killDust" class="kill-dust"></div>
+    <div id="killBanner" class="kill-banner">Eliminated!</div>
+  </div>
+
+
+
+  <!-- Compact event notification -->
+  <div id="eventToast" class="event-toast" hidden></div>
+
+  <!-- Sticky footer — only Crazy Chess logo + By 9Five Games -->
+  <!--<footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-icon">♟️</span>
+        <span class="footer-name">Crazy Chess</span> 
+        <img src="img/logo.png" alt="Crazy Chess King" class="king-mascot"
+          style="width: auto; height: 70px;  border-radius: 100%; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));" />
+      </div>
+      <div class="footer-credit">By 9Five Games</div>
+    </div>
+  </footer> -->
+
+  <footer class="site-footer">
+    <div class="footer-inner"
+      style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;">
+      <div class="footer-brand">
+        <img src="img/logo.png" alt="Crazy Chess King" class="king-mascot"
+          style="width: auto; height: 50px; border-radius: 100%; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));" />
+      </div>
+      <div class="footer-credit">By 9Five Games</div>
+    </div>
+  </footer>
+
+
+  <!-- ===== USER NAME MODAL (shown on first launch) ===== -->
+  <div id="userNameModal" class="modal" hidden>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>👋 Welcome!</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="name-intro">Enter your name to start playing. Your scores will be saved under this name.</p>
+        <div class="name-field">
+          <label for="userNameInput">Your Name</label>
+          <input id="userNameInput" class="input" type="text" maxlength="16" placeholder="Enter your name"
+            autocomplete="off" />
+        </div>
+        <p id="userNameError" class="name-error" hidden></p>
+        <div class="name-buttons">
+          <button id="btnUserNameConfirm" class="btn btn-primary">▶ Start Playing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ACHIEVEMENTS MODAL ===== -->
+  <div id="achievementsModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎖️ Achievements</h2>
+        <button class="modal-close" data-close>✕</button>
+      </div>
+      <div id="achievementsBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- ===== Scripts ===== -->
+  <script src="js/pieces.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/gdAds.js"></script>
+  <script src="js/difficulty.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

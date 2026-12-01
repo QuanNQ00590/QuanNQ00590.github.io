@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- Primary Meta Tags -->
+  <title>ColorWars.io</title>
+
+
+
+  
+
+  
+
+  <!-- GD_SDK_START -->
+  <script>
+    window["GD_OPTIONS"] = {
+      "gameId": "eabf2a389dea46ed9b36fcb03482d443",
+      "onEvent": function (event) {
+        switch (event.name) {
+          case "SDK_GAME_START":
+            // advertisement done, resume game logic and unmute audio
+            if (window.gameDistributionResume) window.gameDistributionResume();
+            break;
+          case "SDK_GAME_PAUSE":
+            // pause game logic / mute audio
+            if (window.gameDistributionPause) window.gameDistributionPause();
+            break;
+          case "SDK_GDPR_TRACKING":
+            break;
+          case "SDK_GDPR_TARGETING":
+            break;
+          case "SDK_REWARDED_WATCH_COMPLETE":
+            break;
+        }
+      },
+    };
+  </script>
+  <script>
+    (function (d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s);
+      js.id = id;
+      js.src = "data:text/javascript,void(0)";
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'gamedistribution-jssdk'));
+  </script>
+  <!-- GD_SDK_END -->
+  <meta name="title" content="ColorWars.io - Ultimate Multiplayer Territory Shooter">
+  <meta name="description"
+    content="Dominate the arena in ColorWars.io! A fast-paced multiplayer strategy shooter where you paint the map to expand your territory. Battle players worldwide, upgrade your tank, and become the King. Play now for free!">
+  <meta name="keywords"
+    content="io game, colorwars, multiplayer shooter, territory battle, tank game, strategy io, browser game, free game, battle royale">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="language" content="English">
+  <meta name="author" content="ColorWars.io Team">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://colorwars.io/">
+  <meta property="og:title" content="ColorWars.io - Ultimate Multiplayer Territory Shooter">
+  <meta property="og:description"
+    content="Dominate the arena in ColorWars.io! Paint the map, upgrade your stats, and destroy enemies in this intense multiplayer strategy game.">
+  <meta property="og:image" content="https://colorwars.io/favicon.svg">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://colorwars.io/">
+  <meta property="twitter:title" content="ColorWars.io - Ultimate Multiplayer Territory Shooter">
+  <meta property="twitter:description"
+    content="Join the color war! Paint territory, build turrets, and blast your way to the top of the leaderboard.">
+  <meta property="twitter:image" content="https://colorwars.io/favicon.svg">
+
+  <link rel="canonical" href="https://colorwars.io/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Outfit:wght@400;900&family=Righteous&family=Lexend:wght@400;900&display=swap"
+    rel="stylesheet">
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      /* overflow: hidden; Removed to allow SEO scrolling below the fold */
+      background: #000;
+      font-family: 'Nunito', sans-serif;
+      width: 100%;
+      min-height: 100vh;
+      /* position: fixed; Removed to allow scrolling */
+      touch-action: computation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #root {
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+    }
+  </style>
+  <script>
+    // Run on load and resize (zoom changes trigger resize)
+    // Removed old zoom fix in favor of React-based canvas resizing
+
+    // Also block the shortcuts to be extra safe
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey === true && (
+        event.key === '+' || event.key === '-' || event.key === '0' || event.key === '=' ||
+        event.keyCode === 187 || event.keyCode === 189 || event.keyCode === 48 || event.keyCode === 96
+      )) {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener('wheel', function (event) {
+      if (event.ctrlKey === true) event.preventDefault();
+    }, { passive: false });
+  </script>
+
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+  <script type="module" crossorigin src="./assets/index-G1ifxE9H.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BSUIfNb4.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#818cf8;--port-accent2:#2dd4bf;--port-bg:#070a19;}</style>
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>

@@ -1,0 +1,1470 @@
+/* PURRFECT MATCH — 1920x1080 모던 디자인 시스템 */
+
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+html, body
+{
+    width: 100%;
+    height: 100%;
+    background: #0B1024;
+    font-family: "Inter", "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+    color: #FFFFFF;
+    /* overflow:hidden 제거 — iOS Safari에서 body overflow:hidden이 있으면
+       GD SDK의 position:fixed 광고 오버레이가 뷰포트 기준이 아닌 스크롤 위치 기준으로
+       렌더링되어 광고가 반만 잘려 나옴 (iOS WebKit 알려진 버그) */
+    -webkit-font-smoothing: antialiased;
+}
+
+/* GD SDK 광고 공간 — position:fixed로 뷰포트 전체 고정, zoom 없음 */
+/* body에 overflow:hidden 없이도 뷰포트를 덮어 GD SDK가 올바른 화면 크기를 인식 */
+#game_root
+{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 1920×1080 게임 콘텐츠 — CSS zoom은 여기에만 적용 (platform.js fit_screen) */
+#game_content
+{
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* ===== 공통 색/효과 ===== */
+.bg_grad
+{
+    background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(91, 80, 219, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 50% at 80% 80%, rgba(255, 107, 157, 0.15) 0%, transparent 60%),
+                linear-gradient(135deg, #161A36 0%, #0B0F24 100%);
+}
+
+/* ===== 화면 래퍼 ===== */
+.screen
+{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(91, 80, 219, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 50% at 80% 80%, rgba(255, 107, 157, 0.15) 0%, transparent 60%),
+                linear-gradient(135deg, #161A36 0%, #0B0F24 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 80px 110px;
+}
+
+/* ===== 타이틀 화면 ===== */
+#title_screen
+{
+    justify-content: flex-start;
+    align-items: center;
+    padding: 50px 80px 80px;
+    /* 사용자 제공 배경 이미지 위에 어두운 그라디언트 오버레이로 텍스트 가독성 확보 */
+    background:
+        linear-gradient(180deg, rgba(11, 15, 36, 0.55) 0%, rgba(11, 15, 36, 0.75) 100%),
+        url("image/bg.png") center center / cover no-repeat,
+        #0B0F24;
+}
+
+.title_logo
+{
+    font-size: 88px;
+    font-weight: 900;
+    color: #FFFFFF;
+    letter-spacing: 4px;
+    line-height: 1.0;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFB940 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 60px rgba(255, 185, 64, 0.3);
+    animation: title_float 4s ease-in-out infinite;
+}
+
+.title_subtitle
+{
+    font-size: 26px;
+    font-weight: 500;
+    color: #5DDFCC;
+    letter-spacing: 14px;
+    margin-top: 8px;
+    margin-bottom: 32px;
+    text-transform: uppercase;
+}
+
+@keyframes title_float
+{
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+}
+
+/* ===== 데모 보드 (자동 매치 미리보기) ===== */
+/* 콘텐츠 = 8 * 64 + 7 * 6 + 2 * 12 = 578px → 박스 580px로 정확히 수용 */
+#demo_board
+{
+    position: relative;
+    width: 580px;
+    height: 580px;
+    /* 메인 게임 보드와 동일: paw 패턴 + radial gradient + vignette */
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='%23A67C52' fill-opacity='0.06'><ellipse cx='30' cy='38' rx='10' ry='8'/><circle cx='18' cy='22' r='4'/><circle cx='28' cy='17' r='4'/><circle cx='38' cy='17' r='4'/><circle cx='48' cy='22' r='4'/><ellipse cx='75' cy='80' rx='10' ry='8'/><circle cx='63' cy='64' r='4'/><circle cx='73' cy='59' r='4'/><circle cx='83' cy='59' r='4'/><circle cx='93' cy='64' r='4'/></g></svg>") 0 0 / 100px 100px repeat,
+        radial-gradient(ellipse at center,
+            #FFFAEC 0%,
+            #FDF2DC 55%,
+            #E8D2A8 100%);
+    border: 2px solid rgba(180, 140, 90, 0.45);
+    border-radius: 24px;
+    padding: 12px;
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.55),
+        inset 0 0 60px rgba(140, 90, 40, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7);
+    margin-bottom: 36px;
+    overflow: hidden;
+}
+
+.demo_tile
+{
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    /* 메인 타일과 동일한 강화된 drop shadow */
+    box-shadow:
+        0 5px 11px rgba(0, 0, 0, 0.45),
+        0 2px 4px rgba(0, 0, 0, 0.30),
+        inset 0 -2px 4px rgba(80, 50, 20, 0.10);
+    transition: left 0.28s cubic-bezier(0.34, 1.20, 0.64, 1),
+                top 0.34s cubic-bezier(0.55, 0.00, 0.45, 1.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, left, top;
+}
+
+/* 데모 스왑 강조 — 살짝 스케일 업 */
+.demo_tile.swapping
+{
+    z-index: 60;
+    box-shadow:
+        0 0 0 3px rgba(255, 235, 100, 0.85),
+        0 0 18px 6px rgba(255, 185, 64, 0.6),
+        0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* 데모 매치 폭발 — 메인 게임의 tile_pop 재사용 */
+.demo_tile.popping
+{
+    animation: demo_pop 0.30s ease-out forwards !important;
+    pointer-events: none;
+    z-index: 80;
+}
+
+@keyframes demo_pop
+{
+    0%   { transform: scale(1.0);  filter: brightness(1.0); opacity: 1; }
+    35%  { transform: scale(1.35); filter: brightness(2.4); opacity: 1; }
+    70%  { transform: scale(0.55); filter: brightness(1.4); opacity: 0.55; }
+    100% { transform: scale(0);    filter: brightness(1.0); opacity: 0; }
+}
+
+/* 데모 spawn — 위에서 떨어질 때 pop-in */
+.demo_tile.spawn
+{
+    animation: demo_spawn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes demo_spawn
+{
+    0%   { transform: scale(0.5); opacity: 0; }
+    60%  { transform: scale(1.10); opacity: 1; }
+    100% { transform: scale(1.0); opacity: 1; }
+}
+
+/* 데모 폭발 파티클 — 매치 셀에서 사방으로 튀는 작은 점 */
+.demo_spark
+{
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FFE070 0%, #FFB940 70%, transparent 100%);
+    box-shadow: 0 0 8px #FFB940;
+    pointer-events: none;
+    z-index: 200;
+    animation: demo_spark_burst 0.45s ease-out forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes demo_spark_burst
+{
+    0%   { transform: translate(0, 0) scale(1.0); opacity: 1.0; }
+    100% { transform: translate(var(--sx, 0), var(--sy, 0)) scale(0.2); opacity: 0; }
+}
+
+/* ===== 3개 가로 메뉴 카드 ===== */
+.title_menu_row
+{
+    display: flex;
+    flex-direction: row;
+    gap: 28px;
+    justify-content: center;
+}
+
+.menu_card
+{
+    font-family: inherit;
+    width: 230px;
+    height: 130px;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: all 0.18s ease;
+    /* backdrop-filter 제거 — 성능 비용 절감 (게임 화면) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+}
+
+.menu_card_icon
+{
+    font-size: 44px;
+    line-height: 1;
+}
+
+.menu_card_label
+{
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+.menu_card.focused,
+body:not(.kb_nav) .menu_card:hover
+{
+    background: linear-gradient(135deg, rgba(255, 185, 64, 0.22) 0%, rgba(255, 107, 157, 0.16) 100%);
+    border-color: #FFB940;
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 0 0 3px rgba(255, 185, 64, 0.30),
+                0 14px 32px rgba(255, 185, 64, 0.25);
+}
+
+.menu_card:active { transform: translateY(0) scale(0.98); }
+
+/* ===== 화면 헤더 ===== */
+.screen_header
+{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.back_btn
+{
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 14px 28px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.18s ease;
+    /* backdrop-filter 제거 — 성능 비용 절감 (게임 화면) */
+}
+
+.back_btn.focused,
+body:not(.kb_nav) .back_btn:hover
+{
+    border-color: #FFB940;
+    background: rgba(255, 185, 64, 0.15);
+    box-shadow: 0 0 0 3px rgba(255, 185, 64, 0.25);
+    transform: translateY(-2px);
+}
+
+.screen_title
+{
+    font-size: 56px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+}
+
+.header_spacer { width: 180px; }
+
+/* ===== 레벨 선택 그리드 (10×3 = 30 levels) ===== */
+#level_grid
+{
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.level_cell
+{
+    aspect-ratio: 1 / 0.85;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    color: #FFFFFF;
+    /* backdrop-filter 제거 — 성능 비용 절감 (게임 화면) */
+    padding: 10px;
+}
+
+.level_cell.focused,
+body:not(.kb_nav) .level_cell:hover
+{
+    background: linear-gradient(135deg, rgba(255, 185, 64, 0.20) 0%, rgba(255, 107, 157, 0.15) 100%);
+    border-color: #FFB940;
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 0 0 3px rgba(255, 185, 64, 0.25),
+                0 12px 28px rgba(255, 185, 64, 0.20);
+    z-index: 10;
+}
+
+.level_cell.locked
+{
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.25);
+    cursor: not-allowed;
+}
+
+.level_cell.locked:hover, .level_cell.locked.focused
+{ transform: none; box-shadow: none; background: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.05); }
+
+.level_num
+{
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.level_stars
+{
+    font-size: 20px;
+    margin-top: 6px;
+    letter-spacing: 2px;
+}
+
+.level_lock { font-size: 56px; opacity: 0.5; }
+
+/* ===== 게임 화면 ===== */
+#game_container
+{
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    /* bg.png를 어두운 그라디언트 오버레이와 함께 사용 — 보드/패널 가독성 유지 */
+    background:
+        linear-gradient(180deg, rgba(11, 15, 36, 0.65) 0%, rgba(11, 15, 36, 0.80) 100%),
+        url("image/bg.png") center center / cover no-repeat,
+        #0B0F24;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 60px;
+    padding: 32px 80px;
+}
+
+#left_panel
+{
+    width: 360px;
+    height: 1016px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.panel_box
+{
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.10);
+    border-radius: 18px;
+    padding: 18px 22px;
+    /* backdrop-filter 제거 — 성능 비용 절감 (게임 화면) */
+}
+
+.panel_label
+{
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.panel_value
+{
+    font-size: 48px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.0;
+    letter-spacing: -1px;
+}
+
+.panel_sub
+{
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+/* 통합 스탯 카드 (LEVEL/SCORE/MOVES 한 박스) */
+.stats_card
+{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.stats_row
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding-bottom: 12px;
+}
+
+.stats_row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.stats_row .panel_label { margin-bottom: 0; font-size: 16px; }
+
+.stats_row .panel_value { font-size: 40px; }
+
+/* 진행도 바 */
+.progress_bar
+{
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 4px 0 8px;
+}
+
+.progress_fill
+{
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #FFB940 0%, #FF6B9D 100%);
+    border-radius: 6px;
+    transition: width 0.35s ease;
+    box-shadow: 0 0 12px rgba(255, 185, 64, 0.45);
+}
+
+/* 고양이 카드 */
+.panel_cat
+{
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.18) 0%, rgba(255, 185, 64, 0.10) 100%);
+    border-color: rgba(255, 107, 157, 0.35);
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+#cat_emotion
+{
+    width: 210px;
+    height: 210px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    /* 즉시 교체 — 슬라이딩 방지 (transform만 transition) */
+    transition: transform 0.30s ease;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    border-radius: 22px;
+}
+
+#cat_name_label
+{
+    font-size: 28px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 6px;
+    margin-top: 12px;
+    text-transform: uppercase;
+}
+
+/* ===== 우측 패널 ===== */
+.ctrl_row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+.ctrl_key
+{
+    background: rgba(255, 185, 64, 0.15);
+    border: 1px solid rgba(255, 185, 64, 0.40);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #FFB940;
+    font-weight: 700;
+    min-width: 96px;
+    text-align: center;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.ctrl_desc
+{
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+/* ===== 보드 ===== */
+#board_wrap
+{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#board
+{
+    position: relative;
+    /* 레이어: ① 미세 paw 패턴 (alpha 6%) → ② radial gradient (중앙 밝고 가장자리 어둡게) */
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='%23A67C52' fill-opacity='0.06'><ellipse cx='30' cy='38' rx='10' ry='8'/><circle cx='18' cy='22' r='4'/><circle cx='28' cy='17' r='4'/><circle cx='38' cy='17' r='4'/><circle cx='48' cy='22' r='4'/><ellipse cx='75' cy='80' rx='10' ry='8'/><circle cx='63' cy='64' r='4'/><circle cx='73' cy='59' r='4'/><circle cx='83' cy='59' r='4'/><circle cx='93' cy='64' r='4'/></g></svg>") 0 0 / 110px 110px repeat,
+        radial-gradient(ellipse at center,
+            #FFFAEC 0%,
+            #FDF2DC 55%,
+            #E8D2A8 100%);
+    border: 2px solid rgba(180, 140, 90, 0.45);
+    border-radius: 24px;
+    padding: 16px;
+    /* vignette: inset shadow로 가장자리 어둡게 / outer drop shadow 강화 */
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.55),
+        inset 0 0 80px rgba(140, 90, 40, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* ===== 캔디크러시 스타일 타일 ===== */
+.tile
+{
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    /* 강화된 drop shadow: 깊이감 + 가장자리 대비 향상 (10~15% 더 진하게) */
+    box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.48),
+        0 2px 5px rgba(0, 0, 0, 0.32),
+        inset 0 -2px 4px rgba(80, 50, 20, 0.10);
+    transition: left 0.12s ease, top 0.12s ease;
+    cursor: pointer;
+    will-change: transform;
+    /* idle 미세 호흡: 2.6초마다 1.0 ↔ 1.025 — staggered하게 다양화 */
+    animation: tile_idle 2.6s ease-in-out infinite;
+}
+
+/* spawn pop-in: 새 타일 등장/낙하 시 적용 (game.js에서 .spawning 추가) */
+.tile.spawning
+{
+    animation: tile_spawn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+               tile_idle 2.6s ease-in-out infinite 0.2s;
+}
+
+@keyframes tile_idle
+{
+    0%, 100% { transform: scale(1.000); }
+    50%      { transform: scale(1.025); }
+}
+
+@keyframes tile_spawn
+{
+    0%   { transform: scale(0.6); opacity: 0; }
+    60%  { transform: scale(1.10); opacity: 1; }
+    100% { transform: scale(1.0);  opacity: 1; }
+}
+
+/* 글로스 ::before 비활성 — sprite PNG에 광택 포함 (성능 절감: blur 제거) */
+.tile::before { display: none; }
+
+/* tile_icon / tile_svg는 더 이상 사용 안 함 (sprite로 대체) — 잔존 호환용만 유지 */
+.tile_icon { position: relative; z-index: 2; }
+.tile_svg
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+}
+
+.tile_svg svg
+{
+    width: 100%;
+    height: 100%;
+}
+
+/* hover: idle 애니메이션 일시정지하고 명확한 scale 적용 */
+body:not(.kb_nav) .tile:hover
+{
+    animation-play-state: paused;
+    transform: scale(1.06) !important;
+    z-index: 30;
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.55),
+        0 3px 6px rgba(0, 0, 0, 0.38);
+}
+
+/* 5종 캔디 — 강렬한 색상 + 거의 모양만으로도 구분 */
+.tile_t1 { background: radial-gradient(circle at 35% 30%, #FF8FA9 0%, #FF3B5C 55%, #B81B3D 100%); }
+.tile_t2 { background: radial-gradient(circle at 35% 30%, #66B5FF 0%, #1E90FF 55%, #0052A3 100%); }
+.tile_t3 { background: radial-gradient(circle at 35% 30%, #74E297 0%, #22C55E 55%, #14803B 100%); }
+.tile_t4 { background: radial-gradient(circle at 35% 30%, #FFE585 0%, #FACC15 55%, #B8860B 100%); }
+.tile_t5 { background: radial-gradient(circle at 35% 30%, #D9A6FF 0%, #A855F7 55%, #6B21A8 100%); }
+
+/* 커서 (현재 위치) */
+.cursor_overlay
+{
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 14px;
+    border: 5px solid #FFB940;
+    outline: 1.5px solid rgba(255, 255, 255, 0.6);
+    outline-offset: -7px;
+    pointer-events: none;
+    z-index: 100;
+    animation: cursor_pulse 1.2s ease-in-out infinite;
+    transition: left 0.08s ease, top 0.08s ease;
+    box-shadow: 0 0 16px rgba(255, 185, 64, 0.6);
+}
+
+@keyframes cursor_pulse
+{
+    0%, 100% { box-shadow: 0 0 16px rgba(255, 185, 64, 0.6); opacity: 1.0; }
+    50%      { box-shadow: 0 0 32px rgba(255, 185, 64, 0.9); opacity: 0.7; }
+}
+
+/* 선택된 타일 — 강한 glow + bounce (단순 테두리 대신) */
+.tile.selected
+{
+    z-index: 50;
+    /* 다층 glow: 흰 링 → 노란 halo → 주황 외광 */
+    box-shadow:
+        0 0 0 4px #FFFFFF,
+        0 0 24px 8px rgba(255, 235, 100, 0.90),
+        0 0 56px 18px rgba(255, 185, 64, 0.55),
+        0 10px 22px rgba(0, 0, 0, 0.50);
+    animation: tile_select_bounce 0.55s ease-in-out infinite;
+}
+
+/* bounce: 1.10 ↔ 1.05, 부드러운 호흡 */
+@keyframes tile_select_bounce
+{
+    0%, 100% { transform: scale(1.10); }
+    50%      { transform: scale(1.05); }
+}
+
+/* 고양이 / 탈출구 / 장애물 오버레이 */
+.cat_overlay, .exit_overlay, .obstacle_overlay
+{
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.cat_overlay
+{
+    font-size: 60px;
+    z-index: 80;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    animation: cat_bounce 1.5s ease-in-out infinite;
+}
+
+@keyframes cat_bounce
+{
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+.exit_overlay
+{
+    font-size: 60px;
+    z-index: 70;
+    filter: drop-shadow(0 0 16px rgba(255, 185, 64, 0.8));
+}
+
+.obstacle_overlay
+{
+    font-size: 50px;
+    z-index: 60;
+    border-radius: 14px;
+}
+
+.obstacle_ice
+{
+    background: linear-gradient(135deg, rgba(135, 206, 250, 0.50) 0%, rgba(173, 216, 230, 0.40) 100%);
+    border: 2px solid rgba(173, 216, 230, 0.7);
+    backdrop-filter: blur(2px);
+}
+
+.obstacle_stone
+{
+    background: linear-gradient(135deg, rgba(110, 110, 110, 0.65) 0%, rgba(60, 60, 60, 0.65) 100%);
+    border: 2px solid rgba(80, 80, 80, 0.85);
+}
+
+.obstacle_stone_cracked
+{
+    background: linear-gradient(135deg, rgba(110, 110, 110, 0.45) 0%, rgba(60, 60, 60, 0.45) 100%);
+    border: 2px dashed rgba(255, 185, 64, 0.85);
+}
+
+/* ===== 클리어 / 게임오버 / 일시정지 오버레이 ===== */
+/* AZE: game_root 안에 appendChild하므로 position:absolute 사용 */
+.overlay
+{
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: overlay_fade 0.25s ease;
+}
+
+@keyframes overlay_fade
+{
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.overlay_box
+{
+    background: linear-gradient(135deg, rgba(22, 26, 54, 0.98) 0%, rgba(11, 15, 36, 0.98) 100%);
+    border: 1.5px solid rgba(255, 185, 64, 0.45);
+    border-radius: 28px;
+    padding: 56px 80px;
+    text-align: center;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6),
+                0 0 0 4px rgba(255, 185, 64, 0.10);
+    min-width: 720px;
+    animation: overlay_pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    backdrop-filter: blur(40px);
+}
+
+.overlay.gameover .overlay_box { border-color: rgba(255, 107, 157, 0.55); box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(255, 107, 157, 0.12); }
+
+@keyframes overlay_pop
+{
+    from { transform: scale(0.85); opacity: 0; }
+    to   { transform: scale(1.0); opacity: 1; }
+}
+
+.overlay_title
+{
+    font-size: 56px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.overlay.gameover .overlay_title { color: #FF6B9D; }
+
+.overlay_subtitle
+{
+    font-size: 64px;
+    color: #FFB940;
+    margin-bottom: 36px;
+    letter-spacing: 8px;
+}
+
+.overlay_buttons
+{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+}
+
+.overlay_btn
+{
+    font-size: 28px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 16px 36px;
+    min-width: 540px;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 2px;
+    transition: all 0.18s ease;
+}
+
+.overlay_btn.focused,
+body:not(.kb_nav) .overlay_btn:hover
+{
+    background: linear-gradient(135deg, rgba(255, 185, 64, 0.22) 0%, rgba(255, 107, 157, 0.16) 100%);
+    border-color: #FFB940;
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 3px rgba(255, 185, 64, 0.25),
+                0 10px 24px rgba(255, 185, 64, 0.20);
+}
+
+.overlay_btn:active { transform: translateY(0) scale(0.99); }
+
+/* ===== 힌트 / 일시정지 버튼 (좌/우 패널) ===== */
+.hint_btn, .pause_btn
+{
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.hint_btn { background: linear-gradient(135deg, rgba(255, 185, 64, 0.20) 0%, rgba(255, 107, 157, 0.10) 100%); border-color: rgba(255, 185, 64, 0.40); }
+
+.hint_btn.focused, .pause_btn.focused,
+body:not(.kb_nav) .hint_btn:hover,
+body:not(.kb_nav) .pause_btn:hover
+{
+    transform: translateY(-2px);
+    border-color: #FFB940;
+    box-shadow: 0 0 0 3px rgba(255, 185, 64, 0.25);
+}
+
+.hint_btn.dimmed { opacity: 0.4; }
+
+.hint_icon { font-size: 36px; line-height: 1; }
+
+.hint_text
+{
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* ===== 힌트 발바닥/화살표 ===== */
+.hint_paw, .hint_arrow
+{
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    animation: hint_pulse 0.7s ease-in-out infinite;
+}
+
+.hint_paw
+{
+    font-size: 60px;
+    z-index: 90;
+    text-shadow: 0 0 16px #FFB940;
+}
+
+.hint_arrow
+{
+    font-size: 52px;
+    z-index: 91;
+    color: #FFB940;
+    text-shadow: 0 0 12px #FFB940;
+}
+
+@keyframes hint_pulse
+{
+    0%, 100% { transform: scale(1.0); opacity: 1; }
+    50%      { transform: scale(1.15); opacity: 0.7; }
+}
+
+/* ===== 특수 타일 — 강한 주변 효과로 일반 타일과 명확히 구분 ===== */
+
+/* 모든 특수 타일 공통: 흰 테두리 + 우선 z-index */
+.tile_bomb_h, .tile_bomb_v, .tile_cross, .tile_rainbow, .tile_paw, .tile_blast
+{
+    border: 3px solid rgba(255, 255, 255, 0.95);
+    z-index: 5;
+}
+
+/* 일반 타일의 ::before 글로스는 특수 타일에서 별도 효과로 대체 */
+.tile_bomb_h::before, .tile_bomb_v::before, .tile_cross::before,
+.tile_rainbow::before, .tile_paw::before, .tile_blast::before
+{
+    display: none;
+}
+
+/* ----- 가로 라인 폭탄 ⚡ — 강화된 글로우 + 펄스 + 깜빡임 ----- */
+.tile_bomb_h
+{
+    box-shadow:
+        0 0 22px #FFE070,
+        0 0 44px rgba(255, 185, 64, 0.75),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: special_pulse 1.0s ease-in-out infinite,
+               lightning_flicker 1.3s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* 번개 깜빡임 — opacity loop (transform 충돌 없음) */
+@keyframes lightning_flicker
+{
+    0%, 100% { opacity: 1.0; }
+    50%      { opacity: 0.82; }
+}
+
+.tile_bomb_h::after
+{
+    content: "";
+    position: absolute;
+    left: -12px; right: -12px; top: 50%;
+    height: 6px;
+    background: linear-gradient(90deg,
+        transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+    border-radius: 3px;
+    pointer-events: none;
+    animation: bomb_h_streak 1.0s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes special_pulse
+{
+    0%, 100% { transform: scale(1.0); }
+    50%      { transform: scale(1.05); }
+}
+
+@keyframes bomb_h_streak
+{
+    0%, 100% { opacity: 0.4; transform: translateY(-50%) scaleX(0.5); }
+    50%      { opacity: 1.0; transform: translateY(-50%) scaleX(1.2); }
+}
+
+/* ----- 세로 라인 폭탄 ⚡ — 강화된 글로우 + 펄스 + 깜빡임 ----- */
+.tile_bomb_v
+{
+    box-shadow:
+        0 0 22px #FFE070,
+        0 0 44px rgba(255, 185, 64, 0.75),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: special_pulse 1.0s ease-in-out infinite,
+               lightning_flicker 1.3s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.tile_bomb_v::after
+{
+    content: "";
+    position: absolute;
+    top: -12px; bottom: -12px; left: 50%;
+    width: 6px;
+    background: linear-gradient(180deg,
+        transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+    border-radius: 4px;
+    pointer-events: none;
+    animation: bomb_v_streak 1.0s ease-in-out infinite;
+    filter: blur(1px);
+}
+
+@keyframes bomb_v_streak
+{
+    0%, 100% { opacity: 0.4; transform: translateX(-50%) scaleY(0.5); }
+    50%      { opacity: 1.0; transform: translateX(-50%) scaleY(1.2); }
+}
+
+/* ----- 크로스 폭탄 💥 — 강한 글로우 + 펄스 + 확장 링 ----- */
+.tile_cross
+{
+    box-shadow:
+        0 0 28px #FF6B9D,
+        0 0 56px rgba(91, 80, 219, 0.7),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: special_pulse 0.9s ease-in-out infinite;
+    will-change: transform;
+}
+
+.tile_cross::after
+{
+    content: "";
+    position: absolute;
+    top: -10px; right: -10px; bottom: -10px; left: -10px;
+    border: 2.5px solid rgba(255, 107, 157, 0.85);
+    border-radius: 26px;
+    pointer-events: none;
+    animation: cross_ring 1.4s ease-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes cross_ring
+{
+    0%   { transform: scale(0.7); opacity: 1.0; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* ----- 레인보우 🌈 — 색상 순환 glow + 펄스 (PNG에 무지개 색상 포함) ----- */
+.tile_rainbow
+{
+    animation: special_pulse 1.4s ease-in-out infinite,
+               rainbow_glow_cycle 3.2s linear infinite;
+    will-change: transform, box-shadow;
+}
+
+/* 레인보우 색상 순환: box-shadow 색상이 빨강→초록→파랑→보라→빨강 */
+@keyframes rainbow_glow_cycle
+{
+    0%   { box-shadow: 0 0 30px rgba(255, 90, 90, 0.85),  0 0 60px rgba(255, 200, 100, 0.45), 0 6px 14px rgba(0,0,0,0.45); }
+    25%  { box-shadow: 0 0 30px rgba(100, 220, 90, 0.85), 0 0 60px rgba(150, 255, 200, 0.45), 0 6px 14px rgba(0,0,0,0.45); }
+    50%  { box-shadow: 0 0 30px rgba(90, 180, 255, 0.85), 0 0 60px rgba(100, 130, 255, 0.45), 0 6px 14px rgba(0,0,0,0.45); }
+    75%  { box-shadow: 0 0 30px rgba(200, 90, 255, 0.85), 0 0 60px rgba(255, 130, 220, 0.45), 0 6px 14px rgba(0,0,0,0.45); }
+    100% { box-shadow: 0 0 30px rgba(255, 90, 90, 0.85),  0 0 60px rgba(255, 200, 100, 0.45), 0 6px 14px rgba(0,0,0,0.45); }
+}
+
+.tile_rainbow::after
+{
+    content: "";
+    position: absolute;
+    top: -10px; right: -10px; bottom: -10px; left: -10px;
+    border-radius: 28px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    pointer-events: none;
+    animation: rainbow_halo 2s linear infinite;
+    will-change: transform;
+    z-index: -1;
+}
+
+@keyframes rainbow_halo
+{
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes rainbow_spin
+{
+    from { filter: hue-rotate(0deg); }
+    to   { filter: hue-rotate(360deg); }
+}
+
+/* ----- 냥이 발바닥 폭탄 🐾 — 강한 글로우 + 흔들림 (위협적 느낌) ----- */
+.tile_paw
+{
+    box-shadow:
+        0 0 28px #FF6B9D,
+        0 0 56px rgba(255, 182, 225, 0.7),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    /* pulse + shake 결합 (단일 keyframes로 transform 충돌 회피) */
+    animation: paw_pulse_shake 0.85s ease-in-out infinite;
+    overflow: visible;
+    will-change: transform;
+}
+
+/* pulse(scale) + shake(translateX) 결합 */
+@keyframes paw_pulse_shake
+{
+    0%, 100% { transform: scale(1.00) translateX(0); }
+    25%      { transform: scale(1.05) translateX(-1.5px); }
+    50%      { transform: scale(1.00) translateX(0); }
+    75%      { transform: scale(1.05) translateX(1.5px); }
+}
+
+/* ----- 파란 털실 폭탄 🧶 — 5x5 강력 폭발, 파란 글로우 + 도화선 + 미세 회전 ----- */
+.tile_blast
+{
+    box-shadow:
+        0 0 28px #5BA8FF,
+        0 0 56px rgba(91, 168, 255, 0.65),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: blast_pulse_rock 0.95s ease-in-out infinite;
+    overflow: visible;
+    will-change: transform;
+}
+
+/* pulse + 좌우 흔들림 (paw보다 큰 진폭) */
+@keyframes blast_pulse_rock
+{
+    0%, 100% { transform: scale(1.00) rotate(0deg); }
+    25%      { transform: scale(1.06) rotate(-2deg); }
+    50%      { transform: scale(1.00) rotate(0deg); }
+    75%      { transform: scale(1.06) rotate(2deg); }
+}
+
+/* 도화선 끝 발광점 — tile_blast 스프라이트의 불꽃 위치(상단 중앙-우측)에 겹침 */
+.tile_blast::after
+{
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 16px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,235,140,0.95) 0%,
+                                          rgba(255,160,60,0.75) 45%,
+                                          transparent 80%);
+    box-shadow: 0 0 10px rgba(255,140,40,0.85),
+                0 0 18px rgba(91,168,255,0.55);
+    pointer-events: none;
+    animation: fuse_glow_flicker 0.28s ease-in-out infinite alternate;
+    z-index: 10;
+    will-change: opacity, transform;
+}
+
+/* tile_blast은 sprite 매핑 — tile28.png */
+.tile_blast
+{
+    background-image: url("image/tiles/tile28.png") !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100% !important;
+    background-position: center !important;
+    background-color: transparent !important;
+}
+
+/* 도화선 끝 발광점 — sprite에 그려진 불꽃 위치(상단 우측)에 정확히 겹쳐 깜빡임
+   tile_paw: 도화선 끝이 약 우측 상단 65% / 12% 위치에 있음 */
+.tile_paw::after
+{
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,235,140,0.95) 0%,
+                                          rgba(255,160,60,0.75) 45%,
+                                          transparent 80%);
+    box-shadow: 0 0 10px rgba(255,140,40,0.85),
+                0 0 18px rgba(255,80,20,0.55);
+    pointer-events: none;
+    animation: fuse_glow_flicker 0.28s ease-in-out infinite alternate;
+    z-index: 10;
+    will-change: opacity, transform;
+}
+
+@keyframes fuse_glow_flicker
+{
+    0%   { opacity: 0.65; transform: scale(0.85); }
+    100% { opacity: 1.00; transform: scale(1.20); }
+}
+
+/* 특수 타일 단일 클릭 발동 피드백 — 짧은 punch (스케일 + 밝기) */
+.tile.special_trigger
+{
+    animation: special_trigger_punch 0.16s ease-out forwards !important;
+    z-index: 90;
+}
+
+@keyframes special_trigger_punch
+{
+    0%   { transform: scale(1.00); filter: brightness(1.0); }
+    40%  { transform: scale(1.30); filter: brightness(2.0); }
+    100% { transform: scale(1.10); filter: brightness(1.4); }
+}
+
+/* ===== 타일 제거 연출 (팝 + 플래시 + 파티클) ===== */
+.tile.popping
+{
+    animation: tile_pop 0.25s ease-out forwards !important;
+    pointer-events: none;
+    z-index: 80;
+}
+
+@keyframes tile_pop
+{
+    0%   { transform: scale(1.0); filter: brightness(1.0); opacity: 1; }
+    35%  { transform: scale(1.30); filter: brightness(2.6); opacity: 1; }
+    70%  { transform: scale(0.6);  filter: brightness(1.4); opacity: 0.6; }
+    100% { transform: scale(0);    filter: brightness(1.0); opacity: 0; }
+}
+
+/* 파티클 — 작은 원이 사방으로 퍼지며 사라짐 */
+.particle
+{
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 200;
+    box-shadow: 0 0 8px currentColor;
+    animation: particle_burst 0.32s ease-out forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes particle_burst
+{
+    0%   { transform: translate(0, 0) scale(1.0); opacity: 1.0; }
+    60%  { opacity: 0.9; }
+    100% { transform: translate(var(--px, 0), var(--py, 0)) scale(0); opacity: 0; }
+}
+
+/* ===== 콤보 텍스트 — 화면 중앙 ===== */
+/* game_root 기준 absolute: zoom 환경(모바일)에서 fixed는 viewport 기준으로 오동작 */
+.combo_text
+{
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: inherit;
+    font-size: 96px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: #FFFFFF;
+    text-shadow:
+        0 0 24px #FFB940,
+        0 0 48px rgba(255, 107, 157, 0.7),
+        0 6px 14px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    z-index: 1500;
+    opacity: 0;
+    white-space: nowrap;
+}
+
+.combo_text.combo_show
+{
+    animation: combo_pop 0.8s ease-out forwards;
+}
+
+.combo_text.combo_lv2 { color: #FFD93D; }
+.combo_text.combo_lv3 { color: #FFB940; }
+.combo_text.combo_lv4 { color: #FF6B9D; }
+.combo_text.combo_lv5
+{
+    background: linear-gradient(135deg, #FF3B5C 0%, #FFB940 50%, #A855F7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 32px #FF6B9D, 0 6px 14px rgba(0, 0, 0, 0.7);
+    font-size: 120px;
+}
+
+@keyframes combo_pop
+{
+    0%   { transform: translate(-50%, -50%) scale(0);    opacity: 0; }
+    25%  { transform: translate(-50%, -50%) scale(1.4);  opacity: 1; }
+    45%  { transform: translate(-50%, -50%) scale(1.0);  opacity: 1; }
+    80%  { transform: translate(-50%, -50%) scale(1.0);  opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+}
+
+/* ===== 자동 힌트 셰이크 강조 ===== */
+.tile.hint_target
+{
+    animation: hint_shake 0.5s ease-in-out infinite;
+    box-shadow:
+        0 0 16px #FFB940,
+        0 0 32px rgba(255, 185, 64, 0.8),
+        0 6px 0 rgba(0, 0, 0, 0.28),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+        inset 0 3px 0 rgba(255, 255, 255, 0.4) !important;
+    z-index: 40;
+}
+
+@keyframes hint_shake
+{
+    0%, 100% { transform: scale(1.10) translateX(0); }
+    25%      { transform: scale(1.10) translateX(-4px); }
+    75%      { transform: scale(1.10) translateX(4px); }
+}
+
+/* 빛줄기 활성화 */
+.beam_h, .beam_v
+{
+    position: absolute;
+    background: linear-gradient(90deg, transparent 0%, #FFB940 30%, #FFFFFF 50%, #FFB940 70%, transparent 100%);
+    pointer-events: none;
+    z-index: 95;
+    animation: beam_flash 0.4s ease-out forwards;
+}
+
+.beam_h { height: 90px; width: 100%; left: 0; }
+.beam_v { width: 90px; height: 100%; top: 0;
+          background: linear-gradient(180deg, transparent 0%, #FFB940 30%, #FFFFFF 50%, #FFB940 70%, transparent 100%); }
+
+@keyframes beam_flash
+{
+    0%   { opacity: 0; transform: scaleX(0.2); }
+    50%  { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* ===== 배너 광고 — AZE에서는 사용 안 함 ===== */
+.banner_ad
+{
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(91, 80, 219, 0.30) 0%, rgba(255, 107, 157, 0.20) 100%);
+    border-top: 1.5px solid rgba(255, 185, 64, 0.50);
+    color: rgba(255, 185, 64, 0.85);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    /* backdrop-filter 제거 — 성능 비용 절감 (게임 화면) */
+    text-transform: uppercase;
+}
+
+/* ====================================================================
+ * 개별 타일 이미지 — image/tiles/tile{N}.png (각 225×225)
+ * 일반 5종(t1~t5) + 특수 4종(paw/bomb/cross/rainbow)
+ * ==================================================================== */
+
+.tile_t1, .tile_t2, .tile_t3, .tile_t4, .tile_t5,
+.tile_bomb_h, .tile_bomb_v, .tile_cross, .tile_rainbow, .tile_paw
+{
+    background-repeat: no-repeat !important;
+    background-size: 100% 100% !important;
+    background-position: center !important;
+    background-color: transparent !important;
+}
+
+.tile_t1::before, .tile_t2::before, .tile_t3::before,
+.tile_t4::before, .tile_t5::before,
+.tile_bomb_h::before, .tile_bomb_v::before,
+.tile_cross::before, .tile_rainbow::before
+{
+    display: none !important;
+}
+
+/* 테마별 타일 — CSS 변수로 5색 슬롯, JS가 레벨에 따라 교체 */
+:root
+{
+    --tile1-img: url("image/tiles/tile8.png");   /* 빨강 슬롯 */
+    --tile2-img: url("image/tiles/tile12.png");  /* 파랑 슬롯 */
+    --tile3-img: url("image/tiles/tile10.png");  /* 초록 슬롯 */
+    --tile4-img: url("image/tiles/tile9.png");   /* 노랑 슬롯 */
+    --tile5-img: url("image/tiles/tile11.png");  /* 보라 슬롯 */
+}
+
+.tile_t1 { background-image: var(--tile1-img) !important; }
+.tile_t2 { background-image: var(--tile2-img) !important; }
+.tile_t3 { background-image: var(--tile3-img) !important; }
+.tile_t4 { background-image: var(--tile4-img) !important; }
+.tile_t5 { background-image: var(--tile5-img) !important; }
+
+/* 특수 타일 — Row 4 (검은 폭탄/번개/무지개/로켓) */
+.tile_paw     { background-image: url("image/tiles/tile22.png") !important; }  /* 검은 발바닥 폭탄 */
+.tile_bomb_h,
+.tile_bomb_v  { background-image: url("image/tiles/tile23.png") !important; }  /* 노란 번개 */
+.tile_rainbow { background-image: url("image/tiles/tile24.png") !important; }  /* 무지개 공 */
+.tile_cross   { background-image: url("image/tiles/tile25.png") !important; }  /* 발바닥 로켓 */
+
+
+/* ====================================================================
+ * 모바일(Android / iOS) 전용 스타일
+ * PC는 터치 이벤트가 없으므로 아래 규칙은 사실상 모바일에만 적용됨
+ * ==================================================================== */
+
+/* 모바일: iOS elastic scroll 바운스 방지 */
+html, body
+{
+    overscroll-behavior: none;
+}
+
+/* 모바일: game_root 전체 터치 기본동작(스크롤/핀치줌) 방지 */
+#game_root
+{
+    touch-action: none;
+}
+
+/* 모바일: 버튼류 300ms 탭 딜레이 제거 */
+button,
+.menu_card,
+.level_cell,
+.overlay_btn,
+.hint_btn,
+.pause_btn,
+.back_btn
+{
+    touch-action: manipulation;
+}
+
+/* 모바일: 탭 시 파란 하이라이트 제거 */
+* { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+
+/* 모바일: iOS 주소창 포함 100vh 오차 보정 */
+@supports (-webkit-touch-callout: none)
+{
+    html, body
+    {
+        height: -webkit-fill-available;
+        min-height: -webkit-fill-available;
+    }
+}
+
+
+

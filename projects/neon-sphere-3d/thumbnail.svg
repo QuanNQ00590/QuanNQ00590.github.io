@@ -1,21 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="NEON SPHERE 2048 3D">
-  <defs>
-    <linearGradient id="bg_neon-sphere-3d" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#09061a"/>
-      <stop offset="100%" stop-color="#1b1042"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="540" fill="url(#bg_neon-sphere-3d)"/>
-  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Neon Sphere 2048 3D prototype thumbnail</title>
+  <desc id="desc">Three.js 3D ball-merge .io arena with pads and hazards</desc>
+  <rect width="960" height="540" fill="#0b0a1c"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#17162e" stroke="#22d3ee" stroke-width="4"/>
+  <text x="92" y="102" fill="#22d3ee" font-family="Arial, sans-serif" font-size="42" font-weight="800">NEON SPHERE 2048 3D</text>
   
-      <polygon points="160,390 800,390 700,250 260,250" fill="#130d36" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="3"/>
-      <circle cx="340" cy="270" r="46" fill="#8b5cf6" stroke="#ede9fe" stroke-width="4"/>
-      <circle cx="500" cy="285" r="64" fill="#06b6d4" stroke="#cffafe" stroke-width="4"/>
-      <circle cx="655" cy="265" r="36" fill="#f43f5e" stroke="#ffe4e6" stroke-width="4"/>
-      <text x="500" y="298" font-family="Arial,sans-serif" font-size="38" font-weight="900" fill="#fff" text-anchor="middle">2048</text>
-  <rect x="64" y="54" width="230" height="36" rx="18" fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-width="2"/>
-  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#22d3ee" text-anchor="middle" letter-spacing="1.5">3D WEBGL / MERGE</text>
-  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#f43f5e" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">NEON SPHERE 2048 3D</text>
-  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Three.js WebGL Arena • Synthwave Art</text>
+      <polygon points="150,385 810,385 710,235 250,235" fill="#10142c" stroke="#22d3ee" stroke-width="3"/>
+      <circle cx="335" cy="260" r="44" fill="#8b5cf6" stroke="#ede9fe" stroke-width="3"/>
+      <circle cx="490" cy="272" r="64" fill="#06b6d4" stroke="#cffafe" stroke-width="4"/>
+      <circle cx="645" cy="255" r="38" fill="#f43f5e" stroke="#ffe4e6" stroke-width="3"/>
+      <text x="490" y="286" font-family="Arial, sans-serif" font-size="34" font-weight="800" fill="#fff" text-anchor="middle">2048</text>
+      <text x="335" y="270" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#fff" text-anchor="middle">512</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Three.js 3D ball-merge .io arena with pads and hazards</text>
 </svg>

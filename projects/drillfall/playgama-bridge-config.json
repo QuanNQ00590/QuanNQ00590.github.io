@@ -1,0 +1,30 @@
+{
+  "platforms": {
+    "game_distribution": {
+      "gameId": "251189dfff3845eaa46fc43a8e03a7a0"
+    }
+  },
+  "device": {
+    "useBuiltInOrientationPopup": false,
+    "supportedOrientations": [
+      "landscape"
+    ]
+  },
+  "advertisement": {
+    "minimumDelayBetweenInterstitial": 90,
+    "interstitial": {
+      "placements": [
+        {
+          "id": "run_end"
+        }
+      ]
+    },
+    "rewarded": {
+      "placements": [
+        {
+          "id": "double_haul"
+        }
+      ]
+    }
+  }
+}

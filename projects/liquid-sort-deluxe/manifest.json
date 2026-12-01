@@ -1,0 +1,16 @@
+{
+  "name": "Liquid Sort Deluxe",
+  "short_name": "Liquid Sort Deluxe",
+  "description": "Liquid Sort Deluxe is a relaxing and addictive color sorting puzzle game where you sort colorful liquids into tubes until each tube contains only one color.",
+  "start_url": "index.html",
+  "background_color": "white",
+  "theme_color": "white",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "icons": [
+    {"src": "icon-256.png", "sizes": "256x256", "type": "image/png"},
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-128.png", "sizes": "128x128", "type": "image/png"}
+  ]
+}

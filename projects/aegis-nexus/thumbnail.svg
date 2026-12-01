@@ -1,25 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="AEGIS NEXUS">
-  <defs>
-    <linearGradient id="bg_aegis-nexus" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060814"/>
-      <stop offset="100%" stop-color="#131836"/>
-    </linearGradient>
-  </defs>
-  <rect width="960" height="540" fill="url(#bg_aegis-nexus)"/>
-  <rect x="34" y="30" width="892" height="480" rx="26" fill="none" stroke="#06b6d4" stroke-opacity="0.35" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Aegis Nexus prototype thumbnail</title>
+  <desc id="desc">Tactical territory-capture RTS with commander powers</desc>
+  <rect width="960" height="540" fill="#0a0e27"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#151a2e" stroke="#06b6d4" stroke-width="4"/>
+  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="42" font-weight="800">AEGIS NEXUS</text>
   
-      <line x1="250" y1="290" x2="480" y2="180" stroke="#06b6d4" stroke-width="5" stroke-dasharray="10 8"/>
-      <line x1="480" y1="180" x2="710" y2="290" stroke="#f43f5e" stroke-width="5" stroke-dasharray="10 8"/>
-      <line x1="250" y1="290" x2="710" y2="290" stroke="#a78bfa" stroke-width="4" opacity="0.6"/>
-      <circle cx="250" cy="290" r="46" fill="#06b6d4" fill-opacity="0.25" stroke="#06b6d4" stroke-width="5"/>
-      <circle cx="480" cy="180" r="52" fill="#a78bfa" fill-opacity="0.25" stroke="#a78bfa" stroke-width="5"/>
-      <circle cx="710" cy="290" r="46" fill="#f43f5e" fill-opacity="0.25" stroke="#f43f5e" stroke-width="5"/>
-      <text x="250" y="300" font-family="Arial,sans-serif" font-size="28" font-weight="900" fill="#fff" text-anchor="middle">48</text>
-      <text x="480" y="190" font-family="Arial,sans-serif" font-size="30" font-weight="900" fill="#fff" text-anchor="middle">32</text>
-      <text x="710" y="300" font-family="Arial,sans-serif" font-size="28" font-weight="900" fill="#fff" text-anchor="middle">41</text>
-  <rect x="64" y="54" width="230" height="36" rx="18" fill="#06b6d4" fill-opacity="0.18" stroke="#06b6d4" stroke-width="2"/>
-  <text x="179" y="78" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#06b6d4" text-anchor="middle" letter-spacing="1.5">STRATEGY / RTS</text>
-  <rect x="54" y="408" width="852" height="84" rx="18" fill="#050814" fill-opacity="0.78" stroke="#f43f5e" stroke-opacity="0.4" stroke-width="2"/>
-  <text x="80" y="446" font-family="Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff" letter-spacing="1">AEGIS NEXUS</text>
-  <text x="80" y="476" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#cbd5e1">Tactical Territory RTS • Custom Art</text>
+      <line x1="250" y1="315" x2="480" y2="195" stroke="#06b6d4" stroke-width="6" stroke-dasharray="10 8"/>
+      <line x1="480" y1="195" x2="710" y2="315" stroke="#f43f5e" stroke-width="6" stroke-dasharray="10 8"/>
+      <line x1="250" y1="315" x2="710" y2="315" stroke="#a78bfa" stroke-width="4"/>
+      <circle cx="250" cy="315" r="46" fill="#0d2a3a" stroke="#06b6d4" stroke-width="5"/>
+      <circle cx="480" cy="195" r="50" fill="#231c42" stroke="#a78bfa" stroke-width="5"/>
+      <circle cx="710" cy="315" r="46" fill="#3b1224" stroke="#f43f5e" stroke-width="5"/>
+      <g font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#fff" text-anchor="middle">
+        <text x="250" y="325">48</text><text x="480" y="205">32</text><text x="710" y="325">41</text>
+      </g>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Tactical territory-capture RTS with commander powers</text>
 </svg>

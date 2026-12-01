@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#fff7e8" />
+  <meta name="description" content="A sunny little scooter puzzle. Find your path through a 3D courtyard, one sinking tile at a time." />
+  <title>A7 Parking Path A little room to thi</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    html,body{margin:0;overflow:hidden;background:#202220}
+    #game.is-loading>:not(#loader){visibility:hidden!important}
+    #loader{position:fixed;inset:0;z-index:9999;background:#202220}
+    #loader [hidden]{display:none!important}
+    .loader-start{font:800 clamp(17px,2vw,22px) 'Segoe UI',sans-serif;background:#e8ca6f;color:#263b2a;border:0;border-radius:16px;margin-top:clamp(28px,7vh,68px);padding:15px 36px;min-height:54px;cursor:pointer;box-shadow:0 6px 0 #9a7c38,0 14px 30px #0007}
+    .loader-start:focus-visible{outline:3px solid white;outline-offset:5px}
+    .loader-start:disabled{opacity:.65;cursor:wait}
+  </style>
+  
+  <script type="module" crossorigin src="./assets/index-d6ff609e73.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-CBzhdNqN.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-78815ad814.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#06b6d4;--port-accent2:#38bdf8;--port-bg:#080e1c;}</style>
+</head>
+<body>
+  <main id="game" class="is-loading">
+    <div id="scene" aria-label="Interactive 3D isometric scooter puzzle"></div>
+    <div class="wash"></div>
+    <header class="header">
+      <div class="stats" aria-label="Level statistics">
+        <div class="stat level-stat"><span>LEVEL</span><b id="level-number">01</b></div><div class="stat"><span id="move-caption">MOVES</span><b id="moves">00</b></div><div class="stat"><span>TIME</span><b id="timer">00:00</b></div><div class="stat star-stat"><span>YOUR BEST</span><b id="best-stars">☆ ☆ ☆</b></div>
+      </div>
+      <div class="top-tools">
+        <span class="weather"><i data-lucide="sun"></i> A lovely day to park</span>
+        <button class="icon-btn" id="sound" aria-label="Mute sound" title="Sound"><i data-lucide="volume-2"></i></button>
+        <button class="icon-btn" id="pause" aria-label="Pause game" title="Pause"><i data-lucide="pause"></i></button>
+      </div>
+    </header>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="level-transition" class="level-transition" role="status" aria-live="polite" hidden>
+      <div class="level-transition-card">
+        <span id="transition-chapter">NEXT PUZZLE</span>
+        <strong id="transition-number">LEVEL 02</strong>
+        <b id="transition-title">A new route awaits.</b>
+      </div>
+    </div>
+    <footer class="bottom-ui">
+      <nav class="actions" aria-label="Game controls">
+        <button id="undo"><i data-lucide="undo-2"></i><span>Undo <small id="undo-count" class="action-count">3</small></span><kbd>Z</kbd></button>
+        <button id="hint" class="hint-btn"><i data-lucide="lightbulb"></i><span>A little hint <small id="hint-count" class="action-count">3</small></span><kbd>H</kbd></button>
+        <button id="restart"><i data-lucide="rotate-ccw"></i><span>Restart</span><kbd>R</kbd></button>
+      </nav>
+      <div class="bottom-meta"><button id="levels"><i data-lucide="grid-2x2"></i> Level map</button><span id="progress">01 / 60 little adventures</span><button id="help"><i data-lucide="circle-help"></i> How to play</button></div>
+    </footer>
+    <div id="tile-controls" class="sr-only" role="status" aria-live="polite" aria-label="Available moves"></div>
+    <div id="loader" class="brand-loader" role="status" aria-live="polite" aria-label="Loading FandomWire Gaming">
+      <div class="loader-brand">
+        <img class="loader-logo" src="./branding/fandomwire-gaming-logo.png" alt="FandomWire Gaming" />
+        <div class="loader-status">Loading<span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <button class="loader-start" id="loader-start" type="button" hidden>Play A7 Parking Path</button>
+      </div>
+      <img class="loader-site" src="./branding/fandomwiregaming-website.png" alt="FandomWireGaming.com" />
+    </div>
+  </main>
+  <div id="modal" class="modal" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div id="modal-content"></div></section></div>
+
+</body>
+</html>

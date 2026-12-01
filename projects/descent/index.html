@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<script>window.__GS_BOOT_CFG__={version: 0, sdkSrc: 'sdk-bundle/gamepush.gd.js', platformType: 'GAME_DISTRIBUTION'};</script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DESCENT</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #05070b;
+                   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+                   -webkit-tap-highlight-color: transparent; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #app { position: fixed; inset: 0; }
+      canvas { display: block; width: 100%; height: 100%; }
+      /* Boot splash: painted before any module byte is evaluated, removed by
+         __DESCENT_BOOT__.done() on the first rendered frame. Sits under the
+         fatal-error overlays (z-index 9999+). */
+      #boot { position: fixed; inset: 0; z-index: 9000; background: #05070b; display: flex;
+              flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+              color: #cfd8e3; transition: opacity 200ms ease; }
+      #boot.done { opacity: 0; pointer-events: none; }
+      #boot h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 0.42em;
+                 text-indent: 0.42em; color: #e8eef6; }
+      #boot .track { position: relative; width: min(260px, 70vw); height: 4px; border-radius: 2px;
+                     background: rgba(207, 216, 227, 0.14); overflow: hidden; }
+      #boot .fill { position: absolute; inset: 0; border-radius: 2px; background: #7fb4ff;
+                    transform: scaleX(0); transform-origin: 0 50%;
+                    transition: transform 240ms linear; }
+      /* Compositor-driven shimmer: keeps moving even while the main thread is
+         blocked inside a generation pass. */
+      #boot .shine { position: absolute; inset: 0; width: 40%;
+                     background: linear-gradient(90deg, transparent, rgba(232, 238, 246, 0.35), transparent);
+                     animation: boot-shine 1.2s linear infinite; }
+      @keyframes boot-shine { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+      #boot .status { font-size: 12px; letter-spacing: 0.08em; opacity: 0.75; min-height: 1em; }
+      #boot .pct { font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0.55; }
+    </style>
+    <script>
+      window.__GP_READY__ = new Promise(function (resolve) {
+        window.onGPInit = function (gp) { window.GamePush = gp; resolve(gp); };
+      });
+    </script>
+    <script>
+      ((s,c,o,r,e)=>{var f=0,t={},p=0,m=r.length,w=[],j=u=>{if(f||t[u])return;f=1;t[u]=1;var d=c.createElement(o);d.async=1;d.src=u+e;d.onerror=()=>{f=0;n()};var a=c.getElementsByTagName(o)[0];a.parentNode.insertBefore(d,a)},n=()=>{for(var k=0;k<w.length;k++)if(!t[w[k]])return j(w[k])},q=()=>{++p>=m&&!f&&n()};r.forEach(u=>s.fetch(u,{method:"HEAD"}).then(x=>{x&&x.ok?(w.push(u),j(u)):q()}).catch(q));s.setTimeout(()=>{f||n()},5000)})(window,document,"script",atob("aHR0cHM6Ly9ncy5lcG9uZXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL3MzLmdhbWVwdXNoLmNvbS9maWxlcy9ncy9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL3MzLWV1LmdhbWVwdXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcyxodHRwczovL2dhbWVwdXNoLmNvbS9zZGsvZ2FtZS1zY29yZS5qcw==").split(","),"?projectId=29808&publicToken=FoNS40kPCrNPzhVTB4Bww8txidIUldxN&callback=onGPInit");
+    </script>
+    <script type="module" crossorigin src="./assets/index-BoV_izdO.js"></script>
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#38bdf8;--port-accent2:#34d399;--port-bg:#050d1a;}</style>
+</head>
+  <body>
+    <div id="app"></div>
+    <div id="boot">
+      <h1>DESCENT</h1>
+      <div class="track"><div class="fill"></div><div class="shine"></div></div>
+      <div class="status"></div>
+      <div class="pct">0%</div>
+    </div>
+    <script>
+      // Boot progress API. A classic script on purpose: Vite leaves it inline in
+      // the built index.html, and it runs before the deferred game module.
+      (function () {
+        // Yandex Games § 1.6: no browser context menu anywhere in the game area
+        // (right click on desktop, long-press on touch).
+        document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        // Yandex Games § 8.2.3: the splash must come up in the platform's
+        // language. The platform passes ?lang= on the iframe URL, so it wins;
+        // the SDK-cached value covers a return visit; navigator.language is
+        // the last resort. main.js re-calls setLang() once the SDK answers.
+        var ru = false;
+        try {
+          var lang = new URLSearchParams(location.search).get('lang') ||
+                     localStorage.getItem('descent.lang') || navigator.language || '';
+          ru = /^ru/i.test(lang);
+        } catch (e) { /* private mode */ }
+        var DICTS = {
+          ru: {
+            world: 'Генерация рельефа', trail: 'Прокладка трассы', carve: 'Врезка трассы в склон',
+            chunks: 'Сборка геометрии', detail: 'Детали трассы', dress: 'Растительность и небо',
+            ui: 'Интерфейс', fx: 'Компиляция шейдеров', boot: 'Загрузка',
+          },
+          en: {
+            world: 'Generating terrain', trail: 'Routing the trail', carve: 'Carving the hillside',
+            chunks: 'Building geometry', detail: 'Trail details', dress: 'Vegetation and sky',
+            ui: 'Interface', fx: 'Compiling shaders', boot: 'Loading',
+          },
+        };
+        var STR = ru ? DICTS.ru : DICTS.en;
+        var lastKey = 'boot';
+        var root = document.getElementById('boot');
+        var fill = root.querySelector('.fill');
+        var status = root.querySelector('.status');
+        var pctEl = root.querySelector('.pct');
+        var best = 0;
+        status.textContent = STR.boot;
+        // (t ms, fraction) pairs + the removal time — the QA pass reads this to
+        // check the bar kept moving instead of sitting on one long stall.
+        var trace = window.__BOOT_TRACE__ = { steps: [], doneAt: 0, frames: 0 };
+        // Rendered frames the splash got while up — the QA pass compares this to
+        // the wall time to see that the generation loop kept letting it paint.
+        // Meaningful for a visible tab only: rAF is parked in hidden ones.
+        requestAnimationFrame(function countFrame() { trace.frames++; if (root) requestAnimationFrame(countFrame); });
+        window.__DESCENT_BOOT__ = {
+          set: function (frac, key) {
+            if (!root) return;
+            var f = Math.max(best, Math.min(1, Number(frac) || 0));
+            best = f;
+            fill.style.transform = 'scaleX(' + f.toFixed(4) + ')';
+            pctEl.textContent = Math.round(f * 100) + '%';
+            if (key && STR[key]) { lastKey = key; status.textContent = STR[key]; }
+            trace.steps.push([Math.round(performance.now()), Math.round(f * 1000) / 1000]);
+          },
+          // Language answered by the SDK mid-boot: swap the dictionary and
+          // re-render the line currently on screen (§ 8.2.3).
+          setLang: function (l) {
+            if (!root) return;
+            trace.langAt = Math.round(performance.now());
+            STR = /^ru/i.test(String(l || '')) ? DICTS.ru : DICTS.en;
+            if (STR[lastKey]) status.textContent = STR[lastKey];
+          },
+          done: function () {
+            if (!root) return;
+            var el = root; root = null;
+            trace.doneAt = Math.round(performance.now());
+            el.classList.add('done');
+            setTimeout(function () { el.remove(); }, 250);
+          },
+          fail: function () {
+            if (!root) return;
+            var el = root; root = null;
+            el.remove();
+          },
+        };
+      })();
+    </script>
+  </body>
+</html>

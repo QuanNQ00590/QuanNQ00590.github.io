@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080c17">
+<meta name="description" content="Zip — a minimal number-path puzzle. Connect. Think. Solve.">
+<title>ZIP Connect. Think. Solve.</title>
+
+<!-- ============================================================
+     GAMEDISTRIBUTION.COM SDK INTEGRATION
+     ------------------------------------------------------------
+     Loaded once, before the game, from the <head>. Do NOT move
+     this into a button click — the SDK needs time to be ready.
+     Replace [YOUR GD GAME ID HERE] with the game hash from your
+     Gamedistribution.com control panel.
+     ============================================================ -->
+<script>
+window["GD_OPTIONS"] = {
+  // TODO: replace with your real game hash from https://developer.gamedistribution.com/
+  "gameId": "f75e6ebd7afc4128b0d98b82227de132",
+  "prefix": "zip__",                     // avoids id collisions with the SDK
+  "advertisementSettings": {
+    "debug": false,                      // set true while integrating
+    "autoplay": false,                   // browsers block autoplay – keep false
+    "locale": "en"
+  },
+  "onEvent": function (event) {
+    // The AdManager module (defined further down) forwards these to the game.
+    // We queue them until the game code has booted, so no early events are lost.
+    (window.__ZIP_AD_QUEUE__ = window.__ZIP_AD_QUEUE__ || []).push(event);
+    if (window.__ZIP_ON_AD_EVENT__) {
+      try { window.__ZIP_ON_AD_EVENT__(event); } catch (e) { /* no-op */ }
+    }
+  }
+};
+(function (d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0];
+  if (d.getElementById(id)) return;
+  js = d.createElement(s); js.id = id;
+  js.src = "data:text/javascript,void(0)";
+  fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'gamedistribution-jssdk'));
+</script>
+
+<style>
+/* ============================================================
+   ZIP — single-file puzzle game
+   CSS map:  tokens · layout · buttons · screens · board · modals
+   ============================================================ */
+
+/* ---------------- Design tokens ---------------- */
+:root{
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:26px;
+  --tr:200ms cubic-bezier(.22,.9,.33,1);
+  --tr-slow:340ms cubic-bezier(.22,.9,.33,1);
+}
+html[data-theme="light"]{
+  --bg:#eef1f8; --bg2:#ffffff; --card:#ffffff; --card2:#f4f7fd; --card3:#eaeff9;
+  --text:#111a2c; --muted:#6a7590; --line:#e0e5f1; --line2:#d3daea;
+  --accent:#5754f7; --accent2:#00bfa6; --accent-soft:rgba(87,84,247,.12);
+  --good:#0f9e59; --bad:#dc4560; --warn:#d98b0c;
+  --board-bg:#ffffff; --cell:#eef2fa; --cell-line:#e3e8f4;
+  --wall:#334066; --num-bg:#1e2740; --num-fg:#ffffff;
+  --shadow:0 14px 40px rgba(24,33,66,.12), 0 2px 8px rgba(24,33,66,.06);
+  --shadow-sm:0 3px 12px rgba(24,33,66,.07);
+}
+html[data-theme="dark"]{
+  --bg:#070b14; --bg2:#0c1120; --card:#111829; --card2:#161f36; --card3:#1b2440;
+  --text:#e9eeff; --muted:#8792b0; --line:#212c48; --line2:#2b3859;
+  --accent:#7b8cff; --accent2:#24dcc3; --accent-soft:rgba(123,140,255,.16);
+  --good:#2ed08a; --bad:#ff6b7f; --warn:#ffc35c;
+  --board-bg:#0f1626; --cell:#18223c; --cell-line:#223058;
+  --num-bg:#e9eeff; --num-fg:#0d1323; --wall:#93a4d8;
+  --shadow:0 18px 44px rgba(0,0,0,.5), 0 2px 10px rgba(0,0,0,.35);
+  --shadow-sm:0 4px 14px rgba(0,0,0,.35);
+}
+html[data-contrast="1"]{ --line:#8892b0; --line2:#9aa6c6; --muted:#b9c3dd; --cell-line:#6a7ba8; }
+html[data-contrast="1"][data-theme="dark"]{ --accent:#ffd400; --accent2:#00ffd0; --accent-soft:rgba(255,212,0,.2); --text:#fff; }
+html[data-contrast="1"][data-theme="light"]{ --text:#000; --card:#fff; --bg:#fff; --cell:#fff; --cell-line:#222; --wall:#000; --num-bg:#000; --accent:#0033cc; --accent2:#006b5a; --accent-soft:rgba(0,51,204,.14); }
+html[data-motion="0"] *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:var(--font); background:var(--bg); color:var(--text);
+  overscroll-behavior:none; overflow:hidden; -webkit-user-select:none; user-select:none;
+  transition:background var(--tr-slow), color var(--tr-slow);
+  font-feature-settings:"tnum" 0;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(62vw 52vh at 10% -12%, var(--accent-soft), transparent 70%),
+    radial-gradient(52vw 46vh at 112% 108%, rgba(0,190,170,.12), transparent 70%);
+}
+.app{position:relative; z-index:1; height:100dvh; height:100vh;}
+
+/* ---------------- Screens ---------------- */
+.screen{
+  position:absolute; inset:0; display:none; flex-direction:column;
+  overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+  padding:max(10px,env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+}
+.screen.active{display:flex; animation:scr .28s var(--tr);}
+@keyframes scr{from{opacity:0; transform:translateY(8px) scale(.995)}to{opacity:1; transform:none}}
+.wrap{width:100%; max-width:780px; margin:0 auto;}
+
+/* ---------------- Header ---------------- */
+.top{display:flex; align-items:center; gap:10px; padding:4px 2px 14px;}
+.top h2{font-size:1.16rem; margin:0; letter-spacing:.2px; flex:1; font-weight:750;}
+.icon-btn{
+  width:42px; height:42px; border-radius:13px; border:1px solid var(--line);
+  background:var(--card); color:var(--text); font-size:1rem; cursor:pointer;
+  display:grid; place-items:center; box-shadow:var(--shadow-sm);
+  transition:transform var(--tr), background var(--tr), border-color var(--tr), color var(--tr);
+  flex:none; font-family:var(--font);
+}
+.icon-btn:hover{border-color:var(--accent); color:var(--accent);}
+.icon-btn:active{transform:scale(.9);}
+.icon-btn.sq{width:38px;height:38px;border-radius:12px;font-size:.92rem;}
+
+/* ---------------- Buttons ---------------- */
+.btn{
+  appearance:none; border:1px solid var(--line); background:var(--card); color:var(--text);
+  padding:14px 18px; border-radius:var(--r-md); font-size:.98rem; font-weight:650; font-family:var(--font);
+  cursor:pointer; width:100%; text-align:center; position:relative; overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  transition:transform 120ms var(--tr), box-shadow var(--tr), background var(--tr), border-color var(--tr), color var(--tr);
+}
+.btn:hover{border-color:var(--accent); transform:translateY(-1px);}
+.btn:active{transform:scale(.97) translateY(0);}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; box-shadow:0 10px 26px -10px var(--accent);}
+.btn.primary:hover{box-shadow:0 14px 30px -10px var(--accent);}
+.btn.big{padding:17px; font-size:1.04rem;}
+.btn.ghost{background:transparent; box-shadow:none;}
+.btn.danger{color:var(--bad); border-color:color-mix(in srgb, var(--bad) 45%, transparent);}
+.btn.sm{padding:9px 14px; font-size:.84rem; width:auto; border-radius:11px;}
+.btn[disabled]{opacity:.45; pointer-events:none;}
+.row{display:flex; gap:10px; flex-wrap:wrap;}
+.row>.btn{flex:1 1 130px; width:auto;}
+
+/* ---------------- Home ---------------- */
+.home{flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:14px 0 24px;}
+.mark{
+  width:84px;height:84px;border-radius:25px; display:grid; place-items:center;
+  background:linear-gradient(140deg,var(--accent),var(--accent2));
+  box-shadow:0 20px 44px -16px var(--accent); animation:float 5.5s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mark svg{width:48px;height:48px;}
+.brand{font-size:3rem; letter-spacing:.24em; margin:14px 0 0; font-weight:800; text-indent:.24em;
+  background:linear-gradient(100deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.tagline{color:var(--muted); margin:4px 0 8px; letter-spacing:.07em; font-size:.92rem;}
+.userchip{display:inline-flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line);
+  padding:7px 14px; border-radius:99px; font-size:.83rem; margin-bottom:18px; box-shadow:var(--shadow-sm); cursor:pointer;
+  transition:border-color var(--tr), transform var(--tr);}
+.userchip:hover{border-color:var(--accent);} .userchip:active{transform:scale(.96);}
+.userchip b{font-weight:700;}
+.menu{display:grid; gap:10px; width:min(342px,92vw);}
+.foot{color:var(--muted); font-size:.76rem; margin-top:18px; text-align:center;}
+
+/* ---------------- Cards ---------------- */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r-lg); padding:16px; box-shadow:var(--shadow-sm); margin-bottom:12px;}
+.card h3{margin:0 0 12px; font-size:.98rem; font-weight:700; letter-spacing:.01em;}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:10px;}
+.stat{background:var(--card2); border:1px solid var(--line); border-radius:var(--r-md); padding:13px;}
+.stat .k{color:var(--muted); font-size:.71rem; text-transform:uppercase; letter-spacing:.09em; font-weight:650;}
+.stat .v{font-size:1.28rem; font-weight:750; margin-top:5px; font-variant-numeric:tabular-nums;}
+.bar{height:8px; background:var(--card3); border-radius:99px; overflow:hidden;}
+.bar>i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .5s var(--tr);}
+.muted{color:var(--muted);}
+
+/* ---------------- Tabs ---------------- */
+.tabs{display:flex; gap:7px; margin-bottom:13px; flex-wrap:wrap;}
+.tab{flex:1 1 80px; padding:11px 8px; border-radius:13px; border:1px solid var(--line); background:var(--card);
+  color:var(--muted); font-weight:700; font-size:.86rem; cursor:pointer; font-family:var(--font);
+  transition:background var(--tr), color var(--tr), border-color var(--tr), transform var(--tr);}
+.tab:active{transform:scale(.96);}
+.tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-color:transparent; box-shadow:0 8px 20px -10px var(--accent);}
+
+/* ---------------- Level grid ---------------- */
+.lv-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:9px; padding-bottom:18px;}
+.lv{
+  position:relative; aspect-ratio:1/1; border-radius:15px; border:1px solid var(--line); background:var(--card);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; cursor:pointer;
+  box-shadow:var(--shadow-sm); color:var(--text); font-family:var(--font); padding:0;
+  transition:transform 130ms var(--tr), border-color var(--tr), background var(--tr);
+}
+.lv:hover{border-color:var(--accent);}
+.lv:active{transform:scale(.93);}
+.lv .n{font-size:1.06rem; font-weight:800;}
+.lv .t{font-size:.62rem; color:var(--muted); font-variant-numeric:tabular-nums;}
+.lv .st{font-size:.58rem; letter-spacing:1.5px; color:var(--warn); height:11px;}
+.lv.done{border-color:color-mix(in srgb,var(--accent) 60%,transparent); background:linear-gradient(165deg,var(--accent-soft),transparent);}
+.lv.lock{opacity:.42; cursor:not-allowed;}
+.lv.next{border-color:var(--accent2); box-shadow:0 0 0 2px var(--accent-soft);}
+
+/* ---------------- Game screen ---------------- */
+#s-game{padding:0; overflow:hidden;}
+.game{display:flex; flex-direction:column; height:100%; width:100%; max-width:720px; margin:0 auto;
+  padding:max(8px,env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));}
+.ghead{display:flex; align-items:center; gap:8px; padding:2px 2px 10px;}
+.ghead .title{flex:1; min-width:0;}
+.ghead .title .l1{display:flex; align-items:center; gap:7px;}
+.ghead .title b{font-size:.98rem; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.ghead .title span.sub{display:block; font-size:.71rem; color:var(--muted); margin-top:2px;}
+.diffbadge{font-size:.6rem; padding:3px 8px; border-radius:99px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; flex:none;}
+.d-easy{background:rgba(46,208,138,.16); color:var(--good);}
+.d-medium{background:var(--accent-soft); color:var(--accent);}
+.d-hard{background:rgba(255,107,127,.16); color:var(--bad);}
+.d-daily{background:rgba(255,195,92,.16); color:var(--warn);}
+.hud{display:flex; gap:7px; padding-bottom:8px;}
+.chip{flex:1 1 0; background:var(--card); border:1px solid var(--line); border-radius:13px; padding:7px 4px; text-align:center; min-width:0;
+  transition:border-color var(--tr), background var(--tr);}
+.chip .k{font-size:.57rem; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; font-weight:700;}
+.chip .v{font-size:.98rem; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums;}
+.chip.flash{border-color:var(--bad); background:color-mix(in srgb,var(--bad) 10%,var(--card));}
+.chip.bump .v{animation:bump .3s var(--tr);}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.gprog{display:flex; align-items:center; gap:9px; padding:0 2px 9px;}
+.gprog .bar{flex:1;}
+.gprog .txt{font-size:.68rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:650;}
+.boardwrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative;}
+#board{touch-action:none; display:block; border-radius:var(--r-lg); box-shadow:var(--shadow);}
+.gfoot{display:flex; gap:8px; padding-top:10px;}
+.gfoot .btn{flex:1; padding:13px 4px; font-size:.85rem; border-radius:13px;}
+.kbd-hint{text-align:center; font-size:.66rem; color:var(--muted); padding-top:7px; letter-spacing:.02em;}
+.kbd-hint kbd{background:var(--card2); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; font-family:var(--font); font-size:.66rem;}
+
+/* ---------------- Overlays ---------------- */
+.overlay{position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:18px;
+  background:rgba(4,8,18,.62); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);}
+.overlay.on{display:flex; animation:fade .18s ease;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{width:min(430px,94vw); background:var(--card); border:1px solid var(--line); border-radius:var(--r-xl);
+  padding:24px 22px; box-shadow:var(--shadow); text-align:center; animation:pop .3s var(--tr); max-height:88dvh; overflow:auto;}
+@keyframes pop{from{opacity:0; transform:scale(.92) translateY(12px)}to{opacity:1; transform:none}}
+.panel h3{margin:0 0 5px; font-size:1.38rem; font-weight:780;}
+.panel p.sub{margin:0 0 16px; color:var(--muted); font-size:.86rem; line-height:1.45;}
+.res-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:15px;}
+.stars{font-size:1.85rem; letter-spacing:7px; color:var(--warn); margin:2px 0 12px; height:30px;}
+.stars span{display:inline-block; animation:starIn .45s var(--tr) backwards;}
+.stars span:nth-child(2){animation-delay:.12s} .stars span:nth-child(3){animation-delay:.24s}
+@keyframes starIn{from{opacity:0; transform:scale(.3) rotate(-25deg)}to{opacity:1; transform:none}}
+.newrec{display:inline-block; font-size:.62rem; background:var(--good); color:#03210e; padding:2px 6px; border-radius:99px; margin-left:5px; font-weight:800; vertical-align:middle;}
+.rankline{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:14px; font-size:.84rem;}
+.rankline b{color:var(--accent);}
+
+/* ---------------- Forms ---------------- */
+.set{display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line);}
+.set:last-child{border-bottom:none;}
+.set .lbl{flex:1; min-width:0;}
+.set .lbl b{display:block; font-size:.92rem; font-weight:650;}
+.set .lbl span{font-size:.73rem; color:var(--muted);}
+.switch{width:50px;height:29px;border-radius:99px;background:var(--card3); border:1px solid var(--line); position:relative; cursor:pointer; flex:none; transition:background var(--tr), border-color var(--tr);}
+.switch i{position:absolute; top:2px; left:2px; width:23px;height:23px;border-radius:50%; background:var(--muted); transition:left var(--tr), background var(--tr);}
+.switch.on{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent;}
+.switch.on i{left:23px; background:#fff;}
+input[type=range]{-webkit-appearance:none; appearance:none; width:124px; height:5px; border-radius:99px; background:var(--line2); outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px;height:19px;border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--card); box-shadow:0 2px 6px rgba(0,0,0,.25);}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--card);}
+input[type=text]{background:var(--card2); border:1px solid var(--line); color:var(--text); padding:13px 14px; border-radius:12px;
+  font-family:var(--font); font-size:1rem; width:100%; outline:none; transition:border-color var(--tr), box-shadow var(--tr);}
+input[type=text]:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+.seg{display:flex; background:var(--card2); border:1px solid var(--line); border-radius:12px; overflow:hidden; flex:none;}
+.seg button{border:none; background:transparent; color:var(--muted); padding:9px 13px; font-size:.81rem; font-weight:700; cursor:pointer; font-family:var(--font); transition:background var(--tr), color var(--tr);}
+.seg button.on{background:var(--accent); color:#fff;}
+.err{color:var(--bad); font-size:.76rem; min-height:18px; margin:7px 0 4px; text-align:left;}
+.sugg{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:14px;}
+.sugg button{background:var(--card2); border:1px solid var(--line); color:var(--muted); font-size:.76rem; padding:6px 11px; border-radius:99px; cursor:pointer; font-family:var(--font); transition:all var(--tr);}
+.sugg button:hover{border-color:var(--accent); color:var(--accent);}
+
+/* ---------------- Leaderboard ---------------- */
+.lb-row{display:flex; align-items:center; gap:10px; padding:10px 10px; border-radius:13px; background:var(--card2);
+  border:1px solid var(--line); margin-bottom:7px; transition:transform var(--tr), border-color var(--tr);}
+.lb-row .rank{width:30px;height:30px;border-radius:9px; display:grid;place-items:center; font-weight:800; font-size:.78rem;
+  background:var(--card); border:1px solid var(--line); flex:none; font-variant-numeric:tabular-nums;}
+.lb-row.top1 .rank{background:linear-gradient(135deg,#ffd75e,#ff9d2e); color:#3a2500; border:none;}
+.lb-row.top2 .rank{background:linear-gradient(135deg,#e2e9f7,#a9b5cd); color:#1e243a; border:none;}
+.lb-row.top3 .rank{background:linear-gradient(135deg,#e2a46f,#b8743c); color:#2a1503; border:none;}
+.lb-row .who{flex:1; min-width:0;}
+.lb-row .who b{display:block; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700;}
+.lb-row .who span{font-size:.69rem; color:var(--muted);}
+.lb-row .sc{text-align:right; flex:none;}
+.lb-row .sc b{display:block; font-size:.95rem; color:var(--accent); font-variant-numeric:tabular-nums;}
+.lb-row .sc span{font-size:.69rem; color:var(--muted); font-variant-numeric:tabular-nums;}
+.lb-row.me{border-color:var(--accent); background:linear-gradient(120deg,var(--accent-soft),var(--card2));}
+.you-tag{display:inline-block; font-size:.58rem; font-weight:900; letter-spacing:.09em; background:var(--accent); color:#fff; padding:2px 6px; border-radius:99px; margin-left:6px; vertical-align:middle;}
+.bot-tag{display:inline-block; font-size:.55rem; font-weight:800; letter-spacing:.07em; background:var(--card3); color:var(--muted); padding:2px 6px; border-radius:99px; margin-left:6px; vertical-align:middle;}
+.myrank{position:sticky; bottom:0; margin-top:10px;}
+.divider{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.7rem; margin:10px 2px; letter-spacing:.08em;}
+.divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line);}
+.empty{text-align:center; color:var(--muted); padding:26px 10px; font-size:.88rem; line-height:1.5;}
+
+/* ---------------- Ad overlay ---------------- */
+.ad-wait{position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center;
+  background:rgba(4,8,18,.9); color:#fff; text-align:center; padding:20px;}
+.ad-wait.on{display:flex;}
+.ad-wait .spin{width:44px;height:44px;border:3px solid rgba(255,255,255,.15); border-top-color:#fff; border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ad-wait small{display:block; opacity:.6; margin-top:6px; font-size:.72rem; letter-spacing:.06em}
+
+.reward-badge{display:inline-block; font-size:.6rem; font-weight:800; letter-spacing:.06em; padding:2px 7px; border-radius:99px;
+  background:linear-gradient(135deg,var(--warn),#ff8a3d); color:#2a1400; margin-left:6px; vertical-align:middle;}
+
+/* ---------------- Misc ---------------- */
+.ring{width:98px;height:98px;border-radius:50%; display:grid; place-items:center; margin:0 auto 10px;
+  background:conic-gradient(var(--accent) calc(var(--p,0)*1%), var(--line) 0); transition:background .6s var(--tr);}
+.ring>div{width:78px;height:78px;border-radius:50%; background:var(--card); display:grid; place-items:center; font-weight:800; font-size:1.06rem;}
+#toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px);
+  background:var(--card); border:1px solid var(--line); color:var(--text); padding:11px 18px; border-radius:99px;
+  box-shadow:var(--shadow); font-size:.85rem; opacity:0; pointer-events:none; transition:opacity var(--tr), transform var(--tr); z-index:60; max-width:90vw; text-align:center;}
+#toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
+#fx{position:fixed; inset:0; pointer-events:none; z-index:50;}
+.hidden{display:none !important;}
+.badge{display:inline-block; font-size:.67rem; padding:4px 10px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:800; letter-spacing:.05em;}
+.note{color:var(--muted); font-size:.72rem; line-height:1.5;}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line2); border-radius:99px}
+@media (max-width:360px){ .chip .v{font-size:.9rem} .gfoot .btn{font-size:.78rem} }
+</style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#818cf8;--port-accent2:#2dd4bf;--port-bg:#070a19;}</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== HOME ==================== -->
+  <section class="screen active" id="s-home">
+    <div class="wrap home">
+      <div class="mark">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 11h26L11 37h26"/>
+        </svg>
+      </div>
+      <h1 class="brand">ZIP</h1>
+      <p class="tagline">Connect. Think. Solve.</p>
+      <div class="userchip" id="home-user">👤 <b>Player</b> <span class="muted">· tap to rename</span></div>
+      <div class="menu">
+        <button class="btn primary big" data-nav="play">▶&nbsp; Play</button>
+        <button class="btn" data-nav="daily">◎&nbsp; Daily Puzzle</button>
+        <button class="btn" data-nav="levels">▦&nbsp; Levels</button>
+        <button class="btn" data-nav="leaderboard">♛&nbsp; Leaderboard</button>
+        <button class="btn" data-nav="stats">📊&nbsp; Statistics</button>
+        <button class="btn" data-nav="settings">⚙&nbsp; Settings</button>
+      </div>
+      <div class="foot">Zip v1.2 · <span id="home-progress">0 / 189 solved</span></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVELS ==================== -->
+  <section class="screen" id="s-levels">
+    <div class="wrap">
+      <div class="top"><button class="icon-btn" data-nav="home">←</button><h2>Levels</h2></div>
+      <div class="tabs" id="lv-tabs">
+        <button class="tab on" data-diff="easy">Easy</button>
+        <button class="tab" data-diff="medium">Medium</button>
+        <button class="tab" data-diff="hard">Hard</button>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:9px">
+          <span class="muted" id="lv-prog-txt">0 / 63 completed</span>
+          <span id="lv-prog-pct" style="color:var(--accent);font-weight:750">0%</span>
+        </div>
+        <div class="bar"><i id="lv-prog-bar"></i></div>
+      </div>
+      <div class="lv-grid" id="lv-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== DAILY ==================== -->
+  <section class="screen" id="s-daily">
+    <div class="wrap">
+      <div class="top"><button class="icon-btn" data-nav="home">←</button><h2>Daily Puzzle</h2></div>
+      <div class="card" style="text-align:center">
+        <div class="badge" id="d-date">—</div>
+        <h3 style="font-size:1.42rem;margin:13px 0 4px">Today's Puzzle</h3>
+        <p class="note" style="margin:0 0 15px" id="d-desc">A fresh grid every calendar day.</p>
+        <div class="res-grid">
+          <div class="stat"><div class="k">Status</div><div class="v" id="d-status">Not played</div></div>
+          <div class="stat"><div class="k">Best Time</div><div class="v" id="d-time">--:--</div></div>
+          <div class="stat"><div class="k">Daily Score</div><div class="v" id="d-score">0</div></div>
+          <div class="stat"><div class="k">Streak</div><div class="v" id="d-streak">0 🔥</div></div>
+        </div>
+        <button class="btn primary big" id="d-play">Play Today's Puzzle</button>
+      </div>
+      <div class="card">
+        <h3>Last 7 days</h3>
+        <div id="d-history" style="display:flex;gap:7px;justify-content:space-between"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAME ==================== -->
+  <section class="screen" id="s-game">
+    <div class="game">
+      <div class="ghead">
+        <button class="icon-btn" id="btn-pause" title="Pause (Esc)">❚❚</button>
+        <div class="title">
+          <div class="l1"><span class="diffbadge d-easy" id="g-diff">EASY</span><b id="g-title">Level 1</b></div>
+          <span class="sub" id="g-sub">4 × 4 grid</span>
+        </div>
+        <button class="icon-btn sq" id="btn-undo" title="Undo (Backspace)">↶</button>
+        <button class="icon-btn sq" id="btn-restart-top" title="Restart (R)">↻</button>
+      </div>
+      <div class="hud">
+        <div class="chip" id="chip-time"><div class="k">Time</div><div class="v" id="g-time">00:00</div></div>
+        <div class="chip" id="chip-score"><div class="k">Score</div><div class="v" id="g-score">0</div></div>
+        <div class="chip" id="chip-mist"><div class="k">Mistakes</div><div class="v" id="g-mist">0</div></div>
+        <div class="chip" id="chip-hints"><div class="k">Hints</div><div class="v" id="g-hints">3</div></div>
+      </div>
+      <div class="gprog">
+        <div class="bar"><i id="g-fill"></i></div>
+        <div class="txt" id="g-prog-txt">0/16 · ①→④</div>
+      </div>
+      <div class="boardwrap"><canvas id="board"></canvas></div>
+      <div class="gfoot">
+        <button class="btn" id="btn-hint">💡 Hint</button>
+        <button class="btn" id="btn-clear">⟲ Clear</button>
+        <button class="btn" id="btn-restart">↻ Restart</button>
+      </div>
+      <div class="kbd-hint" id="kbd-hint">Tap <b>1</b> to start · move with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or drag</div>
+    </div>
+  </section>
+
+  <!-- ==================== LEADERBOARD ==================== -->
+  <section class="screen" id="s-lb">
+    <div class="wrap">
+      <div class="top">
+        <button class="icon-btn" data-nav="home">←</button><h2>Leaderboard</h2>
+        <button class="icon-btn" id="lb-clear" title="Clear local scores">🗑</button>
+      </div>
+      <div class="card">
+        <div class="set" style="padding-top:0">
+          <div class="lbl"><b>Playing as <span id="lb-user">Player</span></b><span>Your results are highlighted below</span></div>
+          <button class="btn sm" id="lb-rename">Rename</button>
+        </div>
+        <div class="set">
+          <div class="lbl"><b>Show offline pace-setters</b><span>Sample target scores — not real online players</span></div>
+          <div class="switch" data-set="showRivals"><i></i></div>
+        </div>
+      </div>
+      <div class="tabs" id="lb-tabs">
+        <button class="tab on" data-f="all">All</button>
+        <button class="tab" data-f="easy">Easy</button>
+        <button class="tab" data-f="medium">Medium</button>
+        <button class="tab" data-f="hard">Hard</button>
+        <button class="tab" data-f="daily">Daily</button>
+      </div>
+      <div class="card" id="lb-yourrank" style="display:none"></div>
+      <div id="lb-list"></div>
+      <p class="note" style="margin:12px 2px 20px">
+        This is a <b>local leaderboard</b> stored on this device only. It is not a global online ranking —
+        the built-in leaderboard API layer can be pointed at a real backend later.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== STATISTICS ==================== -->
+  <section class="screen" id="s-stats">
+    <div class="wrap">
+      <div class="top"><button class="icon-btn" data-nav="home">←</button><h2>Statistics</h2></div>
+      <div class="card" style="text-align:center">
+        <div class="ring" id="st-ring"><div id="st-ring-txt">0%</div></div>
+        <div style="font-size:.83rem;color:var(--muted)">Overall completion — <span id="st-total">0 / 189</span></div>
+      </div>
+      <div class="card">
+        <h3>Progress by difficulty</h3>
+        <div id="st-bars"></div>
+      </div>
+      <div class="grid2" id="st-cards"></div>
+      <div style="height:16px"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SETTINGS ==================== -->
+  <section class="screen" id="s-settings">
+    <div class="wrap">
+      <div class="top"><button class="icon-btn" id="set-back">←</button><h2>Settings</h2></div>
+
+      <div class="card">
+        <h3>Profile</h3>
+        <div class="set">
+          <div class="lbl"><b>Username</b><span id="set-username">Player</span></div>
+          <button class="btn sm primary" id="btn-rename">Rename</button>
+        </div>
+        <p class="note" style="margin:8px 0 0">Any username works — nicknames, real names, anything. No gender or personal details required.</p>
+      </div>
+
+      <div class="card">
+        <h3>Theme</h3>
+        <div class="set">
+          <div class="lbl"><b>Appearance</b><span>Light, dark or follow your device</span></div>
+          <div class="seg" id="seg-theme">
+            <button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="system">System</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sound</h3>
+        <div class="set"><div class="lbl"><b>Sound effects</b><span>Taps, moves and results</span></div><div class="switch" data-set="sound"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Sound volume</b><span id="lab-soundVol">70%</span></div><input type="range" min="0" max="100" data-range="soundVol"></div>
+      </div>
+
+      <div class="card">
+        <h3>Music</h3>
+        <div class="set"><div class="lbl"><b>Background music</b><span>Gentle procedural loop</span></div><div class="switch" data-set="music"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Music volume</b><span id="lab-musicVol">35%</span></div><input type="range" min="0" max="100" data-range="musicVol"></div>
+      </div>
+
+      <div class="card">
+        <h3>Controls &amp; haptics</h3>
+        <div class="set"><div class="lbl"><b>Vibration</b><span id="vib-support">Uses the device vibration motor</span></div><div class="switch" data-set="vibration"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Keyboard speed</b><span id="lab-keySpeed">Normal</span></div>
+          <div class="seg" id="seg-keyspeed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div>
+        </div>
+        <div class="set"><div class="lbl"><b>Keyboard hint bar</b><span>Show the control tip under the board</span></div><div class="switch" data-set="showKeyHint"><i></i></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Gameplay</h3>
+        <div class="set"><div class="lbl"><b>Show timer</b><span>Hide it for a relaxed run</span></div><div class="switch" data-set="showTimer"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Confirm restart</b><span>Ask before clearing your path</span></div><div class="switch" data-set="confirmRestart"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Animations</b><span>Board effects and confetti</span></div><div class="switch" data-set="animations"><i></i></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Accessibility</h3>
+        <div class="set"><div class="lbl"><b>High contrast</b><span>Stronger colours and outlines</span></div><div class="switch" data-set="highContrast"><i></i></div></div>
+        <div class="set"><div class="lbl"><b>Reduce motion</b><span>Minimise non-essential motion</span></div><div class="switch" data-set="reduceMotion"><i></i></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Language</h3>
+        <div class="set"><div class="lbl"><b>Language</b><span>More languages coming later</span></div>
+          <div class="seg"><button class="on" disabled>English</button></div></div>
+      </div>
+
+      <div class="card">
+        <h3>Data</h3>
+        <div class="row">
+          <button class="btn sm" id="btn-reset-daily">Clear daily history</button>
+          <button class="btn sm danger" id="btn-reset">Reset all progress</button>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== OVERLAYS ==================== -->
+<div class="overlay" id="ov-name">
+  <div class="panel">
+    <div style="font-size:2rem;margin-bottom:6px">👋</div>
+    <h3 id="nm-title">Choose your username</h3>
+    <p class="sub" id="nm-sub">It appears on your local leaderboard and results. You can change it anytime in Settings.</p>
+    <input type="text" id="nm-input" maxlength="16" placeholder="Enter a username" autocomplete="off" spellcheck="false">
+    <div class="err" id="nm-err"></div>
+    <div class="row">
+      <button class="btn ghost hidden" id="nm-cancel">Cancel</button>
+      <button class="btn primary" id="nm-save">Continue</button>
+    </div>
+    <div class="sugg" id="nm-sugg"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-pause">
+  <div class="panel">
+    <h3>Paused</h3>
+    <p class="sub" id="pause-sub">Take your time.</p>
+    <div class="menu" style="width:100%">
+      <button class="btn primary" id="p-resume">Resume</button>
+      <button class="btn" id="p-restart">Restart level</button>
+      <button class="btn" id="p-settings">Settings</button>
+      <button class="btn ghost" id="p-exit">Exit to menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-result">
+  <div class="panel">
+    <h3 id="r-title">Puzzle Complete!</h3>
+    <p class="sub" id="r-sub">Nice routing.</p>
+    <div class="stars" id="r-stars"></div>
+    <div class="rankline" id="r-rank">Your Rank: <b>#1</b></div>
+    <div class="res-grid">
+      <div class="stat"><div class="k">Score</div><div class="v"><span id="r-score">0</span><span id="r-score-rec"></span></div></div>
+      <div class="stat"><div class="k">Time</div><div class="v"><span id="r-time">00:00</span><span id="r-time-rec"></span></div></div>
+      <div class="stat"><div class="k">Mistakes</div><div class="v" id="r-mist">0</div></div>
+      <div class="stat"><div class="k">Hints used</div><div class="v" id="r-hints">0</div></div>
+      <div class="stat"><div class="k">Best time</div><div class="v" id="r-best-time">--:--</div></div>
+      <div class="stat"><div class="k">Best score</div><div class="v" id="r-best-score">0</div></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="r-next">Next Level</button>
+      <button class="btn" id="r-replay">Replay</button>
+    </div>
+    <div class="row" style="margin-top:9px">
+      <button class="btn ghost" id="r-lb">Leaderboard</button>
+      <button class="btn ghost" id="r-levels">Levels</button>
+      <button class="btn ghost" id="r-home">Home</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov-confirm">
+  <div class="panel">
+    <h3 id="c-title">Are you sure?</h3>
+    <p class="sub" id="c-body">This cannot be undone.</p>
+    <div class="row">
+      <button class="btn" id="c-no">Cancel</button>
+      <button class="btn primary" id="c-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Out-of-hints modal: offers a rewarded video for a free hint -->
+<div class="overlay" id="ov-reward">
+  <div class="panel">
+    <div style="font-size:2rem;margin-bottom:4px">💡</div>
+    <h3>Out of hints</h3>
+    <p class="sub">Watch a short video to earn <b>+1 hint</b> for this puzzle.</p>
+    <div class="row">
+      <button class="btn ghost" id="rw-skip">No thanks</button>
+      <button class="btn primary" id="rw-watch">Watch to earn 💡</button>
+    </div>
+    <p class="note" style="margin-top:12px">Videos are provided by the Gamedistribution.com ad service.</p>
+  </div>
+</div>
+
+<!-- Fullscreen "please wait" while an ad is loading -->
+<div class="ad-wait" id="ad-wait">
+  <div>
+    <div class="spin"></div>
+    <div>Advertisement</div>
+    <small>Your game will resume automatically</small>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ==================================================================
+   ZIP — number-path puzzle (single file)
+   ------------------------------------------------------------------
+   Modules:
+     Utils · SaveManager · SettingsManager · AudioManager · Haptics
+     AdManager (GameDistribution SDK bridge)
+     PuzzleEngine · LevelManager · DailyManager · ScoreManager
+     StatsManager · LeaderboardAPI (+LocalProvider, PaceSetters)
+     Renderer · InputManager · GameController · UI
+   ================================================================== */
+
+/* ============================ UTILS ============================ */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp  = (a, b, t) => a + (b - a) * t;
+const nf = n => (n || 0).toLocaleString('en-US');
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec || 0));
+  return String(Math.floor(sec / 60)).padStart(2,'0') + ':' + String(sec % 60).padStart(2,'0');
+}
+function fmtLong(sec){
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
+}
+function dateKey(d){
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function prettyDate(key){
+  const [y,m,d] = key.split('-').map(Number);
+  return new Date(y, m-1, d).toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), ms || 1800);
+}
+function setText(el, v){ v = String(v); if (el && el.__v !== v){ el.__v = v; el.textContent = v; } }
+
+/* ========================= SAVE MANAGER ========================= */
+const SAVE_KEY = 'zip.save.v1';
+const DEFAULT_SAVE = {
+  version: 2,
+  uid: '',
+  playerName: '',
+  profileComplete: false,
+  lastDiff: 'easy',
+  settings: {
+    theme:'system', sound:true, soundVol:.7, music:false, musicVol:.35,
+    vibration:true, showTimer:true, confirmRestart:true, animations:true,
+    highContrast:false, reduceMotion:false, language:'en',
+    keySpeed:'normal', showKeyHint:true, showRivals:true
+  },
+  progress: {
+    easy:{unlocked:1, levels:{}}, medium:{unlocked:1, levels:{}}, hard:{unlocked:1, levels:{}}
+  },
+  stats: {
+    completed:0, easy:0, medium:0, hard:0, daily:0,
+    totalTime:0, bestTime:null, bestScore:0,
+    hints:0, mistakes:0, attempts:0,
+    streak:0, longestStreak:0, lastDailyDate:null
+  },
+  daily: {},
+  leaderboard: []
+};
+
+const SaveManager = (() => {
+  let memoryOnly = false, data = null, timer = null;
+  function fill(obj, defs){
+    if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) obj = {};
+    for (const k in defs){
+      const dv = defs[k];
+      if (dv && typeof dv === 'object' && !Array.isArray(dv)) obj[k] = fill(obj[k], dv);
+      else if (obj[k] === undefined) obj[k] = Array.isArray(dv) ? dv.slice() : dv;
+    }
+    return obj;
+  }
+  function load(){
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch(e){ memoryOnly = true; }
+    let parsed = null;
+    if (raw){ try { parsed = JSON.parse(raw); } catch(e){ parsed = null; } }
+    data = fill(parsed || {}, DEFAULT_SAVE);
+    if (!Array.isArray(data.leaderboard)) data.leaderboard = [];
+    if (!data.uid) data.uid = 'u' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+    if (parsed && parsed.playerName && parsed.profileComplete === undefined){
+      data.profileComplete = parsed.playerName !== 'Player';
+      if (parsed.playerName === 'Player') data.playerName = '';
+    }
+    return data;
+  }
+  function save(){ if (memoryOnly) return; clearTimeout(timer); timer = setTimeout(saveNow, 140); }
+  function saveNow(){ if (memoryOnly) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch(e){ memoryOnly = true; } }
+  function reset(){ data = JSON.parse(JSON.stringify(DEFAULT_SAVE)); data.uid = 'u'+Math.random().toString(36).slice(2,10); saveNow(); }
+  return { load, save, saveNow, reset, get data(){ return data; }, get memoryOnly(){ return memoryOnly; } };
+})();
+
+let SAVE = SaveManager.load();
+const S = () => SAVE.settings;
+
+/* ======================= SETTINGS MANAGER ======================= */
+const SettingsManager = (() => {
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme(){
+    const t = S().theme;
+    const resolved = t === 'system' ? (mq && mq.matches ? 'dark' : 'light') : t;
+    const root = document.documentElement;
+    root.setAttribute('data-theme', resolved);
+    root.setAttribute('data-contrast', S().highContrast ? '1' : '0');
+    root.setAttribute('data-motion', S().reduceMotion ? '0' : '1');
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#070b14' : '#eef1f8');
+    Renderer.refreshPalette();
+  }
+  function applyAll(){
+    applyTheme();
+    AudioManager.applyVolumes();
+    if (S().music) AudioManager.startMusic(); else AudioManager.stopMusic();
+    $('#chip-time').classList.toggle('hidden', !S().showTimer);
+    $('#kbd-hint').classList.toggle('hidden', !S().showKeyHint);
+  }
+  function set(key, val){
+    S()[key] = val; SaveManager.save();
+    if (key==='theme'||key==='highContrast'||key==='reduceMotion') applyTheme();
+    if (key==='sound'||key==='soundVol'||key==='music'||key==='musicVol') AudioManager.applyVolumes();
+    if (key==='music'){ val ? AudioManager.startMusic() : AudioManager.stopMusic(); }
+    if (key==='showTimer') $('#chip-time').classList.toggle('hidden', !val);
+    if (key==='showKeyHint') $('#kbd-hint').classList.toggle('hidden', !val);
+  }
+  if (mq){
+    const h = () => { if (S().theme === 'system') applyTheme(); };
+    mq.addEventListener ? mq.addEventListener('change', h) : mq.addListener(h);
+  }
+  return { applyAll, applyTheme, set };
+})();
+
+/* ========================= AUDIO MANAGER ========================= */
+const AudioManager = (() => {
+  let ctx=null, sfxGain=null, musicGain=null, musicTimer=null, nextNote=0, step=0, ready=false;
+  let adMuted = false;   // set by AdManager while an ad is playing
+
+  function ensure(){
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try{
+      ctx = new AC();
+      sfxGain = ctx.createGain(); musicGain = ctx.createGain();
+      sfxGain.connect(ctx.destination); musicGain.connect(ctx.destination);
+      applyVolumes(); ready = true;
+    }catch(e){ return false; }
+    return true;
+  }
+  function unlock(){
+    if (!ensure()) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    if (S().music && !musicTimer) startMusic();
+  }
+  function applyVolumes(){
+    if (!ctx) return;
+    const sfxOn = S().sound && !adMuted;
+    const musOn = S().music && !adMuted;
+    sfxGain.gain.setTargetAtTime(sfxOn ? S().soundVol : 0, ctx.currentTime, .02);
+    musicGain.gain.setTargetAtTime(musOn ? S().musicVol * .34 : 0, ctx.currentTime, .06);
+  }
+  /** Called by AdManager to silence audio during an advertisement. */
+  function setAdMuted(m){ adMuted = !!m; applyVolumes(); }
+
+  function tone(o){
+    if (!ready || !S().sound || adMuted) return;
+    const t0 = ctx.currentTime + (o.delay||0);
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f, t0);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2), t0 + o.d);
+    const v = o.v == null ? .3 : o.v;
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + o.d);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(t0); osc.stop(t0 + o.d + .05);
+  }
+  function noise(dur, vol){
+    if (!ready || !S().sound || adMuted) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i=0;i<len;i++) ch[i] = (Math.random()*2-1) * (1 - i/len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = vol;
+    const f = ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 420;
+    src.connect(f); f.connect(g); g.connect(sfxGain); src.start();
+  }
+  let moveIdx = 0;
+  const SFX = {
+    click:   () => tone({f:520,f2:640,d:.055,type:'triangle',v:.16}),
+    move:    () => { const scale=[622,659,698,740,784,831]; tone({f:scale[moveIdx++%scale.length],d:.07,type:'sine',v:.17}); },
+    back:    () => { moveIdx = Math.max(0,moveIdx-1); tone({f:400,f2:310,d:.07,type:'sine',v:.12}); },
+    invalid: () => { tone({f:186,f2:112,d:.18,type:'sawtooth',v:.17}); noise(.14,.08); },
+    hint:    () => { tone({f:940,d:.08,type:'triangle',v:.17}); tone({f:1250,d:.1,type:'triangle',v:.15,delay:.1}); },
+    start:   () => { moveIdx=0; tone({f:330,f2:660,d:.2,type:'sine',v:.16}); },
+    unlock:  () => { [523,784].forEach((f,i)=>tone({f,d:.22,type:'triangle',v:.19,delay:i*.11})); },
+    complete:() => { [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({f,d:.4,type:'triangle',v:.2,delay:i*.1})); }
+  };
+  function play(n){ if (!ensure()) return; if (ctx.state==='suspended') ctx.resume().catch(()=>{}); (SFX[n]||SFX.click)(); }
+
+  const SCALE = [0,2,4,7,9,12,14,16];
+  const midi = n => 440 * Math.pow(2,(n-69)/12);
+  function musicNote(i,t){
+    if (!ctx) return;
+    const roots=[45,48,43,50], root = roots[Math.floor(i/8)%roots.length];
+    const f = midi(root+12+SCALE[(i*3+Math.floor(i/8))%SCALE.length]);
+    const osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.type='sine'; osc.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.15,t+.04); g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+    osc.connect(g); g.connect(musicGain); osc.start(t); osc.stop(t+.6);
+    if (i%8===0) [0,7,12].forEach(iv=>{
+      const o2=ctx.createOscillator(), g2=ctx.createGain();
+      o2.type='triangle'; o2.frequency.value=midi(root+iv);
+      g2.gain.setValueAtTime(.0001,t); g2.gain.exponentialRampToValueAtTime(.05,t+.5); g2.gain.exponentialRampToValueAtTime(.0001,t+2.1);
+      o2.connect(g2); g2.connect(musicGain); o2.start(t); o2.stop(t+2.2);
+    });
+  }
+  function startMusic(){
+    if (!ensure() || musicTimer) return;
+    if (ctx.state==='suspended') ctx.resume().catch(()=>{});
+    nextNote = ctx.currentTime + .15; step = 0;
+    musicTimer = setInterval(()=>{
+      if (!ctx) return;
+      while (nextNote < ctx.currentTime + .6){ musicNote(step++, nextNote); nextNote += .28; }
+    }, 110);
+    applyVolumes();
+  }
+  function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer=null; } applyVolumes(); }
+  return { play, unlock, applyVolumes, startMusic, stopMusic, setAdMuted };
+})();
+
+/* ============================ HAPTICS =========================== */
+const Haptics = (() => {
+  const supported = typeof navigator !== 'undefined' && !!navigator.vibrate;
+  const P = { move:7, invalid:[26,36,26], complete:[14,44,14,44,58], unlock:[10,28,10] };
+  function fire(kind){
+    if (!supported || !S().vibration) return;
+    try { navigator.vibrate(P[kind] || 8); } catch(e){}
+  }
+  return { fire, supported };
+})();
+
+/* =========================== AD MANAGER =========================
+   Bridge between the game and the Gamedistribution.com SDK.
+
+   Behaviour:
+     • Pauses game + mutes audio on SDK_GAME_PAUSE.
+     • Resumes game + unmutes on SDK_GAME_START.
+     • Blocks any SFX from playing while an ad is on screen.
+     • Respects GDPR flags (tracking / targeting) if the user opts out.
+     • showAd()          — normal interstitial (pre-roll / mid-roll).
+     • showRewarded(cb)  — rewarded video; only calls cb on completion.
+     • All calls check that the SDK / method exists (offline / adblock safe).
+     • Ads are only triggered from user input, outside of gameplay,
+       and pass through this single choke-point.
+   ================================================================= */
+const AdManager = (() => {
+  const state = {
+    ready: false,
+    adInProgress: false,
+    rewardCb: null,
+    rewardEarned: false,
+    lastAdAt: 0,
+    minGapMs: 45 * 1000,     // client-side courtesy gap (SDK also throttles)
+    gdprTracking: true,
+    gdprTargeting: true
+  };
+
+  function handle(event){
+    if (!event || !event.name) return;
+    switch (event.name){
+      case 'SDK_READY':
+        state.ready = true;
+        // console.log('[AdManager] SDK ready');
+        break;
+
+      case 'SDK_ERROR':
+        state.ready = false;
+        state.adInProgress = false;
+        hideOverlay();
+        break;
+
+      case 'SDK_GAME_PAUSE':
+        // An ad is about to play — pause + mute the game.
+        state.adInProgress = true;
+        AudioManager.setAdMuted(true);
+        if (GameController && GameController.state && GameController.state.puzzle
+            && !GameController.state.solved && !GameController.state.paused){
+          GameController.softPause();
+        }
+        showOverlay();
+        break;
+
+      case 'SDK_GAME_START':
+        // Ad finished — resume audio + game.
+        state.adInProgress = false;
+        state.lastAdAt = Date.now();
+        AudioManager.setAdMuted(false);
+        hideOverlay();
+        if (GameController && GameController.softResume) GameController.softResume();
+        // Rewarded ad path: if the completion event fired, credit the reward now.
+        if (state.rewardCb && state.rewardEarned){
+          const cb = state.rewardCb;
+          state.rewardCb = null; state.rewardEarned = false;
+          try { cb(); } catch(e){}
+        } else if (state.rewardCb){
+          // Ad ended without completion → don't reward.
+          state.rewardCb = null;
+        }
+        break;
+
+      case 'SDK_REWARDED_WATCH_COMPLETE':
+        // User finished watching a rewarded video.
+        state.rewardEarned = true;
+        break;
+
+      case 'SDK_GDPR_TRACKING':
+        state.gdprTracking = false;
+        break;
+      case 'SDK_GDPR_TARGETING':
+        state.gdprTargeting = false;
+        break;
+    }
+  }
+
+  // Consume any events that arrived before this module was ready.
+  window.__ZIP_ON_AD_EVENT__ = handle;
+  if (Array.isArray(window.__ZIP_AD_QUEUE__)) {
+    window.__ZIP_AD_QUEUE__.forEach(handle);
+    window.__ZIP_AD_QUEUE__ = [];
+  }
+
+  function overlay(){ return document.getElementById('ad-wait'); }
+  function showOverlay(){ const o = overlay(); if (o) o.classList.add('on'); }
+  function hideOverlay(){ const o = overlay(); if (o) o.classList.remove('on'); }
+
+  function sdk(){ return (typeof window.gdsdk !== 'undefined') ? window.gdsdk : null; }
+
+  /** Fire an interstitial (pre-roll / mid-roll). Always call from a user gesture. */
+  function showAd(){
+    const g = sdk();
+    if (!g || typeof g.showAd !== 'function') return Promise.resolve(false);
+    if (state.adInProgress) return Promise.resolve(false);
+    // Client-side courtesy: never spam ads even if the caller does.
+    if (Date.now() - state.lastAdAt < state.minGapMs) return Promise.resolve(false);
+    try {
+      const p = g.showAd();
+      // showAd returns a Promise in newer SDKs; fall back gracefully otherwise.
+      return (p && typeof p.then === 'function')
+        ? p.then(()=>true).catch(()=>{ hideOverlay(); return false; })
+        : Promise.resolve(true);
+    } catch(e){ hideOverlay(); return Promise.resolve(false); }
+  }
+
+  /** Ask for a rewarded video. `onReward` runs ONLY on completion. */
+  function showRewarded(onReward){
+    const g = sdk();
+    if (!g || typeof g.showAd !== 'function'){ return false; }
+    if (state.adInProgress) return false;
+    state.rewardCb = onReward || null;
+    state.rewardEarned = false;
+    try {
+      // 'rewarded' is the standard tag; SDK gracefully handles unknown args.
+      const p = g.showAd('rewarded');
+      if (p && typeof p.catch === 'function') p.catch(() => {
+        state.rewardCb = null; state.rewardEarned = false; hideOverlay();
+      });
+      return true;
+    } catch(e){ state.rewardCb = null; state.rewardEarned = false; hideOverlay(); return false; }
+  }
+
+  /** Convenience helpers used all over the wiring layer. */
+  const canShow = () => !!sdk();
+  const gdpr    = () => ({ tracking: state.gdprTracking, targeting: state.gdprTargeting });
+
+  return { handle, showAd, showRewarded, canShow, gdpr, get inProgress(){ return state.adInProgress; } };
+})();
+
+/* ========================= PUZZLE ENGINE ========================= */
+const PuzzleEngine = (() => {
+  function neighborsOf(c,w,h){
+    const x=c%w, y=(c/w)|0, out=[];
+    if (x>0) out.push(c-1); if (x<w-1) out.push(c+1);
+    if (y>0) out.push(c-w); if (y<h-1) out.push(c+w);
+    return out;
+  }
+  const edgeKey = (a,b) => a<b ? a+':'+b : b+':'+a;
+
+  function hamiltonian(w,h,rng){
+    const n=w*h, path=new Int32Array(n); let k=0;
+    for (let y=0;y<h;y++){
+      if (y%2===0) for (let x=0;x<w;x++) path[k++]=y*w+x;
+      else for (let x=w-1;x>=0;x--) path[k++]=y*w+x;
+    }
+    const pos=new Int32Array(n);
+    for (let i=0;i<n;i++) pos[path[i]]=i;
+    function reverse(a,b){ while(a<b){ const t=path[a]; path[a]=path[b]; path[b]=t; pos[path[a]]=a; pos[path[b]]=b; a++; b--; } }
+    const iters = n*60;
+    for (let it=0; it<iters; it++){
+      const head = rng() < .5;
+      const end = head ? path[0] : path[n-1];
+      const nb = neighborsOf(end,w,h);
+      const j = pos[nb[(rng()*nb.length)|0]];
+      if (head){ if (j>=2) reverse(0,j-1); }
+      else { if (j<=n-3) reverse(j+1,n-1); }
+    }
+    return Array.from(path);
+  }
+  function placeCheckpoints(path,count,rng){
+    const n=path.length;
+    count = clamp(count, 2, Math.max(2, Math.floor(n/2)));
+    const raw=[0];
+    if (count>2){
+      const seg=(n-1)/(count-1);
+      for (let i=1;i<count-1;i++) raw.push(Math.round(i*seg + (rng()*2-1)*seg*.34));
+    }
+    raw.push(n-1); raw.sort((a,b)=>a-b);
+    const out=[0];
+    for (let i=1;i<raw.length-1;i++){
+      const v = clamp(raw[i], out[out.length-1]+2, n-3);
+      if (v > out[out.length-1] && v < n-1) out.push(v);
+    }
+    out.push(n-1);
+    return out.map((idx,i)=>({ cell:path[idx], num:i+1, pathIndex:idx }));
+  }
+  function pickWalls(path,w,h,count,rng){
+    const used=new Set();
+    for (let i=0;i<path.length-1;i++) used.add(edgeKey(path[i],path[i+1]));
+    const cands=[];
+    for (let y=0;y<h;y++) for (let x=0;x<w;x++){
+      const c=y*w+x;
+      if (x<w-1 && !used.has(edgeKey(c,c+1))) cands.push([c,c+1]);
+      if (y<h-1 && !used.has(edgeKey(c,c+w))) cands.push([c,c+w]);
+    }
+    for (let i=cands.length-1;i>0;i--){ const j=(rng()*(i+1))|0; const t=cands[i]; cands[i]=cands[j]; cands[j]=t; }
+    return cands.slice(0, clamp(count, 0, cands.length));
+  }
+  function generate(spec){
+    const rng = mulberry32(spec.seed), {w,h} = spec;
+    const path = hamiltonian(w,h,rng);
+    const checkpoints = placeCheckpoints(path, spec.numbers, rng);
+    const wallPairs = pickWalls(path,w,h,spec.walls,rng);
+    const numberAt = new Map(); checkpoints.forEach(c=>numberAt.set(c.cell,c.num));
+    const p = {
+      id:spec.id, difficulty:spec.difficulty, level:spec.level, w, h, cells:w*h,
+      solution:path, checkpoints, numberAt, walls:new Set(wallPairs.map(x=>edgeKey(x[0],x[1]))),
+      wallPairs, maxNumber:checkpoints.length, start:checkpoints[0].cell
+    };
+    if (!validate(p, path).ok){
+      const snake=[]; for (let y=0;y<h;y++){ if (y%2===0) for (let x=0;x<w;x++) snake.push(y*w+x); else for (let x=w-1;x>=0;x--) snake.push(y*w+x); }
+      p.solution=snake; p.walls=new Set(); p.wallPairs=[];
+      p.checkpoints=placeCheckpoints(snake, spec.numbers, mulberry32(spec.seed^0x9e3779b9));
+      p.numberAt=new Map(); p.checkpoints.forEach(c=>p.numberAt.set(c.cell,c.num));
+      p.maxNumber=p.checkpoints.length; p.start=p.checkpoints[0].cell;
+    }
+    return p;
+  }
+  function validate(p, path){
+    const n = p.cells;
+    if (!path || path.length !== n) return {ok:false, why:'Path must cover every cell'};
+    const seen = new Uint8Array(n);
+    for (let i=0;i<path.length;i++){
+      const c = path[i];
+      if (c<0 || c>=n) return {ok:false, why:'Cell out of range'};
+      if (seen[c]) return {ok:false, why:'Cell visited twice'};
+      seen[c]=1;
+      if (i>0){
+        const a=path[i-1];
+        const dx=Math.abs(c%p.w - a%p.w), dy=Math.abs(((c/p.w)|0)-((a/p.w)|0));
+        if (dx+dy!==1) return {ok:false, why:'Non-adjacent step'};
+        if (p.walls.has(edgeKey(a,c))) return {ok:false, why:'Path crosses a wall'};
+      }
+    }
+    let expect=1;
+    for (let i=0;i<path.length;i++){
+      const num = p.numberAt.get(path[i]);
+      if (num !== undefined){ if (num !== expect) return {ok:false, why:'Numbers out of order'}; expect++; }
+    }
+    if (expect-1 !== p.maxNumber) return {ok:false, why:'Not all numbers reached'};
+    return {ok:true};
+  }
+  return { generate, validate, edgeKey, neighborsOf };
+})();
+
+/* ========================= LEVEL MANAGER ========================= */
+const LevelManager = (() => {
+  const DIFF = {
+    easy:  {name:'Easy',   mult:1.0, hints:3, parPerCell:2.4},
+    medium:{name:'Medium', mult:1.6, hints:3, parPerCell:2.0},
+    hard:  {name:'Hard',   mult:2.4, hints:3, parPerCell:1.8},
+    daily: {name:'Daily',  mult:1.9, hints:3, parPerCell:2.0}
+  };
+  const LEVELS_PER_MODE = 63;
+  function sizeFor(diff,l){
+    if (diff==='easy'){
+      if (l<=10) return {w:4,h:4}; if (l<=21) return {w:5,h:4}; if (l<=32) return {w:5,h:5};
+      if (l<=43) return {w:6,h:5}; if (l<=54) return {w:6,h:6}; return {w:7,h:6};
+    }
+    if (diff==='medium'){
+      if (l<=10) return {w:6,h:5}; if (l<=21) return {w:6,h:6}; if (l<=32) return {w:7,h:6};
+      if (l<=43) return {w:7,h:7}; if (l<=54) return {w:8,h:7}; return {w:8,h:8};
+    }
+    if (l<=10) return {w:7,h:7}; if (l<=21) return {w:8,h:7}; if (l<=32) return {w:8,h:8};
+    if (l<=43) return {w:9,h:8}; if (l<=54) return {w:9,h:9}; return {w:10,h:9};
+  }
+  function spec(diff, level){
+    const l = clamp(level,1,LEVELS_PER_MODE);
+    const {w,h} = sizeFor(diff,l), cells = w*h;
+    const t = (l-1)/(LEVELS_PER_MODE-1);
+    let divisor, wallRatio;
+    if (diff==='easy'){ divisor = 2.6+t*1.5; wallRatio = .04+t*.12; }
+    else if (diff==='medium'){ divisor = 3.6+t*2.2; wallRatio = .11+t*.15; }
+    else { divisor = 5.0+t*3.2; wallRatio = .18+t*.17; }
+    return {
+      id:`${diff}-${l}`, difficulty:diff, level:l, w, h,
+      numbers: clamp(Math.round(cells/divisor),3,18),
+      walls: Math.round(cells*wallRatio),
+      seed: hashStr(`zipv1|${diff}|${l}|${w}x${h}`)
+    };
+  }
+  const cache = new Map();
+  function get(diff, level){
+    const key = diff+'-'+level;
+    if (cache.has(key)) return cache.get(key);
+    const p = PuzzleEngine.generate(spec(diff, level));
+    if (cache.size > 20) cache.clear();
+    cache.set(key, p);
+    return p;
+  }
+  return { DIFF, LEVELS_PER_MODE, spec, get, sizeFor };
+})();
+
+/* ========================= DAILY MANAGER ========================= */
+const DailyManager = (() => {
+  function specFor(key){
+    const seed = hashStr('zip-daily|'+key), rng = mulberry32(seed);
+    const sizes = [{w:6,h:6},{w:7,h:6},{w:7,h:7},{w:8,h:7}];
+    const sz = sizes[(rng()*sizes.length)|0], cells = sz.w*sz.h;
+    return {
+      id:'daily-'+key, difficulty:'daily', level:0, w:sz.w, h:sz.h,
+      numbers: clamp(Math.round(cells/(4.2+rng()*1.4)),4,14),
+      walls: Math.round(cells*(.14+rng()*.12)), seed, dateKey:key
+    };
+  }
+  let cached = null;
+  function today(){
+    const k = dateKey();
+    if (!cached || cached.key !== k) cached = { key:k, puzzle: PuzzleEngine.generate(specFor(k)) };
+    return cached.puzzle;
+  }
+  const record = key => SAVE.daily[key] || null;
+  function saveResult(key, res){
+    const prev = SAVE.daily[key] || {completed:false,time:null,score:0,mistakes:0,hints:0,stars:0};
+    const merged = {
+      completed:true,
+      time: prev.time == null ? res.time : Math.min(prev.time, res.time),
+      score: Math.max(prev.score||0, res.score),
+      mistakes: prev.completed ? Math.min(prev.mistakes, res.mistakes) : res.mistakes,
+      hints: prev.completed ? Math.min(prev.hints, res.hints) : res.hints,
+      stars: Math.max(prev.stars||0, res.stars)
+    };
+    SAVE.daily[key] = merged;
+    const keys = Object.keys(SAVE.daily).sort();
+    while (keys.length > 60) delete SAVE.daily[keys.shift()];
+    if (!prev.completed) StatsManager.onDailyComplete(key);
+    SaveManager.save();
+    return merged;
+  }
+  return { today, specFor, record, saveResult };
+})();
+
+/* ========================= SCORE MANAGER ========================= */
+const ScoreManager = (() => {
+  const par = (diff,cells) => Math.round(cells * (LevelManager.DIFF[diff]||LevelManager.DIFF.easy).parPerCell);
+  function compute(diff, cells, timeSec, mistakes, hints){
+    const d = LevelManager.DIFF[diff] || LevelManager.DIFF.easy;
+    const base = Math.round(cells * 20 * d.mult);
+    const timeBonus = Math.max(0, Math.round((par(diff,cells) - timeSec) * 8 * d.mult));
+    return Math.max(0, base + timeBonus - (mistakes*40 + hints*120));
+  }
+  function stars(diff, cells, timeSec, mistakes, hints){
+    const p = par(diff,cells);
+    if (mistakes===0 && hints===0 && timeSec<=p) return 3;
+    if (mistakes<=2 && hints<=1 && timeSec<=p*2) return 2;
+    return 1;
+  }
+  return { compute, stars, par };
+})();
+
+/* ========================= STATS MANAGER ========================= */
+const StatsManager = (() => {
+  const st = () => SAVE.stats;
+  const onHint = () => { st().hints++; SaveManager.save(); };
+  const onMistake = () => { st().mistakes++; SaveManager.save(); };
+  const onStart = () => { st().attempts++; SaveManager.save(); };
+  function onComplete(diff, timeSec, score){
+    const s = st();
+    s.completed++;
+    if (s[diff] !== undefined && diff!=='daily') s[diff]++;
+    s.totalTime += timeSec;
+    s.bestTime = s.bestTime==null ? timeSec : Math.min(s.bestTime,timeSec);
+    s.bestScore = Math.max(s.bestScore, score);
+    SaveManager.save();
+  }
+  function onDailyComplete(key){
+    const s = st();
+    s.daily++;
+    const y = new Date(); y.setDate(y.getDate()-1);
+    s.streak = (s.lastDailyDate === dateKey(y)) ? s.streak+1 : 1;
+    s.lastDailyDate = key;
+    s.longestStreak = Math.max(s.longestStreak, s.streak);
+    SaveManager.save();
+  }
+  function currentStreak(){
+    const s = st();
+    if (!s.lastDailyDate) return 0;
+    const y = new Date(); y.setDate(y.getDate()-1);
+    return (s.lastDailyDate === dateKey() || s.lastDailyDate === dateKey(y)) ? s.streak : 0;
+  }
+  return { onHint, onMistake, onStart, onComplete, onDailyComplete, currentStreak };
+})();
+
+/* ======================= LEADERBOARD LAYER ======================= */
+const LocalProvider = {
+  add(entry){
+    SAVE.leaderboard.push(entry);
+    SAVE.leaderboard.sort((a,b)=>(b.score-a.score)||(a.time-b.time)||(b.ts-a.ts));
+    if (SAVE.leaderboard.length > 150) SAVE.leaderboard.length = 150;
+    SaveManager.save();
+    return true;
+  },
+  list(filter){
+    let rows = SAVE.leaderboard.slice();
+    if (filter && filter !== 'all') rows = rows.filter(r => r.difficulty === filter);
+    return rows;
+  },
+  clear(){ SAVE.leaderboard = []; SaveManager.save(); },
+  rename(uid, name){
+    let n = 0;
+    SAVE.leaderboard.forEach(r => { if (r.uid === uid){ r.name = name; n++; } });
+    if (n) SaveManager.save();
+  }
+};
+const PaceSetters = (() => {
+  const NAMES = ['Alex','Priya','Rahul','Mia','Kenji','Zara','Leo','Ivy','Nova','Tariq',
+                 'Ana','Kai','Elif','Omar','Luca','Nina','Sam','Aria','Dev','Mila'];
+  const RANGE = { easy:[520,1550], medium:[1400,3300], hard:[2900,6600], daily:[1500,3600] };
+  const cache = {};
+  function make(diff){
+    if (cache[diff]) return cache[diff];
+    const rng = mulberry32(hashStr('zip-pace|'+diff));
+    const pool = NAMES.slice();
+    const [lo,hi] = RANGE[diff];
+    const out = [];
+    for (let i=0;i<9;i++){
+      const name = pool.splice((rng()*pool.length)|0,1)[0];
+      const score = Math.round(lo + (hi-lo)*Math.pow(rng(),.8));
+      const time  = Math.round(35 + rng()*190);
+      const level = diff==='daily' ? '—' : 1 + ((rng()*63)|0);
+      out.push({ uid:'pace-'+diff+'-'+i, name, score, time, difficulty:diff, level, date:'—', ts:0, bot:true });
+    }
+    cache[diff] = out;
+    return out;
+  }
+  function list(filter){
+    if (filter && filter !== 'all') return make(filter).slice();
+    return ['easy','medium','hard','daily'].reduce((a,d)=>a.concat(make(d)), []);
+  }
+  return { list };
+})();
+const LeaderboardAPI = {
+  provider: 'local',
+  endpoint: null,
+  async submit(entry){
+    if (this.provider === 'remote' && this.endpoint){
+      try{
+        const r = await fetch(this.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+        if (r.ok) return {ok:true, remote:true};
+      }catch(e){}
+    }
+    LocalProvider.add(entry);
+    return {ok:true, remote:false};
+  },
+  async top(filter){
+    let rows;
+    if (this.provider === 'remote' && this.endpoint){
+      try{
+        const r = await fetch(this.endpoint + '?filter=' + encodeURIComponent(filter));
+        if (r.ok) rows = await r.json();
+      }catch(e){}
+    }
+    if (!rows) rows = LocalProvider.list(filter);
+    if (S().showRivals) rows = rows.concat(PaceSetters.list(filter));
+    rows.sort((a,b)=>(b.score-a.score)||(a.time-b.time));
+    return rows;
+  },
+  async myRank(filter){
+    const rows = await this.top(filter);
+    const i = rows.findIndex(r => r.uid === SAVE.uid);
+    return { rank: i < 0 ? 0 : i+1, total: rows.length, entry: i<0 ? null : rows[i] };
+  },
+  clearLocal(){ LocalProvider.clear(); },
+  renameLocal(uid,name){ LocalProvider.rename(uid,name); }
+};
+
+/* ============================ RENDERER =========================== */
+const Renderer = (() => {
+  const canvas = $('#board');
+  const ctx = canvas.getContext('2d');
+  let dpr = 1;
+  const layout = { cell:40, ox:0, oy:0, w:0, h:0, pad:10, gap:3, rad:8 };
+  const P = {};
+  let fillArr = null, cpPulse = new Map(), headT = 0, solveT = 0;
+  let raf = 0, running = false, lastTs = 0;
+
+  function refreshPalette(){
+    const cs = getComputedStyle(document.documentElement);
+    const g = n => cs.getPropertyValue(n).trim();
+    P.boardBg=g('--board-bg'); P.cell=g('--cell'); P.cellLine=g('--cell-line');
+    P.wall=g('--wall'); P.accent=g('--accent'); P.accent2=g('--accent2');
+    P.numBg=g('--num-bg'); P.numFg=g('--num-fg'); P.text=g('--text');
+    P.bad=g('--bad'); P.line=g('--line'); P.muted=g('--muted'); P.good=g('--good');
+    P.font = getComputedStyle(document.body).fontFamily;
+  }
+  function rr(c,x,y,w,h,r){
+    r = Math.min(r, w/2, h/2);
+    c.beginPath();
+    c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+  }
+  function setPuzzle(p){ fillArr = new Float32Array(p.cells); cpPulse = new Map(); headT = 0; solveT = 0; }
+  function pulseCell(cell){ cpPulse.set(cell, performance.now()); }
+  function headLag(){
+    const st = GameController.state;
+    return Math.abs(Math.max(0, st.path.length-1) - headT);
+  }
+  function resize(){
+    const p = GameController.puzzle; if (!p) return;
+    const wrap = canvas.parentElement;
+    const availW = wrap.clientWidth, availH = wrap.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+    const pad = Math.max(9, Math.min(15, availW*.024));
+    const cell = Math.floor(Math.min((availW-pad*2)/p.w, (availH-pad*2)/p.h));
+    const cs = Math.max(20, cell);
+    const cw = cs*p.w + pad*2, chh = cs*p.h + pad*2;
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.style.width = cw+'px'; canvas.style.height = chh+'px';
+    canvas.width = Math.round(cw*dpr); canvas.height = Math.round(chh*dpr);
+    layout.cell=cs; layout.pad=pad; layout.ox=pad; layout.oy=pad; layout.w=cw; layout.h=chh;
+    layout.gap = Math.max(2, cs*.07); layout.rad = Math.max(4, cs*.22);
+    draw(performance.now());
+  }
+  function cellRect(i){
+    const p = GameController.puzzle;
+    return { x: layout.ox + (i%p.w)*layout.cell, y: layout.oy + ((i/p.w)|0)*layout.cell, s: layout.cell };
+  }
+  function cellCenter(i){ const r = cellRect(i); return { x:r.x+r.s/2, y:r.y+r.s/2 }; }
+  function pointToCell(px,py){
+    const p = GameController.puzzle; if (!p) return -1;
+    const x = Math.floor((px-layout.ox)/layout.cell), y = Math.floor((py-layout.oy)/layout.cell);
+    if (x<0||y<0||x>=p.w||y>=p.h) return -1;
+    return y*p.w + x;
+  }
+  function pointAt(t){
+    const path = GameController.state.path;
+    if (!path.length) return null;
+    const i = clamp(Math.floor(t), 0, path.length-1);
+    const f = clamp(t - i, 0, 1);
+    const a = cellCenter(path[i]);
+    if (i+1 >= path.length || f <= 0) return a;
+    const b = cellCenter(path[i+1]);
+    return { x: lerp(a.x,b.x,f), y: lerp(a.y,b.y,f) };
+  }
+  function update(dt){
+    const st = GameController.state;
+    if (!st.puzzle || !fillArr) return;
+    const instant = !S().animations || S().reduceMotion;
+    const target = Math.max(0, st.path.length - 1);
+    if (instant || st.path.length === 0) headT = target;
+    else {
+      const diff = target - headT;
+      if (Math.abs(diff) < .004) headT = target;
+      else { const speed = Math.abs(diff) > 3 ? 34 : 17; headT += diff * (1 - Math.exp(-dt*speed)); }
+    }
+    const k = instant ? 1 : (1 - Math.exp(-dt*15));
+    for (let i=0;i<fillArr.length;i++){
+      const pi = st.posMap ? st.posMap[i] : -1;
+      const t = (pi >= 0 && pi <= headT + .4) ? 1 : 0;
+      if (fillArr[i] !== t) fillArr[i] += (t - fillArr[i]) * k;
+      if (Math.abs(fillArr[i]-t) < .004) fillArr[i] = t;
+    }
+    if (st.solved) solveT += dt;
+  }
+  function draw(now){
+    const st = GameController.state, p = st.puzzle;
+    if (!p || !fillArr) return;
+    const anim = S().animations && !S().reduceMotion;
+    const cs = layout.cell, gap = layout.gap, rad = layout.rad;
+
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.scale(dpr,dpr);
+    if (anim && st.shakeUntil > now){
+      const k = (st.shakeUntil-now)/300;
+      ctx.translate(Math.sin(now/15)*4.5*k, 0);
+    }
+    ctx.fillStyle = P.boardBg;
+    rr(ctx, 0, 0, layout.w, layout.h, Math.max(12, cs*.34)); ctx.fill();
+
+    for (let i=0;i<p.cells;i++){
+      const r = cellRect(i), f = fillArr[i];
+      const grow = anim ? f*.02*cs : 0;
+      ctx.fillStyle = P.cell;
+      rr(ctx, r.x+gap/2, r.y+gap/2, cs-gap, cs-gap, rad); ctx.fill();
+      if (f > .01){
+        ctx.save();
+        ctx.globalAlpha = .10 + f*.13;
+        ctx.fillStyle = P.accent;
+        rr(ctx, r.x+gap/2-grow, r.y+gap/2-grow, cs-gap+grow*2, cs-gap+grow*2, rad); ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (st.path.length > 1 || headT > 0){
+      const pts = [];
+      const upTo = Math.floor(headT);
+      for (let i=0; i<=Math.min(upTo, st.path.length-1); i++) pts.push(cellCenter(st.path[i]));
+      const tip = pointAt(headT);
+      if (tip && (pts.length === 0 || tip.x !== pts[pts.length-1].x || tip.y !== pts[pts.length-1].y)) pts.push(tip);
+      if (pts.length > 1){
+        const a = pts[0], b = pts[pts.length-1];
+        const grad = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+        grad.addColorStop(0, P.accent); grad.addColorStop(1, P.accent2);
+        ctx.lineCap='round'; ctx.lineJoin='round';
+        ctx.strokeStyle = grad; ctx.globalAlpha = .18; ctx.lineWidth = cs*.44;
+        ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+        for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
+        ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = cs*.28;
+        ctx.stroke();
+        if (st.solved && anim){
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = .12 + .16*Math.abs(Math.sin(solveT*3));
+          ctx.lineWidth = cs*.13; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (p.wallPairs.length){
+      ctx.strokeStyle = P.wall; ctx.lineCap='round';
+      ctx.lineWidth = Math.max(3, cs*.11);
+      for (const pair of p.wallPairs){
+        const a = pair[0], b = pair[1], ra = cellRect(a);
+        if (b === a+1){
+          const x = ra.x + cs;
+          ctx.beginPath(); ctx.moveTo(x, ra.y+gap*.8); ctx.lineTo(x, ra.y+cs-gap*.8); ctx.stroke();
+        } else {
+          const y = ra.y + cs;
+          ctx.beginPath(); ctx.moveTo(ra.x+gap*.8, y); ctx.lineTo(ra.x+cs-gap*.8, y); ctx.stroke();
+        }
+      }
+    }
+    const fs = Math.max(10, cs*.4);
+    ctx.font = `800 ${fs}px ${P.font}`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    for (const cp of p.checkpoints){
+      const c = cellCenter(cp.cell);
+      const reached = cp.num <= st.reached;
+      let scale = 1;
+      const pt = cpPulse.get(cp.cell);
+      if (anim && pt){
+        const e = (now - pt)/380;
+        if (e < 1) scale = 1 + Math.sin(e*Math.PI)*.22; else cpPulse.delete(cp.cell);
+      }
+      const R = cs*.335*scale;
+      if (reached){
+        ctx.save(); ctx.globalAlpha=.3; ctx.fillStyle=P.accent2;
+        ctx.beginPath(); ctx.arc(c.x,c.y,R*1.28,0,6.2832); ctx.fill(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(c.x,c.y,R,0,6.2832);
+      ctx.fillStyle = reached ? P.accent2 : P.numBg; ctx.fill();
+      if (cp.num === st.reached+1 && !st.solved){
+        ctx.lineWidth = Math.max(2, cs*.05); ctx.strokeStyle = P.accent;
+        ctx.globalAlpha = anim ? .45 + .5*Math.abs(Math.sin(now/300)) : 1;
+        ctx.beginPath(); ctx.arc(c.x,c.y,R+cs*.08,0,6.2832); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = reached ? '#04221a' : P.numFg;
+      ctx.font = `800 ${fs*scale}px ${P.font}`;
+      ctx.fillText(String(cp.num), c.x, c.y + fs*.04);
+    }
+    if (st.path.length && !st.solved){
+      const hc = st.path[st.path.length-1], r = cellRect(hc);
+      ctx.strokeStyle = P.accent2;
+      ctx.lineWidth = Math.max(2.5, cs*.075);
+      ctx.globalAlpha = anim ? .7 + .3*Math.sin(now/280) : .95;
+      rr(ctx, r.x+gap/2, r.y+gap/2, cs-gap, cs-gap, rad); ctx.stroke();
+      ctx.globalAlpha = 1;
+      const tip = pointAt(headT);
+      if (tip){
+        ctx.fillStyle = P.accent2;
+        ctx.beginPath(); ctx.arc(tip.x, tip.y, cs*.15, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .6;
+        ctx.beginPath(); ctx.arc(tip.x, tip.y, cs*.06, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    } else if (!st.path.length && !st.solved){
+      const r = cellRect(p.start);
+      ctx.strokeStyle = P.accent;
+      ctx.lineWidth = Math.max(2.5, cs*.07);
+      ctx.globalAlpha = anim ? .35 + .5*Math.abs(Math.sin(now/420)) : .9;
+      rr(ctx, r.x+gap/2, r.y+gap/2, cs-gap, cs-gap, rad); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (st.hint && st.hint.until > now){
+      const r = cellRect(st.hint.cell);
+      ctx.strokeStyle = P.good; ctx.lineWidth = Math.max(3, cs*.09);
+      ctx.globalAlpha = anim ? .45+.5*Math.abs(Math.sin(now/230)) : .9;
+      rr(ctx, r.x+gap/2, r.y+gap/2, cs-gap, cs-gap, rad); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (st.flash && st.flash.until > now){
+      const r = cellRect(st.flash.cell);
+      ctx.strokeStyle = P.bad; ctx.lineWidth = Math.max(3, cs*.09);
+      ctx.globalAlpha = clamp((st.flash.until-now)/300, 0, 1);
+      rr(ctx, r.x+gap/2, r.y+gap/2, cs-gap, cs-gap, rad); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+  }
+  function frame(ts){
+    if (!running) return;
+    const dt = Math.min(.05, (ts - lastTs) / 1000 || .016);
+    lastTs = ts;
+    InputManager.tick(ts);
+    GameController.tick(ts);
+    update(dt);
+    draw(ts);
+    raf = requestAnimationFrame(frame);
+  }
+  function start(){ if (running) return; running = true; lastTs = performance.now(); raf = requestAnimationFrame(frame); }
+  function stop(){ running = false; cancelAnimationFrame(raf); }
+  return { canvas, refreshPalette, resize, draw, start, stop, setPuzzle, pulseCell,
+           pointToCell, cellCenter, headLag, layout, get isRunning(){ return running; } };
+})();
+
+/* ============================ FX LAYER =========================== */
+const FX = (() => {
+  const cv = $('#fx'), c = cv.getContext('2d');
+  let parts = [], raf = 0, active = false;
+  function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', fit, {passive:true}); fit();
+  function burst(n){
+    if (!S().animations || S().reduceMotion) return;
+    const colors = ['#7b8cff','#24dcc3','#ffc35c','#ff6b7f','#2ed08a','#c58cff'];
+    for (let i=0;i<n;i++){
+      parts.push({
+        x: innerWidth/2 + (Math.random()-.5)*innerWidth*.5,
+        y: innerHeight*.35 + (Math.random()-.5)*60,
+        vx:(Math.random()-.5)*8, vy:-Math.random()*11-3,
+        g:.28+Math.random()*.16, s:4+Math.random()*7,
+        r:Math.random()*6.28, vr:(Math.random()-.5)*.3,
+        col: colors[(Math.random()*colors.length)|0], life:100+Math.random()*70
+      });
+    }
+    if (!active){ active = true; raf = requestAnimationFrame(tick); }
+  }
+  function tick(){
+    c.clearRect(0,0,cv.width,cv.height);
+    for (let i=parts.length-1;i>=0;i--){
+      const p = parts[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.r+=p.vr; p.life--;
+      if (p.life<=0 || p.y>cv.height+40){ parts.splice(i,1); continue; }
+      c.save(); c.translate(p.x,p.y); c.rotate(p.r);
+      c.fillStyle=p.col; c.globalAlpha=clamp(p.life/60,0,1);
+      c.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); c.restore();
+    }
+    c.globalAlpha = 1;
+    if (parts.length) raf = requestAnimationFrame(tick);
+    else { active=false; c.clearRect(0,0,cv.width,cv.height); }
+  }
+  return { burst };
+})();
+
+/* ======================== GAME CONTROLLER ======================== */
+const GameController = (() => {
+  const G = {
+    mode:'level', diff:'easy', level:1, puzzle:null, dailyKey:null,
+    path:[], posMap:null, reached:0,
+    mistakes:0, hintsUsed:0, hintsLeft:3,
+    t0:0, acc:0, running:false, paused:false, solved:false,
+    shakeUntil:0, flash:null, hint:null, lastMistake:0
+  };
+  let hudTime = 0, hudScore = 0;
+  let softPausedByAd = false;
+
+  const elapsed = () => (G.acc + (G.running ? performance.now()-G.t0 : 0)) / 1000;
+  const diffKey = () => G.mode === 'daily' ? 'daily' : G.diff;
+  const currentScore = () => G.puzzle ? ScoreManager.compute(diffKey(), G.puzzle.cells, elapsed(), G.mistakes, G.hintsUsed) : 0;
+
+  function resetPath(){
+    G.path = [];
+    G.posMap = new Int32Array(G.puzzle.cells).fill(-1);
+    G.reached = 0;
+  }
+  function start(mode, diff, level){
+    G.mode = mode; G.solved = false; G.paused = false;
+    if (mode === 'daily'){
+      G.dailyKey = dateKey(); G.puzzle = DailyManager.today(); G.diff='daily'; G.level=0;
+    } else {
+      G.diff = diff; G.level = level; G.puzzle = LevelManager.get(diff, level); SAVE.lastDiff = diff; SaveManager.save();
+    }
+    resetPath();
+    G.mistakes=0; G.hintsUsed=0;
+    G.hintsLeft = LevelManager.DIFF[diffKey()].hints;
+    G.acc=0; G.t0=performance.now(); G.running=true;
+    G.hint=null; G.flash=null; G.shakeUntil=0;
+    hudTime = 0; hudScore = 0;
+    StatsManager.onStart();
+    Renderer.setPuzzle(G.puzzle);
+    InputManager.reset();
+    UI.show('game');
+
+    const d = LevelManager.DIFF[diffKey()];
+    const badge = $('#g-diff');
+    badge.textContent = d.name.toUpperCase();
+    badge.className = 'diffbadge d-' + diffKey();
+    setText($('#g-title'), mode === 'daily' ? 'Today · ' + prettyDate(G.dailyKey).split(',')[0] : 'Level ' + level);
+    setText($('#g-sub'), `${G.puzzle.w} × ${G.puzzle.h} grid · ${G.puzzle.maxNumber} checkpoints · ${G.puzzle.wallPairs.length} walls`);
+    updateHUD(true);
+    UI.enterGameLoop();
+    AudioManager.play('start');
+  }
+  function enterScreen(){ if (!Renderer.isRunning) Renderer.start(); requestAnimationFrame(()=>Renderer.resize()); }
+  function leaveScreen(){ Renderer.stop(); }
+  function exit(){
+    if (G.running){ G.acc += performance.now()-G.t0; G.running = false; }
+    G.paused = false;
+    leaveScreen();
+    UI.overlay('#ov-pause', false); UI.overlay('#ov-result', false);
+  }
+  /** Soft pause: used by ads. Does NOT open the pause dialog. */
+  function softPause(){
+    if (!G.puzzle || G.solved || G.paused) return;
+    softPausedByAd = true;
+    if (G.running){ G.acc += performance.now()-G.t0; G.running = false; }
+    InputManager.reset();
+  }
+  function softResume(){
+    if (!softPausedByAd) return;
+    softPausedByAd = false;
+    if (!G.puzzle || G.solved || G.paused) return;
+    G.t0 = performance.now(); G.running = true;
+    updateHUD(true);
+  }
+  function tick(now){
+    if (!G.puzzle) return;
+    if (G.paused || G.solved) return;
+    if (now - hudTime > 200){ hudTime = now; setText($('#g-time'), fmtTime(elapsed())); }
+    if (now - hudScore > 500){ hudScore = now; setText($('#g-score'), nf(currentScore())); }
+  }
+  function updateHUD(force){
+    setText($('#g-time'), fmtTime(elapsed()));
+    setText($('#g-score'), nf(currentScore()));
+    setText($('#g-mist'), G.mistakes);
+    setText($('#g-hints'), G.hintsLeft);
+    const p = G.puzzle; if (!p) return;
+    const pct = Math.round(G.path.length / p.cells * 100);
+    const bar = $('#g-fill');
+    if (bar.__w !== pct){ bar.__w = pct; bar.style.width = pct + '%'; }
+    setText($('#g-prog-txt'), `${G.path.length}/${p.cells} · ${Math.min(G.reached+ (G.solved?0:1), p.maxNumber)}/${p.maxNumber} ✓`);
+    if (force){ hudTime = hudScore = performance.now(); }
+  }
+  function pushCell(c){
+    G.path.push(c); G.posMap[c] = G.path.length-1;
+    const n = G.puzzle.numberAt.get(c);
+    if (n !== undefined){ G.reached = n; Renderer.pulseCell(c); }
+  }
+  function truncateTo(len){
+    for (let i=len;i<G.path.length;i++) G.posMap[G.path[i]] = -1;
+    G.path.length = len;
+    let r = 0;
+    for (const c of G.path){ const n = G.puzzle.numberAt.get(c); if (n !== undefined && n > r) r = n; }
+    G.reached = r;
+  }
+  function invalid(cell){
+    const now = performance.now();
+    G.flash = { cell, until: now+330 };
+    G.shakeUntil = now+300;
+    if (now - G.lastMistake > 400){
+      G.lastMistake = now; G.mistakes++; StatsManager.onMistake();
+      AudioManager.play('invalid'); Haptics.fire('invalid');
+      const chip = $('#chip-mist');
+      chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump');
+      updateHUD();
+    }
+  }
+  function bump(){ G.shakeUntil = performance.now() + 150; }
+  function tryEnter(cell){
+    const p = G.puzzle;
+    if (!p || G.solved || G.paused || cell < 0) return false;
+    if (G.path.length === 0){
+      if (cell === p.start){ pushCell(cell); AudioManager.play('move'); Haptics.fire('move'); updateHUD(); return true; }
+      return false;
+    }
+    const head = G.path[G.path.length-1];
+    if (cell === head) return false;
+    const idx = G.posMap[cell];
+    if (idx >= 0){
+      if (idx < G.path.length-1){ truncateTo(idx+1); AudioManager.play('back'); updateHUD(); return true; }
+      return false;
+    }
+    const dx = Math.abs(cell%p.w - head%p.w), dy = Math.abs(((cell/p.w)|0) - ((head/p.w)|0));
+    if (dx+dy !== 1) return false;
+    if (p.walls.has(PuzzleEngine.edgeKey(head, cell))){ invalid(cell); return false; }
+    const num = p.numberAt.get(cell);
+    if (num !== undefined && num !== G.reached+1){ invalid(cell); return false; }
+    pushCell(cell);
+    AudioManager.play('move'); Haptics.fire('move');
+    updateHUD();
+    if (G.path.length === p.cells) checkComplete();
+    return true;
+  }
+  function undo(){
+    if (G.solved || !G.path.length) return;
+    truncateTo(G.path.length-1);
+    AudioManager.play('back'); updateHUD();
+  }
+  function clearPath(){
+    if (G.solved || !G.puzzle) return;
+    resetPath(); AudioManager.play('back'); updateHUD();
+  }
+  function checkComplete(){
+    if (!PuzzleEngine.validate(G.puzzle, G.path).ok) return;
+    G.solved = true;
+    if (G.running){ G.acc += performance.now()-G.t0; G.running = false; }
+    const time = Math.round(elapsed());
+    const dk = diffKey();
+    const score = ScoreManager.compute(dk, G.puzzle.cells, time, G.mistakes, G.hintsUsed);
+    const stars = ScoreManager.stars(dk, G.puzzle.cells, time, G.mistakes, G.hintsUsed);
+    AudioManager.play('complete'); Haptics.fire('complete'); FX.burst(90);
+    updateHUD(true);
+    let prevBestTime = null, prevBestScore = 0, unlockedNew = false;
+    if (G.mode === 'daily'){
+      const prev = DailyManager.record(G.dailyKey);
+      prevBestTime = prev && prev.completed ? prev.time : null;
+      prevBestScore = prev && prev.completed ? prev.score : 0;
+      DailyManager.saveResult(G.dailyKey, {time, score, mistakes:G.mistakes, hints:G.hintsUsed, stars});
+    } else {
+      const prog = SAVE.progress[G.diff], rec = prog.levels[G.level];
+      prevBestTime = rec ? rec.t : null;
+      prevBestScore = rec ? rec.s : 0;
+      prog.levels[G.level] = {
+        c:1,
+        t: rec && rec.t != null ? Math.min(rec.t, time) : time,
+        s: Math.max(rec ? rec.s : 0, score),
+        st: Math.max(rec ? rec.st : 0, stars)
+      };
+      if (G.level >= prog.unlocked && G.level < LevelManager.LEVELS_PER_MODE){ prog.unlocked = G.level+1; unlockedNew = true; }
+      SaveManager.save();
+    }
+    StatsManager.onComplete(dk, time, score);
+    LeaderboardAPI.submit({
+      uid: SAVE.uid, name: SAVE.playerName || 'Player',
+      score, time, difficulty: dk,
+      level: G.mode === 'daily' ? dateKey() : G.level,
+      date: dateKey(), ts: Date.now()
+    }).then(() => UI.refreshResultRank(dk));
+    if (unlockedNew) setTimeout(()=>{ AudioManager.play('unlock'); Haptics.fire('unlock'); }, 700);
+    setTimeout(() => UI.showResult({ time, score, stars, mistakes:G.mistakes, hints:G.hintsUsed,
+      prevBestTime, prevBestScore, unlockedNew, diff: dk }), 640);
+  }
+  function hint(){
+    if (G.solved || G.paused || !G.puzzle) return;
+    if (G.hintsLeft <= 0){
+      // Offer a rewarded ad instead of just refusing.
+      UI.overlay('#ov-reward', true);
+      AudioManager.play('invalid');
+      return;
+    }
+    doHint();
+  }
+  function doHint(){
+    const p = G.puzzle;
+    let target;
+    if (G.path.length === 0) target = p.start;
+    else {
+      let prefix = true;
+      for (let i=0;i<G.path.length;i++){ if (G.path[i] !== p.solution[i]){ prefix = false; break; } }
+      if (prefix && G.path.length < p.cells) target = p.solution[G.path.length];
+      else {
+        const next = p.checkpoints.find(c => c.num === G.reached+1);
+        target = next ? next.cell : p.solution[p.cells-1];
+      }
+    }
+    G.hint = { cell: target, until: performance.now()+4200 };
+    G.hintsUsed++; G.hintsLeft--;
+    StatsManager.onHint(); AudioManager.play('hint');
+    updateHUD();
+    toast(G.path.length === 0 ? 'Start from number 1' : 'Suggested next cell highlighted');
+  }
+  /** Grant a free hint (used by rewarded video callback). */
+  function grantBonusHint(){
+    G.hintsLeft += 1;
+    updateHUD();
+    toast('Bonus hint added 💡');
+  }
+  function pause(){
+    if (G.solved || G.paused || !G.puzzle) return;
+    G.paused = true;
+    if (G.running){ G.acc += performance.now()-G.t0; G.running = false; }
+    InputManager.reset();
+    setText($('#pause-sub'), `${fmtTime(elapsed())} elapsed · ${G.mistakes} mistakes`);
+    UI.overlay('#ov-pause', true);
+  }
+  function resume(){
+    if (!G.paused) return;
+    G.paused = false; G.t0 = performance.now(); G.running = true;
+    UI.overlay('#ov-pause', false);
+    updateHUD(true);
+  }
+  function restart(){
+    UI.overlay('#ov-pause', false); UI.overlay('#ov-result', false);
+    start(G.mode, G.diff, G.level);
+  }
+  function nextLevel(){
+    if (G.mode === 'daily') return;
+    const nl = G.level+1;
+    if (nl > LevelManager.LEVELS_PER_MODE){ toast('You finished this mode! 🎉'); UI.overlay('#ov-result',false); UI.show('levels'); return; }
+    UI.overlay('#ov-result', false);
+    start('level', G.diff, nl);
+  }
+  return {
+    get puzzle(){ return G.puzzle; }, get state(){ return G; },
+    start, tryEnter, undo, clearPath, hint, doHint, grantBonusHint,
+    pause, resume, restart, exit, nextLevel,
+    enterScreen, leaveScreen, tick, updateHUD, elapsed, currentScore, bump,
+    softPause, softResume
+  };
+})();
+
+/* =========================== INPUT MANAGER ======================= */
+const InputManager = (() => {
+  const cv = Renderer.canvas;
+  let down = false, lastPt = null, activeId = null;
+  const SPEEDS = { slow:{delay:340, repeat:230}, normal:{delay:280, repeat:165}, fast:{delay:220, repeat:115} };
+  const speed = () => SPEEDS[S().keySpeed] || SPEEDS.normal;
+  const held = new Map();
+  let dir = null, nextAt = 0;
+
+  const local = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; };
+
+  function process(pt){
+    const cell = Renderer.pointToCell(pt.x, pt.y);
+    if (lastPt){
+      const dx = pt.x-lastPt.x, dy = pt.y-lastPt.y;
+      const dist = Math.hypot(dx,dy);
+      const stepSize = Renderer.layout.cell * .32;
+      const n = Math.min(28, Math.max(1, Math.ceil(dist/stepSize)));
+      let prev = -1;
+      for (let i=1;i<=n;i++){
+        const c = Renderer.pointToCell(lastPt.x + dx*i/n, lastPt.y + dy*i/n);
+        if (c >= 0 && c !== prev){ GameController.tryEnter(c); prev = c; }
+      }
+    } else if (cell >= 0) GameController.tryEnter(cell);
+    lastPt = pt;
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    AudioManager.unlock();
+    const st = GameController.state;
+    if (!st.puzzle || st.solved || st.paused) return;
+    down = true; activeId = e.pointerId; lastPt = null;
+    try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    const pt = local(e);
+    const c = Renderer.pointToCell(pt.x, pt.y);
+    if (c >= 0) GameController.tryEnter(c);
+    lastPt = pt;
+  }, { passive:false });
+  cv.addEventListener('pointermove', e => {
+    if (!down || e.pointerId !== activeId) return;
+    e.preventDefault();
+    process(local(e));
+  }, { passive:false });
+  function endPointer(e){
+    if (e.pointerId !== activeId) return;
+    down = false; lastPt = null; activeId = null;
+    try { cv.releasePointerCapture(e.pointerId); } catch(_){}
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('touchmove', e => { if (down) e.preventDefault(); }, { passive:false });
+
+  const DIRS = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
+                 KeyW:[0,-1], KeyS:[0,1], KeyA:[-1,0], KeyD:[1,0] };
+  function step(d){
+    const st = GameController.state, p = st.puzzle;
+    if (!p || st.solved || st.paused) return;
+    if (!st.path.length){ GameController.tryEnter(p.start); return; }
+    const head = st.path[st.path.length-1];
+    const x = head % p.w, y = (head / p.w) | 0;
+    const nx = x + d[0], ny = y + d[1];
+    if (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h){ GameController.bump(); return; }
+    GameController.tryEnter(ny*p.w + nx);
+  }
+  function tick(now){
+    if (!dir) return;
+    const st = GameController.state;
+    if (!st.puzzle || st.solved || st.paused) return;
+    if (now < nextAt) return;
+    if (Renderer.headLag() > .55) return;
+    step(dir);
+    nextAt = now + speed().repeat;
+  }
+  function reset(){ held.clear(); dir = null; }
+
+  addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const gameActive = $('#s-game').classList.contains('active');
+    if (DIRS[e.code]){
+      if (!gameActive) return;
+      e.preventDefault();
+      if ($('#ov-pause').classList.contains('on') || $('#ov-result').classList.contains('on')) return;
+      if (held.has(e.code)) return;
+      held.set(e.code, DIRS[e.code]);
+      dir = DIRS[e.code];
+      AudioManager.unlock();
+      step(dir);
+      nextAt = performance.now() + speed().delay;
+      return;
+    }
+    if (e.code === 'Space'){ if (gameActive) e.preventDefault(); return; }
+    if (!gameActive) {
+      if (e.code === 'Escape' && $('#ov-name').classList.contains('on') === false) UI.back();
+      return;
+    }
+    const st = GameController.state;
+    if (e.code === 'Escape'){ e.preventDefault(); st.paused ? GameController.resume() : GameController.pause(); }
+    else if (e.code === 'Backspace' || (e.code === 'KeyZ' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); GameController.undo(); }
+    else if (e.code === 'KeyH'){ GameController.hint(); }
+    else if (e.code === 'KeyR'){ UI.requestRestart(); }
+  }, { passive:false });
+  addEventListener('keyup', e => {
+    if (!DIRS[e.code]) return;
+    held.delete(e.code);
+    if (held.size === 0) dir = null;
+    else dir = Array.from(held.values()).pop();
+  });
+  addEventListener('blur', reset);
+  return { tick, reset };
+})();
+
+/* ============================ UI MANAGER ========================= */
+const UI = (() => {
+  const SCREENS = { home:'#s-home', levels:'#s-levels', daily:'#s-daily', game:'#s-game',
+                    leaderboard:'#s-lb', stats:'#s-stats', settings:'#s-settings' };
+  let current = 'home', lvDiff = SAVE.lastDiff || 'easy', lbFilter = 'all';
+  let settingsReturn = 'home';
+  let nameMode = 'first';
+
+  function show(name, opts){
+    opts = opts || {};
+    if (!SCREENS[name]) name = 'home';
+    if (current === 'game' && name !== 'game' && !opts.keepGame) GameController.exit();
+    if (current === 'game' && name !== 'game' && opts.keepGame) GameController.leaveScreen();
+    for (const k in SCREENS) $(SCREENS[k]).classList.toggle('active', k === name);
+    current = name;
+    if (name === 'levels') renderLevels();
+    else if (name === 'daily') renderDaily();
+    else if (name === 'leaderboard') renderLeaderboard();
+    else if (name === 'stats') renderStats();
+    else if (name === 'settings') renderSettings();
+    else if (name === 'home') renderHome();
+    else if (name === 'game') GameController.enterScreen();
+  }
+  function enterGameLoop(){ GameController.enterScreen(); }
+  function overlay(sel, on){ $(sel).classList.toggle('on', !!on); }
+  function back(){ if (current !== 'home' && current !== 'game') show('home'); }
+
+  function renderHome(){
+    let done = 0;
+    for (const d of ['easy','medium','hard']) done += Object.keys(SAVE.progress[d].levels).length;
+    setText($('#home-progress'), `${done} / 189 solved`);
+    $('#home-user').innerHTML = `👤 <b>${escapeHtml(SAVE.playerName || 'Player')}</b> <span class="muted">· tap to rename</span>`;
+  }
+  function renderLevels(){
+    $$('#lv-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.diff === lvDiff));
+    const prog = SAVE.progress[lvDiff], grid = $('#lv-grid');
+    const frag = document.createDocumentFragment();
+    let done = 0;
+    for (let i=1;i<=LevelManager.LEVELS_PER_MODE;i++){
+      const rec = prog.levels[i];
+      if (rec) done++;
+      const locked = i > prog.unlocked;
+      const b = document.createElement('button');
+      b.className = 'lv' + (rec?' done':'') + (locked?' lock':'') + (i===prog.unlocked && !rec ? ' next':'');
+      const sz = LevelManager.sizeFor(lvDiff, i);
+      b.innerHTML = locked
+        ? `<div class="n">🔒</div><div class="t">Lv ${i}</div>`
+        : `<div class="st">${rec ? '★'.repeat(rec.st)+'☆'.repeat(3-rec.st) : ''}</div>
+           <div class="n">${i}</div>
+           <div class="t">${rec ? fmtTime(rec.t) : sz.w+'×'+sz.h}</div>`;
+      b.addEventListener('click', locked
+        ? () => { AudioManager.play('invalid'); toast('Complete the previous level to unlock'); }
+        : () => { AudioManager.play('click'); AdBridge.playLevel('level', lvDiff, i); });
+      frag.appendChild(b);
+    }
+    grid.replaceChildren(frag);
+    const pct = Math.round(done/LevelManager.LEVELS_PER_MODE*100);
+    setText($('#lv-prog-txt'), `${done} / ${LevelManager.LEVELS_PER_MODE} completed`);
+    setText($('#lv-prog-pct'), pct+'%');
+    $('#lv-prog-bar').style.width = pct+'%';
+  }
+  function renderDaily(){
+    const k = dateKey(), rec = DailyManager.record(k), p = DailyManager.today();
+    setText($('#d-date'), prettyDate(k));
+    const stEl = $('#d-status');
+    setText(stEl, rec && rec.completed ? 'Solved ✓' : 'Not played');
+    stEl.style.color = rec && rec.completed ? 'var(--good)' : '';
+    setText($('#d-time'), rec && rec.completed ? fmtTime(rec.time) : '--:--');
+    setText($('#d-score'), rec && rec.completed ? nf(rec.score) : '0');
+    setText($('#d-streak'), StatsManager.currentStreak()+' 🔥');
+    setText($('#d-desc'), `${p.w} × ${p.h} grid · ${p.maxNumber} checkpoints · ${p.wallPairs.length} walls`);
+    setText($('#d-play'), rec && rec.completed ? "Replay Today's Puzzle" : "Play Today's Puzzle");
+    const hist = $('#d-history'); const frag = document.createDocumentFragment();
+    for (let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const key = dateKey(d), r = SAVE.daily[key];
+      const el = document.createElement('div');
+      el.style.cssText = 'flex:1;text-align:center;font-size:.65rem;color:var(--muted)';
+      el.innerHTML = `<div style="height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:4px;border:1px solid var(--line);background:${r&&r.completed?'linear-gradient(135deg,var(--accent),var(--accent2))':'var(--card2)'};color:${r&&r.completed?'#fff':'var(--muted)'}">${r&&r.completed?'✓':'·'}</div>${d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)}`;
+      frag.appendChild(el);
+    }
+    hist.replaceChildren(frag);
+  }
+  async function renderLeaderboard(){
+    setText($('#lb-user'), SAVE.playerName || 'Player');
+    $$('#lb-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.f === lbFilter));
+    $$('[data-set="showRivals"]').forEach(el => el.classList.toggle('on', !!S().showRivals));
+    const rows = await LeaderboardAPI.top(lbFilter);
+    const host = $('#lb-list'), rankBox = $('#lb-yourrank');
+    const myIdx = rows.findIndex(r => r.uid === SAVE.uid);
+    const VISIBLE = 25;
+    if (!rows.length){
+      host.innerHTML = '<div class="empty">No scores yet — solve a puzzle to appear here.<br><small>Records are stored on this device.</small></div>';
+      rankBox.style.display = 'none';
+      return;
+    }
+    if (myIdx >= 0){
+      rankBox.style.display = '';
+      rankBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div><div class="k" style="font-size:.7rem;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;font-weight:700">Your Rank</div>
+        <div style="font-size:1.5rem;font-weight:800;color:var(--accent)">#${myIdx+1}</div></div>
+        <div style="text-align:right"><div style="font-size:1.05rem;font-weight:750">${nf(rows[myIdx].score)}</div>
+        <div class="note">${fmtTime(rows[myIdx].time)} · ${escapeHtml(SAVE.playerName||'Player')} · out of ${rows.length}</div></div></div>`;
+    } else {
+      rankBox.style.display = '';
+      rankBox.innerHTML = `<div class="note" style="text-align:center">You have no ranked score in this category yet — play a puzzle to get on the board.</div>`;
+    }
+    const list = rows.slice(0, VISIBLE);
+    let html = list.map((r,i) => rowHtml(r, i+1)).join('');
+    if (myIdx >= VISIBLE){
+      html += `<div class="divider">YOUR POSITION</div>` + rowHtml(rows[myIdx], myIdx+1, true);
+    }
+    host.innerHTML = html;
+  }
+  function rowHtml(r, rank, sticky){
+    const me = r.uid === SAVE.uid;
+    const diffName = LevelManager.DIFF[r.difficulty] ? LevelManager.DIFF[r.difficulty].name : r.difficulty;
+    const lvl = r.difficulty === 'daily' ? 'Daily' : 'Level ' + r.level;
+    return `<div class="lb-row ${rank===1?'top1':rank===2?'top2':rank===3?'top3':''} ${me?'me':''} ${sticky?'myrank':''}">
+      <div class="rank">${rank}</div>
+      <div class="who"><b>${escapeHtml(r.name)}${me?'<span class="you-tag">YOU</span>':''}${r.bot?'<span class="bot-tag">OFFLINE</span>':''}</b>
+        <span>${diffName} · ${lvl}${r.date && r.date!=='—' ? ' · '+r.date : ''}</span></div>
+      <div class="sc"><b>${nf(r.score)}</b><span>${fmtTime(r.time)}</span></div>
+    </div>`;
+  }
+  function renderStats(){
+    const s = SAVE.stats;
+    let done = 0;
+    for (const d of ['easy','medium','hard']) done += Object.keys(SAVE.progress[d].levels).length;
+    const pct = Math.round(done/189*100);
+    $('#st-ring').style.setProperty('--p', pct);
+    setText($('#st-ring-txt'), pct+'%');
+    setText($('#st-total'), `${done} / 189 levels`);
+    $('#st-bars').innerHTML = ['easy','medium','hard'].map(d => {
+      const c = Object.keys(SAVE.progress[d].levels).length, p = Math.round(c/63*100);
+      return `<div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px">
+          <span>${LevelManager.DIFF[d].name}</span><span class="muted">${c}/63</span></div>
+        <div class="bar"><i style="width:${p}%"></i></div></div>`;
+    }).join('');
+    const avg = s.completed ? s.totalTime/s.completed : 0;
+    const cards = [
+      ['Puzzles completed', nf(s.completed)], ['Easy completed', s.easy],
+      ['Medium completed', s.medium], ['Hard completed', s.hard],
+      ['Daily puzzles', s.daily], ['Total play time', fmtLong(s.totalTime)],
+      ['Average time', fmtTime(avg)], ['Best time', s.bestTime==null?'--:--':fmtTime(s.bestTime)],
+      ['Highest score', nf(s.bestScore)], ['Hints used', nf(s.hints)],
+      ['Mistakes', nf(s.mistakes)], ['Current streak', StatsManager.currentStreak()+' 🔥'],
+      ['Longest streak', s.longestStreak], ['Completion', pct+'%']
+    ];
+    $('#st-cards').innerHTML = cards.map(c => `<div class="stat"><div class="k">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+  }
+  function renderSettings(){
+    const st = S();
+    setText($('#set-username'), SAVE.playerName || 'Player');
+    $$('#seg-theme button').forEach(b => b.classList.toggle('on', b.dataset.v === st.theme));
+    $$('#seg-keyspeed button').forEach(b => b.classList.toggle('on', b.dataset.v === st.keySpeed));
+    setText($('#lab-keySpeed'), ({slow:'Slow & steady', normal:'Normal', fast:'Fast'})[st.keySpeed] || 'Normal');
+    $$('[data-set]').forEach(el => el.classList.toggle('on', !!st[el.dataset.set]));
+    $$('[data-range]').forEach(el => { el.value = Math.round(st[el.dataset.range]*100); });
+    setText($('#lab-soundVol'), Math.round(st.soundVol*100)+'%');
+    setText($('#lab-musicVol'), Math.round(st.musicVol*100)+'%');
+    setText($('#vib-support'), Haptics.supported ? 'Uses the device vibration motor' : 'Not supported on this device');
+  }
+  function showResult(r){
+    const st = GameController.state;
+    setText($('#r-title'), 'Puzzle Complete!');
+    setText($('#r-sub'), st.mode === 'daily'
+      ? 'Daily puzzle solved — come back tomorrow.'
+      : (r.unlockedNew ? 'Next level unlocked!' : 'Nice routing.'));
+    $('#r-stars').innerHTML = [0,1,2].map(i => `<span>${i < r.stars ? '★' : '☆'}</span>`).join('');
+    setText($('#r-score'), nf(r.score));
+    setText($('#r-time'), fmtTime(r.time));
+    setText($('#r-mist'), r.mistakes);
+    setText($('#r-hints'), r.hints);
+    const bestT = r.prevBestTime == null ? r.time : Math.min(r.prevBestTime, r.time);
+    setText($('#r-best-time'), fmtTime(bestT));
+    setText($('#r-best-score'), nf(Math.max(r.prevBestScore||0, r.score)));
+    $('#r-score-rec').innerHTML = r.score > (r.prevBestScore||0) ? '<span class="newrec">NEW</span>' : '';
+    $('#r-time-rec').innerHTML = (r.prevBestTime == null || r.time < r.prevBestTime) ? '<span class="newrec">NEW</span>' : '';
+    $('#r-next').classList.toggle('hidden', st.mode === 'daily' || st.level >= LevelManager.LEVELS_PER_MODE);
+    $('#r-rank').innerHTML = 'Calculating your rank…';
+    overlay('#ov-result', true);
+    refreshResultRank(r.diff);
+  }
+  async function refreshResultRank(diff){
+    if (!$('#ov-result').classList.contains('on')) return;
+    try{
+      const info = await LeaderboardAPI.myRank(diff);
+      $('#r-rank').innerHTML = info.rank
+        ? `Your Rank: <b>#${info.rank}</b> <span class="note">of ${info.total} in ${LevelManager.DIFF[diff].name}</span>`
+        : `<span class="note">Score saved to your local leaderboard.</span>`;
+    }catch(e){ $('#r-rank').innerHTML = '<span class="note">Score saved locally.</span>'; }
+  }
+  let confirmCb = null;
+  function confirm(title, body, cb){
+    setText($('#c-title'), title); setText($('#c-body'), body);
+    confirmCb = cb; overlay('#ov-confirm', true);
+  }
+  $('#c-no').addEventListener('click', () => { AudioManager.play('click'); overlay('#ov-confirm', false); confirmCb = null; });
+  $('#c-yes').addEventListener('click', () => { AudioManager.play('click'); overlay('#ov-confirm', false); const c = confirmCb; confirmCb = null; if (c) c(); });
+  function requestRestart(){
+    if (S().confirmRestart) confirm('Restart level?', 'Your timer, mistakes and hints will reset.', () => GameController.restart());
+    else GameController.restart();
+  }
+  const SUGGESTIONS = ['Alex','Priya','Nova','Kai','Mila','Rahul','Zara','Leo','Ivy','PathFox','ZipMaster','Quill'];
+  function openName(mode){
+    nameMode = mode;
+    setText($('#nm-title'), mode === 'first' ? 'Choose your username' : 'Rename your profile');
+    setText($('#nm-sub'), mode === 'first'
+      ? 'It appears on your local leaderboard and results. You can change it anytime in Settings.'
+      : 'Your new name instantly replaces the old one everywhere, including past leaderboard entries.');
+    setText($('#nm-save'), mode === 'first' ? 'Continue' : 'Save name');
+    $('#nm-cancel').classList.toggle('hidden', mode === 'first');
+    $('#nm-err').textContent = '';
+    const input = $('#nm-input');
+    input.value = mode === 'first' ? '' : (SAVE.playerName || '');
+    const sug = $('#nm-sugg');
+    const picks = [];
+    const pool = SUGGESTIONS.slice();
+    for (let i=0;i<4 && pool.length;i++) picks.push(pool.splice((Math.random()*pool.length)|0,1)[0]);
+    sug.innerHTML = picks.map(n => `<button type="button" data-n="${n}">${n}</button>`).join('') +
+                    `<button type="button" data-n="__rnd">🎲 Surprise me</button>`;
+    overlay('#ov-name', true);
+    setTimeout(() => { try{ input.focus(); }catch(e){} }, 120);
+  }
+  function validName(v){
+    v = (v||'').trim().replace(/\s+/g,' ');
+    if (v.length < 2) return { ok:false, msg:'Please use at least 2 characters.' };
+    if (v.length > 16) return { ok:false, msg:'Maximum 16 characters.' };
+    if (!/^[\p{L}\p{N} _.\-']+$/u.test(v)) return { ok:false, msg:'Letters, numbers, spaces, - _ . only.' };
+    return { ok:true, value:v };
+  }
+  function commitName(){
+    const res = validName($('#nm-input').value);
+    if (!res.ok){ $('#nm-err').textContent = res.msg; AudioManager.play('invalid'); return; }
+    SAVE.playerName = res.value;
+    SAVE.profileComplete = true;
+    LeaderboardAPI.renameLocal(SAVE.uid, res.value);
+    SaveManager.saveNow();
+    overlay('#ov-name', false);
+    AudioManager.play('unlock');
+    renderHome(); renderSettings();
+    if (current === 'leaderboard') renderLeaderboard();
+    toast(nameMode === 'first' ? `Welcome, ${res.value}!` : `Renamed to ${res.value}`);
+  }
+  $('#nm-save').addEventListener('click', () => { AudioManager.unlock(); commitName(); });
+  $('#nm-cancel').addEventListener('click', () => { AudioManager.play('click'); overlay('#ov-name', false); });
+  $('#nm-input').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commitName(); } });
+  $('#nm-input').addEventListener('input', () => { $('#nm-err').textContent = ''; });
+  $('#nm-sugg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    const n = b.dataset.n === '__rnd'
+      ? SUGGESTIONS[(Math.random()*SUGGESTIONS.length)|0] + (Math.random()<.5 ? '' : ((Math.random()*90+10)|0))
+      : b.dataset.n;
+    $('#nm-input').value = n; $('#nm-err').textContent = '';
+    AudioManager.play('click');
+  });
+  return {
+    show, overlay, showResult, refreshResultRank, confirm, requestRestart, openName, back, enterGameLoop,
+    renderHome, renderLevels, renderDaily, renderLeaderboard, renderStats, renderSettings,
+    set lvDiff(v){ lvDiff = v; }, get lvDiff(){ return lvDiff; },
+    set lbFilter(v){ lbFilter = v; },
+    set settingsReturn(v){ settingsReturn = v; }, get settingsReturn(){ return settingsReturn; },
+    get current(){ return current; }
+  };
+})();
+
+/* ===================== AD BRIDGE (Placement) =====================
+   Central place that decides WHEN to show ads.
+   • playLevel()   — used by Play / Level card / Daily / Replay:
+                     tries to show an ad first, then starts the game
+                     regardless of whether an ad played.
+   • afterResult() — used by Next / Replay / Menu buttons on the
+                     result screen (mid-roll).
+   Every path is guarded so that if the SDK is missing / blocked, the
+   game continues normally.                                           */
+const AdBridge = (() => {
+  function safeShowAd(){
+    try{
+      const p = AdManager.showAd();
+      return (p && typeof p.then === 'function') ? p : Promise.resolve(false);
+    }catch(e){ return Promise.resolve(false); }
+  }
+  function playLevel(mode, diff, level){
+    // Ad first (pre-roll on a Play/Continue button), then start the level.
+    safeShowAd().finally(() => {
+      if (mode === 'daily') GameController.start('daily');
+      else GameController.start(mode, diff, level);
+    });
+  }
+  /** Mid-roll wrapper for buttons on the "Puzzle Complete" screen. */
+  function afterResult(action){
+    safeShowAd().finally(() => { try { action(); } catch(e){} });
+  }
+  return { playLevel, afterResult };
+})();
+
+/* ============================== WIRING =========================== */
+(function wire(){
+  /* ---- navigation ---- */
+  $$('[data-nav]').forEach(b => b.addEventListener('click', () => {
+    AudioManager.unlock(); AudioManager.play('click');
+    const t = b.dataset.nav;
+    if (t === 'play'){
+      // PRE-ROLL: Play button in the main menu
+      const d = SAVE.lastDiff || 'easy';
+      const lvl = clamp(SAVE.progress[d].unlocked, 1, LevelManager.LEVELS_PER_MODE);
+      AdBridge.playLevel('level', d, lvl);
+    } else {
+      if (t === 'settings') UI.settingsReturn = 'home';
+      UI.show(t);
+    }
+  }));
+  $('#home-user').addEventListener('click', () => { AudioManager.play('click'); UI.openName('rename'); });
+
+  /* ---- levels ---- */
+  $$('#lv-tabs .tab').forEach(t => t.addEventListener('click', () => {
+    AudioManager.play('click');
+    UI.lvDiff = t.dataset.diff; SAVE.lastDiff = t.dataset.diff; SaveManager.save();
+    UI.renderLevels();
+  }));
+
+  /* ---- daily ---- */
+  $('#d-play').addEventListener('click', () => {
+    AudioManager.unlock(); AudioManager.play('click');
+    const rec = DailyManager.record(dateKey());
+    // PRE-ROLL on the Daily "Play" button
+    const go = () => AdBridge.playLevel('daily');
+    if (rec && rec.completed){
+      UI.confirm('Replay daily puzzle?', 'Your saved daily result is kept — only better times and scores overwrite it.', go);
+    } else go();
+  });
+
+  /* ---- in-game controls (no ads here – gameplay must stay uninterrupted) ---- */
+  $('#btn-pause').addEventListener('click', () => { AudioManager.play('click'); GameController.pause(); });
+  $('#btn-undo').addEventListener('click', () => { AudioManager.play('click'); GameController.undo(); });
+  $('#btn-restart-top').addEventListener('click', () => { AudioManager.play('click'); UI.requestRestart(); });
+  $('#btn-hint').addEventListener('click', () => { AudioManager.play('click'); GameController.hint(); });
+  $('#btn-clear').addEventListener('click', () => { AudioManager.play('click'); GameController.clearPath(); });
+  $('#btn-restart').addEventListener('click', () => { AudioManager.play('click'); UI.requestRestart(); });
+
+  /* ---- pause overlay ---- */
+  $('#p-resume').addEventListener('click', () => { AudioManager.play('click'); GameController.resume(); });
+  $('#p-restart').addEventListener('click', () => { AudioManager.play('click'); UI.requestRestart(); });
+  $('#p-settings').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-pause', false);
+    UI.settingsReturn = 'game'; UI.show('settings', { keepGame:true });
+  });
+  $('#p-exit').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-pause', false);
+    // MID-ROLL: leaving the game is a non-gameplay moment
+    AdBridge.afterResult(() => UI.show('home'));
+  });
+
+  /* ---- result overlay (mid-roll placements per spec) ---- */
+  $('#r-next').addEventListener('click', () => {
+    AudioManager.play('click');
+    AdBridge.afterResult(() => GameController.nextLevel());
+  });
+  $('#r-replay').addEventListener('click', () => {
+    AudioManager.play('click');
+    AdBridge.afterResult(() => GameController.restart());
+  });
+  $('#r-lb').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-result', false);
+    AdBridge.afterResult(() => UI.show('leaderboard'));
+  });
+  $('#r-levels').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-result', false);
+    AdBridge.afterResult(() => UI.show('levels'));
+  });
+  $('#r-home').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-result', false);
+    AdBridge.afterResult(() => UI.show('home'));
+  });
+
+  /* ---- rewarded ad (free hint) ---- */
+  $('#rw-skip').addEventListener('click', () => { AudioManager.play('click'); UI.overlay('#ov-reward', false); });
+  $('#rw-watch').addEventListener('click', () => {
+    AudioManager.play('click'); UI.overlay('#ov-reward', false);
+    const ok = AdManager.showRewarded(() => GameController.grantBonusHint());
+    if (!ok) toast('Rewarded video not available right now');
+  });
+
+  /* ---- settings ---- */
+  $('#set-back').addEventListener('click', () => {
+    AudioManager.play('click');
+    if (UI.settingsReturn === 'game'){
+      UI.settingsReturn = 'home';
+      UI.show('game');
+      GameController.pause();
+    } else UI.show('home');
+  });
+  $('#btn-rename').addEventListener('click', () => { AudioManager.play('click'); UI.openName('rename'); });
+  $('#lb-rename').addEventListener('click', () => { AudioManager.play('click'); UI.openName('rename'); });
+
+  $$('#seg-theme button').forEach(b => b.addEventListener('click', () => {
+    AudioManager.play('click'); SettingsManager.set('theme', b.dataset.v); UI.renderSettings();
+  }));
+  $$('#seg-keyspeed button').forEach(b => b.addEventListener('click', () => {
+    AudioManager.play('click'); SettingsManager.set('keySpeed', b.dataset.v); UI.renderSettings();
+  }));
+  $$('[data-set]').forEach(el => el.addEventListener('click', () => {
+    const k = el.dataset.set, v = !S()[k];
+    AudioManager.unlock();
+    SettingsManager.set(k, v);
+    $$('[data-set="'+k+'"]').forEach(x => x.classList.toggle('on', v));
+    AudioManager.play('click');
+    if (k === 'vibration' && v) Haptics.fire('move');
+    if (k === 'showRivals' && UI.current === 'leaderboard') UI.renderLeaderboard();
+  }));
+  $$('[data-range]').forEach(el => {
+    el.addEventListener('input', () => {
+      const k = el.dataset.range, v = clamp(parseInt(el.value,10)/100, 0, 1);
+      SettingsManager.set(k, v);
+      const lab = $('#lab-'+k); if (lab) setText(lab, Math.round(v*100)+'%');
+    });
+    el.addEventListener('change', () => { AudioManager.unlock(); if (el.dataset.range === 'soundVol') AudioManager.play('move'); });
+  });
+
+  $('#btn-reset').addEventListener('click', () => {
+    AudioManager.play('click');
+    UI.confirm('Reset all progress?', 'Levels, statistics, leaderboard, username and settings will be erased.', () => {
+      SaveManager.reset(); SAVE = SaveManager.load();
+      SettingsManager.applyAll(); UI.show('home'); UI.openName('first'); toast('Everything reset');
+    });
+  });
+  $('#btn-reset-daily').addEventListener('click', () => {
+    AudioManager.play('click');
+    UI.confirm('Clear daily history?', 'Stored daily results will be removed. Your streak record stays.', () => {
+      SAVE.daily = {}; SaveManager.saveNow(); toast('Daily history cleared'); UI.renderDaily();
+    });
+  });
+
+  /* ---- leaderboard ---- */
+  $$('#lb-tabs .tab').forEach(t => t.addEventListener('click', () => {
+    AudioManager.play('click'); UI.lbFilter = t.dataset.f; UI.renderLeaderboard();
+  }));
+  $('#lb-clear').addEventListener('click', () => {
+    AudioManager.play('click');
+    UI.confirm('Clear your local scores?', 'All records saved on this device will be deleted.', () => {
+      LeaderboardAPI.clearLocal(); UI.renderLeaderboard(); toast('Local scores cleared');
+    });
+  });
+
+  /* ---- responsive ---- */
+  let rt = null;
+  const onResize = () => { clearTimeout(rt); rt = setTimeout(() => Renderer.resize(), 70); };
+  addEventListener('resize', onResize, { passive:true });
+  addEventListener('orientationchange', onResize, { passive:true });
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(Renderer.canvas.parentElement);
+
+  /* ---- auto-pause when the tab is hidden ---- */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && UI.current === 'game' && !GameController.state.solved) GameController.pause();
+  });
+
+  /* ---- first gesture unlocks audio ---- */
+  const unlockOnce = () => { AudioManager.unlock(); document.removeEventListener('pointerdown', unlockOnce); };
+  document.addEventListener('pointerdown', unlockOnce, { passive:true });
+
+  /* ---- boot ---- */
+  SettingsManager.applyAll();
+  Renderer.refreshPalette();
+  UI.lvDiff = SAVE.lastDiff || 'easy';
+  UI.show('home');
+  if (!SAVE.profileComplete) setTimeout(() => UI.openName('first'), 260);
+  if (SaveManager.memoryOnly) toast('Storage unavailable — progress will not persist', 3200);
+})();
+</script>
+</body>
+</html>

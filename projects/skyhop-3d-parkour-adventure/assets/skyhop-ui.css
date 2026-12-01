@@ -1,0 +1,1818 @@
+/* SkyHop v63 — bright cloud-world menu system */
+
+:root {
+  --pk-cloud: #ffffff;
+  --pk-sky-1: #8fd8ff;
+  --pk-sky-2: #b9c6ff;
+  --pk-sky-3: #ffc4dd;
+  --pk-card-1: #2f7fe0;
+  --pk-card-2: #6a56c8;
+  --pk-card-3: #a75bb5;
+  --pk-sun: #ffd45f;
+  --pk-coral: #ff7d5c;
+  --pk-mint: #3ddba4;
+  --pk-ink: #1d2a51;
+  --pk-line: rgba(255, 255, 255, 0.55);
+  --pk-shadow: 0 30px 70px rgba(35, 45, 100, 0.38);
+  --pk-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+}
+
+#root,
+#root button,
+#root input,
+#root p,
+#root span,
+#root div {
+  font-family: "Hind", ui-rounded, system-ui, sans-serif, var(--pk-emoji);
+}
+
+#root h1,
+#root h2,
+#root .pk-title {
+  font-family: "Archivo Black", "Arial Black", sans-serif, var(--pk-emoji) !important;
+  letter-spacing: 0 !important;
+  line-height: 1.04;
+}
+
+/* ---------- Bright sky behind every menu ---------- */
+#root .fixed.inset-0.z-30,
+#root .absolute.inset-0.z-30:not(.gameover-noise):not(.gameover-vignette):not(.gameover-fade) {
+  background:
+    radial-gradient(ellipse 34% 16% at 14% 18%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(ellipse 40% 18% at 86% 76%, rgba(255, 255, 255, 0.7), transparent 72%),
+    linear-gradient(160deg, var(--pk-sky-1) 0%, var(--pk-sky-2) 52%, var(--pk-sky-3) 100%) !important;
+  backdrop-filter: blur(3px) saturate(1.1);
+}
+
+/* Drifting clouds in the sky layer */
+#root .absolute.inset-0.z-30:not(.gameover-noise):not(.gameover-vignette):not(.gameover-fade)::before,
+#root .fixed.inset-0.z-30::before {
+  content: "";
+  position: absolute;
+  left: -10%;
+  top: 12%;
+  width: 46vw;
+  height: 18vh;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(28px);
+  animation: pkSkyDrift 16s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- Menu cards: solid, friendly, readable ---------- */
+#root .rounded-3xl.backdrop-blur-xl {
+  position: relative;
+  width: min(95vw, 1020px) !important;
+  border: 3px solid var(--pk-line) !important;
+  border-radius: 34px !important;
+  padding: clamp(20px, 3vw, 40px) !important;
+  color: var(--pk-cloud) !important;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 255, 255, 0.28), transparent 70%),
+    linear-gradient(155deg, var(--pk-card-1) 0%, var(--pk-card-2) 55%, var(--pk-card-3) 100%) !important;
+  box-shadow: var(--pk-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.5) !important;
+  animation: pkCardIn 460ms cubic-bezier(.18,.9,.26,1.06) both;
+}
+
+/* Soft cloud puffs hugging the card */
+#root .rounded-3xl.backdrop-blur-xl::before,
+#root .rounded-3xl.backdrop-blur-xl::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+#root .rounded-3xl.backdrop-blur-xl::before {
+  width: 210px; height: 62px; top: -26px; left: 8%;
+  animation: pkCloudDrift 7.5s ease-in-out infinite;
+}
+
+#root .rounded-3xl.backdrop-blur-xl::after {
+  width: 260px; height: 74px; right: 6%; bottom: -32px;
+  animation: pkCloudDrift 9s ease-in-out 1.1s infinite reverse;
+}
+
+/* Staggered entrance for the menu blocks */
+#root .rounded-3xl.backdrop-blur-xl > *,
+#root .pk-lobby-right > * {
+  animation: pkRise 420ms ease-out both;
+}
+#root .pk-lobby-right > *:nth-child(1) { animation-delay: .06s }
+#root .pk-lobby-right > *:nth-child(2) { animation-delay: .11s }
+#root .pk-lobby-right > *:nth-child(3) { animation-delay: .16s }
+#root .pk-lobby-right > *:nth-child(4) { animation-delay: .21s }
+#root .pk-lobby-right > *:nth-child(5) { animation-delay: .26s }
+#root .pk-lobby-right > *:nth-child(6) { animation-delay: .31s }
+#root .pk-lobby-right > *:nth-child(7) { animation-delay: .36s }
+
+/* ---------- Titles ---------- */
+#root h1,
+#root h2 {
+  color: var(--pk-cloud) !important;
+  text-shadow: 0 5px 0 rgba(29, 42, 81, 0.32), 0 16px 34px rgba(29, 42, 81, 0.3) !important;
+}
+
+#root h1 { font-size: clamp(44px, 6.4vw, 78px) !important; }
+#root h2 { font-size: clamp(28px, 3.6vw, 46px) !important; margin-bottom: 6px; }
+
+#root .pk-title {
+  -webkit-text-fill-color: var(--pk-cloud) !important;
+  background: none !important;
+  animation: pkTitleBob 4.2s ease-in-out infinite;
+}
+
+#root p.uppercase,
+#root .text-white\/60,
+#root .text-white\/50 {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ---------- Character showcase ---------- */
+#root .pk-hero3d {
+  width: min(300px, 68vw) !important;
+  height: min(300px, 68vw) !important;
+  border: 3px solid rgba(255, 255, 255, 0.62) !important;
+  border-radius: 30px !important;
+  background: linear-gradient(180deg, #bfe8ff, #ffe2f2) !important;
+  box-shadow: 0 22px 44px rgba(29, 42, 81, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.85) !important;
+  animation: pkFloatSoft 5s ease-in-out infinite;
+}
+
+#root .pk-hero3d > div:last-child {
+  color: var(--pk-ink) !important;
+  font-size: 13px !important;
+  letter-spacing: .22em !important;
+}
+
+/* ---------- Buttons ---------- */
+#root .backdrop-blur-xl button {
+  letter-spacing: 0 !important;
+  font-weight: 800 !important;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease !important;
+}
+
+#root .backdrop-blur-xl button.rounded-2xl,
+#root .backdrop-blur-xl button.rounded-xl {
+  min-height: 56px;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 20px !important;
+  padding: 14px 20px !important;
+  font-size: 17px !important;
+  color: var(--pk-ink) !important;
+  background: linear-gradient(180deg, #ffffff, #e4f1ff) !important;
+  box-shadow: 0 6px 0 rgba(29, 42, 81, 0.28), 0 14px 26px rgba(29, 42, 81, 0.2) !important;
+}
+
+#root .backdrop-blur-xl button.rounded-2xl:hover,
+#root .backdrop-blur-xl button.rounded-xl:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.04);
+  box-shadow: 0 9px 0 rgba(29, 42, 81, 0.28), 0 20px 32px rgba(29, 42, 81, 0.24) !important;
+}
+
+#root .backdrop-blur-xl button.rounded-2xl:active,
+#root .backdrop-blur-xl button.rounded-xl:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(29, 42, 81, 0.28), 0 6px 12px rgba(29, 42, 81, 0.2) !important;
+}
+
+/* Primary actions: sunny and physical */
+#root button.bg-gradient-to-r.from-orange-400,
+#root button.bg-gradient-to-r.from-green-400,
+#root button.pk-bigplay {
+  position: relative;
+  overflow: hidden;
+  min-height: 68px !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, var(--pk-sun), var(--pk-coral)) !important;
+  color: #4a2410 !important;
+  font-size: clamp(22px, 2.6vw, 30px) !important;
+  box-shadow: 0 9px 0 #d1573f, 0 20px 34px rgba(29, 42, 81, 0.32) !important;
+  animation: pkPlayBreathe 3s ease-in-out infinite;
+}
+
+#root button.bg-gradient-to-r.from-orange-400::after,
+#root button.bg-gradient-to-r.from-green-400::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 26%, rgba(255,255,255,.55) 46%, transparent 66%);
+  transform: translateX(-130%);
+  animation: pkShine 4.6s ease-in-out 1.2s infinite;
+}
+
+#root button.bg-gradient-to-r.from-green-400 {
+  background: linear-gradient(180deg, #7ce9bd, var(--pk-mint)) !important;
+  color: #10402f !important;
+  box-shadow: 0 9px 0 #1f9e75, 0 20px 34px rgba(29, 42, 81, 0.3) !important;
+}
+
+/* Small pills: coins, shop, spin */
+#root .rounded-full {
+  border-width: 2px !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 15px !important;
+}
+
+#root .backdrop-blur-xl button.rounded-full {
+  color: var(--pk-ink) !important;
+  background: linear-gradient(180deg, #ffffff, #e9f2ff) !important;
+  box-shadow: 0 5px 0 rgba(29, 42, 81, 0.22), 0 10px 20px rgba(29, 42, 81, 0.16) !important;
+  padding: 9px 18px !important;
+}
+
+#root .backdrop-blur-xl div.rounded-full {
+  color: #5a3a00 !important;
+  background: linear-gradient(180deg, #fff3c9, var(--pk-sun)) !important;
+  box-shadow: 0 5px 0 rgba(29, 42, 81, 0.18) !important;
+  padding: 9px 18px !important;
+  animation: pkCoinPulse 2.8s ease-in-out infinite;
+}
+
+/* ---------- Grouped blocks: gift, missions, level grid ---------- */
+#root .backdrop-blur-xl .rounded-2xl.border,
+#root .backdrop-blur-xl .rounded-xl.border {
+  border: 2px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 24px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32) !important;
+  padding: 16px !important;
+}
+
+#root .backdrop-blur-xl .flex.flex-col.gap-2,
+#root .backdrop-blur-xl .flex.flex-col.gap-3 { gap: 14px !important; }
+
+#root .pk-shoprow { gap: 24px !important; }
+
+#root .pk-prev {
+  min-height: 380px !important;
+  border: 3px solid rgba(255, 255, 255, 0.55) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(180deg, #c6ebff, #ffe3f3) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 18px 34px rgba(29,42,81,.24) !important;
+}
+
+#root .pk-cards { gap: 12px !important; padding: 4px 8px 10px 4px !important; }
+
+#root .pk-card {
+  min-height: 118px;
+  border-radius: 20px !important;
+  padding: 16px 10px 12px !important;
+  transition: transform 150ms ease, filter 150ms ease !important;
+}
+
+#root .pk-card:hover { transform: translateY(-4px) scale(1.02); filter: brightness(1.06); }
+
+#root .grid.gap-3 > button {
+  min-height: 116px;
+  border: 2px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 20px !important;
+  padding: 16px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: var(--pk-cloud) !important;
+  box-shadow: 0 10px 22px rgba(29, 42, 81, 0.18) !important;
+}
+
+#root .grid.gap-3 > button:hover { transform: translateY(-3px); filter: brightness(1.1); }
+
+/* ---------- Game over ---------- */
+#root .gameover-title h1 {
+  color: var(--pk-cloud) !important;
+  font-size: clamp(50px, 10vw, 104px) !important;
+  text-shadow: 0 6px 0 rgba(29,42,81,.3), 0 0 46px rgba(255,212,95,.5) !important;
+  filter: none !important;
+}
+
+#root .gameover-vignette {
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(96, 118, 190, .5) 74%, rgba(48, 52, 105, .9) 100%) !important;
+}
+
+#root .gameover-noise { opacity: .04 !important; }
+
+/* ---------- Scrollbars ---------- */
+#root .overflow-y-auto::-webkit-scrollbar,
+#root .pk-cards::-webkit-scrollbar { width: 8px; }
+
+#root .overflow-y-auto::-webkit-scrollbar-thumb,
+#root .pk-cards::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .55);
+}
+
+/* ---------- Motion ---------- */
+@keyframes pkCardIn {
+  from { opacity: 0; transform: translateY(26px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pkRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pkCloudDrift {
+  0%, 100% { transform: translateX(0) translateY(0); opacity: .55; }
+  50% { transform: translateX(24px) translateY(7px); opacity: .95; }
+}
+@keyframes pkSkyDrift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(38vw); }
+  100% { transform: translateX(0); }
+}
+@keyframes pkTitleBob {
+  0%, 100% { transform: translateY(0) rotate(-.4deg); }
+  50% { transform: translateY(-6px) rotate(.4deg); }
+}
+@keyframes pkFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes pkPlayBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.022); }
+}
+@keyframes pkCoinPulse {
+  0%, 100% { box-shadow: 0 5px 0 rgba(29,42,81,.18), 0 0 0 rgba(255,212,95,0); }
+  50% { box-shadow: 0 5px 0 rgba(29,42,81,.18), 0 0 22px rgba(255,212,95,.85); }
+}
+@keyframes pkShine {
+  0%, 64% { transform: translateX(-130%); }
+  84%, 100% { transform: translateX(130%); }
+}
+
+/* ---------- Layout ---------- */
+@media (min-width: 900px) {
+  #root .rounded-3xl.backdrop-blur-xl.max-w-md > .mt-8.flex.flex-col,
+  #root .rounded-3xl.backdrop-blur-xl.max-w-md > .mt-4.flex.flex-col {
+    max-width: 660px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  #root .fixed.inset-0.z-30,
+  #root .absolute.inset-0.z-30:not(.gameover-noise):not(.gameover-vignette):not(.gameover-fade) {
+    align-items: flex-start !important;
+    padding: 10px !important;
+  }
+
+  #root .rounded-3xl.backdrop-blur-xl {
+    width: 100% !important;
+    border-radius: 28px !important;
+    padding: 18px 14px !important;
+    margin: auto 0;
+  }
+
+  #root h1 { font-size: 44px !important; }
+  #root h2 { font-size: 28px !important; }
+  #root .pk-hero3d { width: min(230px, 62vw) !important; height: min(230px, 62vw) !important; }
+  #root .pk-prev { min-height: 250px !important; }
+  #root .pk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  #root .pk-card { min-height: 100px; padding: 11px 6px 9px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* v76 — final cascade lock against legacy purple/white inline-era rules. */
+body #root .pk-screen-levels,
+body #root .pk-screen-locker,
+body #root .pk-screen-win,
+body #root .pk-screen-pause,
+body #root .pk-screen-death {
+  color: var(--pk-text) !important;
+  border-color: var(--pk-line) !important;
+  background: linear-gradient(165deg, #0b5c65 0%, #073f48 54%, #042a31 100%) !important;
+  background-image: linear-gradient(165deg, #0b5c65 0%, #073f48 54%, #042a31 100%) !important;
+}
+
+body #root .pk-screen-levels > button:last-child,
+body #root .pk-screen-locker > button:last-child,
+body #root .pk-screen-spin > button,
+body #root .pk-screen-win button:not(.pk-play),
+body #root .pk-screen-pause button:not(.pk-play),
+body #root .pk-screen-death button:not(.pk3-revive) {
+  color: var(--pk-text) !important;
+  border-color: var(--pk-line) !important;
+  background: linear-gradient(180deg, #126d75, #08434c) !important;
+  background-image: linear-gradient(180deg, #126d75, #08434c) !important;
+}
+
+body #root .pk-screen-spin > button:not(:last-child),
+body #root .pk-screen-win .pk-play,
+body #root .pk-screen-death .pk3-revive,
+body #root .pk-screen-pause .pk-play {
+  color: var(--pk-ink) !important;
+  border-color: #ffc47d !important;
+  background: linear-gradient(180deg, #ffbd70, #e57d31) !important;
+  background-image: linear-gradient(180deg, #ffbd70, #e57d31) !important;
+}
+
+body #root .pk-screen-spin > button:last-child {
+  color: var(--pk-text-soft) !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+body #root .pk-fullscreen-ui {
+  background: linear-gradient(155deg, #0a5962, #052d35 64%, #031f25) !important;
+  background-image: linear-gradient(155deg, #0a5962, #052d35 64%, #031f25) !important;
+}
+
+@media (max-width: 700px) {
+  body #root .pk-screen-locker {
+    max-height: 94dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-color: var(--pk-text-soft) var(--pk-deep);
+  }
+
+  body #root .pk-screen-locker > button:last-child {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 5 !important;
+  }
+}
+
+/* Secondary menu buttons stay solid and legible */
+#root .backdrop-blur-xl button.rounded-2xl.bg-white\/10,
+#root .backdrop-blur-xl button.rounded-xl.bg-white\/10,
+#root .backdrop-blur-xl button.bg-white\/10 {
+  background-color: #f4faff !important;
+  background-image: linear-gradient(180deg, #ffffff, #dfeeff) !important;
+  color: var(--pk-ink) !important;
+}
+
+#root .backdrop-blur-xl button.bg-white\/10:hover {
+  background-image: linear-gradient(180deg, #ffffff, #cfe6ff) !important;
+}
+
+/* Character name tag sits below the model, not on top of it */
+#root .pk-hero3d > div:last-child {
+  bottom: 8px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(29, 42, 81, 0.2);
+  width: max-content;
+}
+
+/* ================= v64 — home screen rebuilt ================= */
+
+/* Lobby becomes a real two-panel dashboard on any wide screen */
+@media (min-width: 820px) {
+  #root .pk-lobby {
+    max-width: min(1120px, 96vw) !important;
+    width: min(1120px, 96vw) !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 30px !important;
+    text-align: center !important;
+    padding: 28px 34px !important;
+  }
+  #root .pk-lobby-left {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    min-width: 0;
+    padding: 18px 14px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  }
+  #root .pk-lobby-right {
+    min-width: 0;
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: min(78vh, 720px);
+    overflow-y: auto;
+    padding-right: 8px;
+    text-align: center;
+  }
+  #root .pk-hero3d {
+    width: min(320px, 30vw) !important;
+    height: min(320px, 30vw) !important;
+  }
+}
+
+/* Right column rhythm: no stacked margins fighting each other */
+#root .pk-lobby-right > * { margin-top: 0 !important; }
+#root .pk-lobby-right { gap: 12px; display: flex; flex-direction: column; }
+
+/* Big PLAY sits above everything else, never squeezed */
+#root .pk-lobby-right .pk-bigplay { min-height: 76px !important; width: 100%; }
+
+/* ---------- Collapsible panels (daily rewards, options) ---------- */
+#root .pk-acc {
+  border-radius: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+  text-align: left;
+}
+#root .pk-acc + .pk-acc { margin-top: 0; }
+#root .pk-acc-sum {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  font-family: "Archivo Black", "Arial Black", sans-serif, var(--pk-emoji);
+  font-size: 15px;
+  color: #fff;
+  transition: background 150ms ease;
+}
+#root .pk-acc-sum::-webkit-details-marker { display: none; }
+#root .pk-acc-sum::after {
+  content: "▾";
+  font-size: 16px;
+  opacity: .85;
+  transition: transform 220ms ease;
+}
+#root .pk-acc[open] > .pk-acc-sum::after { transform: rotate(180deg); }
+#root .pk-acc-sum:hover { background: rgba(255, 255, 255, 0.14); }
+#root .pk-acc > *:not(summary) {
+  margin: 0 14px 14px !important;
+  animation: pkRise 260ms ease-out both;
+}
+#root .pk-acc .rounded-2xl.border,
+#root .pk-acc .rounded-xl.border { background: rgba(255,255,255,.2) !important; }
+
+/* Quiet the destructive/secondary text actions inside options */
+#root .pk-acc button.rounded-2xl.px-6.py-2 {
+  min-height: 44px;
+  width: 100%;
+  color: #7a2130 !important;
+  background: linear-gradient(180deg, #ffe3e8, #ffc6d0) !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+/* Keyboard help reads as a hint card, not floating fine print */
+#root .pk-acc .text-xs.opacity-60 {
+  opacity: 1 !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+  color: rgba(255,255,255,.92) !important;
+}
+
+/* Mobile: single clean column, comfortable spacing */
+@media (max-width: 819px) {
+  #root .pk-lobby { display: flex !important; flex-direction: column; gap: 14px; text-align: center !important; }
+  #root .pk-lobby-left { order: 1; }
+  #root .pk-lobby-right { order: 2; display: flex; flex-direction: column; gap: 12px; }
+  #root .pk-hero3d { width: min(210px, 56vw) !important; height: min(210px, 56vw) !important; }
+  #root h1 { font-size: 40px !important; }
+}
+
+/* v64 fixes: nothing clipped, mobile fits */
+#root .pk-acc { overflow: visible; }
+#root .pk-acc-sum { border-radius: 20px 20px 0 0; }
+@media (max-width: 819px) {
+  #root .pk-lobby { margin: 0 auto !important; }
+  #root .pk-hero3d { width: min(176px, 46vw) !important; height: min(176px, 46vw) !important; }
+  #root .pk-lobby-left { padding: 6px 0 0 !important; }
+  #root .pk-lobby-right .pk-bigplay { min-height: 66px !important; }
+}
+
+/* ================= v65 — genuinely new, open home screen ================= */
+
+/* The home screen is no longer a card. It floats directly in the cloud world. */
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  width: min(1180px, 96vw) !important;
+  max-width: 1180px !important;
+  min-height: min(760px, 92vh);
+  margin: auto !important;
+  padding: 28px 34px 24px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl::before,
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl::after { display: none !important; }
+
+@media (min-width: 820px) {
+  #root .pk-lobby {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1fr) minmax(360px, 460px) minmax(220px, 1fr) !important;
+    grid-template-rows: auto minmax(340px, 1fr) auto !important;
+    column-gap: 42px !important;
+    row-gap: 14px !important;
+    align-items: center !important;
+  }
+
+  #root .pk-lobby-left {
+    grid-column: 2;
+    grid-row: 2;
+    z-index: 2;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #root .pk-lobby-right { display: contents !important; }
+
+  #root .pk-lobby-right > h1 {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0 !important;
+    font-size: clamp(58px, 7vw, 92px) !important;
+    text-align: center;
+  }
+
+  #root .pk-lobby-right > h1 + p {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0 0 -21px !important;
+    text-align: center;
+  }
+
+  #root .pk-lobby-right > h1 + p + div {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    justify-self: start;
+    margin: 0 !important;
+    flex-wrap: wrap;
+    max-width: 240px;
+  }
+
+  /* Play and the two main destinations form a bottom command dock. */
+  #root .pk-lobby-right > h1 + p + div + div {
+    grid-column: 2;
+    grid-row: 3;
+    width: min(460px, 100%);
+    justify-self: center;
+    margin: 0 !important;
+    gap: 12px !important;
+    z-index: 5;
+  }
+
+  #root .pk-lobby-right > details {
+    grid-row: 2;
+    width: min(270px, 100%);
+    align-self: center;
+    z-index: 7;
+    border: 0 !important;
+    border-radius: 24px !important;
+    background: rgba(255, 255, 255, .9) !important;
+    box-shadow: 0 18px 42px rgba(41, 67, 126, .24), inset 0 2px 0 #fff !important;
+    color: var(--pk-ink) !important;
+  }
+
+  #root .pk-lobby-right > details:first-of-type { grid-column: 1; justify-self: start; }
+  #root .pk-lobby-right > details:last-of-type { grid-column: 3; justify-self: end; }
+
+  #root .pk-lobby-right > details[open] {
+    max-height: min(570px, 67vh);
+    overflow-y: auto !important;
+  }
+}
+
+/* The side panels read as clear launchers instead of sections inside a form. */
+#root .pk-lobby .pk-acc-sum {
+  min-height: 68px;
+  padding: 16px 18px !important;
+  border-radius: 24px !important;
+  color: var(--pk-ink) !important;
+  background: rgba(255, 255, 255, .94) !important;
+  box-shadow: none !important;
+  font-size: 16px !important;
+  text-align: left;
+}
+
+#root .pk-lobby .pk-acc-sum::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(180deg, var(--pk-card-1), var(--pk-card-2));
+  transform: none;
+}
+
+#root .pk-lobby .pk-acc[open] > .pk-acc-sum::after { content: "×"; transform: none; }
+#root .pk-lobby .pk-acc > *:not(summary) { color: var(--pk-ink) !important; }
+#root .pk-lobby .pk-acc .text-white\/60,
+#root .pk-lobby .pk-acc .text-white\/50,
+#root .pk-lobby .pk-acc .text-xs.opacity-60 { color: #435274 !important; }
+
+/* The character is the visual focus, without another rectangular card around it. */
+#root .pk-lobby .pk-hero3d {
+  width: min(390px, 42vw) !important;
+  height: min(390px, 42vw) !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.96) 0 36%, rgba(255,255,255,.5) 37% 52%, transparent 68%) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  filter: drop-shadow(0 28px 22px rgba(46, 70, 130, .25));
+}
+
+#root .pk-lobby .pk-hero3d canvas { border-radius: 50%; }
+
+#root .pk-lobby .pk-hero3d > div:last-child {
+  bottom: -4px !important;
+  color: var(--pk-ink) !important;
+  background: #fff !important;
+  border: 2px solid rgba(75, 104, 168, .16);
+}
+
+/* Mobile keeps the same open composition in one scrollable column. */
+@media (max-width: 819px) {
+  #root .absolute.inset-0.z-30:has(.pk-lobby) {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+
+  #root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+    display: flex !important;
+    min-height: 100%;
+    padding: 18px 14px 28px !important;
+    gap: 10px !important;
+  }
+
+  #root .pk-lobby-right { display: contents !important; }
+  #root .pk-lobby-right > h1 { order: 1; margin: 0 !important; font-size: 48px !important; }
+  #root .pk-lobby-right > h1 + p { order: 2; margin: -6px 0 0 !important; }
+  #root .pk-lobby-left { order: 3; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+  #root .pk-lobby .pk-hero3d { width: min(250px, 66vw) !important; height: min(250px, 66vw) !important; }
+  #root .pk-lobby-right > h1 + p + div { order: 4; margin: 0 !important; flex-wrap: wrap; }
+  #root .pk-lobby-right > h1 + p + div + div { order: 5; margin: 2px 0 4px !important; width: 100%; }
+  #root .pk-lobby-right > details { order: 6; width: 100%; flex: 0 0 auto; }
+  #root .pk-lobby-right > details[open] { max-height: none; overflow: visible !important; }
+  #root .pk-lobby .pk-acc-sum { min-height: 60px; }
+}
+
+/* ================= v66 — compact centered home + pop-up panels ================= */
+
+/* The home screen is a friendly centered card again, never a full-screen sprawl. */
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: min(540px, 94vw) !important;
+  max-width: 540px !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  padding: 24px 22px 22px !important;
+  gap: 10px !important;
+  border: 3px solid rgba(255, 255, 255, .7) !important;
+  border-radius: 34px !important;
+  background:
+    radial-gradient(ellipse 80% 46% at 50% 0%, rgba(255, 255, 255, .34), transparent 72%),
+    linear-gradient(158deg, #3f8ce6 0%, #6a56c8 56%, #a75bb5 100%) !important;
+  box-shadow: 0 30px 70px rgba(35, 45, 100, .4), inset 0 2px 0 rgba(255, 255, 255, .5) !important;
+  overflow: visible !important;
+  text-align: center !important;
+}
+
+/* One clean vertical rhythm on every screen size */
+#root .pk-lobby > .pk-lobby-right { display: contents !important; }
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-right > h1 {
+  order: 1; grid-area: auto !important; width: 100%;
+  margin: 0 !important; font-size: clamp(40px, 9vw, 60px) !important;
+}
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-right > h1 + p {
+  order: 2; grid-area: auto !important; margin: -4px 0 0 !important;
+}
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-left {
+  order: 3; grid-area: auto !important; justify-self: center !important;
+  width: 100%; padding: 0 !important; border: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-right > h1 + p + div {
+  order: 4; grid-area: auto !important; justify-self: center !important;
+  max-width: none !important; margin: 0 !important;
+  justify-content: center; flex-wrap: wrap;
+}
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-right > h1 + p + div + div {
+  order: 5; grid-area: auto !important; justify-self: center !important;
+  width: 100% !important; margin: 0 !important; gap: 10px !important;
+}
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl > .pk-lobby-right > details {
+  order: 6; grid-area: auto !important; justify-self: stretch !important;
+  width: 100% !important; align-self: stretch !important;
+}
+
+#root .pk-lobby .pk-hero3d {
+  width: min(240px, 58vw) !important;
+  height: min(240px, 58vw) !important;
+  margin: 0 auto !important;
+}
+
+#root .pk-lobby .pk-acc-sum { min-height: 58px; font-size: 15px !important; }
+
+/* Closed panels are quiet launchers; open panels become centered pop-ups. */
+#root .pk-lobby details.pk-acc {
+  background: rgba(255, 255, 255, .92) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 22px rgba(29, 42, 81, .18) !important;
+}
+
+#root .pk-lobby details.pk-acc[open] {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(430px, 92vw) !important;
+  max-height: 84vh !important;
+  overflow-y: auto !important;
+  z-index: 99990 !important;
+  padding-bottom: 6px !important;
+  border-radius: 26px !important;
+  background: #fff !important;
+  box-shadow: 0 34px 80px rgba(24, 34, 70, .48), 0 0 0 100vmax rgba(24, 34, 70, .55) !important;
+  animation: pkPopIn 200ms cubic-bezier(.2, .9, .3, 1.05) both;
+}
+
+/* Pop-up contents stay light and readable */
+#root .pk-lobby details.pk-acc[open] .rounded-2xl.border,
+#root .pk-lobby details.pk-acc[open] .rounded-xl.border {
+  background: #eef4ff !important;
+  border: 2px solid rgba(84, 116, 180, .18) !important;
+  box-shadow: none !important;
+}
+#root .pk-lobby details.pk-acc[open] div,
+#root .pk-lobby details.pk-acc[open] span,
+#root .pk-lobby details.pk-acc[open] p { color: #23325c !important; }
+#root .pk-lobby details.pk-acc[open] .text-yellow-300,
+#root .pk-lobby details.pk-acc[open] .text-yellow-400 { color: #b6791a !important; }
+
+#root .pk-lobby details.pk-acc[open] > .pk-acc-sum {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff !important;
+  border-radius: 26px 26px 0 0 !important;
+  box-shadow: 0 6px 14px rgba(29, 42, 81, .08) !important;
+}
+
+@keyframes pkPopIn {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (max-width: 819px) {
+  #root .absolute.inset-0.z-30:has(.pk-lobby) { align-items: center !important; }
+  #root .pk-lobby.rounded-3xl.backdrop-blur-xl { padding: 20px 16px 20px !important; }
+  #root .pk-lobby .pk-hero3d { width: min(196px, 52vw) !important; height: min(196px, 52vw) !important; }
+}
+
+/* ================= v67 — clear color system + untrapped Lucky Spin ================= */
+
+/* No pale wash: the world stays saturated and the menu reads as one game surface. */
+#root .absolute.inset-0.z-30:has(.pk-lobby) {
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 36%, rgba(80, 207, 221, .34), transparent 72%),
+    linear-gradient(155deg, #2388bd 0%, #3169ad 52%, #263d7d 100%) !important;
+  backdrop-filter: blur(2px) saturate(1.18) !important;
+}
+
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  /* Both animation transforms and backdrop-filter trap position:fixed children. */
+  animation: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid rgba(125, 230, 224, .48) !important;
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 5%, rgba(65, 211, 205, .2), transparent 72%),
+    linear-gradient(165deg, rgba(16, 58, 102, .97), rgba(24, 42, 91, .98)) !important;
+  box-shadow: 0 26px 64px rgba(8, 25, 63, .5), inset 0 1px 0 rgba(143, 236, 229, .3) !important;
+}
+
+#root .pk-lobby .pk-hero3d {
+  background: radial-gradient(circle at 50% 55%, rgba(112, 231, 218, .72) 0 35%, rgba(47, 133, 170, .32) 36% 53%, transparent 68%) !important;
+  filter: drop-shadow(0 22px 18px rgba(3, 18, 48, .38));
+}
+
+#root .pk-lobby .pk-hero3d > div:last-child {
+  color: #dffdfa !important;
+  background: #173d68 !important;
+  border-color: rgba(130, 232, 224, .45) !important;
+}
+
+/* Secondary controls no longer look like white form fields. */
+#root .pk-lobby button.rounded-2xl.bg-white\/10,
+#root .pk-lobby button.rounded-xl.bg-white\/10,
+#root .pk-lobby button.bg-white\/10,
+#root .pk-lobby button.rounded-full,
+#root .pk-lobby details.pk-acc,
+#root .pk-lobby .pk-acc-sum {
+  color: #e9fffd !important;
+  border-color: rgba(120, 222, 218, .38) !important;
+  background: linear-gradient(180deg, rgba(35, 104, 143, .94), rgba(24, 71, 119, .96)) !important;
+  box-shadow: 0 6px 0 rgba(8, 31, 68, .62), 0 12px 22px rgba(5, 22, 55, .25) !important;
+}
+
+#root .pk-lobby button.bg-white\/10:hover,
+#root .pk-lobby .pk-acc-sum:hover {
+  background: linear-gradient(180deg, rgba(46, 132, 158, .98), rgba(27, 85, 132, .98)) !important;
+}
+
+#root .pk-lobby .pk-acc-sum::after {
+  color: #12335c;
+  background: #63ded2;
+}
+
+#root .pk-lobby div.rounded-full {
+  color: #563700 !important;
+  background: linear-gradient(180deg, #ffd96e, #f2a63b) !important;
+}
+
+/* Lucky Spin must be viewport-fixed, not clipped to the compact lobby. */
+#root .pk-lobby > .pk-lobby-right,
+#root .pk-lobby > .pk-lobby-left {
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The Spin trigger's animated row also creates a fixed-position containing block. */
+#root .pk-lobby .pk-lobby-right > .mt-5.flex.items-center {
+  animation: none !important;
+  transform: none !important;
+}
+
+#root .pk-lobby .fixed.inset-0.z-\[999\] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  z-index: 100000 !important;
+  overflow-y: auto !important;
+  background: rgba(4, 17, 38, .82) !important;
+  backdrop-filter: blur(9px) !important;
+  -webkit-backdrop-filter: blur(9px) !important;
+}
+
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div {
+  flex: 0 0 auto;
+  margin: auto;
+  border: 2px solid rgba(112, 228, 216, .42) !important;
+  background: linear-gradient(180deg, #123e68, #101f46) !important;
+  box-shadow: 0 34px 90px rgba(0, 8, 28, .76), inset 0 1px 0 rgba(154, 242, 232, .24) !important;
+  animation: pkSpinOpen 240ms cubic-bezier(.18,.88,.28,1.08) both;
+}
+
+@keyframes pkSpinOpen {
+  from { opacity: 0; transform: translateY(18px) scale(.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ================= v68 — bright turquoise / pink / orange + clean panels ================= */
+
+#root .absolute.inset-0.z-30:has(.pk-lobby) {
+  background:
+    radial-gradient(ellipse 62% 48% at 50% 18%, rgba(255, 214, 170, .55), transparent 70%),
+    linear-gradient(160deg, #4fd8d0 0%, #63c8e8 38%, #ff9ec4 76%, #ffb27a 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  border: 3px solid rgba(255, 255, 255, .85) !important;
+  background:
+    radial-gradient(ellipse 80% 44% at 50% 0%, rgba(255, 255, 255, .55), transparent 70%),
+    linear-gradient(162deg, #56ded2 0%, #7fd2ee 46%, #ffa9cd 100%) !important;
+  box-shadow: 0 26px 60px rgba(56, 96, 130, .35), inset 0 2px 0 rgba(255, 255, 255, .75) !important;
+  color: #123a4d !important;
+}
+
+#root .pk-lobby h1 {
+  color: #ffffff !important;
+  text-shadow: 0 3px 0 #ff8fb8, 0 7px 16px rgba(40, 90, 120, .35) !important;
+}
+#root .pk-lobby h1 + p { color: #0e4b5c !important; }
+
+#root .pk-lobby .pk-hero3d {
+  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, .95) 0 36%, rgba(255, 197, 150, .55) 37% 55%, transparent 70%) !important;
+  filter: drop-shadow(0 18px 16px rgba(70, 110, 140, .28));
+}
+#root .pk-lobby .pk-hero3d > div:last-child {
+  color: #0f4457 !important;
+  background: #ffffff !important;
+  border-color: rgba(86, 222, 210, .8) !important;
+}
+
+/* Buttons and panel headers: warm, bright, clearly tappable */
+#root .pk-lobby button.rounded-2xl.bg-white\/10,
+#root .pk-lobby button.rounded-xl.bg-white\/10,
+#root .pk-lobby button.bg-white\/10,
+#root .pk-lobby details.pk-acc,
+#root .pk-lobby .pk-acc-sum {
+  color: #0f4457 !important;
+  border: 2px solid rgba(255, 255, 255, .9) !important;
+  background: linear-gradient(180deg, #ffffff, #e6fbf8) !important;
+  box-shadow: 0 5px 0 rgba(72, 175, 176, .45), 0 10px 20px rgba(60, 110, 140, .16) !important;
+}
+#root .pk-lobby button.bg-white\/10:hover,
+#root .pk-lobby .pk-acc-sum:hover {
+  background: linear-gradient(180deg, #ffffff, #ffe9f2) !important;
+}
+#root .pk-lobby .pk-acc-sum::after {
+  color: #ffffff !important;
+  background: linear-gradient(180deg, #ff9ec4, #ff8a5c) !important;
+}
+#root .pk-lobby div.rounded-full {
+  color: #6a3a00 !important;
+  background: linear-gradient(180deg, #ffe08a, #ffb04a) !important;
+  border-color: rgba(255, 255, 255, .85) !important;
+}
+
+/* The two bottom panels: calm inline expand, no jumping pop-ups */
+#root .pk-lobby details.pk-acc[open] {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+  z-index: auto !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #ffffff, #eefaff) !important;
+  box-shadow: 0 8px 0 rgba(72, 175, 176, .35), 0 16px 30px rgba(60, 110, 140, .18) !important;
+  animation: pkAccOpen 200ms ease both;
+}
+#root .pk-lobby details.pk-acc[open] > .pk-acc-sum {
+  position: static !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 22px 22px 0 0 !important;
+}
+#root .pk-lobby details.pk-acc[open] .rounded-2xl.border,
+#root .pk-lobby details.pk-acc[open] .rounded-xl.border {
+  background: #ffffff !important;
+  border: 2px solid rgba(86, 222, 210, .45) !important;
+  box-shadow: 0 4px 10px rgba(60, 110, 140, .1) !important;
+}
+#root .pk-lobby details.pk-acc[open] div,
+#root .pk-lobby details.pk-acc[open] span,
+#root .pk-lobby details.pk-acc[open] p { color: #103f52 !important; }
+#root .pk-lobby details.pk-acc[open] .text-yellow-300,
+#root .pk-lobby details.pk-acc[open] .text-yellow-400 { color: #c2761a !important; }
+#root .pk-lobby details.pk-acc[open] button {
+  color: #ffffff !important;
+  border: 0 !important;
+  background: linear-gradient(180deg, #ff9ec4, #ff8a5c) !important;
+  box-shadow: 0 4px 0 rgba(197, 92, 78, .5) !important;
+}
+
+@keyframes pkAccOpen {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Lucky Spin overlay matches the bright palette */
+#root .pk-lobby .fixed.inset-0.z-\[999\] {
+  background: rgba(23, 84, 105, .55) !important;
+}
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div {
+  border: 3px solid rgba(255, 255, 255, .9) !important;
+  background: linear-gradient(170deg, #ffffff 0%, #e9fbf8 50%, #ffe9f2 100%) !important;
+  color: #103f52 !important;
+  box-shadow: 0 30px 70px rgba(24, 70, 95, .45) !important;
+}
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div div,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div span,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div p,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h2,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h3 { color: #103f52 !important; }
+
+/* ================= v69 — deep turquoise home screen ================= */
+
+/* World behind the menu: a single deep turquoise sky. */
+body #root .absolute.inset-0.z-30:has(.pk-lobby),
+body #root .fixed.inset-0.z-30:has(.pk-lobby) {
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 28%, rgba(52, 211, 200, .22), transparent 72%),
+    radial-gradient(ellipse 42% 26% at 18% 82%, rgba(18, 134, 142, .32), transparent 70%),
+    linear-gradient(160deg, #0a4854 0%, #0c5c66 42%, #08353e 100%) !important;
+}
+
+/* Main card: dark turquoise, no rainbow. */
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  border: 2px solid rgba(86, 220, 206, .45) !important;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(74, 214, 200, .22), transparent 70%),
+    linear-gradient(165deg, #0d5b66 0%, #0a444e 60%, #07323a 100%) !important;
+  box-shadow: 0 28px 70px rgba(2, 22, 28, .55), inset 0 1px 0 rgba(112, 232, 218, .28) !important;
+  color: #d8fdfa !important;
+}
+
+/* Title stays bright and readable. */
+#root .pk-lobby h1 {
+  color: #ffffff !important;
+  text-shadow: 0 3px 0 #0a2f36, 0 8px 20px rgba(0, 18, 22, .5) !important;
+}
+#root .pk-lobby h1 + p { color: #8ce8e0 !important; }
+
+/* Character halo in the same deep turquoise family. */
+#root .pk-lobby .pk-hero3d {
+  background: radial-gradient(circle at 50% 55%, rgba(88, 224, 210, .55) 0 34%, rgba(28, 124, 132, .35) 35% 54%, transparent 70%) !important;
+  filter: drop-shadow(0 20px 16px rgba(2, 20, 24, .45));
+}
+#root .pk-lobby .pk-hero3d > div:last-child {
+  color: #d8fdfa !important;
+  background: #0a3e47 !important;
+  border-color: rgba(86, 220, 206, .55) !important;
+}
+
+/* Buttons and panel headers: deep turquoise surface, light text. */
+#root .pk-lobby button.rounded-2xl.bg-white\/10,
+#root .pk-lobby button.rounded-xl.bg-white\/10,
+#root .pk-lobby button.bg-white\/10,
+#root .pk-lobby button.rounded-full,
+#root .pk-lobby details.pk-acc,
+#root .pk-lobby .pk-acc-sum {
+  color: #d8fdfa !important;
+  border: 2px solid rgba(86, 220, 206, .42) !important;
+  background: linear-gradient(180deg, rgba(18, 100, 110, .96), rgba(10, 62, 71, .98)) !important;
+  box-shadow: 0 5px 0 rgba(3, 28, 33, .65), 0 10px 20px rgba(2, 18, 22, .28) !important;
+}
+#root .pk-lobby button.bg-white\/10:hover,
+#root .pk-lobby .pk-acc-sum:hover {
+  background: linear-gradient(180deg, rgba(26, 124, 134, .98), rgba(14, 76, 86, .98)) !important;
+}
+#root .pk-lobby .pk-acc-sum::after {
+  color: #06262c !important;
+  background: linear-gradient(180deg, #6ee6d8, #2fb5a8) !important;
+}
+#root .pk-lobby div.rounded-full {
+  color: #4a2d00 !important;
+  background: linear-gradient(180deg, #ffe08a, #ffb04a) !important;
+  border-color: rgba(255, 255, 255, .7) !important;
+}
+
+/* Primary PLAY button: warm accent on the cool home. */
+#root .pk-lobby button.pk-bigplay,
+#root .pk-lobby button.bg-gradient-to-r.from-orange-400,
+#root .pk-lobby button.bg-gradient-to-r.from-green-400 {
+  background: linear-gradient(180deg, #ffcf52, #ff8a47) !important;
+  color: #4a2410 !important;
+  box-shadow: 0 7px 0 #b34a26, 0 16px 28px rgba(2, 18, 22, .35) !important;
+}
+
+/* Bottom panels open inline with a soft turquoise interior. */
+#root .pk-lobby details.pk-acc[open] {
+  background: linear-gradient(180deg, #e9fdfa, #d5f4f0) !important;
+  box-shadow: 0 8px 0 rgba(3, 38, 42, .45), 0 16px 30px rgba(2, 18, 22, .2) !important;
+}
+#root .pk-lobby details.pk-acc[open] > .pk-acc-sum {
+  color: #0a444e !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#root .pk-lobby details.pk-acc[open] .rounded-2xl.border,
+#root .pk-lobby details.pk-acc[open] .rounded-xl.border {
+  background: #ffffff !important;
+  border: 2px solid rgba(42, 170, 160, .35) !important;
+}
+#root .pk-lobby details.pk-acc[open] div,
+#root .pk-lobby details.pk-acc[open] span,
+#root .pk-lobby details.pk-acc[open] p { color: #0a444e !important; }
+#root .pk-lobby details.pk-acc[open] .text-yellow-300,
+#root .pk-lobby details.pk-acc[open] .text-yellow-400 { color: #9e5f0e !important; }
+#root .pk-lobby details.pk-acc[open] button {
+  color: #ffffff !important;
+  border: 0 !important;
+  background: linear-gradient(180deg, #2fb5a8, #1a7f78) !important;
+  box-shadow: 0 4px 0 rgba(5, 42, 42, .55) !important;
+}
+
+/* Lucky Spin overlay matches the deep turquoise world. */
+#root .pk-lobby .fixed.inset-0.z-\[999\] {
+  background: rgba(4, 28, 32, .72) !important;
+}
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div {
+  border: 3px solid rgba(86, 220, 206, .65) !important;
+  background: linear-gradient(170deg, #0d5b66 0%, #073842 50%, #052a31 100%) !important;
+  color: #d8fdfa !important;
+  box-shadow: 0 30px 70px rgba(0, 12, 16, .6) !important;
+}
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div div,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div span,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div p,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h2,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h3 { color: #d8fdfa !important; }
+
+/* Mobile keeps the single cool palette. */
+@media (max-width: 819px) {
+  #root .pk-lobby.rounded-3xl.backdrop-blur-xl { padding: 20px 16px 22px !important; }
+}
+
+/* ================= v73 — zero-white home screen ================= */
+/* Every home surface, including expanded panels, stays in the dark-turquoise world. */
+#root .pk-lobby,
+#root .pk-lobby * {
+  --tw-ring-color: rgba(65, 195, 185, .38) !important;
+}
+
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl {
+  border-color: rgba(57, 190, 181, .46) !important;
+  color: #9ce8e1 !important;
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(48, 184, 174, .18), transparent 70%),
+    linear-gradient(165deg, #0b5862 0%, #083f48 58%, #052d35 100%) !important;
+}
+
+#root .pk-lobby h1 {
+  color: #8fe5dd !important;
+}
+
+#root .pk-lobby button.rounded-2xl.bg-white\/10,
+#root .pk-lobby button.rounded-xl.bg-white\/10,
+#root .pk-lobby button.bg-white\/10,
+#root .pk-lobby button.rounded-full,
+#root .pk-lobby details.pk-acc,
+#root .pk-lobby .pk-acc-sum {
+  color: #a7eee7 !important;
+  border-color: rgba(57, 190, 181, .46) !important;
+  background: linear-gradient(180deg, #116f78, #094852) !important;
+}
+
+#root .pk-lobby details.pk-acc[open] {
+  color: #a7eee7 !important;
+  border-color: rgba(57, 190, 181, .5) !important;
+  background: linear-gradient(180deg, #0c5d67, #073b44) !important;
+}
+
+#root .pk-lobby details.pk-acc[open] > .pk-acc-sum {
+  color: #a7eee7 !important;
+  background: #0a4a54 !important;
+  border-bottom: 1px solid rgba(57, 190, 181, .4) !important;
+}
+
+#root .pk-lobby details.pk-acc[open] .rounded-2xl.border,
+#root .pk-lobby details.pk-acc[open] .rounded-xl.border,
+#root .pk-lobby details.pk-acc[open] [class*="bg-white"] {
+  color: #9ce8e1 !important;
+  border-color: rgba(57, 190, 181, .34) !important;
+  background: #083f48 !important;
+  background-image: none !important;
+}
+
+#root .pk-lobby details.pk-acc[open] div,
+#root .pk-lobby details.pk-acc[open] span,
+#root .pk-lobby details.pk-acc[open] p,
+#root .pk-lobby details.pk-acc[open] h2,
+#root .pk-lobby details.pk-acc[open] h3,
+#root .pk-lobby .text-white,
+#root .pk-lobby .text-white\/60,
+#root .pk-lobby .text-white\/50 {
+  color: #9ce8e1 !important;
+}
+
+#root .pk-lobby details.pk-acc[open] button {
+  color: #a7eee7 !important;
+  border: 1px solid rgba(57, 190, 181, .44) !important;
+  background: linear-gradient(180deg, #147c82, #0a535b) !important;
+}
+
+#root .pk-lobby div.rounded-full {
+  color: #062e35 !important;
+  border-color: #2eafa5 !important;
+  background: linear-gradient(180deg, #65d6cd, #2eafa5) !important;
+}
+
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div {
+  border-color: rgba(57, 190, 181, .58) !important;
+  color: #9ce8e1 !important;
+  background: linear-gradient(170deg, #0b5862, #073b44 55%, #052a31) !important;
+}
+
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div div,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div span,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div p,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h2,
+#root .pk-lobby .fixed.inset-0.z-\[999\] > div h3 {
+  color: #9ce8e1 !important;
+}
+
+/* Remove the last pale title and cloudy glow inherited from older themes. */
+#root .pk-lobby h1,
+#root .pk-lobby h1 *,
+#root .pk-lobby [class*="drop-shadow"] {
+  color: #62d5cc !important;
+  text-shadow: 0 3px 0 #042a31, 0 8px 18px rgba(0, 20, 24, .58) !important;
+}
+
+body #root .absolute.inset-0.z-30:has(.pk-lobby),
+body #root .fixed.inset-0.z-30:has(.pk-lobby) {
+  background: linear-gradient(160deg, #0a5660 0%, #08434c 48%, #052d35 100%) !important;
+}
+
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl,
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl::before,
+#root .pk-lobby.rounded-3xl.backdrop-blur-xl::after {
+  box-shadow: 0 24px 58px rgba(1, 20, 24, .62), inset 0 1px 0 rgba(57, 190, 181, .3) !important;
+}
+
+/* ================= v75 — complete dark-turquoise screen system ================= */
+:root {
+  --pk-ink: #031f25;
+  --pk-deep: #052d35;
+  --pk-panel: #07434c;
+  --pk-panel-2: #0a5962;
+  --pk-line: rgba(73, 211, 199, .42);
+  --pk-text: #9ce8e1;
+  --pk-text-soft: #6fcfc7;
+  --pk-action: #f59e42;
+  --pk-action-deep: #c96022;
+  --pk-shadow: rgba(1, 18, 22, .68);
+}
+
+body #root .pk-home-bg,
+body #root .pk-fullscreen-ui,
+body #root .pk-levels-bg,
+body #root .pk-locker-bg {
+  background:
+    radial-gradient(ellipse 52% 34% at 50% 18%, rgba(76, 213, 201, .18), transparent 72%),
+    linear-gradient(155deg, var(--pk-panel-2), var(--pk-deep) 64%, var(--pk-ink)) !important;
+}
+
+#root .pk-screen-levels,
+#root .pk-screen-locker,
+#root .pk-screen-win,
+#root .pk-screen-pause,
+#root .pk-screen-death {
+  color: var(--pk-text) !important;
+  border: 1px solid var(--pk-line) !important;
+  background:
+    linear-gradient(180deg, rgba(17, 111, 120, .96), rgba(5, 45, 53, .98)) !important;
+  box-shadow: 0 28px 70px var(--pk-shadow), inset 0 1px 0 rgba(120, 235, 225, .22) !important;
+  animation: pk75PanelIn .38s cubic-bezier(.18,.82,.26,1) both !important;
+}
+
+#root .pk-screen-levels {
+  width: min(1040px, 94vw) !important;
+  max-width: 1040px !important;
+  max-height: min(88vh, 820px) !important;
+  padding: clamp(18px, 3vw, 32px) !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+}
+
+#root .pk-screen-levels h2,
+#root .pk-screen-locker h2,
+#root .pk-screen-win h2,
+#root .pk-screen-death h1,
+#root .pk-screen-pause h1,
+#root .pk-screen-pause h2 {
+  color: var(--pk-text) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: 0 3px 0 var(--pk-ink), 0 8px 20px rgba(0, 20, 24, .5) !important;
+  letter-spacing: 0 !important;
+}
+
+#root .pk-screen-levels > p {
+  color: var(--pk-text-soft) !important;
+  opacity: 1 !important;
+}
+
+#root .pk-screen-levels > div.overflow-y-auto {
+  max-height: 64vh !important;
+  padding: 2px 8px 14px 2px !important;
+  scrollbar-color: var(--pk-text-soft) var(--pk-deep);
+}
+
+#root .pk-screen-levels .pk2-lv {
+  border: 1px solid rgba(91, 221, 209, .52) !important;
+  box-shadow: 0 8px 18px rgba(0, 20, 24, .34) !important;
+}
+
+#root .pk-screen-levels .pk2-lv:not(:disabled):hover {
+  border-color: var(--pk-text) !important;
+  box-shadow: 0 14px 28px rgba(0, 20, 24, .52), 0 0 0 2px rgba(91, 221, 209, .18) !important;
+}
+
+#root .pk-screen-levels .pk2-lv:disabled {
+  filter: saturate(.35) brightness(.58) !important;
+  opacity: .72 !important;
+}
+
+#root .pk-screen-levels > button:last-child,
+#root .pk-screen-locker > button:last-child {
+  min-height: 46px !important;
+  color: var(--pk-text) !important;
+  border: 1px solid var(--pk-line) !important;
+  background: linear-gradient(180deg, var(--pk-panel-2), var(--pk-panel)) !important;
+  box-shadow: 0 8px 18px rgba(0, 20, 24, .32) !important;
+}
+
+#root .pk-screen-locker {
+  width: min(940px, 94vw) !important;
+  max-width: 940px !important;
+  border-radius: 22px !important;
+  padding: clamp(18px, 2.6vw, 30px) !important;
+}
+
+#root .pk-screen-locker .pk-shoprow {
+  gap: 18px !important;
+}
+
+#root .pk-screen-locker .pk-prev {
+  overflow: hidden !important;
+  border: 1px solid rgba(103, 225, 214, .55) !important;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(93, 219, 207, .24), transparent 48%),
+    linear-gradient(180deg, #0b6570, #052f38) !important;
+  box-shadow: inset 0 1px 0 rgba(150, 240, 232, .2), 0 14px 30px rgba(0, 20, 24, .36) !important;
+}
+
+#root .pk-screen-locker .pk-prev canvas {
+  filter: saturate(1.04) contrast(1.04) drop-shadow(0 15px 15px rgba(0, 20, 24, .48));
+  animation: pk75CharacterFloat 3.4s ease-in-out infinite;
+}
+
+#root .pk-screen-locker .pk-card {
+  border: 1px solid rgba(78, 207, 195, .34) !important;
+  background: linear-gradient(155deg, #0b5c66, #06343d) !important;
+  box-shadow: 0 8px 16px rgba(0, 20, 24, .35) !important;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+
+#root .pk-screen-locker .pk-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: var(--pk-text-soft) !important;
+  box-shadow: 0 13px 22px rgba(0, 20, 24, .5) !important;
+}
+
+#root .pk-screen-locker .pk-card div,
+#root .pk-screen-locker .pk-card span,
+#root .pk-screen-locker p {
+  color: var(--pk-text) !important;
+}
+
+/* Lucky Spin is a true modal: isolated, centered and always closable. */
+#root .fixed.inset-0.z-\[999\] {
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+  background: rgba(2, 25, 30, .84) !important;
+  backdrop-filter: blur(12px) saturate(.8) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(.8) !important;
+}
+
+#root .pk-screen-spin {
+  width: min(390px, 92vw) !important;
+  max-height: 94vh !important;
+  overflow: auto !important;
+  padding: 22px 20px 18px !important;
+  color: var(--pk-text) !important;
+  border: 1px solid rgba(84, 218, 205, .62) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(55, 194, 182, .2), transparent 44%),
+    linear-gradient(165deg, #0a5b65, #063740 62%, #04272e) !important;
+  box-shadow: 0 30px 80px rgba(0, 15, 19, .76), inset 0 1px 0 rgba(125, 235, 225, .24) !important;
+  animation: pk75PanelIn .34s cubic-bezier(.18,.82,.26,1) both !important;
+}
+
+#root .pk-screen-spin h3 {
+  color: var(--pk-text) !important;
+  font-size: 25px !important;
+  text-shadow: 0 3px 0 var(--pk-ink) !important;
+}
+
+#root .pk-screen-spin h3 + div > div:nth-child(2) {
+  border: 8px solid #3ac5b8 !important;
+  box-shadow: 0 0 0 5px #063b43, 0 14px 35px rgba(0, 18, 22, .58), inset 0 0 26px rgba(0, 20, 24, .5) !important;
+}
+
+#root .pk-screen-spin h3 + div > div:last-child {
+  border-color: #ffe0a1 !important;
+  box-shadow: 0 5px 16px rgba(0, 20, 24, .55), 0 0 18px rgba(245, 158, 66, .48) !important;
+}
+
+#root .pk-screen-spin button {
+  min-height: 48px !important;
+  color: var(--pk-ink) !important;
+  border: 1px solid #ffc782 !important;
+  background: linear-gradient(180deg, #ffb45f, var(--pk-action)) !important;
+  box-shadow: 0 8px 20px rgba(161, 71, 18, .36) !important;
+}
+
+#root .pk-screen-spin button:last-child {
+  min-height: 38px !important;
+  color: var(--pk-text-soft) !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Results, death and pause share a focused action-card language. */
+#root .pk-screen-win,
+#root .pk-screen-death,
+#root .pk-screen-pause {
+  width: min(430px, 92vw) !important;
+  border-radius: 22px !important;
+  padding: clamp(20px, 4vw, 30px) !important;
+}
+
+#root .pk-screen-win [class*="bg-white"],
+#root .pk-screen-death [class*="bg-white"],
+#root .pk-screen-pause [class*="bg-white"] {
+  color: var(--pk-text) !important;
+  border-color: var(--pk-line) !important;
+  background: rgba(4, 43, 50, .72) !important;
+}
+
+#root .pk-screen-win button,
+#root .pk-screen-death button,
+#root .pk-screen-pause button {
+  min-height: 44px !important;
+  border: 1px solid var(--pk-line) !important;
+  color: var(--pk-text) !important;
+  background: linear-gradient(180deg, #0d6871, #07424b) !important;
+  box-shadow: 0 7px 16px rgba(0, 20, 24, .34) !important;
+}
+
+#root .pk-screen-win .pk-play,
+#root .pk-screen-death .pk3-revive,
+#root .pk-screen-pause .pk-play {
+  color: var(--pk-ink) !important;
+  border-color: #ffc47d !important;
+  background: linear-gradient(180deg, #ffb45f, var(--pk-action-deep)) !important;
+}
+
+#root .pk-death-bg .pk3-bg:first-of-type {
+  background: radial-gradient(circle at 50% 32%, rgba(17, 124, 130, .48), rgba(2, 24, 29, .94) 72%) !important;
+}
+
+/* Tutorial and notification bubbles: readable, friendly and unobtrusive. */
+#root [role="dialog"]:not(.pk-screen-spin),
+#root [class*="z-50"] > [class*="rounded"],
+#root [class*="z-40"] > [class*="rounded"] {
+  color: var(--pk-text) !important;
+  border-color: var(--pk-line) !important;
+  background: linear-gradient(165deg, rgba(10, 91, 101, .97), rgba(4, 39, 46, .98)) !important;
+  box-shadow: 0 20px 50px var(--pk-shadow) !important;
+  animation: pk75TipIn .32s cubic-bezier(.2,.9,.25,1) both !important;
+}
+
+@keyframes pk75PanelIn {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pk75TipIn {
+  from { opacity: 0; transform: translateY(12px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pk75CharacterFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@media (max-width: 700px) {
+  #root .pk-screen-levels,
+  #root .pk-screen-locker {
+    width: 96vw !important;
+    max-height: 92dvh !important;
+    padding: 16px 13px !important;
+    border-radius: 18px !important;
+  }
+
+  #root .pk-screen-levels > div.overflow-y-auto { max-height: 68dvh !important; }
+  #root .pk-screen-locker .pk-shoprow { gap: 12px !important; }
+  #root .pk-screen-locker .pk-prev { min-height: 245px !important; }
+  #root .pk-screen-spin { width: min(94vw, 370px) !important; padding: 18px 14px 14px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .pk-screen-levels,
+  #root .pk-screen-locker,
+  #root .pk-screen-spin,
+  #root .pk-screen-win,
+  #root .pk-screen-death,
+  #root .pk-screen-pause,
+  #root .pk-screen-locker .pk-prev canvas {
+    animation: none !important;
+  }
+}
+
+/* v77 — cascade authority: this block intentionally stays last. */
+html body #root .pk-screen-levels,
+html body #root .pk-screen-locker,
+html body #root .pk-screen-win,
+html body #root .pk-screen-pause,
+html body #root .pk-screen-death {
+  color: #9ce8e1 !important;
+  border-color: rgba(73, 211, 199, .48) !important;
+  background: linear-gradient(165deg, #0b5c65, #073f48 54%, #042a31) !important;
+  background-image: linear-gradient(165deg, #0b5c65, #073f48 54%, #042a31) !important;
+}
+
+html body #root .pk-fullscreen-ui,
+html body #root .pk-fullscreen-ui.pk-home-bg {
+  background: linear-gradient(155deg, #0a5962, #052d35 64%, #031f25) !important;
+  background-image: linear-gradient(155deg, #0a5962, #052d35 64%, #031f25) !important;
+}
+
+html body #root .pk-screen-levels > button:last-child,
+html body #root .pk-screen-locker > button:last-child {
+  color: #9ce8e1 !important;
+  border-color: rgba(73, 211, 199, .48) !important;
+  background: linear-gradient(180deg, #126d75, #08434c) !important;
+  background-image: linear-gradient(180deg, #126d75, #08434c) !important;
+}
+
+html body #root .pk-screen-spin > button:not(:last-child) {
+  color: #031f25 !important;
+  border-color: #ffc47d !important;
+  background: linear-gradient(180deg, #ffbd70, #e57d31) !important;
+  background-image: linear-gradient(180deg, #ffbd70, #e57d31) !important;
+}
+
+html body #root .pk-screen-spin > button:last-child {
+  color: #6fcfc7 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+@media (max-width: 700px) {
+  html body #root .pk-screen-locker {
+    max-height: 94dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  html body #root .pk-screen-locker > button:last-child {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 5 !important;
+  }
+}
+
+/* ================= v79 — motion layer ================= */
+@keyframes pk79-in { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes pk79-pop { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 60% { opacity: 1; transform: translateY(0) scale(1.03); } 100% { transform: scale(1); } }
+@keyframes pk79-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes pk79-breathe { 0%,100% { transform: scale(1); box-shadow: 0 10px 26px rgba(3,31,37,.45); } 50% { transform: scale(1.035); box-shadow: 0 16px 38px rgba(73,211,199,.35); } }
+@keyframes pk79-shimmer { 0% { background-position: -220% 0; } 100% { background-position: 220% 0; } }
+@keyframes pk79-glow { 0%,100% { opacity: .35; transform: scale(1); } 50% { opacity: .7; transform: scale(1.08); } }
+@keyframes pk79-coin { 0%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3px) rotate(-6deg); } 75% { transform: translateY(-1px) rotate(6deg); } }
+@keyframes pk79-shine { 0% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(240%) skewX(-18deg); } }
+@keyframes pk79-fadebg { from { opacity: 0; } to { opacity: 1; } }
+
+html body #root .pk-fullscreen-ui { animation: pk79-fadebg .32s ease both; }
+
+html body #root .pk-screen-levels,
+html body #root .pk-screen-locker,
+html body #root .pk-screen-spin,
+html body #root .pk-screen-win,
+html body #root .pk-screen-death,
+html body #root .pk-screen-pause,
+html body #root .pk-lobby {
+  animation: pk79-in .42s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* staggered cards */
+html body #root .pk-screen-levels .pk2-lv,
+html body #root .pk-screen-locker .pk-card {
+  animation: pk79-pop .46s cubic-bezier(.22,1,.36,1) both;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+html body #root .pk-screen-levels .pk2-lv:nth-child(3n+2),
+html body #root .pk-screen-locker .pk-card:nth-child(3n+2) { animation-delay: .06s; }
+html body #root .pk-screen-levels .pk2-lv:nth-child(3n+3),
+html body #root .pk-screen-locker .pk-card:nth-child(3n+3) { animation-delay: .12s; }
+html body #root .pk-screen-levels .pk2-lv:nth-child(n+7),
+html body #root .pk-screen-locker .pk-card:nth-child(n+7) { animation-delay: .18s; }
+html body #root .pk-screen-levels .pk2-lv:hover,
+html body #root .pk-screen-locker .pk-card:hover {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 16px 34px rgba(3,31,37,.5), 0 0 0 1px rgba(156,232,225,.35) inset;
+}
+html body #root .pk-screen-levels .pk2-lv:active,
+html body #root .pk-screen-locker .pk-card:active { transform: scale(.97); }
+
+/* buttons feel alive */
+html body #root .pk-lobby button,
+html body #root .pk-screen-levels button,
+html body #root .pk-screen-locker button,
+html body #root .pk-screen-spin button,
+html body #root .pk-screen-win button,
+html body #root .pk-screen-death button,
+html body #root .pk-screen-pause button {
+  position: relative;
+  overflow: hidden;
+  transition: transform .16s cubic-bezier(.22,1,.36,1), filter .16s ease, box-shadow .16s ease;
+}
+html body #root .pk-lobby button:hover,
+html body #root .pk-screen-levels button:hover,
+html body #root .pk-screen-locker button:hover,
+html body #root .pk-screen-spin button:hover,
+html body #root .pk-screen-win button:hover,
+html body #root .pk-screen-death button:hover,
+html body #root .pk-screen-pause button:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.08); }
+html body #root .pk-lobby button:active,
+html body #root .pk-screen-levels button:active,
+html body #root .pk-screen-locker button:active,
+html body #root .pk-screen-spin button:active,
+html body #root .pk-screen-win button:active,
+html body #root .pk-screen-death button:active,
+html body #root .pk-screen-pause button:active { transform: scale(.95); }
+
+/* sweeping shine on primary (orange) actions */
+html body #root .pk-screen-spin > button:not(:last-child)::after,
+html body #root .pk-lobby .pk-play::after,
+html body #root .pk-screen-win button:first-of-type::after,
+html body #root .pk-screen-death button:first-of-type::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  animation: pk79-shine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* primary play breathing */
+html body #root .pk-lobby .pk-play { animation: pk79-breathe 2.8s ease-in-out infinite; }
+
+/* character preview float */
+html body #root .pk-hero3d,
+html body #root .pk-prev { animation: pk79-float 4.2s ease-in-out infinite; }
+
+/* headline shimmer */
+html body #root .pk-screen-levels > h1,
+html body #root .pk-screen-levels > h2,
+html body #root .pk-screen-locker h2,
+html body #root .pk-screen-spin h2,
+html body #root .pk-lobby h1x {
+  background: linear-gradient(90deg, #9ce8e1 20%, #ffffff 45%, #49d3c7 70%) !important;
+  background-size: 220% 100% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: pk79-shimmer 5.5s linear infinite;
+}
+
+/* coin counters bounce */
+html body #root .pk-lobby .pk-coins,
+html body #root .pk-shoprow .pk-coins { animation: pk79-coin 2.4s ease-in-out infinite; display: inline-block; }
+
+/* soft ambient glow behind cards */
+html body #root .pk-screen-levels::before,
+html body #root .pk-screen-locker::before {
+  content: "";
+  position: absolute;
+  inset: -14% 10% auto 10%;
+  height: 46%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(73,211,199,.35), transparent);
+  filter: blur(26px);
+  animation: pk79-glow 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+html body #root .pk-screen-levels,
+html body #root .pk-screen-locker { position: relative; }
+
+/* win / death celebration entry */
+html body #root .pk-screen-win, html body #root .pk3-card { animation: pk79-pop .5s cubic-bezier(.22,1,.36,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body #root * { animation-duration: .001s !important; animation-iteration-count: 1 !important; }
+}
+
+/* v79b — keep the lobby title readable, animate its glow instead */
+@keyframes pk79-title { 0%,100% { text-shadow: 0 4px 0 rgba(3,31,37,.55), 0 0 18px rgba(73,211,199,.35); transform: translateY(0); } 50% { text-shadow: 0 4px 0 rgba(3,31,37,.55), 0 0 32px rgba(156,232,225,.75); transform: translateY(-3px); } }
+html body #root .pk-lobby h1 {
+  background: none !important;
+  -webkit-text-fill-color: #b9f2ec !important;
+  color: #b9f2ec !important;
+  animation: pk79-title 3.4s ease-in-out infinite !important;
+}

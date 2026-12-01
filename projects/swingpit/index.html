@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>swingpit</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4e9d8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="description" content="One tap. Let go at the right moment. Land the bullseye. Real players only in multiplayer." />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:title" content="swingpit" />
+    <meta property="og:description" content="One tap. Let go at the right moment. Land the bullseye. Real players only in multiplayer." />
+    <meta property="og:image" content="https://swingpit.io/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://swingpit.io/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root { --cream: #f4e9d8; --ink: #222; --gold: #f2c53d; --red: #e0553f; --blue: #4a90d9; --green: #3d8a6f; --orange: #e8842a; --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+      html, body { margin: 0; height: 100%; background: var(--cream); overflow: hidden; touch-action: none; font-family: var(--font); color: var(--ink); -webkit-user-select: none; user-select: none; }
+      canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* cursor: pointer makes iOS synthesise click on the canvas, our touch fallback; no Android tap flash on it */
+      button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      button:active { transform: scale(0.97); }
+      [hidden] { display: none !important; }
+
+      /* score and run state, top right, two short lines so phones never wrap */
+      /* pill, not outline: text and background move together under any recolouring (Dark Reader) and any sky */
+      #hud { position: fixed; top: 10px; right: 14px; text-align: right; pointer-events: none; line-height: 1.15; background: rgba(255,255,255,0.72); padding: 4px 10px 6px; border-radius: 12px; }
+      #hud .score { font-weight: 900; font-size: 34px; letter-spacing: -0.5px; }
+      #hud .sub { font-weight: 700; font-size: 14px; opacity: 0.8; }
+      #hud .hearts { color: var(--red); letter-spacing: 2px; }
+      #hud .sub span + span::before { content: ' · '; } /* wide: one line, dot between the two halves */
+
+      /* the modifiers: big in the middle when a stage arrives, then a bar at the bottom */
+      /* sized by the viewport, so phones, foldables and desktops all get a bar that fits */
+      #env { position: fixed; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; align-items: center; gap: 24px; font-weight: 900; font-size: clamp(15px, 2.4vmin, 26px); -webkit-text-stroke: 2px #fff; paint-order: stroke fill; pointer-events: none; transition: bottom 0.6s cubic-bezier(.4,0,.2,1), font-size 0.6s cubic-bezier(.4,0,.2,1), gap 0.6s; }
+      #env.intro { bottom: 34%; flex-direction: column; font-size: clamp(26px, 5vmin, 52px); gap: 4px; }
+      body.consent #env { bottom: 70px; }
+      #env .heavy, #env .windR { color: #b8321f; }
+      #env .light, #env .windL { color: #1e6fb8; }
+
+      #big { position: fixed; top: 28%; width: 100%; text-align: center; font-weight: 900; font-size: 56px; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0,0,0,0.12); pointer-events: none; }
+      #big.pop { animation: pop 0.35s cubic-bezier(.2,1.6,.4,1) both; }
+      #big.perfect { color: var(--gold); font-size: 84px; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; animation: pop 0.5s cubic-bezier(.2,1.8,.4,1) both; }
+      #big.p2 { font-size: 104px; } #big.p3 { font-size: 124px; color: #ff8a1f; } #big.p4 { font-size: 144px; color: #ff5a36; } #big.p5 { font-size: 164px; color: #ff2d95; }
+      #big.p3, #big.p4, #big.p5 { animation: pop 0.5s cubic-bezier(.2,1.8,.4,1) both, throb 0.35s 0.5s ease-in-out infinite alternate; }
+      @keyframes throb { from { transform: scale(1); } to { transform: scale(1.08); } }
+      @keyframes pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+      #labels div { position: fixed; left: 0; top: 0; font-weight: 800; font-size: 13px; background: rgba(255,255,255,0.75); padding: 1px 6px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+
+      #mute { position: fixed; bottom: 12px; left: 14px; width: 36px; height: 36px; border-radius: 50%; padding: 0; font-size: 18px; background: rgba(255,255,255,0.72); }
+      #play { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(20, 16, 12, 0.62); }
+      #play button { font-size: 28px; padding: 14px 48px; background: var(--gold); color: var(--ink); }
+      #play button:disabled { opacity: 0.6; }
+      #queue { position: fixed; top: 12px; left: 14px; font-size: 14px; padding: 8px 14px; background: var(--gold); color: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+      #lobby { position: fixed; top: 8%; width: 100%; text-align: center; font-weight: 900; font-size: 22px; -webkit-text-stroke: 2px #fff; paint-order: stroke fill; white-space: pre-line; pointer-events: none; }
+      #invite { position: fixed; top: 52px; left: 14px; display: flex; gap: 6px; align-items: center; }
+      body:has(#over:not([hidden])) #invite { display: none; } /* the card has its own buttons; on small phones the bar would sit on the score */
+      #invite button { font-size: 12px; padding: 5px 10px; background: var(--gold); color: var(--ink); }
+      /* sliding switch: the knob sits under the active word, both words always readable */
+      .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0 !important; background: rgba(255,255,255,0.85) !important; border-radius: 999px; overflow: hidden; width: 116px; height: 26px; }
+      .switch .opt { position: relative; z-index: 1; line-height: 26px; text-align: center; font-size: 11px; opacity: 0.55; transition: opacity 0.2s; }
+      .switch .knob { position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: 20px; border-radius: 999px; background: var(--gold); transition: transform 0.25s cubic-bezier(.4,0,.2,1); }
+      .switch.private .knob { transform: translateX(100%); }
+      .switch:not(.private) .opt:first-of-type, .switch.private .opt:last-of-type { opacity: 1; }
+      #lobby.corner { top: auto; bottom: 70px; left: 14px; width: auto; max-width: 46vw; text-align: left; font-size: 13px; font-weight: 700; -webkit-text-stroke: 0; background: rgba(255,255,255,0.7); padding: 6px 10px; border-radius: 10px; line-height: 1.3; }
+      /* game over card open: the run's HUD is stale, hide it; the waiting-lobby box stays at the bottom */
+      body:has(#over:not([hidden])) #hud { display: none; }
+      @media (orientation: portrait) {
+        #lobby.corner { font-size: 11px; bottom: 64px; max-width: 60vw; padding: 5px 8px; }
+        #invite { top: 96px; }
+        /* narrow: the queue button and the HUD share the top edge, so both go tall and narrow instead of wide */
+        #hud { padding: 3px 9px 5px; } /* width follows the longest line, so ranked's single heart makes a smaller pill */
+        #hud .score { font-size: 28px; }
+        #hud .sub { font-size: 12px; }
+        #hud .sub > span { display: block; white-space: nowrap; }
+        #hud .sub span + span::before { content: none; }
+        #queue { max-width: 44vw; font-size: 13px; padding: 7px 10px; text-align: left; line-height: 1.2; }
+        #env { gap: 16px; bottom: 12px; }
+        #env.intro { bottom: 30%; }
+        body.consent #env { bottom: 60px; }
+      }
+
+      /* game over: score first, one primary action, the rest quiet. Sizes scale with the viewport
+         so a phone, a tablet and a desktop all fit the whole card without scrolling. */
+      #over { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px 40px; padding: 16px; background: rgba(20, 16, 12, 0.62); color: #fff; text-align: center; animation: fade 0.25s ease-out both; overflow: auto; }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      #over .col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(340px, 100%); }
+      #over h1 { font-size: clamp(22px, 5vmin, 30px); margin: 0; letter-spacing: -0.5px; }
+      #over .final { font-size: clamp(36px, 9vmin, 50px); font-weight: 900; line-height: 1; margin: 0; }
+      #over .final small { display: block; font-size: 13px; font-weight: 700; opacity: 0.8; margin-top: 4px; }
+      #over .newbest { color: var(--gold); }
+      #over p { margin: 0; font-size: 13px; font-weight: 700; opacity: 0.9; white-space: pre-line; }
+      #over p:empty { display: none; }
+      #over .who { font-size: 13px; opacity: 0.85; }
+      #over .next { font-size: 12px; opacity: 0.75; }
+      .who select { font: inherit; font-weight: 800; font-size: 13px; padding: 3px 6px; border: 0; border-radius: 8px; background: rgba(255,255,255,0.92); color: var(--ink); }
+      #board { font-size: 13px; font-weight: 600; line-height: 1.45; max-height: 30vh; overflow: auto; min-width: 220px; text-align: left; }
+      #board:empty { display: none; }
+      #board .rank { font-weight: 900; font-size: 15px; text-align: center; margin-bottom: 2px; position: sticky; top: 0; background: rgba(20, 16, 12, 0.92); } /* stays while the list scrolls to your own row */
+      #board .mine { color: var(--gold); }
+      #over .actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+      #over button { font-size: 17px; padding: 10px 16px; background: var(--gold); color: var(--ink); }
+      #over button.alt { background: rgba(255,255,255,0.12); color: #fff; border: 2px solid rgba(255,255,255,0.45); padding: 7px 6px; }
+      #over .row { display: flex; gap: 8px; }
+      #over .row button { flex: 1; min-width: 0; font-size: 13px; }
+      #over .row #retry { flex: 2; font-size: 17px; }
+      #over button small { display: block; font-size: 9px; font-weight: 700; opacity: 0.75; margin-top: 1px; }
+      /* portrait: the card hugs the top and the board stays short, so the bottom is free for the waiting-lobby box on short phones */
+      @media (orientation: portrait) {
+        #over { justify-content: flex-start; padding-top: 56px; }
+        #board { max-height: 22vh; }
+      }
+      /* short landscape (phones on their side): score and board left, actions right */
+      @media (orientation: landscape) and (max-height: 560px) {
+        /* row card: the score column on the left grows with the ranked board, the actions column on the right stays short, so the lobby box goes bottom right */
+        body:has(#over:not([hidden])) #lobby.corner { top: auto; bottom: 12px; left: auto; right: 14px; text-align: right; font-size: 11px; padding: 5px 8px; }
+        #over { flex-direction: row; }
+        #over .col { flex: 1 1 0; }
+        #board { max-height: 40vh; }
+      }
+
+      #consent { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px; background: var(--ink); color: #fff; font-size: 14px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+      #consent a { color: var(--gold); }
+      #consent button { padding: 8px 18px; background: var(--gold); color: var(--ink); border-radius: 8px; }
+    </style>
+    <script type="module" crossorigin src="./assets/main-BuZDNtIS.js"></script>
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#38bdf8;--port-accent2:#34d399;--port-bg:#050d1a;}</style>
+</head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <div id="hud"><div class="score" id="hudScore">0</div><div class="sub" id="hudSub"></div></div>
+    <div id="big"></div>
+    <div id="env"></div>
+    <div id="over" hidden>
+      <div class="col">
+        <h1 id="overTitle">GAME OVER</h1>
+        <div class="final"><span id="finalScore">0</span><small id="finalSub"></small></div>
+        <p id="overStats"></p>
+        <div id="board"></div>
+        <p id="nextSeed" class="next"></p>
+      </div>
+      <div class="col">
+        <div class="actions">
+          <button id="continue" hidden>🎬 Continue · watch an ad</button>
+          <div class="row">
+            <button id="retry">Retry</button>
+            <button id="share" class="alt">Share</button>
+          </div>
+          <div class="row">
+            <button id="endless" class="alt" hidden>Casual</button>
+            <button id="daily" class="alt">Ranked<small>daily · one life</small></button>
+            <button id="royale" class="alt">Multiplayer</button>
+          </div>
+        </div>
+        <p class="who">you are <select id="adj" aria-label="adjective"></select> <select id="animal" aria-label="animal"></select></p>
+      </div>
+    </div>
+    <button id="queue" hidden>play multiplayer</button>
+    <button id="mute" aria-label="sound on or off" title="sound">🔊</button>
+    <div id="play" hidden><button disabled>Play</button></div>
+    <div id="lobby" hidden>
+      <div id="lobbyText"></div>
+    </div>
+    <div id="invite" hidden>
+      <button id="roomMode" class="switch" aria-label="public or private room"><span class="knob"></span><span class="opt">Public</span><span class="opt">Private</span></button>
+      <button id="copyInvite" aria-label="copy invite link" title="copy invite link">⧉</button>
+      <button id="shareInvite">Share</button>
+    </div>
+    <div id="consent" hidden>
+      No cookies, no accounts. Anonymous play stats only. <a href="https://swingpit.io/privacy.html" target="_blank">Privacy</a> · <a href="https://swingpit.io/terms.html" target="_blank">Terms</a>
+      <button id="consentOk">OK</button>
+    </div>
+    <script>if (location.hostname.endsWith('.pages.dev')) location.replace('https://swingpit.io' + location.pathname + location.search)</script>
+  </body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14305e">
+<title>Heist Crew</title>
+<meta name="author" content="Crutto">
+
+  <!-- GameDistribution HTML5 SDK: load once before the game code. -->
+  <script>
+  window.hcGDEvents = [];
+  window.hcSDKReady = new Promise(resolve => {
+    let settled = false;
+    const done = () => { if (!settled) { settled = true; resolve(); } };
+    window["GD_OPTIONS"] = {
+      gameId: "9d52b7011e4141aa9b837ac743ce21fe",
+      onEvent: function(event) {
+        if(!window.hcGDListening){window.hcGDEvents.push(event);if(window.hcGDEvents.length>32)window.hcGDEvents.shift();}
+        window.dispatchEvent(new CustomEvent('hc-gd-event', { detail: event }));
+        if (event && (event.name === 'SDK_READY' || event.name === 'SDK_ERROR')) done();
+      }
+    };
+    const s = document.createElement('script');
+    s.id = 'gamedistribution-jssdk';
+    s.src = "data:text/javascript,void(0)";
+    s.async = true;
+    s.onerror = done;
+    document.head.appendChild(s);
+    setTimeout(done, 4000);
+  });
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#06b6d4;--port-bg:#140e09;}</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Heist Crew game view"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="topbar">
+      <div class="crew" role="group" aria-label="Crew">
+        <button class="cc" type="button" data-i="0" style="--c:#a78bfa" aria-pressed="true" aria-label="Pixel"><span class="por" data-por="pixel"></span><span class="nm">Pixel</span><span class="badge" hidden></span><span class="need" hidden>Needed</span><span class="pb" hidden></span></button>
+        <button class="cc" type="button" data-i="1" style="--c:#ff9a3c" aria-pressed="false" aria-label="Brick"><span class="por" data-por="brick"></span><span class="nm">Brick</span><span class="badge" hidden></span><span class="need" hidden>Needed</span><span class="pb" hidden></span></button>
+        <button class="cc" type="button" data-i="2" style="--c:#4fdcb0" aria-pressed="false" aria-label="Wheels"><span class="por" data-por="wheels"></span><span class="nm">Wheels</span><span class="badge" hidden></span><span class="need" hidden>Needed</span><span class="pb" hidden></span></button>
+      </div>
+      <div class="objective" id="objective">
+        <div class="obj-main">
+          <ol class="stepper" id="stepper" aria-label="The plan">
+            <li data-s="0"><span class="st-ic" data-ic="lock"></span></li><li data-s="1"><span class="st-ic" data-ic="dial"></span></li>
+            <li data-s="2"><span class="st-ic" data-ic="bag"></span></li><li data-s="3"><span class="st-ic" data-ic="truck"></span></li>
+            <li class="st-label"><span class="st-name" id="stepName">Break in</span></li>
+          </ol>
+          <div class="obj-text" aria-live="polite"><span class="obj-who" id="objWho" hidden></span><span id="objText"></span></div>
+          <div class="obj-sub" id="objSub"></div>
+        </div>
+        <button class="icon-btn map-btn" type="button" id="mapBtn" aria-pressed="false" aria-label="Show map" data-ic="map"></button>
+      </div>
+      <div class="status" id="status">
+        <div class="loot"><div class="take" id="take">$0</div><div class="bagrow" id="bagRow"></div></div>
+        <div class="stealth" id="stealth"><div class="row"><span id="stealthIc" data-ic="eye"></span><span id="stealthTxt">Hidden</span></div><span class="bar"><i id="stealthBar"></i></span></div>
+        <div class="radio-chip" id="radioChip" hidden><span data-ic="radio"></span><span id="radioTxt">2 radio fakes</span></div>
+        <div class="cards-chip" id="cardsChip" hidden aria-label="Keycards"></div>
+        <div class="chal-box" id="chalBox" hidden aria-label="Optional challenges"></div>
+        <canvas id="minimap" width="240" height="180" aria-hidden="true"></canvas>
+      </div>
+      <div class="hud-btns">
+        <button class="icon-btn kbd-only" type="button" id="ordersTop" aria-label="Crew orders (C)" data-ic="flag"></button>
+        <button class="icon-btn kbd-only" type="button" id="followTop" aria-pressed="false" aria-label="Follow me (F)" data-ic="follow"></button>
+        <button class="icon-btn hint-btn" type="button" id="hintBtn" aria-label="Get a hint (H)"><span data-ic="bulb"></span><span class="hint-badge" id="hintBadge">2</span></button>
+        <button class="icon-btn" type="button" id="pauseBtn" aria-label="Pause (P)" data-ic="pause"></button>
+      </div>
+    </div>
+    <div class="banner" id="banner" role="status"><div class="b-title"></div><div class="b-sub"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="stack">
+      <div class="hintcard" id="hintCard" hidden><span class="coach-ic" data-ic="bulb"></span><div><b>Hint</b><p id="hintText"></p><button class="hc-switch" type="button" id="hintSwitch" hidden>Switch</button></div><button class="x-btn" type="button" id="hintClose" aria-label="Close hint">×</button></div>
+      <div class="coach" id="coach" hidden><span class="coach-ic" data-ic="radio"></span><div><b>The Boss</b><p id="coachText"></p></div><button class="x-btn" type="button" id="coachClose" aria-label="Dismiss">×</button></div>
+    </div>
+    <div class="orders" id="orders" hidden role="group" aria-label="Crew orders">
+      <button type="button" tabindex="-1" data-ord="come"><span data-ic="flag"></span><b>Come here</b><kbd class="kbd-only">X</kbd></button>
+      <button type="button" tabindex="-1" data-ord="wait"><span data-ic="hand"></span><b>Wait here</b><kbd class="kbd-only">Z</kbd></button>
+      <button type="button" tabindex="-1" data-ord="follow"><span data-ic="follow"></span><b id="ordFollow">Follow me</b><kbd class="kbd-only">F</kbd></button>
+      <button type="button" tabindex="-1" data-ord="park"><span data-ic="truck"></span><b id="ordPark">Move the truck</b><kbd class="kbd-only">V</kbd></button>
+      <button type="button" tabindex="-1" data-ord="move"><span data-ic="flag"></span><b>Move mate here</b><kbd class="kbd-only">B</kbd></button>
+      <button type="button" tabindex="-1" data-ord="interact"><span data-ic="key"></span><b>Send specialist</b><kbd class="kbd-only">N</kbd></button>
+      <button type="button" tabindex="-1" data-ord="deliver"><span data-ic="bag"></span><b>Deliver loot</b></button>
+      <button type="button" tabindex="-1" data-ord="regroup"><span data-ic="follow"></span><b>Regroup</b></button>
+    </div>
+    <div class="kbd-hint kbd-only" id="kbdHint">WASD move, E act, Tab switch, F follow, X call crew, C orders, H hint, P pause</div>
+    <div class="skip" id="skipIntro" hidden>Tap or press any key to skip</div>
+    <div class="touch-ui">
+      <div class="stick idle" id="stick"><div class="knob" id="knob"></div></div>
+      <button class="btn-round btn-follow" type="button" id="followBtn" tabindex="-1" aria-pressed="false" aria-label="Follow me"><span data-ic="follow"></span><span>Follow</span></button>
+      <button class="btn-round btn-orders" type="button" id="ordersBtn" tabindex="-1" aria-label="Crew orders"><span data-ic="flag"></span><span>Orders</span></button>
+      <button class="btn-round btn-switch" type="button" id="switchBtn" tabindex="-1" aria-label="Switch crew member"><span data-ic="swap"></span><span>Switch</span></button>
+      <button class="btn-action disabled" type="button" id="actionBtn" tabindex="-1" data-size="l" aria-label="Action"><span class="ab-ic" id="actionIcon"></span><span class="ab-lb" id="actionLabel">ACT</span><small id="actionGesture" aria-hidden="true"></small></button>
+    </div>
+  </div>
+
+
+  <div id="rotateGate" class="rotate-gate" hidden role="dialog" aria-modal="true" aria-label="Rotate device to play"><div class="rotate-phone" aria-hidden="true">↻</div><b>ROTATE DEVICE TO PLAY</b><p>Hack the vault. Grab the cash. Escape with your crew.</p><small>Turn your phone sideways for the full bank view. Your heist waits for you.</small></div>
+  <div id="recoveryScreen" class="overlay dim" hidden role="dialog" aria-modal="true" aria-labelledby="recoveryTitle"><div class="card"><h2 id="recoveryTitle">A snag in the plan.</h2><p id="recoveryNote">Your last completed jobs are kept when browser storage is available.</p><div class="btn-col"><button class="btn primary" id="recoveryResume">Resume</button><button class="btn secondary" id="recoveryRestart">Restart job</button><button class="btn secondary" id="recoveryHQ">Return to HQ</button></div></div></div>
+  <div id="underworldScreen" class="overlay uw-screen" hidden><div class="card uw-board"><span class="hq-kicker">THE UNDERWORLD / ENDLESS HEISTS</span><h2 id="uwTitle">LEVEL 161</h2><p id="uwRank"></p><div id="uwContracts" class="uw-contracts"></div><button id="uwBack" class="btn secondary">Return to HQ</button></div></div>
+  <div id="revealScreen" class="overlay uw-reveal" hidden><div class="uw-scene" aria-hidden="true"><div class="uw-road"></div><div class="uw-falling-van" data-truck></div><div class="uw-shaft"></div><i class="uw-light"></i><i class="uw-light two"></i></div><div class="reveal-copy"><span class="hq-kicker">AFTER THE FINAL SCORE</span><p class="reveal-line first">We thought the Mint was the final score.</p><p class="reveal-line second">The road gave way.<br>We were wrong.</p><h2>THE UNDERWORLD</h2><p class="reveal-radio"><b>PIXEL</b> “These tunnels… they go under the whole city.”<br><b>BRICK</b> “Please tell me the truck survived.”<br><b>WHEELS</b> “Still runs. Found us another way out.”</p><span class="uw-unlocked">ENDLESS HEISTS UNLOCKED · LEVEL 161 → ∞</span><div class="btn-row"><button id="revealGo" class="btn primary">Enter / Skip reveal</button><button id="revealHQ" class="btn secondary">HQ</button></div></div></div>
+
+  <div class="boot hq-boot" id="bootScreen" role="status" aria-label="Loading Heist Crew">
+    <div class="boot-blueprint" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="boot-mid hq-boot-card">
+      <div class="boot-stamp">CREW FILE // HQ-01</div>
+      <p class="logo boot-logo" aria-hidden="true"><span>Heist</span><span>Crew</span></p>
+      <p class="boot-callout">Opening the hideout. Pinning the plan. Finding the keys.</p>
+      <div class="boot-crew" aria-hidden="true"><b style="--c:#a78bfa">P</b><b style="--c:#ff9a3c">B</b><b style="--c:#4fdcb0">W</b></div>
+      <div class="boot-bar" aria-hidden="true"><i id="bootBar"></i></div>
+      <small class="boot-loading">PREPARING HEIST HQ</small>
+    </div>
+    <p class="boot-by">A Crutto operation</p>
+  </div>
+
+  <nav class="hq-nav" id="hqNav" aria-label="Heist HQ" hidden>
+    <button type="button" data-hq="title" aria-label="HQ home"><span data-ic="radio"></span><b>HQ</b></button>
+    <button type="button" data-hq="jobs"><span data-ic="key"></span><b>Jobs</b></button>
+    <button type="button" data-hq="daily"><span data-ic="calendar"></span><b>Daily</b></button>
+    <button type="button" data-hq="shop"><span data-ic="bag"></span><b>Hideout</b></button>
+    <button type="button" data-hq="settings"><span data-ic="gear"></span><b>Settings</b></button>
+  </nav>
+  <div class="hq-progress" id="hqProgress" hidden aria-label="Crew progress">
+    <span class="hq-emblem">HC</span>
+    <span><small>District</small><b id="hqDistrict">Maple Street</b></span>
+    <span><small>Jobs</small><b id="hqJobs">0 / 160</b></span>
+    <span><small>Stars</small><b id="hqStars">0</b></span>
+    <span><small>Stash</small><b id="hqCash">$0</b></span>
+  </div>
+
+  <div class="overlay hq-screen" id="titleScreen">
+    <div class="hq-home card title-card">
+      <section class="hq-hero" aria-label="Crew hideout">
+<div class="hq-kicker">CRUTTO / EST. FIVE MINUTES AGO</div><h1 class="logo"><span>Heist</span><span>Crew</span></h1><p class="tagline">Small crew. Questionable plans.</p>
+<div class="crew-wall"><div class="crew-photo pixel" style="--role:#a78bfa"><span class="photo-id">PERSONNEL / 01</span><span class="por" data-por="pixel"></span><div><b>PIXEL</b><small>DIGITAL ACCESS</small><em>Already judged your password.</em></div></div><div class="crew-photo brick" style="--role:#ff9a3c"><span class="photo-id">PERSONNEL / 02</span><span class="por" data-por="brick"></span><div><b>BRICK</b><small>HEAVY LIFTING</small><em>Definitely subtle.</em></div></div><div class="crew-photo wheels" style="--role:#4fdcb0"><span class="photo-id">PERSONNEL / 03</span><span class="por" data-por="wheels"></span><div><b>WHEELS</b><small>GETAWAY DRIVER</small><em>Parked illegally. Again.</em></div></div></div><div class="crew-note">RULE #1<br><b>Try to look normal.</b></div></section>
+<section class="case-wall" aria-label="Current campaign case board"><div class="case-heading"><span>THE NEXT BIG IDEA</span><b>OPERATIONS / 160</b></div><div class="map-paper"><svg class="city-plan" viewBox="0 0 600 420" role="img" aria-label="Campaign city schematic: eight districts connected by getaway routes"><defs><pattern id="cityGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#82bdba" stroke-opacity=".12"/></pattern></defs><rect width="600" height="420" fill="#173e49"/><rect width="600" height="420" fill="url(#cityGrid)"/><path d="M460 -20 Q350 100 450 205 T390 440" fill="none" stroke="#286676" stroke-width="56"/><g fill="#28515a" stroke="#7eaaa0" stroke-width="1.5"><path d="M55 54h120v78H55zM212 42h135v95H212zM65 172h123v91H65zM229 173h122v78H229zM66 307h109v67H66zM215 293h126v86H215zM466 75h91v96h-91zM470 273h85v102h-85z"/></g><g fill="none" stroke="#a2bdb0" stroke-opacity=".5" stroke-width="5"><path d="M30 151H369M35 284H359M198 28V394M33 395H375M450 227H582"/></g><path d="M112 95L278 91L123 212L285 208L515 121L514 319L276 338L120 343" fill="none" stroke="#efc85d" stroke-width="2" stroke-dasharray="7 6"/><g font-family="monospace" font-size="11" fill="#dfecdc" text-anchor="middle"><text x="115" y="121">MAPLE ST.</text><text x="279" y="120">DOWNTOWN</text><text x="125" y="245">HARBOR</text><text x="288" y="237">UPTOWN</text><text x="513" y="157">FEDERAL</text><text x="511" y="356">SKYLINE</text><text x="278" y="367">DIAMOND</text><text x="120" y="369">MINT</text></g><g class="city-pins" fill="#eed17e" stroke="#173038" stroke-width="3"><circle data-city="0" cx="112" cy="95" r="9"/><circle data-city="1" cx="278" cy="91" r="9"/><circle data-city="2" cx="123" cy="212" r="9"/><circle data-city="3" cx="285" cy="208" r="9"/><circle data-city="4" cx="515" cy="121" r="9"/><circle data-city="5" cx="514" cy="319" r="9"/><circle data-city="6" cx="276" cy="338" r="9"/><circle data-city="7" cx="120" cy="343" r="9"/></g><path d="M550 28v28m-8-16 8-12 8 12" stroke="#d1dfcf" fill="none"/><text x="544" y="20" fill="#d1dfcf" font-size="10">N</text><text x="20" y="411" fill="#9cbeb7" font-family="monospace" font-size="10">CREW CARTOGRAPHY DEPT. / SCHEMATIC • NOT TO SCALE</text></svg><span class="map-caption" id="homeDistrictName">MAPLE STREET</span></div><div class="pinned-file"><span class="file-eyebrow">ACTIVE CASE / <span id="homeJobNumber">01</span></span><h2 id="homeJobName">Practice run</h2><p id="homeJobType">Vault job</p><span class="rubber-stamp">PROBABLY LEGAL</span></div><div class="van-prop"><div data-truck></div><span>KEYS? ✓<br>PLAN? SORT OF.</span></div><div class="weekly-note"><b>WEEKLY SIDE JOB</b><span id="weeklyNotice">Clean getaway / $12,000 bonus</span></div><div class="hq-home-status" id="homeProgress" aria-live="polite"></div></section>
+      <aside class="hq-command" aria-label="HQ command menu">
+        <div class="hq-folder-head"><span>CASE BOARD</span><small>One good plan. Three bad influences.</small></div>
+        <button class="hq-primary" type="button" id="playBtn"><span data-ic="key"></span><span><b>PLAN A HEIST</b><small id="continueTxt">Choose your next contract</small></span><em>→</em></button>
+        <button class="btn secondary fast-plan" id="planBtn" type="button">PLAN HEIST</button><button class="btn secondary fast-plan" id="uwBtn" type="button" hidden>CHOOSE CONTRACT</button>
+        <div class="hq-command-grid">
+          <button class="tile-btn" type="button" id="dailyBtn"><span class="tb-ic" data-ic="calendar"></span><span><b>Daily job</b><small id="dailyTxt">A new job every day</small></span></button>
+          <button class="tile-btn" type="button" id="shopBtn"><span class="tb-ic" data-ic="bag"></span><span><b>Hideout</b><small id="shopStash">Spend your cut on gear</small></span></button>
+          <button class="tile-btn hq-settings-tile" type="button" id="settingsBtn"><span class="tb-ic" data-ic="gear"></span><span><b>Settings</b><small>Sound, motion and screen shake</small></span></button>
+        </div>
+        <div class="hq-mini-dossiers" hidden>
+          <span><b>PIXEL</b><small>Quiet access</small></span><span><b>BRICK</b><small>Loud solutions</small></span><span><b>WHEELS</b><small>Fast exits</small></span>
+        </div>
+        <p class="best" id="bestTxt"></p>
+        <details class="hq-help"><summary>How to play / crew dossier</summary>
+          <p id="howto">160 jobs across 8 districts, from a sleepy small-town branch to the Mint. Play solo, or with friends on one computer.</p>
+          <p class="controls touch-only">Drag on the left side to move. Tap a crew member up top to switch.</p>
+          <p class="controls kbd-only">WASD or arrows to move. E or Space to act. Tab or 1–3 to switch crew.</p>
+        </details>
+      </aside>
+    </div>
+  </div>
+
+  <div class="overlay hq-screen" id="levelScreen" hidden>
+    <div class="card lv-card hq-board-card">
+      <header class="hq-screen-head">
+        <div><span class="hq-kicker">MISSION BOARD</span><h2 class="screen-h">Job board</h2><p class="screen-sub" id="levelSub">160 jobs across 8 districts. Pass a job with at least one star to unlock the next.</p></div>
+        <button class="stash-chip" type="button" id="lvStash" aria-label="Open the hideout"><span data-ic="bag"></span><span id="lvStashTxt">$0</span></button>
+      </header>
+      <div class="districts" id="distTabs" role="group" aria-label="Districts"></div>
+      <p class="dist-h hq-district-head" id="distHead"></p>
+      <div class="campaign-strip" id="campaignStrip" aria-label="District atmosphere"></div><div class="hq-job-layout">
+        <section class="hq-job-grid-wrap" aria-label="Jobs in selected district"><ul class="lvgrid" id="jobList"></ul></section>
+        <aside class="hq-job-preview" id="jobPreview" aria-live="polite">
+          <span class="preview-stamp">SELECTED FILE</span>
+          <div class="preview-icon" id="jobPreviewIcon"></div>
+          <small id="jobPreviewNum">Job</small>
+          <h3 id="jobPreviewName">Select a job</h3>
+          <p id="jobPreviewMeta">Choose an unlocked contract from the board.</p>
+          <div class="preview-chips" id="jobPreviewChips"></div>
+          <div class="preview-result" id="jobPreviewResult"></div>
+          <button class="btn primary" type="button" id="jobPreviewBtn" disabled>View briefing / Plan job</button>
+        </aside>
+      </div>
+      <button class="btn secondary hq-back" type="button" id="levelsBack">Back to HQ</button>
+    </div>
+  </div>
+
+  <div class="overlay hq-screen" id="briefScreen" hidden>
+    <div class="card hq-brief-card">
+      <header class="hq-screen-head brief-head">
+        <div><span class="hq-kicker">HEIST PLANNING BOARD</span><p class="screen-sub" id="briefNum">Job 1</p><h2 class="screen-h" id="briefName">Practice run</h2></div>
+        <div class="brief-stamp">PLAN // EXECUTE // ESCAPE</div>
+      </header>
+      <div class="hq-brief-grid">
+        <section class="hq-dossier-column">
+          <h3 class="board-label">Mission dossier</h3>
+          <div class="target-card" id="briefTarget">
+            <span class="tc-ic" id="briefTgtIc"></span>
+            <div class="tc-main"><small id="briefType">Vault job</small><b id="briefTgtName">The vault</b><span id="briefGoal"></span></div>
+            <div class="tc-pay"><small>Up to</small><b id="briefPay">$0</b></div>
+          </div>
+          <p class="brief-rec" id="briefRec"></p>
+          <p class="screen-sub brief-blurb" id="briefBlurb"></p>
+          <h3 class="board-label">Security intel</h3>
+          <div class="intel" id="briefTags"></div>
+          <div class="newbox"><span class="coach-ic" data-ic="radio"></span><div><b id="briefNewH">New on this job</b><p id="briefNew"></p></div></div>
+        </section>
+        <section class="hq-route-column">
+          <h3 class="board-label">Choose the way in</h3><div class="tactical-map-wrap"><canvas id="planningMap" width="480" height="320" aria-label="Tactical map of current mission"></canvas><span>RECON / ACTUAL FLOOR PLAN</span></div>
+          <div class="routes hq-routes" id="briefRoutes" role="radiogroup" aria-label="Way in"></div>
+          <p class="route-note" id="routeNote"></p>
+          <h3 class="board-label">Operation steps</h3>
+          <ol class="plan" id="briefPlan"></ol>
+        </section>
+        <aside class="hq-crew-column">
+          <section class="plan-sec" id="chalSec"><h3 class="board-label">Bonus contract</h3><ul class="chal-list" id="briefChal"></ul></section>
+          <section class="plan-sec"><h3 class="board-label">Crew dossier</h3><div class="brief-crew" id="briefCrew"></div><p class="notes" id="briefNotes"></p><p class="dist-mech" id="briefDist"></p></section>
+          <div class="kbd-only" id="playerBox">
+            <p class="board-label">Players on this computer</p>
+            <div class="players" id="playerPick" role="group" aria-label="Players">
+              <button class="pbtn" type="button" data-n="1" aria-pressed="true">1 player</button>
+              <button class="pbtn" type="button" data-n="2" aria-pressed="false">2 players</button>
+              <button class="pbtn" type="button" data-n="3" aria-pressed="false">3 players</button>
+            </div>
+            <p class="pnote" id="playerNote"></p>
+          </div>
+        </aside>
+      </div>
+      <div class="btn-row hq-launch-row">
+        <button class="btn secondary" type="button" id="briefBack">Back to board</button>
+        <button class="btn primary hq-launch" type="button" id="briefGo">Start heist</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay dim" id="pauseScreen" hidden>
+    <div class="card pause-card">
+      <span class="hq-kicker">HOLD THAT THOUGHT</span><h2>Tactical pause</h2><p id="pauseObjective" class="pause-objective"></p><div id="pauseCrew" class="pause-crew"></div>
+      <button class="btn primary" type="button" id="resumeBtn">Resume</button>
+      <details class="howbox"><summary>How to play</summary><ol class="plan" id="pausePlan"></ol>
+        <p>Stay out of the yellow vision cones. If a guard's meter fills up, the alarm goes off and the clock starts. Drive away before the cops surround the bank.</p></details>
+      <button class="btn secondary" type="button" id="restartBtn">Restart job</button>
+      <ul class="chal-list pause-chal" id="pauseChal" hidden aria-label="Optional challenges"></ul>
+      <div class="setlist" id="pauseSettings" role="group" aria-label="Settings"></div>
+      <button class="btn secondary" type="button" id="quitBtn">Return to HQ</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="endScreen" hidden>
+    <div class="card">
+      <div class="end-job" id="endJob">Job 1: Practice run</div>
+      <div class="stamp" id="stamp">Got away</div>
+      <div class="take-big" id="endTake">$0</div>
+      <div class="stars" id="endStars"></div>
+      <div class="cut" id="endCut" hidden><span class="cut-plus" id="endCutAmt">+$0</span><span class="cut-note">to the stash</span><span class="cut-total" id="endStash"></span></div>
+      <p class="unlock" id="endUnlock" hidden>New job unlocked!</p>
+      <p class="end-tip" id="endTip"></p><p class="result-goal" id="resultGoal" hidden></p>
+      <ul class="breakdown" id="endBreakdown"></ul>
+      <div id="endChalBox" hidden><h2 class="reel-h">Challenges</h2><ul class="chal-list" id="endChal"></ul></div>
+      <h2 class="reel-h">Evidence we should destroy</h2>
+      <ol class="reel" id="endReel"></ol>
+      <div class="btn-col">
+        <button class="btn primary" type="button" id="nextBtn">NEXT JOB</button><button class="btn secondary" id="endPlan" type="button">PLAN NEXT JOB</button><button class="btn secondary" id="endHQ" type="button">HQ</button>
+        <div class="btn-row three">
+          <button class="btn secondary" type="button" id="againBtn">Retry</button>
+          <button class="btn secondary" type="button" id="endShopBtn">Hideout</button>
+          <button class="btn secondary" type="button" id="jobsBtn">All jobs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hq-screen" id="shopScreen" hidden>
+    <div class="card shop-card hq-hideout-card">
+      <div class="shop-top hq-screen-head">
+        <button class="icon-btn back-btn" type="button" id="shopBack" aria-label="Back" data-ic="back"></button>
+        <div><span class="hq-kicker">CREW HIDEOUT // WORKBENCH</span><h2 class="screen-h">Hideout</h2><p class="screen-sub">Upgrade the crew, repaint the truck, and make the horn more ridiculous.</p></div>
+        <div class="stash"><span class="stash-ic" data-ic="bag"></span><span><small>Stash</small><b id="shopCash">$0</b></span></div>
+      </div>
+      <div class="hq-workshop">
+        <div class="hq-pegboard" aria-hidden="true"><i></i><i></i><i></i><span>GEAR</span><span>TRUCK</span><span>TOOLS</span></div>
+        <div class="hq-shop-main">
+          <div class="seg" role="tablist" aria-label="Hideout sections">
+            <button type="button" role="tab" data-tab="gear" aria-selected="true"><span data-ic="bag"></span>Gear</button>
+            <button type="button" role="tab" data-tab="paint" aria-selected="false"><span data-ic="roller"></span>Paint</button>
+            <button type="button" role="tab" data-tab="horn" aria-selected="false"><span data-ic="honk"></span>Horns</button>
+          </div>
+          <div class="board" id="shopBoard" role="tabpanel"></div>
+          <p class="shop-msg" id="shopMsg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hq-screen" id="settingsScreen" hidden>
+    <div class="card set-card hq-settings-card">
+      <span class="hq-kicker">HQ CONTROLS</span>
+      <h2 class="screen-h">Settings</h2>
+      <p class="screen-sub">Tune the hideout and mission presentation without changing the plan.</p>
+      <div class="setlist" id="settingsList" role="group" aria-label="Settings"></div>
+      <details class="hq-settings-help"><summary>Controls & accessibility</summary><p>WASD / arrows: move. E / Space: act (hold for hacking). Tab / Q or 1–3: switch crew. F: follow. C: orders. B: move mate. N: send specialist. M: mute. P: pause. Touch: left stick, action button and crew portraits. Gamepad controls remain available. Reduce Motion also minimizes decorative HQ animations.</p></details>
+      <button class="btn secondary" type="button" id="settingsBack">Back to HQ</button>
+    </div>
+  </div>
+
+  <div class="overlay dim sdk-ad-screen" id="adScreen" hidden role="status" aria-live="polite" aria-label="Advertisement break">
+    <div class="card ad-card">
+      <span class="ad-tag">ADVERTISEMENT</span>
+      <div class="ad-ring" id="adRing" aria-hidden="true"><span id="adCount">AD</span></div>
+      <h2 class="screen-h" id="adClaim">Ad break</h2>
+      <p class="ad-note" id="adSkip">The heist is paused while the video loads.</p><button id="adRecovery" type="button" class="btn secondary" hidden>Reload saved game</button>
+    </div>
+  </div>
+
+  <div class="overlay dim" id="offerScreen" hidden>
+    <div class="card offer-card" role="dialog" aria-labelledby="offerH">
+      <span class="offer-ic" data-ic="bulb"></span>
+      <h2 id="offerH">Need a hint?</h2>
+      <p>You've used this job's free hints. Watch a short video to get one more.</p>
+      <div class="offer-btns">
+        <button class="btn secondary" type="button" id="offerKeep">Keep playing</button>
+        <button class="btn reward" type="button" id="offerWatch"><span data-ic="clap"></span><span>Watch video</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/game.js"></script>
+
+<!-- Prompt 06: Environmental Evidence + Guard Discovery. Derived evidence is mission-local and uses existing world object state. -->
+</body>
+</html>

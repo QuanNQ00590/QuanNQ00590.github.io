@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>window.__cmlGDEvents=window.__cmlGDEvents||[];window.GD_OPTIONS=window.GD_OPTIONS||{gameId:(""||"690588d96e2b448d9fb5e97e4757a9d5"),advertisementSettings:{debug:false}};window.GD_OPTIONS.onEvent=window.GD_OPTIONS.onEvent||function(event){window.__cmlGDEvents.push(event);};</script>
+    
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#49c8ff" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Crazy Marble League</title>
+    <script type="module" crossorigin src="./assets/index-Bi_d5dk8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C6ySJyVF.css">
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#38bdf8;--port-accent2:#34d399;--port-bg:#050d1a;}</style>
+</head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Crazy Marble League race view"></canvas>
+      <div id="hud" aria-live="polite">
+        <aside class="standings-panel game-scrollbar">
+          <div class="panel-title">Live Standings</div>
+          <div id="standings" class="game-scrollbar"></div>
+        </aside>
+
+        <section class="race-status" aria-label="Race status">
+          <div class="status-pill">
+            <span>Race</span>
+            <strong id="race-number-display">1/20</strong>
+          </div>
+          <div class="status-pill time-pill" id="race-time-pill">
+            <span>Time</span>
+            <strong id="race-time">00:00.00</strong>
+            <div class="status-fill" aria-hidden="true"></div>
+          </div>
+          <div class="status-pill seed-pill">
+            <span>Seed</span>
+            <strong id="race-seed">CML-0000-CHAOS</strong>
+          </div>
+        </section>
+
+        <div id="leader-banner" class="leader-banner" role="status"></div>
+        <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+        <div id="predictions-overlay" class="predictions-overlay">
+          <div class="predictions-card">
+            <div class="predictions-header">
+              <div class="predictions-kicker">Crazy Marble League</div>
+              <h2 class="predictions-title">Who will win?</h2>
+              <p class="predictions-subtitle" id="predictions-subtitle">Pick your winner before the race begins</p>
+            </div>
+            <div id="marble-grid" class="marble-grid game-scrollbar"></div>
+            <div class="predictions-footer">
+              <button id="skip-predictions" type="button" class="skip-predictions-btn">Skip</button>
+              <button id="start-race" type="button" class="start-race-btn" disabled>Pick a marble first</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="finish-overlay" class="finish-overlay" hidden>
+          <div class="finish-card">
+            <span class="finish-kicker">Winner</span>
+            <h1 id="winner-name">Captain Chaos</h1>
+            <p id="winner-time">00:00.00</p>
+            <div id="podium-list" class="podium-list"></div>
+            <div id="prediction-result" class="prediction-result" hidden>
+              <span id="prediction-result-icon" class="prediction-result-icon"></span>
+              <span id="prediction-result-text" class="prediction-result-text"></span>
+            </div>
+            <div id="season-info" class="season-info">
+              <span class="season-race-label">Race <span id="finish-race-number">1</span>/20</span>
+              <span class="season-points-label">Season Total: <span id="season-points">0</span> pts</span>
+            </div>
+            <button id="race-again" type="button" class="btn btn--gold">Next race!</button>
+          </div>
+        </div>
+
+        <div id="pause-overlay" class="pause-overlay" hidden>
+          <button id="pause-home" type="button" class="btn btn--icon btn--ghost game-back-btn" aria-label="Back to Home">←</button>
+          <div class="pause-card">
+            <h2 class="pause-title">Paused</h2>
+            <div id="pause-actions" class="pause-actions">
+              <button id="pause-continue" type="button" class="btn btn--success">Continue</button>
+              <button id="pause-reset" type="button" class="btn btn--danger">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="controls" class="controls">
+          <button id="pause-toggle" type="button" class="btn btn--primary" aria-label="Pause race">Pause</button>
+          <button id="cycle-camera" type="button" class="btn btn--icon btn--primary" aria-label="Cycle camera">🎥📺</button>
+        </div>
+      </div>
+      <button id="toggle-audio" type="button" class="btn btn--icon btn--ghost" aria-label="Toggle audio">🔊</button>
+      <div id="loader">
+        <div class="loader-ball" aria-hidden="true">🎱</div>
+        <span>Loading marbles</span>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta http-equiv="X-UA-Compatible" content="ie=edge"/><meta name="theme-color" content="#000000"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="application-name" content=""/><meta name="apple-mobile-web-app-title" content=""/><meta name="msapplication-starturl" content="./"/><title>Bubble Rush 2</title><style>.loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #008fff;
+      transition: opacity 0.75s, visibility 0.75s;
+    }
+
+    .loader--hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader::after {
+      content: "";
+      width: 75px;
+      height: 75px;
+      border: 15px solid #dddddd;
+      border-top-color: #009578;
+      border-radius: 50%;
+      animation: loading 0.75s ease infinite;
+    }
+
+    @keyframes loading {
+      from {
+        transform: rotate(0turn);
+      }
+      to {
+        transform: rotate(1turn);
+      }
+    }
+
+    html,
+    body {
+
+      background-color: #008fff;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+    #game-container {
+      width: 100%;
+      height: 100%;
+
+      /* ✅ Тут фон саме як background, не як <img> */
+      background-image: url('assets/bg/mainBg.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+
+      position: relative;
+    }</style><noscript>Please enable javascript to continue using this application.</noscript><script>window.gameplayStarted = 0;
+    window.removedLoader = false;
+    window.dontUseIt = false;
+    window.rewarded = false;
+
+
+    document.addEventListener('visibilitychange', () => {
+      console.warn('vis changed');
+      if(!window.dontUseIt){
+        if (document.hidden && window.compl && window.compl.sounds) {
+          window.compl.sounds.disable();
+        } else {
+          if(window.compl && window.compl.sounds)
+            window.compl.sounds.enable();
+        }
+      }
+    })
+    window.onload = function() {
+      const loader = document.querySelector(".loader");
+
+      loader.classList.add("loader--hidden");
+
+      loader.addEventListener("transitionend", () => {
+
+        if(window.removedLoader === false)
+          document.body.removeChild(loader);
+
+        window.removedLoader = true;
+
+      });
+    }
+
+
+
+    window.firstStart = false;
+
+
+    window.addEventListener('wheel', ev => ev.preventDefault(), { passive: false });
+
+
+    window.reward = false;
+    window.errorCounter = 0;
+
+    window.compl = null;
+    window.adType = 'none';
+    window.wasAds  = false;
+    window.adsDisabled = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+    window.GD_OPTIONS = {
+      gameId: 'aec6808b88504f39b6523776908c6e14',
+      onEvent: function(event) {
+        console.log('GameDistribution event:', event.name);
+
+        switch (event.name) {
+          case 'SDK_REWARDED_WATCH_COMPLETE':
+            window.reward = true;
+            break;
+          case 'SDK_GAME_PAUSE':
+            if (window.compl && typeof window.compl.beforeBreak === 'function')
+              window.compl.beforeBreak();
+            break;
+          case 'SDK_GAME_START':
+            if (event.adPosition !== 'rewarded' && window.compl && typeof window.compl.finishGameDistributionAd === 'function')
+              window.compl.finishGameDistributionAd(true);
+            break;
+          case 'AD_ERROR':
+            if (window.compl && typeof window.compl.finishGameDistributionAd === 'function')
+              window.compl.finishGameDistributionAd(false);
+            break;
+        }
+      }
+    };
+
+    (function(document, tagName, id) {
+      if (window.adsDisabled) return;
+      if (document.getElementById(id)) return;
+
+      const firstScript = document.getElementsByTagName(tagName)[0];
+      const script = document.createElement(tagName);
+      script.id = id;
+      script.src = "data:text/javascript,void(0)";
+      firstScript.parentNode.insertBefore(script, firstScript);
+    }(document, 'script', 'gamedistribution-jssdk'));</script><script defer="defer" src="bundle.min.js"></script>
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#06b6d4;--port-bg:#140e09;}</style>
+</head><body><div id="game-container"></div><div class="loader"></div></body></html>

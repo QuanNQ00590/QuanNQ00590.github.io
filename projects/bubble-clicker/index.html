@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Pop drifting bubbles (and increasingly ridiculous objects) in a pixel-art garden." />
+    <meta name="theme-color" content="#2b2346" />
+    <meta property="og:title" content="Bubble Clicker" />
+    <meta property="og:description" content="Pop drifting bubbles (and increasingly ridiculous objects) in a pixel-art garden." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Bubble Clicker</title>
+    <script type="module" crossorigin src="./assets/index-BJuOn2wf.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/phaser-CTbIuaw5.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-GauCwsP_.css">
+  
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+  <body>
+    <!-- Shown until the game is ready (src/main.ts). On GameDistribution the Play button is the first click, where the first ad can run. -->
+    <div id="splash" class="splash" role="status">
+      <div class="splash__title">Bubble Clicker</div>
+      <div class="splash__hint" data-splash="hint">Loading…</div>
+      <button type="button" class="btn btn--go btn--big" data-splash="play" hidden>Play</button>
+    </div>
+    <div id="app" class="app shop-locked">
+      <!-- Playfield: the Phaser canvas fills it; the HUD floats on top. -->
+      <main id="game-container" class="playfield">
+        <div class="hud" id="hud">
+          <!-- Money plaque: src/ui/hud.ts -->
+          <div class="plaque">
+            <span class="plaque__coin" data-sprite="coin" data-scale="3"></span>
+            <div class="plaque__numbers">
+              <span class="plaque__money" data-hud="money">$0</span>
+              <span class="plaque__income" data-hud="auto-stat" hidden>
+                <span data-sprite="robot" data-scale="2"></span><span data-hud="per-second">$0/s</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Menu buttons: sprites only (names in tooltips and labels). -->
+          <nav class="menu" aria-label="Game menu">
+            <button type="button" class="menu-btn menu-btn--essence" id="prestige-open" aria-label="Prestige" hidden>
+              <span data-sprite="essence" data-scale="2"></span>
+              <span class="menu-btn__count" data-prestige="button-gain"></span>
+            </button>
+            <button type="button" class="menu-btn" id="pedia-open" aria-label="Bubblepedia" hidden>
+              <span data-sprite="book" data-scale="2"></span>
+              <span class="dot" data-journal="pedia-button-dot" hidden></span>
+            </button>
+            <button type="button" class="menu-btn" id="achievements-open" aria-label="Achievements" hidden>
+              <span data-sprite="trophy" data-scale="2"></span>
+              <span class="dot" data-journal="progress-button-dot" hidden></span>
+            </button>
+            <button type="button" class="menu-btn" id="rewards-open" aria-label="Bonuses (watch an ad)" hidden>
+              <span data-sprite="video" data-scale="2"></span>
+              <span class="dot" data-rewards="dot" hidden></span>
+            </button>
+            <button type="button" class="menu-btn" id="sound-toggle" aria-label="Sound" aria-pressed="true">
+              <span data-hud="sound-icon"></span>
+            </button>
+            <button type="button" class="menu-btn" id="settings-open" aria-label="Settings">
+              <span data-sprite="gear" data-scale="2"></span>
+            </button>
+          </nav>
+
+          <!-- Frenzy and combo, under the money plaque: src/ui/hud.ts -->
+          <div class="live">
+            <div class="chip chip--frenzy" data-hud="frenzy" hidden>
+              <span data-sprite="bolt"></span><span data-hud="frenzy-text"></span>
+            </div>
+            <div class="chip chip--double" data-hud="double" hidden>
+              <span data-sprite="coin"></span><span data-hud="double-text"></span>
+            </div>
+            <div class="chip chip--combo" data-hud="combo" hidden>
+              <span data-sprite="hand"></span>
+              <span data-hud="combo-text"></span>
+              <div class="bar bar--thin chip__bar"><div class="bar__fill" data-hud="combo-bar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="onboarding" data-onboarding="prompt" hidden>
+          <span data-onboarding="icon"></span><span data-onboarding="text"></span>
+        </p>
+        <!-- Notifications (src/ui/toasts.ts). Never blocks clicks. -->
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+        <!-- A brief flash of light after a prestige (src/ui/prestige.ts). -->
+        <div class="fresh-morning" data-prestige="fade" aria-hidden="true"></div>
+      </main>
+
+      <!-- Shop (src/ui/shop.ts). Hidden until it unlocks. -->
+      <aside id="shop" class="shop" aria-label="Shop">
+        <div class="shop__panel" data-shop="panel" hidden>
+          <button type="button" class="shop__dock" data-shop="dock" aria-expanded="false" aria-controls="shop-body">
+            <span data-sprite="coin"></span>
+            <span class="shop__dock-label">Shop</span>
+            <span class="shop__dock-note" data-shop="dock-note"></span>
+            <span class="shop__dock-arrow" aria-hidden="true">▲</span>
+          </button>
+
+          <div class="shop__body" id="shop-body">
+            <h2 class="shop__title"><span data-sprite="coin"></span>Shop</h2>
+            <h3 class="shop__heading" data-shop="global-heading" hidden>Upgrades</h3>
+            <ul class="boosts" data-shop="global" aria-label="Upgrades" hidden></ul>
+            <h3 class="shop__heading">Bubbles</h3>
+            <div class="shop__scroll">
+              <ul class="lines" data-shop="lines"></ul>
+            </div>
+            <div class="goal" data-shop="hint" hidden>
+              <span data-sprite="mystery"></span>
+              <div class="bar bar--goal">
+                <div class="bar__fill" data-shop="hint-bar"></div>
+                <span class="bar__text" data-shop="hint-text"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Onboarding spotlight over the shop tile to click (src/ui/onboarding.ts). Never blocks clicks. -->
+    <div id="coach" class="coach" hidden aria-hidden="true">
+      <div class="coach__ring" data-coach="ring"></div>
+      <div class="coach__tip" data-coach="tip" data-side="left">
+        <span class="coach__icon" data-coach="icon"></span>
+        <span class="coach__text" data-coach="text"></span>
+      </div>
+    </div>
+
+    <!-- Floating tooltip (src/ui/tooltip.ts) and polite announcements. -->
+    <div id="tooltip" class="tooltip" role="tooltip" popover="manual"></div>
+    <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+
+    <!-- Journal: Bubblepedia + Achievements (src/ui/journal.ts) -->
+    <dialog id="journal-dialog" class="dialog dialog--wide" aria-label="Journal">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <div class="tabs" role="tablist" aria-label="Journal" data-journal="tabs">
+            <button type="button" class="tab" role="tab" id="journal-tab-pedia" aria-controls="journal-pedia" data-tab="pedia">
+              <span data-sprite="book"></span>Bubblepedia
+              <span class="dot" data-journal="pedia-dot" hidden></span>
+            </button>
+            <button type="button" class="tab" role="tab" id="journal-tab-progress" aria-controls="journal-progress" data-tab="progress">
+              <span data-sprite="trophy"></span>Achievements
+              <span class="dot" data-journal="progress-dot" hidden></span>
+            </button>
+          </div>
+          <button type="button" class="close-btn" data-dialog-close aria-label="Close"><span data-sprite="close"></span></button>
+        </header>
+
+        <div class="dialog__scroll">
+          <section class="tab-panel" role="tabpanel" id="journal-pedia" aria-labelledby="journal-tab-pedia" hidden>
+            <div class="count-bar">
+              <span data-sprite="book"></span>
+              <div class="bar">
+                <div class="bar__fill" data-pedia="progress-bar"></div>
+                <span class="bar__text" data-pedia="progress-text"></span>
+              </div>
+            </div>
+            <ul class="specimens" data-pedia="list"></ul>
+          </section>
+
+          <section class="tab-panel" role="tabpanel" id="journal-progress" aria-labelledby="journal-tab-progress" hidden>
+            <div class="count-bar">
+              <span data-sprite="trophy"></span>
+              <div class="bar">
+                <div class="bar__fill" data-achievements="progress-bar"></div>
+                <span class="bar__text" data-achievements="progress-text"></span>
+              </div>
+            </div>
+            <p class="bonus-note" data-achievements="bonus"></p>
+            <dl class="stats" data-achievements="stats"></dl>
+            <ul class="trophies" data-achievements="list"></ul>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Prestige & permanent upgrades: src/ui/prestige.ts -->
+    <dialog id="prestige-dialog" class="dialog dialog--essence" aria-label="Prestige">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <div class="tabs" role="tablist" aria-label="Prestige" data-prestige="tabs">
+            <button type="button" class="tab" role="tab" id="prestige-tab-main" aria-controls="prestige-main" data-tab="prestige">
+              <span data-sprite="essence"></span>Prestige
+            </button>
+            <button type="button" class="tab" role="tab" id="prestige-tab-tree" aria-controls="prestige-tree" data-tab="tree">
+              <span data-sprite="crown"></span>Tree
+              <span class="dot" data-prestige="tree-dot" hidden></span>
+            </button>
+          </div>
+          <button type="button" class="close-btn" data-dialog-close aria-label="Close"><span data-sprite="close"></span></button>
+        </header>
+
+        <div class="dialog__scroll">
+          <section class="tab-panel" role="tabpanel" id="prestige-main" aria-labelledby="prestige-tab-main">
+            <div class="essence-row">
+              <div class="essence-count" data-tip="essence">
+                <span data-sprite="essence" data-scale="3"></span>
+                <span class="essence-count__value" data-prestige="balance"></span>
+              </div>
+              <div class="essence-gain" data-prestige="gain"></div>
+            </div>
+            <div class="bar bar--essence" data-prestige="next-tip">
+              <div class="bar__fill" data-prestige="next-bar"></div>
+              <span class="bar__text" data-prestige="next"></span>
+            </div>
+            <p class="prestige-hint" data-prestige="hint"></p>
+
+            <div class="swap">
+              <div class="swap__side swap__side--lose" data-prestige="resets"><span data-sprite="cross"></span></div>
+              <div class="swap__side swap__side--keep" data-prestige="keeps"><span data-sprite="check"></span></div>
+            </div>
+
+            <div class="prestige-action">
+              <button type="button" class="btn btn--essence btn--big" data-prestige="start"></button>
+              <p class="prestige-warn" data-prestige="warn" hidden></p>
+              <div class="prestige-action__confirm" data-prestige="confirm-row" hidden>
+                <button type="button" class="btn" data-prestige="cancel">Cancel</button>
+                <button type="button" class="btn btn--essence" data-prestige="confirm"></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" role="tabpanel" id="prestige-tree" aria-labelledby="prestige-tab-tree" hidden>
+            <div class="tree-head">
+              <div class="essence-count essence-count--small">
+                <span data-sprite="essence" data-scale="2"></span>
+                <span class="essence-count__value" data-tree="balance"></span>
+              </div>
+              <span class="tree-head__nodes" data-tree="nodes"></span>
+              <button type="button" class="btn" data-tree="respec">Respec</button>
+            </div>
+            <p class="tree-help">Buy nodes with Essence; each needs the one above it. At the fourth row, choose one of two. Respec is free.</p>
+            <div class="tree" data-tree="grid"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Settings: src/ui/settings.ts -->
+    <dialog id="settings-dialog" class="dialog dialog--small" aria-labelledby="settings-title">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="settings-title" class="dialog__title"><span data-sprite="gear"></span>Settings</h2>
+          <button type="button" class="close-btn" data-dialog-close aria-label="Close"><span data-sprite="close"></span></button>
+        </header>
+        <div class="dialog__scroll">
+          <button type="button" class="btn" data-settings="howto">How to play</button>
+          <button type="button" class="setting" role="switch" aria-checked="true" data-settings="sound">
+            <span data-settings="sound-icon"></span>
+            <span class="setting__label">Sound</span>
+            <span class="switch" aria-hidden="true"><span class="switch__knob"></span></span>
+          </button>
+          <label class="setting setting--slider">
+            <span class="setting__label">Volume</span>
+            <input type="range" class="slider" min="0" max="100" step="5" value="100" data-settings="volume" />
+          </label>
+          <button type="button" class="setting setting--plain" role="switch" aria-checked="true" data-settings="shake">
+            <span class="setting__label">Screen shake</span>
+            <span class="switch" aria-hidden="true"><span class="switch__knob"></span></span>
+          </button>
+          <div class="setting setting--plain setting--themes">
+            <span class="setting__label">Garden</span>
+            <div class="themes" role="radiogroup" aria-label="Garden theme" data-settings="themes"></div>
+          </div>
+          <button type="button" class="btn" data-settings="fullscreen" hidden>Fullscreen</button>
+
+          <section class="saveio" aria-labelledby="saveio-title">
+            <h3 class="saveio__title" id="saveio-title">Save code</h3>
+            <p class="saveio__help">A short piece of text holding your progress. Copy it to back up your game or move it to another browser or device.</p>
+
+            <div class="saveio__step">
+              <button type="button" class="btn btn--go" data-settings="copy">Copy my save code</button>
+              <input type="text" class="saveio__field" readonly hidden aria-label="Your save code" data-settings="code-out" />
+              <p class="saveio__status" role="status" data-settings="copy-status"></p>
+            </div>
+
+            <div class="saveio__step">
+              <label class="saveio__label" for="save-code-in">Load a save code</label>
+              <input type="text" class="saveio__field" id="save-code-in" placeholder="Paste a code here" autocomplete="off" autocapitalize="off" spellcheck="false" data-settings="code-in" />
+              <p class="saveio__status" role="status" data-settings="load-status"></p>
+              <button type="button" class="btn btn--danger" data-settings="load" disabled>Replace my progress with this save</button>
+            </div>
+          </section>
+
+          <button type="button" class="btn btn--danger" id="reset-open">Reset progress</button>
+          <p class="version" data-settings="version"></p>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Shown once when the first-run teaching finishes (src/ui/onboarding.ts) -->
+    <dialog id="onboarding-done" class="dialog dialog--small" aria-labelledby="onboarding-done-title">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="onboarding-done-title" class="dialog__title"><span data-sprite="star"></span>You're all set!</h2>
+        </header>
+        <div class="dialog__scroll">
+          <p class="rewards__intro">You know the basics. From here:</p>
+          <ul class="howto">
+            <li><span data-sprite="coin" data-scale="2"></span><p>Keep buying <strong>upgrades</strong> and <strong>new objects</strong> to earn faster.</p></li>
+            <li><span data-sprite="star" data-scale="2"></span><p><strong>Surprise bubbles</strong> are rare and pay big. Catch them!</p></li>
+            <li><span data-sprite="essence" data-scale="2"></span><p><strong>Prestige</strong> unlocks at $1B for permanent boosts.</p></li>
+            <li><span data-sprite="mystery" data-scale="2"></span><p>Need a refresher? <strong>Settings → How to play.</strong></p></li>
+          </ul>
+          <button type="button" class="btn btn--go" data-dialog-close autofocus>Let's go!</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- How to play: src/ui/howTo.ts -->
+    <dialog id="howto-dialog" class="dialog dialog--small" aria-labelledby="howto-title">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="howto-title" class="dialog__title"><span data-sprite="mystery"></span>How to play</h2>
+          <button type="button" class="close-btn" data-dialog-close aria-label="Close"><span data-sprite="close"></span></button>
+        </header>
+        <div class="dialog__scroll">
+          <ul class="howto">
+            <li><span data-sprite="hand" data-scale="2"></span><p><strong>Pop bubbles</strong> to earn money.</p></li>
+            <li><span data-sprite="coin" data-scale="2"></span><p><strong>Shop:</strong> Value pays more per pop, Spawn Rate brings more bubbles, Auto Poppers pop for you.</p></li>
+            <li><span data-sprite="bubbles" data-scale="2"></span><p><strong>New objects</strong> unlock as you earn. Each is worth far more.</p></li>
+            <li><span data-sprite="star" data-scale="2"></span><p><strong>Surprises</strong> are rare and pay big. Catch them fast!</p></li>
+            <li><span data-sprite="bolt" data-scale="2"></span><p><strong>Chain pops</strong> quickly for a combo. A Frenzy makes everything worth 5×.</p></li>
+            <li><span data-sprite="essence" data-scale="2"></span><p><strong>Prestige</strong> (from $1B) restarts your run for Essence: permanent boosts.</p></li>
+            <li><span data-sprite="moon" data-scale="2"></span><p><strong>Away?</strong> Auto Poppers keep earning for up to 8 hours. Progress saves by itself.</p></li>
+          </ul>
+          <button type="button" class="btn btn--go" data-dialog-close>Got it</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Away earnings summary: src/ui/welcomeBack.ts -->
+    <dialog id="welcome-dialog" class="dialog dialog--small" aria-labelledby="welcome-title">
+      <form method="dialog" class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="welcome-title" class="dialog__title"><span data-sprite="moon"></span>Welcome back!</h2>
+        </header>
+        <div class="dialog__scroll welcome">
+          <span class="welcome__money" data-welcome="money"></span>
+          <div class="welcome__facts">
+            <span class="fact" data-welcome="duration-tip"><span data-sprite="clock"></span><span data-welcome="duration"></span></span>
+            <span class="fact" data-welcome="pops-tip"><span data-sprite="bubbles"></span><span data-welcome="pops"></span></span>
+            <span class="fact" data-welcome="rate-tip"><span data-sprite="robot"></span><span data-welcome="rate"></span></span>
+          </div>
+          <p class="welcome__note" data-welcome="capped" hidden></p>
+          <button type="button" class="btn btn--big welcome__double" data-welcome="double" hidden>
+            <span data-sprite="video"></span><span data-welcome="double-label"></span>
+          </button>
+          <p class="welcome__note" data-welcome="double-note" role="status"></p>
+          <button type="submit" class="btn btn--go btn--big" autofocus>Continue</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Bonuses: optional rewarded ads (src/ui/rewards.ts) -->
+    <dialog id="rewards-dialog" class="dialog dialog--small" aria-labelledby="rewards-title">
+      <div class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="rewards-title" class="dialog__title"><span data-sprite="video"></span>Bonuses</h2>
+          <button type="button" class="close-btn" data-dialog-close aria-label="Close"><span data-sprite="close"></span></button>
+        </header>
+        <div class="dialog__scroll">
+          <p class="rewards__intro" data-rewards="intro"></p>
+          <ul class="possibles" data-rewards="list" aria-label="Possible bonuses"></ul>
+          <p class="rewards__note" data-rewards="note" role="status"></p>
+          <div class="rewards__actions">
+            <button type="button" class="btn" data-rewards="watch"><span data-sprite="video"></span><span data-rewards="watch-label"></span></button>
+            <button type="button" class="btn" data-dialog-close>No thanks</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Reset confirmation: src/ui/resetDialog.ts -->
+    <dialog id="reset-dialog" class="dialog dialog--small dialog--danger" aria-labelledby="reset-title">
+      <form method="dialog" class="dialog__frame">
+        <header class="dialog__bar">
+          <h2 id="reset-title" class="dialog__title"><span data-sprite="cross"></span>Erase everything?</h2>
+        </header>
+        <div class="dialog__scroll">
+          <p class="reset__text">All money, upgrades, Essence, discoveries and achievements. <strong>Forever.</strong></p>
+          <label class="check">
+            <input type="checkbox" data-reset="understood" />
+            <span>I understand</span>
+          </label>
+          <div class="dialog__actions">
+            <button type="submit" value="cancel" class="btn" autofocus>Cancel</button>
+            <button type="submit" value="reset" class="btn btn--danger" data-reset="confirm" disabled>Erase</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+  </body>
+</html>

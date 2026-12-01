@@ -1,0 +1,41 @@
+html, body
+{
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    overflow: hidden;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+/* 가운데 정렬 — transform: scale() 은 GD 광고 오버레이를 깨뜨리므로 사용 금지 */
+body
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 1920x1080 컨테이너 — 스케일은 JS 에서 zoom 으로 처리 */
+#game_wrap
+{
+    width: 1920px;
+    height: 1080px;
+}
+
+#game_canvas
+{
+    display: block;
+    width: 1920px;
+    height: 1080px;
+    background: #1a0f3a;
+    /* TV / 터치 환경에서 기본 제스처(스크롤·핀치·더블탭 줌) 차단 */
+    touch-action: none;
+    -ms-touch-action: none;
+    -webkit-user-drag: none;
+}

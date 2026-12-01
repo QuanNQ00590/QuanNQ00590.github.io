@@ -1,0 +1,18 @@
+{
+  "name": "Turnline Atelier",
+  "short_name": "Turnline",
+  "description": "A handcrafted production-routing puzzle game.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111528",
+  "theme_color": "#111528",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/assets/app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

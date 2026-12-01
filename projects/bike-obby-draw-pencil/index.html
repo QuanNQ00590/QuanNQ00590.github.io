@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7cc6fb">
+<title>iz & Pedalla Obby</title>
+<meta name="description" content="Kalemle yolunu çiz, bisikletinle obby dünyalarını geç — 3B HTML5 oyun">
+<style>
+  /* Yazı tipi oyunla birlikte gelir (lib/fonts) — internet gerekmez. Türkçe harfler latin-ext'te. */
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("lib/fonts/fredoka-latin-600.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("lib/fonts/fredoka-latin-ext-600.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("lib/fonts/fredoka-latin-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("lib/fonts/fredoka-latin-ext-700.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  /* Kiril (Rusça): Fredoka'da Kiril yok — aynı aile adına M PLUS Rounded 1c (OFL) yaması. Yalnız Kiril aralığında devreye girer. */
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("lib/fonts/mplus-rounded-cyr-800.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("lib/fonts/mplus-rounded-cyr-900.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+  /* =====================================================================================
+     ÖLÇEK SİSTEMİ: tüm arayüz ölçüleri "--u" biriminin katıdır.
+     --u = 1px → 1280×720 tasarım ekranı. Ekran küçüldükçe/büyüdükçe orantılı değişir.
+     Değeri alttaki küçük betik hesaplar (yatay: genişlik/1280 & yükseklik/720, dikey: 740 & 1280;
+     dokunmatikte parmak için alt sınır daha yüksek). Düzen sınıfları: body.portrait, body.compact, body.touch
+     ===================================================================================== */
+  :root {
+    --u: 1px;
+    --sky: #7cc6fb;
+    --wood: #6b3c16; --wood-l: #8a5222; --wood-d: #3d2009;
+    --green: #72f64e; --green-d: #3cbf2a;
+    --blue: #66baf6; --blue-d: #2f86d8;
+    --red: #ea301e; --red-d: #a81c10;
+    --yellow: #ffd23e; --yellow-d: #d49a00; --orange: #f7a52c;
+    --pink: #ff5c8f; --pink-d: #c93a68; --violet: #9c5cff; --violet-d: #6a35c9;
+    --gray: #b9c2cc; --gray-d: #8a939e;
+    --ink: #151515; --cream: #ffe9c9;
+    --ring: max(3px, calc(4 * var(--u)));
+    --sl: max(calc(12 * var(--u)), env(safe-area-inset-left));
+    --sr: max(calc(12 * var(--u)), env(safe-area-inset-right));
+    --st: max(calc(10 * var(--u)), env(safe-area-inset-top));
+    --sb: max(calc(12 * var(--u)), env(safe-area-inset-bottom));
+    --ui: "Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--sky); color: #fff; font-family: var(--ui); font-weight: 700; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  #app { position: fixed; inset: 0; overflow: hidden; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  body.drawing #c, body.drawing { cursor: none; }
+  button { font-family: var(--ui); font-weight: 700; cursor: pointer; border: 0; color: inherit; background: none; padding: 0; }
+  button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  svg { flex: none; }
+
+  /* Referanstaki kalın siyah kontürlü beyaz yazı */
+  .ol, .btn, .chip, .wbtn span, .panel .head, .small, .muted, .toast, .wlabel, .stat, .offer, .nothanks, .keys, .mk-name, .mk-tabs button,
+  .mk-wallet span, #coinBox, #starBox, #inkText, .progInfo span, .tool .key, .wcard b, .wcard small, .sdot, .dcell, #wheelMsg, .record,
+  .chestTimer span, .chestTimer small, .ad-count, .ad-line, .ad-demo, .ad-sub, .ad-close, #loading, .deadtitle, .mk-card .nm, .mk-stats .st
+  { color: #fff; -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; letter-spacing: .01em; }
+
+  /* ---------- düğmeler (düz renkli, siyah kontürlü, alt gölgeli) ---------- */
+  .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: calc(12 * var(--u)); min-height: calc(76 * var(--u)); padding: 0 calc(30 * var(--u)); border-radius: calc(14 * var(--u));
+    font-size: calc(34 * var(--u)); line-height: 1; white-space: nowrap; background: var(--c1);
+    box-shadow: 0 0 0 var(--ring) var(--ink), inset 0 calc(-9 * var(--u)) 0 var(--c2), inset 0 calc(5 * var(--u)) 0 rgba(255,255,255,.35); transition: transform .08s; }
+  .btn:hover { transform: translateY(-2px) scale(1.02); } .btn:active { transform: translateY(3px); }
+  .btn svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+  .btn.green { --c1: var(--green); --c2: var(--green-d); }
+  .btn.blue { --c1: var(--blue); --c2: var(--blue-d); }
+  .btn.red { --c1: #d8321f; --c2: var(--red-d); font-size: calc(28 * var(--u)); min-height: calc(64 * var(--u)); }
+  .btn.yellow { --c1: var(--yellow); --c2: var(--yellow-d); }
+  .btn.pink { --c1: var(--pink); --c2: var(--pink-d); }
+  .btn.violet { --c1: var(--violet); --c2: var(--violet-d); }
+  .btn.gray { --c1: var(--gray); --c2: var(--gray-d); }
+  .btn.big { min-height: calc(96 * var(--u)); font-size: calc(44 * var(--u)); padding: 0 calc(40 * var(--u)); }
+  .btn.big svg { width: calc(54 * var(--u)); height: calc(54 * var(--u)); }
+  /* ödüllü reklam etiketi: beyaz kutu + mavi oynat */
+  .adb { display: inline-grid; place-items: center; width: calc(62 * var(--u)); height: calc(48 * var(--u)); border-radius: calc(10 * var(--u)); background: #fff; box-shadow: 0 0 0 var(--ring) #2f5bd8; }
+  .adb svg { width: calc(30 * var(--u)) !important; height: calc(30 * var(--u)) !important; }
+  .chip { display: inline-flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(18 * var(--u)); border-radius: 999px; font-size: calc(24 * var(--u)); background: rgba(20,20,24,.45); box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) rgba(255,255,255,.75); white-space: nowrap; }
+  .chip svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+  .chip[aria-pressed="false"] { opacity: .55; }
+  .badge-dot { position: absolute; top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: var(--red); box-shadow: 0 0 0 var(--ring) var(--ink); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.12); } }
+  .close { position: absolute; top: calc(-20 * var(--u)); right: calc(-22 * var(--u)); z-index: 3; width: calc(68 * var(--u)); height: calc(68 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--red); box-shadow: 0 0 0 var(--ring) var(--ink), inset 0 calc(-6 * var(--u)) 0 var(--red-d); display: grid; place-items: center; transition: transform .08s; }
+  .close:hover { transform: scale(1.06); } .close:active { transform: translateY(2px); }
+  .close svg { width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
+
+  /* ---------- HUD ---------- */
+  .hud { position: absolute; inset: 0; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+
+  /* sol ahşap düğmeler */
+  #side { position: absolute; left: var(--sl); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
+  .wbtn { position: relative; width: calc(92 * var(--u)); height: calc(92 * var(--u)); border-radius: calc(16 * var(--u)); display: grid; place-items: center;
+    background: linear-gradient(180deg, #86501f, #6b3c16 60%, #5a3010);
+    box-shadow: inset 0 0 0 max(2px, calc(3 * var(--u))) #9a6130, inset 0 calc(-6 * var(--u)) 0 rgba(0,0,0,.25), 0 0 0 max(2px, calc(3 * var(--u))) var(--wood-d), 0 calc(6 * var(--u)) 0 max(2px, calc(3 * var(--u))) var(--wood-d); transition: transform .08s; }
+  .wbtn:hover { transform: translateY(-2px) scale(1.03); } .wbtn:active { transform: translateY(3px); }
+  .wbtn svg { width: calc(50 * var(--u)); height: calc(50 * var(--u)); margin-bottom: calc(16 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.35)); }
+  .wbtn span { position: absolute; bottom: calc(4 * var(--u)); left: calc(-8 * var(--u)); right: calc(-8 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.05; text-align: center; white-space: nowrap; }
+
+  /* üst ilerleme: ev → kupa, etap çentikleri */
+  #progress { position: absolute; top: var(--st); left: 50%; transform: translateX(-50%); width: min(calc(640 * var(--u)), 52vw); height: calc(54 * var(--u)); pointer-events: none; }
+  #progTrack { position: absolute; left: calc(34 * var(--u)); right: calc(40 * var(--u)); top: calc(15 * var(--u)); height: calc(24 * var(--u)); border-radius: calc(14 * var(--u));
+    background: linear-gradient(90deg, #42d64a 0%, #8ff04b 22%, #f4f65a 50%, #f6a83a 76%, #e8352a 100%);
+    box-shadow: 0 0 0 var(--ring) var(--ink), inset 0 calc(5 * var(--u)) 0 rgba(255,255,255,.35), inset 0 calc(-4 * var(--u)) 0 rgba(0,0,0,.12); }
+  #progFill { display: none; }
+  #progTicks i { position: absolute; top: calc(-5 * var(--u)); bottom: calc(-5 * var(--u)); width: max(3px, calc(5 * var(--u))); margin-left: calc(-2.5 * var(--u)); border-radius: 3px; background: #fff; box-shadow: 0 0 0 max(1.5px, calc(2 * var(--u))) var(--ink); }
+  #progress .home, #progress .cup { position: absolute; top: 0; width: calc(54 * var(--u)); height: calc(54 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.25)); }
+  #progress .home { left: calc(-8 * var(--u)); } #progress .cup { right: calc(-10 * var(--u)); }
+  #progHead { position: absolute; top: 50%; left: 0; width: calc(42 * var(--u)); height: calc(42 * var(--u)); transform: translate(-50%, -50%); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.3)); }
+  #progHead svg { width: 100%; height: 100%; }
+  .progInfo { position: absolute; top: calc(60 * var(--u)); left: 0; right: 0; display: flex; justify-content: center; gap: calc(10 * var(--u)); }
+  .progInfo span { padding: calc(3 * var(--u)) calc(14 * var(--u)) calc(5 * var(--u)); border-radius: calc(10 * var(--u)); background: rgba(30,40,60,.55); font-size: calc(21 * var(--u)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* altın + yıldız sayaçları */
+  #coinBox, #starBox { position: absolute; right: var(--sr); display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(5 * var(--u)) calc(18 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)); border-radius: calc(14 * var(--u)); font-size: calc(32 * var(--u)); pointer-events: none; font-variant-numeric: tabular-nums; }
+  #coinBox { top: var(--st); background: #3b2a0acc; box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) #ffc21a; }
+  #starBox { top: calc(var(--st) + 66 * var(--u)); background: #30546ccc; box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) #9fd8ff; }
+  #coinBox svg, #starBox svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin: calc(-10 * var(--u)) 0 calc(-10 * var(--u)) calc(-14 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.3)); }
+  .pop { animation: pop .35s; }
+  @keyframes pop { 40% { transform: scale(1.25) rotate(-4deg); } }
+  .coinPop { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; font-size: calc(30 * var(--u)); color: #ffe14a; -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; pointer-events: none; translate: -50% -50%; transition: transform .8s cubic-bezier(.5,-0.3,.7,1), opacity .8s; z-index: 5; }
+  .coinPop svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+
+  /* alt: kalem biçimli mürekkep barı + araçlar */
+  #bottom { position: absolute; left: 50%; bottom: var(--sb); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); pointer-events: none; }
+  #inkBar { position: relative; width: min(calc(540 * var(--u)), 60vw); height: calc(62 * var(--u)); flex: none; }
+  #inkBar > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #inkText { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(28 * var(--u)); padding-right: 8%; }
+  #inkFill { display: none; }
+  #inkBar.low #inkText { color: #ffe0e0; animation: pulse .5s infinite alternate; }
+  #tools { display: flex; gap: calc(18 * var(--u)); pointer-events: auto; }
+  .tool { position: relative; width: calc(100 * var(--u)); height: calc(100 * var(--u)); border-radius: calc(6 * var(--u)); background: rgba(40,40,44,.55); display: grid; place-items: center; transition: transform .08s; }
+  .tool svg { width: calc(70 * var(--u)); height: calc(70 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.25)); }
+  .tool .key { position: absolute; right: calc(-12 * var(--u)); bottom: calc(-16 * var(--u)); font-size: calc(40 * var(--u)); line-height: 1; }
+  .tool[aria-pressed="true"] { box-shadow: 0 0 0 calc(7 * var(--u)) #fff; }
+  .tool.broom { box-shadow: 0 0 0 calc(7 * var(--u)) var(--ink); }
+  .tool:hover { transform: translateY(-3px); } .tool:active { transform: translateY(2px); }
+
+  /* dünya etiketleri */
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .wlabel { position: absolute; left: 0; top: 0; width: max-content; max-width: 88vw; text-align: center; line-height: 1.05; font-size: min(calc(50 * var(--u)), 7vw); will-change: transform; }
+  .toast { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); font-size: min(calc(62 * var(--u)), 8vw); pointer-events: none; white-space: nowrap; opacity: 0; z-index: 8; }
+  .toast.show { animation: toast 1.5s forwards; }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }
+  #cursor { position: absolute; left: 0; top: 0; width: 120px; height: 120px; pointer-events: none; transform-origin: 6px 114px; will-change: transform; filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); z-index: 6; }
+  #hand { position: absolute; left: 0; top: 0; width: calc(96 * var(--u)); height: calc(96 * var(--u)); margin: calc(-8 * var(--u)) 0 0 calc(-20 * var(--u)); pointer-events: none; filter: drop-shadow(0 calc(6 * var(--u)) 0 rgba(0,0,0,.3)); z-index: 4; }
+  #hand svg { width: 100%; height: 100%; transition: transform .15s; }
+  #hand.press svg { transform: scale(.88) translateY(4px); }
+
+  /* sandık geri sayımı */
+  .chestTimer { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); pointer-events: none; }
+  .chestTimer .ring { position: relative; width: calc(92 * var(--u)); height: calc(92 * var(--u)); border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ffd21a var(--p, 0deg), rgba(0,0,0,.35) 0); box-shadow: 0 0 0 calc(5 * var(--u)) var(--ink), 0 0 calc(26 * var(--u)) calc(6 * var(--u)) rgba(255,210,26,.6); }
+  .chestTimer .ring::before { content: ""; position: absolute; inset: calc(11 * var(--u)); border-radius: 50%; background: #7a451a; box-shadow: inset 0 calc(-6 * var(--u)) 0 #4a270c; }
+  .chestTimer span { position: relative; font-size: calc(54 * var(--u)); line-height: 1; }
+  .chestTimer span.tick { animation: tick .35s; }
+  @keyframes tick { 0% { transform: scale(1.8); } 100% { transform: scale(1); } }
+  .chestTimer small { font-size: calc(22 * var(--u)); white-space: nowrap; }
+
+  /* dokunmatik kontroller */
+  #touch { position: absolute; inset: auto 0 0 0; height: 0; pointer-events: none; }
+  .tbtn { position: absolute; bottom: var(--sb); width: calc(112 * var(--u)); height: calc(112 * var(--u)); border-radius: 50%; background: rgba(255,255,255,.3); box-shadow: 0 0 0 var(--ring) rgba(21,21,21,.6), inset 0 calc(-7 * var(--u)) 0 rgba(0,0,0,.14); display: grid; place-items: center; pointer-events: auto; touch-action: none; }
+  .tbtn svg { width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
+  .tbtn.on { background: rgba(255,255,255,.62); transform: scale(.94); }
+  #tLeft { left: var(--sl); } #tRight { left: calc(var(--sl) + 128 * var(--u)); }
+  #tJump { right: var(--sr); width: calc(132 * var(--u)); height: calc(132 * var(--u)); background: rgba(114,246,78,.55); }
+  #tJump.on { background: rgba(114,246,78,.85); }
+
+  /* ---------- pencereler (ahşap panel + sarı parlayan başlık levhası) ---------- */
+  .screen { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); pointer-events: auto; z-index: 10; padding: calc(46 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u)); overflow: hidden; }
+  .screen.clear { background: transparent; }
+  .panel { position: relative; width: min(calc(600 * var(--u)), 100%); padding: calc(56 * var(--u)) calc(30 * var(--u)) calc(28 * var(--u)); border-radius: calc(26 * var(--u)); background: linear-gradient(180deg, #7a451a, #633610);
+    box-shadow: inset 0 0 0 calc(5 * var(--u)) #8f5626, inset 0 0 0 calc(10 * var(--u)) #4a270c, 0 0 0 var(--ring) var(--wood-d), 0 calc(12 * var(--u)) 0 var(--ring) #2b1606; animation: panelIn .28s cubic-bezier(.3,1.6,.6,1); }
+  @keyframes panelIn { from { transform: scale(.7); opacity: 0; } }
+  .panel .head { position: absolute; top: calc(-34 * var(--u)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 90 * var(--u)); overflow: hidden; text-overflow: ellipsis; padding: calc(8 * var(--u)) calc(38 * var(--u)) calc(10 * var(--u)); border-radius: calc(22 * var(--u)); font-size: calc(42 * var(--u)); line-height: 1.1; white-space: nowrap;
+    background: linear-gradient(180deg, #8a5222, #6b3c16); box-shadow: 0 0 0 calc(5 * var(--u)) var(--yellow), 0 0 calc(22 * var(--u)) calc(6 * var(--u)) rgba(255,210,62,.55), 0 calc(6 * var(--u)) 0 calc(5 * var(--u)) #b58a1a; }
+  .panel .body { border-radius: calc(16 * var(--u)); padding: calc(20 * var(--u)); background: rgba(40,20,5,.35); box-shadow: inset 0 calc(3 * var(--u)) 0 rgba(0,0,0,.25);
+    display: flex; flex-direction: column; gap: calc(16 * var(--u)); align-items: stretch; max-height: calc(100vh - 170 * var(--u)); max-height: calc(100dvh - 170 * var(--u)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+  .row { display: flex; gap: calc(20 * var(--u)); } .row > * { flex: 1 1 0; min-width: 0; }
+  .small, .muted { font-size: calc(22 * var(--u)); text-align: center; color: var(--cream); }
+  .center { text-align: center; }
+  .settings { display: flex; flex-wrap: wrap; gap: calc(12 * var(--u)); justify-content: center; }
+
+  /* başlangıç */
+  #start { background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,40,90,.25)); padding: var(--st) var(--sr) var(--sb) var(--sl); }
+  .startcol { display: flex; flex-direction: column; align-items: center; gap: calc(22 * var(--u)); max-width: 100%; }
+  .logo { text-align: center; margin-bottom: calc(10 * var(--u)); transform: rotate(-3deg); }
+  .logo .l1 { font-size: min(calc(124 * var(--u)), 11vw); line-height: .95; white-space: nowrap; color: var(--yellow); -webkit-text-stroke: 0.14em var(--ink); paint-order: stroke fill; text-shadow: 0 calc(10 * var(--u)) 0 var(--ink); }
+  .logo .l1 b { font-weight: 700; } .logo .l1 i { font-style: normal; color: var(--pink); }
+  .logo .l2 { display: inline-block; margin-top: calc(10 * var(--u)); padding: calc(4 * var(--u)) calc(28 * var(--u)) calc(9 * var(--u)); border-radius: calc(18 * var(--u)); font-size: min(calc(46 * var(--u)), 6vw); background: var(--blue); box-shadow: 0 0 0 calc(5 * var(--u)) var(--ink), inset 0 calc(-8 * var(--u)) 0 var(--blue-d); transform: rotate(4deg); }
+  #btnPlay { font-size: calc(62 * var(--u)); min-height: calc(112 * var(--u)); padding: 0 calc(66 * var(--u)); animation: bob 1.2s ease-in-out infinite; }
+  #btnPlay svg { width: calc(66 * var(--u)); height: calc(66 * var(--u)); }
+  @keyframes bob { 50% { transform: translateY(-6px) scale(1.03); } }
+  .startrow { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(22 * var(--u)) calc(24 * var(--u)); }
+  .startrow .btn { font-size: calc(28 * var(--u)); min-height: calc(68 * var(--u)); padding: 0 calc(22 * var(--u)); }
+  .startrow .btn svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(10 * var(--u)) calc(22 * var(--u)); font-size: calc(24 * var(--u)); max-width: calc(820 * var(--u)); }
+  .keys span { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); }
+  .keys kbd { font-family: var(--ui); display: inline-block; min-width: calc(38 * var(--u)); padding: calc(2 * var(--u)) calc(9 * var(--u)) calc(5 * var(--u)); border-radius: calc(8 * var(--u)); background: #fff; color: var(--ink); -webkit-text-stroke: 0; box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) var(--ink), inset 0 calc(-4 * var(--u)) 0 #c9c9c9; font-size: calc(22 * var(--u)); text-align: center; }
+  .keys b { font-weight: 700; }
+  .touchhint { display: none; }
+  body.touch .keys:not(.touchhint) { display: none; } body.touch .touchhint { display: flex; }
+  .touchhint svg { width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+
+  /* ölüm: kafatası + iki büyük düğme */
+  .deadbox { display: flex; flex-direction: column; align-items: center; width: min(calc(920 * var(--u)), 100%); }
+  .skull { width: calc(170 * var(--u)); height: calc(170 * var(--u)); margin-bottom: calc(-34 * var(--u)); position: relative; z-index: 2; filter: drop-shadow(0 calc(6 * var(--u)) 0 rgba(0,0,0,.3)); animation: skull .4s cubic-bezier(.3,1.8,.6,1); }
+  @keyframes skull { from { transform: scale(.2) rotate(-30deg); } }
+  .deadtitle { position: relative; z-index: 3; font-size: calc(40 * var(--u)); margin-bottom: calc(22 * var(--u)); }
+  .deadbox .row { width: 100%; }
+  .deadbox .btn { min-height: calc(116 * var(--u)); font-size: min(calc(56 * var(--u)), 7vw); white-space: normal; text-align: center; line-height: 1.05; padding: calc(10 * var(--u)) calc(20 * var(--u)) calc(16 * var(--u)); }
+
+  /* dünya kartları */
+  .worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(22 * var(--u)); padding: calc(6 * var(--u)); }
+  .wcard { position: relative; aspect-ratio: 7 / 9; border-radius: calc(12 * var(--u)); overflow: hidden; box-shadow: 0 0 0 calc(5 * var(--u)) #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--u)); text-align: center; cursor: pointer; transition: transform .1s; }
+  .wcard:hover { transform: translateY(-4px) scale(1.02); }
+  .wcard > * { position: relative; z-index: 1; }
+  .wcard b { font-size: calc(38 * var(--u)); line-height: .95; -webkit-text-stroke: 0.18em var(--ink); }
+  .wcard small { font-size: calc(24 * var(--u)); }
+  .wcard.sky { background: radial-gradient(circle at 22% 20%, #fff6c8 0 9%, transparent 10%), linear-gradient(180deg, #1f7bff, #5bb6ff 40%, #d6f2ff 58%, #12c2dc 59%, #0a74c9); }
+  .wcard.sky::before { content: ""; position: absolute; left: 18%; right: 18%; top: 62%; height: 14%; background: linear-gradient(180deg, #4ddb3a 0 30%, #c0803f 30% 70%, #e2c690 70%); clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%); }
+  .wcard.sky b { color: #3aa6ff; }
+  .wcard.cappa { background: radial-gradient(circle at 78% 62%, #fff3c4 0 7%, rgba(255,200,110,.6) 14%, transparent 30%), linear-gradient(180deg, #3b8cff, #ff9ec8 55%, #ffc36e 78%, #f0b98e 79%, #e39a6e); }
+  .wcard.cappa b { color: #ff8a3d; }
+  .wcard.cappa::before { content: ""; position: absolute; inset: auto 0 0 0; height: 42%; background: #eab893;
+    clip-path: polygon(0 100%, 0 60%, 8% 20%, 12% 8%, 16% 20%, 22% 62%, 30% 40%, 34% 26%, 38% 40%, 46% 70%, 60% 70%, 68% 30%, 72% 14%, 76% 30%, 84% 64%, 90% 36%, 94% 22%, 98% 36%, 100% 50%, 100% 100%); }
+  .wcard.cappa::after { content: ""; position: absolute; left: 18%; top: 10%; width: 16%; aspect-ratio: 34 / 40; border-radius: 50% 50% 45% 45%; background: repeating-linear-gradient(90deg, #ff4f7b 0 7px, #ffd21a 7px 14px); }
+  .wcard.ice { background: radial-gradient(circle at 70% 22%, #fff8dc 0 7%, transparent 8%), linear-gradient(180deg, #2a78ff, #7cc4ff 45%, #e6f5ff 58%, #cfe6f7); }
+  .wcard.ice b { color: #4cc9ff; }
+  .wcard.ice::before { content: ""; position: absolute; inset: auto 0 12% 0; height: 34%; background: #f8fbff; clip-path: polygon(0 100%, 0 55%, 14% 10%, 28% 60%, 42% 0, 60% 58%, 74% 20%, 88% 64%, 100% 36%, 100% 100%); }
+  .stages { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--u)); padding: 0 calc(6 * var(--u)); }
+  .sdot { width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; font-size: calc(18 * var(--u)); background: rgba(20,20,24,.55); box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) #fff; }
+  .sdot.done { background: var(--yellow); } .sdot.locked { opacity: .45; cursor: default; }
+
+  /* etap sonu / kazanma */
+  .stats { display: flex; justify-content: center; flex-wrap: wrap; gap: calc(12 * var(--u)) calc(28 * var(--u)); }
+  .stat { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font-size: calc(36 * var(--u)); font-variant-numeric: tabular-nums; }
+  .stat svg { width: calc(46 * var(--u)); height: calc(46 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(0,0,0,.3)); }
+  .record { align-self: center; padding: calc(4 * var(--u)) calc(20 * var(--u)) calc(7 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--pink); box-shadow: 0 0 0 var(--ring) var(--ink); font-size: calc(28 * var(--u)); animation: pulse .5s infinite alternate; }
+  .trophy { width: calc(140 * var(--u)); height: calc(140 * var(--u)); align-self: center; margin-top: calc(-10 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) 0 rgba(0,0,0,.3)); animation: skull .5s cubic-bezier(.3,1.8,.6,1); }
+  #sdNextInfo { font-size: calc(26 * var(--u)); color: var(--yellow); -webkit-text-stroke: 0.16em var(--ink); paint-order: stroke fill; }
+  #win .row .btn { font-size: calc(30 * var(--u)); padding: 0 calc(16 * var(--u)); }
+
+  /* sandık + demo reklam */
+  #chestOffer .body { align-items: center; text-align: center; }
+  .chestbig { width: calc(170 * var(--u)); height: calc(150 * var(--u)); filter: drop-shadow(0 calc(8 * var(--u)) 0 rgba(0,0,0,.3)); animation: bob 1s ease-in-out infinite; }
+  .offer { font-size: calc(34 * var(--u)); line-height: 1.15; }
+  .offer .gold { display: inline-flex; align-items: center; gap: 4px; color: #ffe14a; font-size: calc(46 * var(--u)); }
+  .offer .gold svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+  .nothanks { align-self: center; font-size: calc(22 * var(--u)); opacity: .85; text-decoration: underline; padding: calc(6 * var(--u)) calc(12 * var(--u)); }
+  #btnWatch { animation: bob 1.1s ease-in-out infinite; }
+  .adplayer { background: #0b0d18; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(22 * var(--u)); padding: var(--st) var(--sr) var(--sb) var(--sl); }
+  .ad-top { position: absolute; top: var(--st); left: var(--sl); right: var(--sr); display: flex; justify-content: space-between; align-items: center; }
+  .ad-tag { padding: 4px 12px; border-radius: 8px; background: #ffd21a; color: #151515; font-size: calc(20 * var(--u)); }
+  .ad-count { display: grid; place-items: center; width: calc(56 * var(--u)); height: calc(56 * var(--u)); border-radius: 50%; box-shadow: 0 0 0 var(--ring) #fff; font-size: calc(30 * var(--u)); }
+  .ad-card { width: min(calc(720 * var(--u)), 88vw, 120vh); aspect-ratio: 16 / 9; border-radius: calc(22 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--u)); text-align: center;
+    background: radial-gradient(circle at 30% 30%, #ffd21a55, transparent 40%), linear-gradient(135deg, #27c8ff, #9c5cff 60%, #ff4fa8); box-shadow: 0 0 0 calc(5 * var(--u)) #fff; overflow: hidden; }
+  .ad-demo { font-size: calc(18 * var(--u)); letter-spacing: .12em; padding: 3px 10px; border-radius: 6px; background: rgba(0,0,0,.35); }
+  .ad-bike { width: calc(190 * var(--u)); height: calc(190 * var(--u)); animation: ride 1s ease-in-out infinite; filter: drop-shadow(0 8px 0 rgba(0,0,0,.25)); }
+  @keyframes ride { 50% { transform: translateX(26px) rotate(-4deg); } }
+  .ad-line { font-size: calc(52 * var(--u)); }
+  .ad-sub { font-size: calc(17 * var(--u)); opacity: .9; padding: 0 20px; }
+  .ad-bar { width: min(calc(720 * var(--u)), 88vw, 120vh); height: calc(12 * var(--u)); border-radius: 6px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .ad-bar i { display: block; height: 100%; width: 0; background: #ffd21a; }
+  .ad-close { position: absolute; top: calc(var(--st) + 76 * var(--u)); right: var(--sr); padding: 6px 14px; border-radius: 10px; background: rgba(255,255,255,.18); font-size: calc(20 * var(--u)); }
+
+  /* market */
+  #market { background: transparent; display: block; padding: 0; }
+  .mk-top { position: absolute; top: var(--st); left: var(--sl); right: var(--sr); display: flex; align-items: center; gap: calc(14 * var(--u)) calc(18 * var(--u)); flex-wrap: nowrap; }
+  .mk-top > * { flex: none; } .mk-top > .mk-tabs { flex: 0 1 auto; min-width: 0; }
+  .mk-title { font-size: calc(36 * var(--u)); padding: calc(4 * var(--u)) calc(24 * var(--u)) calc(8 * var(--u)); border-radius: calc(18 * var(--u)); background: linear-gradient(180deg, #8a5222, #6b3c16); box-shadow: 0 0 0 calc(5 * var(--u)) var(--yellow), 0 calc(6 * var(--u)) 0 calc(5 * var(--u)) #b58a1a; white-space: nowrap; }
+  .mk-tabs { display: flex; gap: calc(10 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: calc(6 * var(--u)); touch-action: pan-x; }
+  .mk-tabs::-webkit-scrollbar { display: none; }
+  .mk-tabs button { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(20 * var(--u)); white-space: nowrap; background: linear-gradient(180deg, #8a5222, #6b3c16); box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) var(--wood-d), inset 0 calc(-5 * var(--u)) 0 rgba(0,0,0,.25); }
+  .mk-tabs button svg { width: calc(32 * var(--u)); height: calc(28 * var(--u)); }
+  .mk-tabs button[aria-pressed="true"] { box-shadow: 0 0 0 calc(4 * var(--u)) var(--yellow), 0 0 calc(14 * var(--u)) calc(3 * var(--u)) rgba(255,210,62,.55); }
+  .mk-wallet { margin-left: auto; display: flex; gap: calc(12 * var(--u)); }
+  .mk-wallet span { display: flex; align-items: center; gap: calc(6 * var(--u)); padding: calc(4 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u)); border-radius: calc(14 * var(--u)); background: #3b2a0acc; box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) #ffc21a; font-size: calc(26 * var(--u)); }
+  .mk-wallet span + span { background: #30546ccc; box-shadow: 0 0 0 max(2px, calc(3 * var(--u))) #9fd8ff; }
+  .mk-wallet b { font-weight: 700; }
+  .mk-wallet svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+  #mkClose { position: relative; top: auto; right: auto; }
+  .mk-side { position: absolute; right: var(--sr); top: calc(var(--st) + 100 * var(--u)); bottom: var(--sb); width: min(calc(560 * var(--u)), 46vw); display: flex; flex-direction: column; gap: calc(12 * var(--u)); padding: calc(18 * var(--u)); border-radius: calc(24 * var(--u)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+    background: linear-gradient(180deg, #7a451acc, #633610ee); box-shadow: inset 0 0 0 calc(5 * var(--u)) #8f5626, 0 0 0 var(--ring) var(--wood-d); }
+  .mk-name { font-size: calc(42 * var(--u)); line-height: 1; }
+  .mk-desc { font-size: calc(20 * var(--u)); line-height: 1.3; color: var(--cream); font-weight: 600; }
+  .mk-stats { display: grid; grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)) calc(18 * var(--u)); }
+  .mk-stats .st { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--u)); font-size: calc(20 * var(--u)); }
+  .mk-stats i { display: flex; gap: calc(4 * var(--u)); }
+  .mk-stats b, .mk-stats u { width: calc(20 * var(--u)); height: calc(16 * var(--u)); border-radius: 4px; box-shadow: 0 0 0 max(1.5px, calc(2 * var(--u))) var(--ink); }
+  .mk-stats b { background: var(--green); } .mk-stats u { background: rgba(0,0,0,.35); }
+  #mkBuy { font-size: calc(34 * var(--u)); min-height: calc(76 * var(--u)); flex: none; }
+  #mkBuy .pc { display: inline-flex; align-items: center; gap: 4px; color: #ffe14a; }
+  #mkBuy .pc svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+  #mkBuy.poor { filter: saturate(.55); }
+  #mkBuy.shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  .mk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(10 * var(--u)); }
+  .mk-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u)); border-radius: calc(14 * var(--u)); background: rgba(40,20,5,.45); box-shadow: inset 0 0 0 max(2px, calc(3 * var(--u))) rgba(255,255,255,.15); transition: transform .08s; }
+  .mk-card svg { width: calc(64 * var(--u)); height: calc(44 * var(--u)); color: var(--bc); }
+  .mk-card .nm { font-size: calc(15 * var(--u)); line-height: 1.05; text-align: center; min-height: calc(32 * var(--u)); display: grid; place-items: center; }
+  .mk-card .tag { font-size: calc(15 * var(--u)); padding: 1px calc(8 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--blue-d); display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .mk-card .tag svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+  .mk-card .tag.own { background: var(--green-d); } .mk-card .tag.price { background: #3b2a0a; color: #ffe14a; }
+  .mk-card.on { box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--yellow); transform: translateY(-3px); background: rgba(255,210,26,.18); }
+  .mk-card.sel .tag { background: var(--pink); }
+  .arrowbtn { position: absolute; top: 50%; width: calc(80 * var(--u)); height: calc(80 * var(--u)); border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 var(--ring) var(--ink); display: grid; place-items: center; }
+  .arrowbtn svg { width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
+  #mkPrev { left: var(--sl); } #mkNext { left: calc(100vw - min(calc(560 * var(--u)), 46vw) - var(--sr) - 110 * var(--u)); }
+
+  /* günlük + çark */
+  .dgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
+  .dcell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); border-radius: calc(14 * var(--u)); background: rgba(40,20,5,.45); box-shadow: inset 0 0 0 max(2px, calc(3 * var(--u))) rgba(255,255,255,.15); text-align: center; }
+  .dcell small { font-size: calc(17 * var(--u)); color: var(--cream); } .dcell b { font-size: calc(21 * var(--u)); }
+  .pi { width: 1.05em; height: 1.05em; vertical-align: -0.18em; margin-left: 2px; }
+  .dcell.big { grid-column: span 2; background: linear-gradient(135deg, rgba(255,210,26,.35), rgba(255,92,143,.3)); }
+  .dcell.done { opacity: .55; } .dcell.done::after { content: "✓"; color: var(--green); font-size: calc(24 * var(--u)); }
+  .dcell.today { box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--yellow), 0 0 calc(14 * var(--u)) calc(2 * var(--u)) rgba(255,210,62,.6); animation: pulse .6s infinite alternate; }
+  .wheelbox { position: relative; width: min(calc(340 * var(--u)), 72vw, calc(100vh - 330 * var(--u))); aspect-ratio: 1; align-self: center; margin-top: calc(14 * var(--u)); flex: none; }
+  #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 calc(8 * var(--u)) var(--ink), 0 calc(10 * var(--u)) 0 calc(8 * var(--u)) rgba(0,0,0,.3); }
+  .pointer { position: absolute; left: 50%; top: calc(-24 * var(--u)); transform: translateX(-50%); width: calc(44 * var(--u)); height: calc(54 * var(--u)); filter: drop-shadow(0 4px 0 rgba(0,0,0,.3)); }
+  #wheelMsg { min-height: calc(30 * var(--u)); text-align: center; font-size: calc(26 * var(--u)); }
+
+  /* yükleniyor */
+  #loading { z-index: 40; background: linear-gradient(180deg, #7cc6fb, #bfe6ff); display: flex; flex-direction: column; gap: calc(18 * var(--u)); }
+  .loader { width: calc(130 * var(--u)); height: calc(130 * var(--u)); animation: ride .8s ease-in-out infinite; }
+  .loadtitle { font-size: calc(46 * var(--u)); }
+  .loadbar { width: min(calc(380 * var(--u)), 70vw); height: calc(20 * var(--u)); border-radius: 999px; background: rgba(0,0,0,.25); box-shadow: 0 0 0 var(--ring) var(--ink); overflow: hidden; }
+  .loadbar i { display: block; width: 40%; height: 100%; border-radius: 999px; background: var(--yellow); animation: slide 1s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  #loadTip { max-width: min(calc(700 * var(--u)), 86vw); text-align: center; font-size: calc(24 * var(--u)); }
+
+  /* =================== DÜZEN: kısa yatay ekran / dokunmatik yatay =================== */
+  body.compact #side { top: var(--st); transform: none; flex-direction: row; gap: calc(12 * var(--u)); }
+  body.compact .wbtn { width: calc(80 * var(--u)); height: calc(80 * var(--u)); border-radius: calc(14 * var(--u)); }
+  body.compact .wbtn svg { width: calc(42 * var(--u)); height: calc(42 * var(--u)); margin-bottom: calc(15 * var(--u)); }
+  body.compact .wbtn span { font-size: calc(19 * var(--u)); }
+  body.compact #progress { width: min(calc(520 * var(--u)), 36vw); }
+  body.compact #bottom { flex-direction: row; gap: calc(16 * var(--u)); }
+  body.compact #inkBar { width: clamp(110px, 26vw, calc(400 * var(--u))); height: calc(50 * var(--u)); }
+  body.compact #inkText { font-size: calc(24 * var(--u)); }
+  body.compact .tool { width: calc(80 * var(--u)); height: calc(80 * var(--u)); } body.compact .tool svg { width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
+  body.compact #tools { gap: calc(16 * var(--u)); }
+  body.touch .tool .key { display: none; }
+  body.compact .startrow .btn { min-height: calc(64 * var(--u)); }
+  body.compact .startcol { gap: calc(16 * var(--u)); }
+  body.compact .logo { margin-bottom: 0; }
+  body.compact .mk-side, body.portrait .mk-side { left: var(--sl); right: var(--sr); width: auto; top: auto; bottom: var(--sb); max-height: 56%; }
+  body.compact .mk-grid { grid-template-columns: repeat(8, minmax(calc(96 * var(--u)), 1fr)); overflow-x: auto; flex: none; touch-action: pan-x; padding-bottom: 4px; }
+  body.compact .arrowbtn, body.portrait .arrowbtn { top: 26%; }
+  body.compact #mkNext, body.portrait #mkNext { left: auto; right: var(--sr); }
+  body.compact .mk-name { font-size: calc(34 * var(--u)); }
+  body.compact .mk-title { display: none; }
+  body.compact .mk-side { max-height: 52%; gap: calc(8 * var(--u)) calc(14 * var(--u)); }
+  body.compact .mk-desc { font-size: calc(19 * var(--u)); }
+  body.compact .mk-side { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+  body.compact .mk-side > * { flex: 1 1 100%; }
+  body.compact #mkName { flex: 1 1 auto; } body.compact #mkBuy { flex: 0 0 auto; order: 0; min-height: calc(64 * var(--u)); font-size: calc(30 * var(--u)); }
+  body.compact .panel .body { max-height: calc(100vh - 120 * var(--u)); max-height: calc(100dvh - 120 * var(--u)); }
+  body.compact .panel { width: min(calc(860 * var(--u)), 100%); }
+  /* minmax(0,1fr): sütunlar uzun etiketli düğmelerin min-content'ine takılıp panelden taşmasın (800×600 denetimi) */
+  body.compact #menu .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  /* dar sütunda uzun etiket (RU "Магазин велосипедов") kesilmesin: satıra bölünsün */
+  body.compact #menu .body .btn { white-space: normal; text-align: center; line-height: 1.05; padding-top: calc(8 * var(--u)); padding-bottom: calc(10 * var(--u)); }
+  body.compact #menu .body > .settings, body.compact #menu .body > .small { grid-column: 1 / -1; }
+  body.compact #menu .small { order: 1; margin-bottom: calc(-8 * var(--u)); } body.compact #btnRestart, body.compact #btnClear { order: 2; min-height: calc(64 * var(--u)); font-size: calc(28 * var(--u)); }
+  body.compact .trophy, body.compact .chestbig { width: calc(110 * var(--u)); height: calc(100 * var(--u)); }
+  body.compact .skull { width: calc(130 * var(--u)); height: calc(130 * var(--u)); }
+
+  /* =================== DÜZEN: dikey ekran (telefon dik tutulunca) =================== */
+  body.portrait #side { top: var(--st); transform: none; flex-direction: row; gap: calc(12 * var(--u)); }
+  body.portrait .wbtn { width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: calc(14 * var(--u)); }
+  body.portrait .wbtn svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); margin-bottom: calc(16 * var(--u)); }
+  body.portrait .wbtn span { font-size: calc(20 * var(--u)); }
+  body.portrait #progress { top: calc(var(--st) + 110 * var(--u)); width: calc(100vw - var(--sl) - var(--sr)); max-width: calc(700 * var(--u)); }
+  body.portrait #coinBox { font-size: calc(30 * var(--u)); }
+  body.portrait #starBox { top: calc(var(--st) + 60 * var(--u)); font-size: calc(26 * var(--u)); }
+  body.portrait #starBox svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
+  body.portrait #bottom { flex-direction: row; gap: calc(14 * var(--u)); width: calc(100vw - var(--sl) - var(--sr)); max-width: calc(700 * var(--u)); justify-content: center; }
+  body.portrait #inkBar { flex: 1 1 auto; width: auto; max-width: calc(380 * var(--u)); height: calc(52 * var(--u)); }
+  body.portrait #inkText { font-size: calc(24 * var(--u)); }
+  body.portrait .tool { width: calc(84 * var(--u)); height: calc(84 * var(--u)); } body.portrait .tool svg { width: calc(58 * var(--u)); height: calc(58 * var(--u)); }
+  body.portrait.touch #bottom { bottom: calc(var(--sb) + 150 * var(--u)); }
+  body.portrait .tbtn { width: calc(124 * var(--u)); height: calc(124 * var(--u)); }
+  body.portrait #tRight { left: calc(var(--sl) + 142 * var(--u)); }
+  body.portrait #tJump { width: calc(140 * var(--u)); height: calc(140 * var(--u)); }
+  body.portrait .toast { top: 34%; }
+  body.portrait .startcol { gap: calc(30 * var(--u)); }
+  body.portrait .startrow { flex-direction: column; align-items: stretch; width: min(calc(560 * var(--u)), 86vw); }
+  body.portrait .startrow .btn { min-height: calc(84 * var(--u)); font-size: calc(34 * var(--u)); }
+  body.portrait .logo .l1 { font-size: min(calc(140 * var(--u)), 12.4vw); }
+  body.portrait .panel .close { right: calc(-4 * var(--u)); top: calc(-26 * var(--u)); }
+  body.portrait .panel { width: 100%; padding-left: calc(20 * var(--u)); padding-right: calc(20 * var(--u)); }
+  body.portrait .worlds { grid-template-columns: 1fr; }
+  body.portrait .wcard { aspect-ratio: auto; min-height: calc(210 * var(--u)); }
+  body.portrait .wcard.sky::before { top: 58%; left: 34%; right: 34%; }
+  body.portrait .deadbox .row { flex-direction: column; }
+  body.portrait .mk-top { display: grid; grid-template-columns: 1fr auto auto; }
+  body.portrait .mk-title { display: none; }
+  body.portrait .mk-tabs { grid-column: 1 / -1; grid-row: 2; }
+  body.portrait .mk-wallet { margin-left: 0; grid-column: 1; }
+  body.portrait #mkClose { grid-column: 3; grid-row: 1; }
+  body.portrait .mk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.portrait #win .row { flex-direction: column; }
+</style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+<body>
+<script>
+  // Arayüz ölçeği ve düzen sınıfları (oyun kodundan önce çalışır → ilk karede doğru boyut)
+  (function () {
+    var touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    var b = document.body, r = document.documentElement;
+    if (touch) b.classList.add('touch');
+    function layout() {
+      var w = innerWidth, h = innerHeight, portrait = h > w * 1.05;
+      var u = portrait ? Math.min(w / 740, h / 1280) : Math.min(w / 1280, h / 720);
+      u = Math.max(touch ? 0.62 : 0.55, Math.min(portrait ? 1.3 : 1.7, u));
+      r.style.setProperty('--u', u.toFixed(4) + 'px');
+      b.classList.toggle('portrait', portrait);
+      b.classList.toggle('compact', !portrait && (touch || h < 600 || w < 900));
+    }
+    layout();
+    addEventListener('resize', layout);
+    addEventListener('orientationchange', function () { setTimeout(layout, 120); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', layout);
+  })();
+</script>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="labels">
+    <div id="chestTimer" class="chestTimer" hidden><div class="ring"><span id="chestNum">3</span></div><small data-i18n="chest.label">Ödül sandığı</small></div>
+    <div id="hand" hidden><svg viewBox="0 0 64 64"><path d="M24 30V10a5 5 0 0 1 10 0v16l2-2a5 5 0 0 1 8 2l1 2a5 5 0 0 1 8 2v2a5 5 0 0 1 7 4v10c0 9-7 16-16 16H34c-5 0-9-2-12-6L12 40a5 5 0 0 1 7-7z" fill="#fff" stroke="#151515" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="6" r="4" fill="#ff5c8f"/></svg></div>
+  </div>
+
+  <!-- SVG sembol kütüphanesi: her ikon kalın siyah kontürlü, canlı renkli -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 64 64"><path d="M32 6 4 32h9v24h38V32h9z" fill="#4fdc4a" stroke="#151515" stroke-width="5" stroke-linejoin="round"/><path d="M26 56V40h12v16" fill="#2fae2d" stroke="#151515" stroke-width="4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cup" viewBox="0 0 64 64"><path d="M16 8h32v14c0 12-7 20-16 20S16 34 16 22z" fill="#ffc21a" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M16 14H6c0 10 5 16 12 16M48 14h10c0 10-5 16-12 16" fill="none" stroke="#151515" stroke-width="4"/><path d="M27 42h10v8h7v8H20v-8h7z" fill="#ffb000" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M28 17l4-3v14" fill="none" stroke="#d88a00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-face" viewBox="0 0 64 64"><rect x="8" y="6" width="48" height="52" rx="16" fill="#f5cd30" stroke="#151515" stroke-width="4"/><path d="M8 22c0-10 8-16 24-16s24 6 24 16c-6-4-14-6-24-6S14 18 8 22z" fill="#6b4428" stroke="#151515" stroke-width="3"/><circle cx="23" cy="32" r="8" fill="#fff" stroke="#151515" stroke-width="3"/><circle cx="41" cy="32" r="8" fill="#fff" stroke="#151515" stroke-width="3"/><circle cx="24" cy="33" r="3.2" fill="#151515"/><circle cx="42" cy="33" r="3.2" fill="#151515"/><path d="M24 45q8 7 16 0" fill="none" stroke="#151515" stroke-width="3.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><rect x="24" y="2" width="16" height="10" rx="3" fill="#ff7085" stroke="#151515" stroke-width="3.5"/><rect x="24" y="11" width="16" height="7" fill="#b4c0cc" stroke="#151515" stroke-width="3.5"/><path d="M24 18h16v26H24z" fill="#ffc53a" stroke="#151515" stroke-width="3.5"/><path d="M29 18v26" stroke="#ffe08a" stroke-width="3"/><path d="M24 44h16l-8 16z" fill="#f5c99b" stroke="#151515" stroke-width="3.5" stroke-linejoin="round"/><path d="M29.3 54.5h5.4L32 60z" fill="#3a3a44"/></g></symbol>
+      <symbol id="i-eraser" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><rect x="10" y="20" width="44" height="24" rx="6" fill="#ff8aa2" stroke="#151515" stroke-width="4"/><path d="M34 20h14a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H34z" fill="#4c9dff" stroke="#151515" stroke-width="4"/><path d="M14 26h16" stroke="#ffc7d3" stroke-width="4" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-broom" viewBox="0 0 64 64"><path d="M54 6 34 30" stroke="#151515" stroke-width="9" stroke-linecap="round"/><path d="M54 6 34 30" stroke="#b5651d" stroke-width="4.5" stroke-linecap="round"/><path d="M36 26c-6-2-12 0-16 6L6 52c8 6 18 6 24 2l10-18c2-4 0-8-4-10z" fill="#f2b04a" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M14 46l10-12M20 50l10-12M28 50l6-10" stroke="#c7822a" stroke-width="3"/><path d="M30 28l10 8" stroke="#7a3f12" stroke-width="5" stroke-linecap="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 64 64"><g stroke="#151515" stroke-width="12" stroke-linecap="round"><path d="M10 16h44M10 32h44M10 48h44"/></g><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M10 16h44M10 32h44M10 48h44"/></g></symbol>
+      <symbol id="i-map" viewBox="0 0 64 64"><circle cx="30" cy="28" r="22" fill="#ff8ad6" stroke="#151515" stroke-width="4"/><path d="M30 28m-4 0a4 4 0 1 1 8 0a8 8 0 1 1-16 0a12 12 0 1 1 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M44 44l12 14" stroke="#151515" stroke-width="9" stroke-linecap="round"/><path d="M44 44l12 14" stroke="#e8404f" stroke-width="4.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 64 64"><path d="M20 22h24a12 12 0 0 1 0 24H22" fill="none" stroke="#151515" stroke-width="14" stroke-linecap="round"/><path d="M20 22h24a12 12 0 0 1 0 24H22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M26 8 8 22l18 14z" fill="#fff" stroke="#151515" stroke-width="4" stroke-linejoin="round"/></symbol>
+      <symbol id="i-star" viewBox="0 0 64 64"><path d="M32 4l8.6 18.2 19.4 2.6-14 13.6 3.4 19.6L32 48.6 14.6 58l3.4-19.6-14-13.6 19.4-2.6z" fill="#ffd21a" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M22 26l6-1" stroke="#fff6b0" stroke-width="4" stroke-linecap="round"/></symbol>
+      <symbol id="i-skull" viewBox="0 0 64 64"><path d="M32 4C17 4 7 14 7 28c0 8 4 14 9 17v9a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-9c5-3 9-9 9-17C57 14 47 4 32 4z" fill="#f4f7f7" stroke="#151515" stroke-width="4"/><ellipse cx="22" cy="30" rx="7.5" ry="8.5" fill="#151515"/><ellipse cx="42" cy="30" rx="7.5" ry="8.5" fill="#151515"/><path d="M29 44l3-5 3 5z" fill="#151515"/><path d="M26 52v5M32 52v5M38 52v5" stroke="#cfd9d9" stroke-width="3"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 64 64"><path d="M28 4h8l2 8 7 3 7-4 6 6-4 7 3 7 8 2v8l-8 2-3 7 4 7-6 6-7-4-7 3-2 8h-8l-2-8-7-3-7 4-6-6 4-7-3-7-8-2v-8l8-2 3-7-4-7 6-6 7 4 7-3z" fill="#fff" stroke="#151515" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="9" fill="#66baf6" stroke="#151515" stroke-width="3"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 64 64"><circle cx="32" cy="34" r="25" fill="#e0a100" stroke="#151515" stroke-width="4"/><circle cx="32" cy="30" r="25" fill="#ffd21a" stroke="#151515" stroke-width="4"/><circle cx="32" cy="30" r="16" fill="none" stroke="#ffb000" stroke-width="4"/><path d="M26 22h12M29 38h6M32 22v16" stroke="#e08a00" stroke-width="5" stroke-linecap="round"/><path d="M18 22a16 16 0 0 1 10-8" stroke="#fff6b0" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="i-chest" viewBox="0 0 80 70"><path d="M8 30h64v34H8z" fill="#a0612b" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M8 30C8 12 72 12 72 30z" fill="#b8733a" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M20 16v48M60 16v48" stroke="#ffc21a" stroke-width="7"/><path d="M20 16v48M60 16v48" stroke="#151515" stroke-width="1.5"/><rect x="33" y="30" width="14" height="16" rx="3" fill="#ffc21a" stroke="#151515" stroke-width="3"/><path d="M40 35l4 4-4 4-4-4z" fill="#27f3ff"/><path d="M4 8l5 5M76 8l-5 5M40 0v7" stroke="#ffe14a" stroke-width="4" stroke-linecap="round"/></symbol>
+      <symbol id="i-shop" viewBox="0 0 64 64"><path d="M8 26h48l-4 30H12z" fill="#ff4fa8" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M6 14h52l-2 12H8z" fill="#ffd21a" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M18 14l-3 12M32 14v12M46 14l3 12" stroke="#151515" stroke-width="3"/><circle cx="24" cy="44" r="6" fill="none" stroke="#fff" stroke-width="4"/><circle cx="42" cy="44" r="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 44l8-8h6l4 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-bike2" viewBox="0 0 96 64"><circle cx="22" cy="42" r="17" fill="none" stroke="#151515" stroke-width="7"/><circle cx="74" cy="42" r="17" fill="none" stroke="#151515" stroke-width="7"/><path d="M22 42l16-26h26l10 26M38 16l12 26 14-26M32 8h12M60 16l-3-10h10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="42" r="5" fill="#151515"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="34" r="25" fill="#66baf6" stroke="#151515" stroke-width="4"/><circle cx="32" cy="34" r="18" fill="#fff"/><path d="M32 22v12l8 6" fill="none" stroke="#151515" stroke-width="5" stroke-linecap="round"/><rect x="26" y="2" width="12" height="8" rx="2" fill="#ff5c8f" stroke="#151515" stroke-width="3"/></symbol>
+      <symbol id="i-play" viewBox="0 0 64 64"><path d="M16 8l40 24-40 24z" fill="#fff" stroke="#151515" stroke-width="5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-playb" viewBox="0 0 64 64"><path d="M16 8l40 24-40 24z" fill="#2f5bd8" stroke="#2f5bd8" stroke-width="6" stroke-linejoin="round"/></symbol>
+      <symbol id="i-x" viewBox="0 0 64 64"><path d="M14 14l36 36M50 14 14 50" stroke="#151515" stroke-width="16" stroke-linecap="round"/><path d="M14 14l36 36M50 14 14 50" stroke="#fff" stroke-width="8" stroke-linecap="round"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 64 64"><path d="M8 24h12l16-14v44L20 40H8z" fill="#fff" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><path d="M44 22c4 6 4 14 0 20M50 16c8 9 8 23 0 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></symbol>
+      <symbol id="i-music" viewBox="0 0 64 64"><path d="M24 48V14l30-6v34" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="17" cy="48" r="8" fill="#fff"/><circle cx="47" cy="42" r="8" fill="#fff"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 64 64"><path d="M40 10 18 32l22 22" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 10 18 32l22 22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 64 64"><path d="M10 42 32 18l22 24" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 42 32 18l22 24" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bike" viewBox="0 0 64 64"><circle cx="16" cy="42" r="11" fill="none" stroke="#151515" stroke-width="5"/><circle cx="48" cy="42" r="11" fill="none" stroke="#151515" stroke-width="5"/><path d="M16 42l10-18h16l6 18M26 24l8 18 8-18M22 18h8M42 24l-2-8h6" fill="none" stroke="#ff3b5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bikew" viewBox="0 0 64 64"><circle cx="16" cy="42" r="11" fill="none" stroke="#151515" stroke-width="9"/><circle cx="48" cy="42" r="11" fill="none" stroke="#151515" stroke-width="9"/><circle cx="16" cy="42" r="11" fill="none" stroke="#fff" stroke-width="4"/><circle cx="48" cy="42" r="11" fill="none" stroke="#fff" stroke-width="4"/><path d="M16 42l10-18h16l6 18M26 24l8 18 8-18M22 18h8M42 24l-2-8h6" fill="none" stroke="#151515" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 42l10-18h16l6 18M26 24l8 18 8-18M22 18h8M42 24l-2-8h6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-shirt" viewBox="0 0 64 64"><path d="M22 6l-16 10 6 12 6-3v33h28V25l6 3 6-12-16-10a10 10 0 0 1-20 0z" fill="currentColor" stroke="#151515" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 64 64"><path d="M32 4l6 20 20 8-20 8-6 20-6-20-20-8 20-8z" fill="currentColor" stroke="#151515" stroke-width="3.5" stroke-linejoin="round"/><circle cx="52" cy="12" r="5" fill="currentColor" stroke="#151515" stroke-width="2.5"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="12" rx="3" fill="#ff4fa8" stroke="#151515" stroke-width="4"/><rect x="12" y="36" width="40" height="22" rx="3" fill="#ff7cc0" stroke="#151515" stroke-width="4"/><path d="M32 24v34" stroke="#ffd21a" stroke-width="8"/><path d="M32 24c-6-12-18-12-18-4s12 4 18 4c6 0 18 4 18-4s-12-8-18 4z" fill="#ffd21a" stroke="#151515" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+      <symbol id="i-wheel" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="#fff" stroke="#151515" stroke-width="4"/><path d="M32 34V10a24 24 0 0 1 20.8 12zM32 34l20.8 12A24 24 0 0 1 32 58zM32 34 11.2 46a24 24 0 0 1 0-24z" fill="#ff4fa8"/><path d="M32 34l20.8-12a24 24 0 0 1 0 24zM32 34v24a24 24 0 0 1-20.8-12zM32 34 11.2 22A24 24 0 0 1 32 10z" fill="#27c8ff"/><circle cx="32" cy="34" r="6" fill="#ffd21a" stroke="#151515" stroke-width="3"/><path d="M25 2h14l-7 11z" fill="#ffd21a" stroke="#151515" stroke-width="3" stroke-linejoin="round"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#27c8ff" stroke="#151515" stroke-width="4"/><path d="M8 32h48M32 8c-10 12-10 36 0 48M32 8c10 12 10 36 0 48" fill="none" stroke="#fff" stroke-width="3"/></symbol>
+      <symbol id="i-ghost" viewBox="0 0 64 64"><path d="M12 56V28a20 20 0 0 1 40 0v28l-7-6-6 6-7-6-7 6-6-6z" fill="#fff" stroke="#151515" stroke-width="4" stroke-linejoin="round"/><circle cx="25" cy="28" r="4" fill="#151515"/><circle cx="39" cy="28" r="4" fill="#151515"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== Oyun HUD ===== -->
+  <div class="hud" id="hud" hidden>
+    <div id="side">
+      <button class="wbtn" id="btnMenu" data-i18n-aria="hud.menu"><svg><use href="#i-menu"/></svg><span data-i18n="hud.menu">Menü</span></button>
+      <button class="wbtn" id="btnChapters" data-i18n-aria="hud.map"><svg><use href="#i-map"/></svg><span data-i18n="hud.map">Bölümler</span></button>
+      <button class="wbtn" id="btnMarket" data-i18n-aria="market.short"><svg><use href="#i-shop"/></svg><span data-i18n="market.short">Market</span></button>
+      <button class="wbtn" id="btnReset" data-i18n-aria="hud.reset"><svg><use href="#i-reset"/></svg><span data-i18n="hud.reset">Sıfırla</span></button>
+    </div>
+    <div id="progress">
+      <div id="progTrack"><div id="progFill"></div><div id="progTicks"></div><div id="progHead"><svg><use href="#i-face"/></svg></div></div>
+      <svg class="home"><use href="#i-home"/></svg>
+      <svg class="cup"><use href="#i-cup"/></svg>
+      <div class="progInfo"><span id="stageChip">1/5</span><span id="timer">0:00.0</span></div>
+    </div>
+    <div id="coinBox"><svg><use href="#i-coin"/></svg><span id="coinCount">0</span></div>
+    <div id="starBox"><svg><use href="#i-star"/></svg><span id="starCount">0</span></div>
+    <div id="bottom">
+      <div id="inkBar">
+        <svg viewBox="0 0 540 62" preserveAspectRatio="none">
+          <defs><clipPath id="inkClip"><rect id="inkRect" x="0" y="0" width="540" height="62"/></clipPath></defs>
+          <path d="M14 8h440l74 23-74 23H14a10 10 0 0 1-10-10V18A10 10 0 0 1 14 8z" fill="#5a4a3a"/>
+          <g clip-path="url(#inkClip)">
+            <path d="M50 8h404v46H50z" fill="#f7a52c"/>
+            <path d="M50 8h404v14H50z" fill="#ffd23e"/>
+            <path d="M50 30h404v10H50z" fill="#ffc53a"/>
+            <path d="M454 8l74 23-74 23z" fill="#f5b889"/>
+            <path d="M506 24l22 7-22 7z" fill="#3a3a44"/>
+          </g>
+          <path d="M4 18a10 10 0 0 1 10-10h18v46H14A10 10 0 0 1 4 44z" fill="#ff7085"/>
+          <path d="M32 8h18v46H32z" fill="#b4c0cc"/>
+          <path d="M14 8h440l74 23-74 23H14a10 10 0 0 1-10-10V18A10 10 0 0 1 14 8z" fill="none" stroke="#151515" stroke-width="6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <div id="inkFill"></div>
+        <div id="inkText">100</div>
+      </div>
+      <div id="tools" role="toolbar">
+        <button class="tool" id="toolPen" aria-pressed="true" aria-label="Q"><svg><use href="#i-pencil"/></svg><span class="key">Q</span></button>
+        <button class="tool" id="toolEraser" aria-pressed="false" aria-label="E"><svg><use href="#i-eraser"/></svg><span class="key">E</span></button>
+        <button class="tool broom" id="toolBroom" aria-label="R"><svg><use href="#i-broom"/></svg><span class="key">R</span></button>
+      </div>
+    </div>
+    <div id="touch" hidden>
+      <button class="tbtn" id="tLeft" aria-label="←"><svg><use href="#i-arrow"/></svg></button>
+      <button class="tbtn" id="tRight" aria-label="→"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+      <button class="tbtn" id="tJump" aria-label="↑"><svg><use href="#i-up"/></svg></button>
+    </div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <svg id="cursor" viewBox="0 0 120 120" hidden>
+    <g id="cursorPen">
+      <path d="M6 114 20 72 86 6a12 12 0 0 1 17 0l11 11a12 12 0 0 1 0 17L48 100z" fill="#151515"/>
+      <path d="M14 106l9-27 57-57 18 18-57 57z" fill="#ffc53a"/>
+      <path d="M23 79 80 22l6 6-57 57z" fill="#ffe08a"/>
+      <path d="M80 22l9-9a6 6 0 0 1 8 0l10 10a6 6 0 0 1 0 8l-9 9z" fill="#ff7085"/>
+      <path d="M75 27l18 18-6 6-18-18z" fill="#b4c0cc"/>
+      <path d="M14 106l9-27 18 18z" fill="#f5c99b"/>
+      <path d="M8 112l5-15 10 10z" fill="#3a3a44"/>
+    </g>
+    <g id="cursorEraser" hidden>
+      <path d="M8 104 70 30a12 12 0 0 1 17-1l18 16a12 12 0 0 1 1 17L50 128H22z" fill="#151515" transform="translate(0 -12)"/>
+      <path d="M16 96 72 30l26 22-44 52H26z" fill="#ff8aa2" transform="translate(0 -8)"/>
+      <path d="M72 30l26 22 6-7a6 6 0 0 0-1-8L85 22a6 6 0 0 0-8 1z" fill="#4c9dff" transform="translate(0 -8)"/>
+    </g>
+  </svg>
+
+  <!-- ===== Başlangıç ===== -->
+  <div class="screen clear" id="start">
+    <div class="startcol">
+      <div class="logo">
+        <div class="l1" data-i18n-html="logo.l1"><b>ÇİZ</b> <i>&amp;</i> PEDALLA</div>
+        <div class="l2 ol" data-i18n="logo.sub">KALEM OBBY</div>
+      </div>
+      <button class="btn green big" id="btnPlay"><svg><use href="#i-bikew"/></svg><span data-i18n="play">OYNA</span></button>
+      <div class="startrow">
+        <button class="btn blue" id="btnMarket2"><svg><use href="#i-shop"/></svg><span data-i18n="market">Bisiklet Marketi</span></button>
+        <button class="btn yellow" id="btnDaily"><svg><use href="#i-gift"/></svg><span data-i18n="daily">Günlük Ödül</span><i class="badge-dot" id="dailyDot" hidden></i></button>
+        <button class="btn pink" id="btnWheel"><svg><use href="#i-wheel"/></svg><span data-i18n="wheel">Şans Çarkı</span><i class="badge-dot" id="wheelDot" hidden></i></button>
+      </div>
+      <div class="keys">
+        <span><kbd>A</kbd><kbd>D</kbd> <b data-i18n="keys.pedal">pedal</b></span>
+        <span><kbd>W</kbd><kbd data-i18n="keys.space">Boşluk</kbd> <b data-i18n="keys.jump">zıpla</b></span>
+        <span><kbd data-i18n="keys.mouse">Sol tık</kbd> <b data-i18n="keys.draw">çiz</b></span>
+        <span><kbd>Q</kbd> <b data-i18n="keys.pen">kalem</b> <kbd>E</kbd> <b data-i18n="keys.eraser">silgi</b> <kbd>R</kbd> <b data-i18n="keys.clear">temizle</b></span>
+      </div>
+      <div class="keys touchhint">
+        <span><svg><use href="#i-arrow"/></svg><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg><b data-i18n="touch.pedal">pedal</b></span>
+        <span><svg><use href="#i-up"/></svg><b data-i18n="touch.jump">zıpla</b></span>
+        <span><svg><use href="#i-pencil"/></svg><b data-i18n="touch.draw">ekrana parmağınla çiz</b></span>
+      </div>
+      <div class="settings">
+        <button class="chip" id="tgSound" aria-pressed="true"><svg><use href="#i-sound"/></svg><span data-i18n="sound">Ses</span></button>
+        <button class="chip" id="tgMusic" aria-pressed="true"><svg><use href="#i-music"/></svg><span data-i18n="music">Müzik</span></button>
+        <button class="chip" id="btnLang"><svg><use href="#i-globe"/></svg><span data-i18n="lang">Dil</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Ölüm ===== -->
+  <div class="screen" id="dead" hidden>
+    <div class="deadbox">
+      <svg class="skull"><use href="#i-skull"/></svg>
+      <div class="deadtitle" data-i18n="dead.sub">Hadi bir daha dene!</div>
+      <div class="row">
+        <button class="btn green big" id="btnRespawn"><span data-i18n="respawn">Tekrar Dene</span></button>
+        <button class="btn blue big" id="btnSkip"><span data-i18n="skip">Engeli Geç</span><span class="adb"><svg><use href="#i-playb"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Duraklatma menüsü ===== -->
+  <div class="screen" id="menu" hidden>
+    <div class="panel">
+      <div class="head" data-i18n="menu.title">Duraklatıldı</div>
+      <button class="close" data-close data-i18n-aria="resume"><svg><use href="#i-x"/></svg></button>
+      <div class="body">
+        <button class="btn green big" id="btnResume"><svg><use href="#i-play"/></svg><span data-i18n="resume">Devam Et</span></button>
+        <button class="btn blue" id="btnMenuMarket"><svg><use href="#i-shop"/></svg><span data-i18n="market">Bisiklet Marketi</span></button>
+        <div class="settings">
+          <button class="chip" id="tgSound2" aria-pressed="true"><svg><use href="#i-sound"/></svg><span data-i18n="sound">Ses</span></button>
+          <button class="chip" id="tgMusic2" aria-pressed="true"><svg><use href="#i-music"/></svg><span data-i18n="music">Müzik</span></button>
+          <button class="chip" id="tgGhost" aria-pressed="true"><svg><use href="#i-ghost"/></svg><span id="ghostText">Hayalet</span></button>
+          <button class="chip" id="tgQuality"><svg><use href="#i-gear"/></svg><span id="qualityText">Kalite</span></button>
+          <button class="chip" id="btnLang2"><svg><use href="#i-globe"/></svg><span data-i18n="lang">Dil</span></button>
+        </div>
+        <button class="btn blue" id="btnRestart"><svg><use href="#i-reset"/></svg><span data-i18n="restart">Baştan Başlat</span></button>
+        <div class="small" data-i18n="clear.warn">Tüm kayıtlı ilerlemeyi siler:</div>
+        <button class="btn red" id="btnClear" data-i18n="clear">Verileri Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Dünyalar ===== -->
+  <div class="screen" id="chapters" hidden>
+    <div class="panel" style="width:min(calc(800 * var(--u)), 100%)">
+      <div class="head" data-i18n="chapters.title">Dünyalar</div>
+      <button class="close" data-close><svg><use href="#i-x"/></svg></button>
+      <div class="body">
+        <div class="worlds">
+          <div class="wcard sky" data-chapter="0" role="button"><b data-i18n="ch.sky">Gökyüzü</b><small>1</small><div class="stages"></div></div>
+          <div class="wcard cappa" data-chapter="1" role="button"><b data-i18n="ch.cappadocia">Kapadokya</b><small>2</small><div class="stages"></div></div>
+          <div class="wcard ice" data-chapter="2" role="button"><b data-i18n="ch.ice">Buz Dağı</b><small>3</small><div class="stages"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Etap tamam ===== -->
+  <div class="screen" id="stageDone" hidden>
+    <div class="panel">
+      <div class="head" id="sdTitle">Etap 1</div>
+      <div class="body">
+        <div class="record" id="sdRecord" hidden data-i18n="stage.record">YENİ REKOR!</div>
+        <div class="stats">
+          <div class="stat"><svg><use href="#i-clock"/></svg><span id="sdTime">0:00</span></div>
+          <div class="stat"><svg><use href="#i-coin"/></svg><span id="sdCoins">+0</span></div>
+          <div class="stat"><svg><use href="#i-star"/></svg><span id="sdStars">+0</span></div>
+        </div>
+        <div class="small" id="sdBest"></div>
+        <div class="center" id="sdNextInfo"></div>
+        <button class="btn green big" id="btnStageNext"><svg><use href="#i-play"/></svg><span data-i18n="stage.continue">Devam</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Dünya tamam ===== -->
+  <div class="screen" id="win" hidden>
+    <div class="panel">
+      <div class="head" data-i18n="win.title">Dünya Tamamlandı!</div>
+      <div class="body">
+        <svg class="trophy"><use href="#i-cup"/></svg>
+        <div class="stats">
+          <div class="stat"><svg><use href="#i-star"/></svg><span id="winStars">0</span></div>
+          <div class="stat"><svg><use href="#i-clock"/></svg><span id="winTime">0:00</span></div>
+          <div class="stat"><svg><use href="#i-coin"/></svg><span id="winCoins">0</span></div>
+          <div class="stat"><svg><use href="#i-skull"/></svg><span id="winDeaths">0</span></div>
+        </div>
+        <div class="row">
+          <button class="btn blue" id="btnAgain" data-i18n="again">Tekrar Oyna</button>
+          <button class="btn green" id="btnNext" hidden data-i18n="next">Sonraki Dünya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Ödül sandığı teklifi ===== -->
+  <div class="screen" id="chestOffer" hidden>
+    <div class="panel">
+      <div class="head" data-i18n="chest.title">Ödül Sandığı</div>
+      <div class="body">
+        <svg class="chestbig" viewBox="0 0 80 70"><use href="#i-chest"/></svg>
+        <div class="offer"><span data-i18n="chest.offer1">Kısa bir reklam izle,</span><br><span class="gold"><svg><use href="#i-coin"/></svg>+<b id="offerAmt">200</b></span> <span data-i18n="chest.offer2">altın kazan!</span></div>
+        <button class="btn green big" id="btnWatch"><svg><use href="#i-play"/></svg><span id="watchText">İzle</span></button>
+        <button class="nothanks" id="btnNoThanks" data-i18n="chest.no">Hayır, teşekkürler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Ödüllü reklam (reklam ağı yokken demo) ===== -->
+  <div class="screen adplayer" id="adPlayer" hidden>
+    <div class="ad-top"><span class="ad-tag" data-i18n="ad.tag">REKLAM</span><span class="ad-count" id="adCount">5</span></div>
+    <div class="ad-card">
+      <div class="ad-demo" data-i18n="ad.demo">DEMO REKLAM ALANI</div>
+      <svg class="ad-bike" viewBox="0 0 64 64"><use href="#i-bike"/></svg>
+      <div class="ad-line" data-i18n="ad.line">Yeni bisikletler Markette!</div>
+      <div class="ad-sub" data-i18n="ad.sub">Gerçek reklam ağı bağlandığında burada reklam oynatılır.</div>
+    </div>
+    <div class="ad-bar"><i id="adBar"></i></div>
+    <button class="ad-close" id="adClose" hidden data-i18n="ad.close">Kapat ×</button>
+  </div>
+
+  <!-- ===== Market ===== -->
+  <div class="screen" id="market" hidden>
+    <div class="mk-top">
+      <div class="mk-title ol" data-i18n="mk.title">MARKET</div>
+      <div class="mk-tabs">
+        <button data-tab="bikes" aria-pressed="true"><svg style="color:#ffd23e"><use href="#i-bike2"/></svg><span data-i18n="tab.bikes">Bisikletler</span></button>
+        <button data-tab="pens"><svg><use href="#i-pencil"/></svg><span data-i18n="tab.pens">Kalemler</span></button>
+        <button data-tab="outfits"><svg style="color:#66baf6"><use href="#i-shirt"/></svg><span data-i18n="tab.outfits">Kostümler</span></button>
+        <button data-tab="trails"><svg style="color:#ff5c8f"><use href="#i-sparkle"/></svg><span data-i18n="tab.trails">İzler</span></button>
+      </div>
+      <div class="mk-wallet"><span><svg><use href="#i-coin"/></svg><b id="mkCoins">0</b></span><span><svg><use href="#i-star"/></svg><b id="mkStars">0</b></span></div>
+      <button class="close" id="mkClose"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <button class="arrowbtn" id="mkPrev"><svg><use href="#i-arrow"/></svg></button>
+    <button class="arrowbtn" id="mkNext"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+    <div class="mk-side">
+      <div class="mk-name" id="mkName"></div>
+      <div class="mk-desc" id="mkDesc"></div>
+      <div class="mk-stats" id="mkStats"></div>
+      <button class="btn green" id="mkBuy"></button>
+      <div class="mk-grid" id="mkGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== Günlük ödül ===== -->
+  <div class="screen" id="daily" hidden>
+    <div class="panel">
+      <div class="head" data-i18n="daily.title">Günlük Ödül</div>
+      <button class="close" data-close><svg><use href="#i-x"/></svg></button>
+      <div class="body">
+        <div class="dgrid" id="dailyGrid"></div>
+        <div class="row">
+          <button class="btn green" id="btnClaim" data-i18n="daily.claim">Al</button>
+          <button class="btn blue" id="btnClaim2x"><span data-i18n="daily.claim2x">2 Kat Al</span><span class="adb"><svg><use href="#i-playb"/></svg></span></button>
+        </div>
+        <div class="small" id="dailyDone" hidden data-i18n="daily.done">Yarın yine gel!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Şans çarkı ===== -->
+  <div class="screen" id="wheel" hidden>
+    <div class="panel" style="width:min(calc(520 * var(--u)), 100%)">
+      <div class="head" data-i18n="wheel.title">Şans Çarkı</div>
+      <button class="close" data-close><svg><use href="#i-x"/></svg></button>
+      <div class="body">
+        <div class="wheelbox"><canvas id="wheelCanvas" width="512" height="512"></canvas><svg class="pointer" viewBox="0 0 44 54"><path d="M4 4h36L22 50z" fill="#ffd21a" stroke="#151515" stroke-width="5" stroke-linejoin="round"/></svg></div>
+        <div id="wheelMsg"></div>
+        <button class="btn green big" id="btnSpin" data-i18n="wheel.spin">Çevir</button>
+        <button class="btn blue" id="btnSpinAd"><span data-i18n="wheel.spinAd">Reklamla Çevir</span><span class="adb"><svg><use href="#i-playb"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Yükleniyor ===== -->
+  <div class="screen" id="loading">
+    <svg class="loader" viewBox="0 0 64 64"><use href="#i-bike"/></svg>
+    <div class="loadtitle" data-i18n="load.title">Yükleniyor…</div>
+    <div class="loadbar"><i></i></div>
+    <div id="loadTip" class="ol"></div>
+  </div>
+</div>
+
+<script src="lib/planck.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three/three.module.js",
+  "three/addons/": "./lib/three/addons/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

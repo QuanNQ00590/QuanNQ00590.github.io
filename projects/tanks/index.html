@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank Battle</title>
+    <link rel="stylesheet" href="style.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#06b6d4;--port-bg:#140e09;}</style>
+</head>
+<body>
+    <div id="screen_wrap">
+        <canvas id="game_canvas" width="1920" height="1080"></canvas>
+        <div id="ui_overlay">
+            <button id="pause_btn" type="button" aria-label="Pause">⏸</button>
+            <div id="stage_display"><span id="stage_val">1</span></div>
+        </div>
+        <div id="message_screen" class="hidden">
+            <div id="message_icon">🏆</div>
+            <div id="message_text">GAME CLEAR!</div>
+            <div id="message_sub">▶ OK</div>
+        </div>
+        <div id="pause_screen" class="hidden">
+            <div id="pause_panel">
+                <div id="pause_title">⏸ PAUSE</div>
+                <button class="pause_item" data-action="resume">▶ <span class="pi_label">RESUME</span></button>
+                <button class="pause_item" data-action="sfx">🔊 <span class="pi_label">SFX</span> <span class="pi_state" id="pi_sfx">ON</span></button>
+                <button class="pause_item" data-action="bgm">🎵 <span class="pi_label">BGM</span> <span class="pi_state" id="pi_bgm">ON</span></button>
+                <button class="pause_item" data-action="home">🏠 <span class="pi_label">HOME</span></button>
+            </div>
+        </div>
+        <div id="mobile_controls" class="hidden">
+            <div id="joystick">
+                <div id="joy_base"></div>
+                <div id="joy_handle"></div>
+            </div>
+            <button id="fire_btn" type="button" aria-label="Fire">🔥</button>
+        </div>
+        <div id="rotate_overlay" class="hidden">
+            <div class="rot_icon">📱</div>
+            <div class="rot_arrow">↻</div>
+            <div class="rot_title">Please Rotate</div>
+            <div class="rot_sub">Landscape mode required</div>
+        </div>
+        <div id="gameover_screen" class="hidden">
+            <div id="gameover_panel">
+                <div id="gameover_title">💀 GAME OVER</div>
+                <button class="gameover_item" data-action="retry">🔄 <span class="gi_label">RETRY</span></button>
+                <button class="gameover_item" data-action="continue">💎 <span class="gi_label">CONTINUE</span> <span class="gi_state">(AD)</span></button>
+                <button class="gameover_item" data-action="select">🏠 <span class="gi_label">STAGE SELECT</span></button>
+            </div>
+        </div>
+    </div>
+    <script src="platform.js"></script>
+    <script src="gdsdk_wrapper.js"></script>
+    <script src="sound.js"></script>
+    <script src="bgm.js"></script>
+    <script src="sprites.js"></script>
+    <script src="map.js"></script>
+    <script src="walls.js"></script>
+    <script src="bullet.js"></script>
+    <script src="tank.js"></script>
+    <script src="items.js"></script>
+    <script src="enemy.js"></script>
+    <script src="input.js"></script>
+    <script src="mobile_ui.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

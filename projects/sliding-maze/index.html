@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sliding Maze</title>
+    <script>
+      // GameDistribution требует, чтобы GD_OPTIONS был выставлен ДО подключения
+      // их скрипта, в <head> — не лениво из кода игры, как было у CrazyGames.
+      // Т.к. сам адаптер (Platform) определён ниже по файлу, события пока
+      // складываем в очередь — Platform разберёт её сразу же, как определится.
+      window.__gdQueue = [];
+      window.GD_OPTIONS = {
+        gameId: '15511956e65649c8afacfc150fd4d5e3', // <-- впиши свой gameId из developer.gamedistribution.com (вкладка Upload/Edit игры) 
+        onEvent: function(event){
+          if (window.__gdHandleEvent) window.__gdHandleEvent(event);
+          else window.__gdQueue.push(event);
+        }
+      };
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap');
+
+        :root {
+            /* Names kept as --mc-* so existing references inherit the refreshed palette. Soft/modern, not pixel-blocky. */
+            --mc-font: 'Nunito', system-ui, sans-serif;
+            --mc-display: 'Fredoka', 'Nunito', sans-serif;
+            --mc-gui-bg: #141f36;
+            --mc-panel: #1c2a45;
+            --mc-panel-hi: #2c3f64;
+            --mc-border-light: rgba(255,255,255,0.14);
+            --mc-border-dark: rgba(0,0,0,0.35);
+            --mc-green: #34d399;
+            --mc-gold: #fbbf24;
+            --mc-red: #f87171;
+            --mc-aqua: #38bdf8;
+            --mc-violet: #a78bfa;
+            --mc-ink: #eaf2ff;
+            --mc-muted: #93a4c4;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; margin: 0; padding: 0; }
+        body, html {
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(ellipse at 50% -8%, rgba(56,189,248,0.22) 0%, transparent 55%),
+                radial-gradient(ellipse at 10% 90%, rgba(45,212,191,0.14) 0%, transparent 50%),
+                radial-gradient(ellipse at 92% 75%, rgba(167,139,250,0.18) 0%, transparent 52%),
+                radial-gradient(ellipse at 50% 45%, rgba(56,189,248,0.05) 0%, transparent 65%),
+                linear-gradient(180deg, #0c1626 0%, #0a1120 60%, #070c16 100%);
+            color: var(--mc-ink); font-family: var(--mc-font); font-weight: 700; overflow: hidden; touch-action: none;
+            letter-spacing: 0.01em;
+        }
+        canvas { image-rendering: auto; }
+        #game-container { position: relative; width: 100%; height: 100%; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
+ 
+        #hud {
+            position: absolute; top: var(--safe-top); left: 0; right: 0; z-index: 5;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            padding: 8px 10px; pointer-events: none; gap: 6px;
+        }
+        .hud-pill {
+            background: linear-gradient(180deg, rgba(48,68,108,0.94), rgba(24,35,56,0.96));
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 18px rgba(56,189,248,0.08), inset 0 1px 0 rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 14px; padding: 8px 14px; font-size: 0.82rem; font-weight: 800;
+            line-height: 1.3; pointer-events: auto; white-space: nowrap; color: var(--mc-ink);
+        }
+        .hud-pill .val { color: var(--mc-gold); text-shadow: 0 0 12px rgba(251,191,36,0.4); }
+        .hud-left { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+        .hud-right { display: flex; gap: 8px; align-items: flex-start; }
+
+        .btn-mc {
+            background: linear-gradient(180deg, var(--mc-panel-hi), var(--mc-panel));
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.38), 0 0 14px rgba(56,189,248,0.06), inset 0 1px 0 rgba(255,255,255,0.1);
+            color: var(--mc-ink); font-family: var(--mc-font); font-weight: 800; font-size: 0.9rem;
+            padding: 11px 14px; border-radius: 14px;
+            cursor: pointer; pointer-events: auto; transition: transform 0.08s ease, filter 0.12s, box-shadow 0.2s;
+        }
+        .btn-mc:hover { filter: brightness(1.1); box-shadow: 0 8px 20px rgba(0,0,0,0.38), 0 0 22px rgba(56,189,248,0.15), inset 0 1px 0 rgba(255,255,255,0.12); }
+        .btn-mc:active { transform: translateY(1px) scale(0.985); filter: brightness(1.05); box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+        .btn-mc:disabled { opacity: 0.42; cursor: default; }
+        /* Flag chip inside the language button (SVG injected by updateLangButton). Light trim for the dark HUD. */
+        .lang-flag { width: 22px; height: auto; display: block; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,0.28); }
+
+        #tools {
+            position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 12px); z-index: 5;
+            display: flex; justify-content: center; gap: 14px; pointer-events: none;
+        }
+        .tool {
+            pointer-events: auto;
+            background: linear-gradient(180deg, rgba(48,68,108,0.94), rgba(24,35,56,0.96));
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 20px rgba(56,189,248,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 18px;
+            width: 74px; height: 64px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+            cursor: pointer; position: relative; transition: transform 0.08s ease, filter 0.12s, box-shadow 0.2s;
+        }
+        .tool:hover { filter: brightness(1.1); box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 28px rgba(56,189,248,0.2), inset 0 1px 0 rgba(255,255,255,0.12); }
+        .tool:active { transform: translateY(1px) scale(0.97); }
+        .tool .ico { font-size: 1.3rem; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 8px rgba(56,189,248,0.25)); }
+        .tool .lbl { font-size: 0.62rem; font-weight: 700; color: var(--mc-muted); }
+        .tool .badge {
+            position: absolute; top: -7px; right: -7px; background: var(--mc-red);
+            border: 2px solid #0c1626; border-radius: 10px; font-size: 0.6rem; font-weight: 800;
+            padding: 1px 6px; min-width: 18px; text-align: center; color: #fff;
+            box-shadow: 0 3px 12px rgba(248,113,113,0.6);
+        }
+        .tool .badge.ad { background: var(--mc-violet); box-shadow: 0 3px 12px rgba(167,139,250,0.65); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(4,10,20,0.72); z-index: 50;
+            display: none; align-items: center; justify-content: center; padding: 16px;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        }
+        .modal-overlay.show { display: flex; animation: ovFade 0.28s ease; }
+        @keyframes ovFade { from { opacity: 0; } to { opacity: 1; } }
+        /* A modal opened from the start screen must sit ABOVE it (start screen is z-index 60),
+           otherwise it opens invisibly behind the menu — the 'shop button does nothing in the
+           menu' bug. Game-scene modals keep the normal z-index 50. */
+        .modal-overlay.above-start { z-index: 70; }
+        .modal {
+            background:
+                radial-gradient(ellipse at 30% 0%, rgba(56,189,248,0.12), transparent 55%),
+                radial-gradient(ellipse at 80% 100%, rgba(167,139,250,0.1), transparent 50%),
+                linear-gradient(180deg, #243552, #141f36);
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: 0 28px 70px rgba(0,0,0,0.6), 0 0 40px rgba(56,189,248,0.1), inset 0 1px 0 rgba(255,255,255,0.08);
+            border-radius: 22px;
+            max-width: 360px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 22px 20px; text-align: center;
+            animation: modalPop 0.32s cubic-bezier(0.22,1.15,0.36,1);
+        }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: translateY(18px) scale(0.92); filter: blur(4px); }
+            60% { opacity: 1; filter: blur(0); }
+            100% { opacity: 1; transform: none; filter: none; }
+        }
+        #tools { animation: toolsIn 0.45s cubic-bezier(0.22,1.1,0.36,1) both; }
+        @keyframes toolsIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #hud { animation: hudIn 0.4s ease both; }
+        @keyframes hudIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: none; }
+        }
+        .modal h2 { font-family: var(--mc-display); font-size: 1.4rem; font-weight: 700; color: var(--mc-ink); margin-bottom: 12px; line-height: 1.25; letter-spacing: 0.02em; text-shadow: 0 0 24px rgba(56,189,248,0.25); }
+        .modal p { font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px; color: var(--mc-muted); font-weight: 700; }
+        .modal .row { display: flex; gap: 10px; margin-top: 12px; }
+        .modal .row .btn-mc { flex: 1; padding: 13px 10px; font-size: 0.92rem; }
+        .modal .btn-primary { background: linear-gradient(180deg, #3dd69f, #1fa877); color: #06231a; box-shadow: 0 10px 26px rgba(52,211,153,0.4), 0 0 20px rgba(52,211,153,0.2), inset 0 1px 0 rgba(255,255,255,0.3); }
+        .modal .btn-ad { background: linear-gradient(180deg, #b79bff, #7c5cf0); color: #150a35; box-shadow: 0 10px 26px rgba(124,92,240,0.42), 0 0 20px rgba(124,92,240,0.2), inset 0 1px 0 rgba(255,255,255,0.3); }
+        .stars { font-size: 1.35rem; letter-spacing: 6px; margin: 8px 0 14px; filter: drop-shadow(0 0 10px rgba(251,191,36,0.5)); }
+        .stars .off { opacity: 0.22; filter: none; }
+ 
+        #start-screen {
+            position: fixed; inset: 0; z-index: 60;
+            background:
+                radial-gradient(ellipse at 28% 8%, rgba(56,189,248,0.28) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 90%, rgba(167,139,250,0.22) 0%, transparent 50%),
+                radial-gradient(ellipse at 10% 60%, rgba(45,212,191,0.12) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, rgba(56,189,248,0.06) 0%, transparent 70%),
+                linear-gradient(165deg, #0e1e38 0%, #0b1526 45%, #080f1c 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 14px;
+        }
+        #start-screen::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(circle at 18% 28%, rgba(56,189,248,0.1), transparent 10%),
+                radial-gradient(circle at 84% 20%, rgba(167,139,250,0.08), transparent 9%),
+                radial-gradient(circle at 70% 75%, rgba(52,211,153,0.08), transparent 11%);
+            animation: startSparkle 8s ease-in-out infinite;
+        }
+        @keyframes startSparkle { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
+        #start-screen h1 {
+            font-family: var(--mc-display); font-weight: 700; font-size: 2.85rem; line-height: 1.05; text-align: center; position: relative;
+            letter-spacing: 0.03em;
+            background: linear-gradient(180deg, #e8f8ff 0%, #7dd8f8 40%, #8ba8f8 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 28px rgba(56,189,248,0.5)) drop-shadow(0 0 40px rgba(56,189,248,0.2));
+            animation: titleFloat 4s ease-in-out infinite;
+        }
+        @keyframes titleFloat { 0%,100% { transform: translateY(0); filter: drop-shadow(0 6px 28px rgba(56,189,248,0.5)) drop-shadow(0 0 40px rgba(56,189,248,0.2)); } 50% { transform: translateY(-7px); filter: drop-shadow(0 8px 36px rgba(56,189,248,0.65)) drop-shadow(0 0 50px rgba(56,189,248,0.3)); } }
+        #start-screen .sub { font-size: 0.92rem; font-weight: 700; color: var(--mc-muted); margin-top: 4px; margin-bottom: 4px; line-height:1.55; text-align:center; max-width:310px; }
+        .mode-btn {
+            width: 280px; max-width: 86vw; padding: 15px 18px; font-size: 1.02rem;
+            display: flex; flex-direction: column; gap: 3px; align-items: center;
+            border-radius: 16px;
+            background: linear-gradient(180deg, var(--mc-panel-hi), var(--mc-panel));
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.42), 0 0 18px rgba(56,189,248,0.08), inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: transform 0.12s ease, filter 0.15s, box-shadow 0.2s;
+        }
+        .mode-btn:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0,0,0,0.45), 0 0 28px rgba(56,189,248,0.15), inset 0 1px 0 rgba(255,255,255,0.12); }
+        .mode-btn small { font-size: 0.72rem; font-weight: 700; color: var(--mc-muted); }
+        #mode-play { background: linear-gradient(180deg, #3dd69f, #1fa877); color: #06231a; box-shadow: 0 14px 36px rgba(52,211,153,0.42), 0 0 24px rgba(52,211,153,0.25), inset 0 1px 0 rgba(255,255,255,0.32); }
+        #mode-play:hover { box-shadow: 0 16px 42px rgba(52,211,153,0.5), 0 0 32px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
+        #mode-play small { color: rgba(6,35,26,0.7); }
+        #mode-daily { background: linear-gradient(180deg, #ffcf5c, #f0a500) !important; color: #3a2600; box-shadow: 0 12px 30px rgba(240,165,0,0.38), 0 0 20px rgba(251,191,36,0.2), inset 0 1px 0 rgba(255,255,255,0.4) !important; }
+        #mode-daily:hover { box-shadow: 0 14px 36px rgba(240,165,0,0.48), 0 0 28px rgba(251,191,36,0.3), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
+        #mode-daily small { color: rgba(58,38,0,0.7); }
+        #mode-shop { background: linear-gradient(180deg, #b79bff, #7c5cf0) !important; color: #150a35; box-shadow: 0 12px 30px rgba(124,92,240,0.38), 0 0 20px rgba(124,92,240,0.2), inset 0 1px 0 rgba(255,255,255,0.35) !important; }
+        #mode-shop:hover { box-shadow: 0 14px 36px rgba(124,92,240,0.48), 0 0 28px rgba(124,92,240,0.3), inset 0 1px 0 rgba(255,255,255,0.4) !important; }
+
+        #toast {
+            position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 88px); transform: translateX(-50%) translateY(6px);
+            background: linear-gradient(180deg, #32486c, #1c2a45);
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 20px rgba(56,189,248,0.12); border-radius: 14px;
+            padding: 11px 18px; font-size: 0.88rem; font-weight: 800; color: var(--mc-ink);
+            /* Was 40 — sat BEHIND #start-screen (60) and .modal-overlay.above-start
+               (70), so a toast fired while the start screen was visible played its
+               opacity transition fully but rendered invisibly underneath it. Same
+               root cause as the shop/levels z-index bugs, just on the toast this
+               time. 90 keeps it above every other layer unconditionally. */
+            z-index: 90; opacity: 0; transition: opacity 0.22s, transform 0.22s; pointer-events: none; white-space: nowrap; text-align: center;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .hidden { display: none !important; }
+
+        #shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+        .skin-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 16px;
+            padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .skin-card.equipped { border-color: var(--mc-gold); box-shadow: 0 0 0 1px var(--mc-gold), 0 8px 24px rgba(251,191,36,0.25); }
+        .skin-swatch {
+            width: 52px; height: 52px; border-radius: 50%; position: relative;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.45), inset 4px 4px 8px rgba(255,255,255,0.4), 0 4px 14px rgba(0,0,0,0.45), 0 0 16px rgba(56,189,248,0.15);
+        }
+        .skin-name { font-size: 0.8rem; font-weight: 800; text-align: center; line-height: 1.3; color: var(--mc-ink); }
+        .skin-card .btn-mc { width: 100%; font-size: 0.78rem; padding: 9px 6px; border-radius: 11px; }
+        .skin-card .btn-mc:disabled { opacity: 0.6; }
+
+        /* ---------- Level select ---------- */
+        #level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 10px 0 14px; }
+        .level-card {
+            background: linear-gradient(180deg, #2c3f64, #1c2a45); border: 1px solid rgba(255,255,255,0.14); border-radius: 11px;
+            padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .level-card.current { border-color: var(--mc-gold); box-shadow: 0 0 0 1px var(--mc-gold), 0 6px 18px rgba(251,191,36,0.28); }
+        .level-card.locked { opacity: 0.4; cursor: default; }
+        .level-card .lv-num { font-size: 0.82rem; font-weight: 800; color: #fff; }
+        .level-card .lv-stars { font-size: 0.5rem; letter-spacing: 1px; color: var(--mc-gold); }
+        .level-card .lv-stars .off { opacity: 0.25; }
+        /* Levels modal: title and Close button stay put while only the grid between
+           them scrolls (position:sticky within .modal's own overflow-y:auto) — the
+           player no longer has to scroll to the bottom to reach Close. Matches the
+           modal's own panel background so scrolled cards don't show through. */
+        .lv-sticky-top { position: sticky; top: -22px; z-index: 2; margin: -22px -20px 12px; padding: 22px 20px 10px; background: var(--mc-panel); }
+        .lv-sticky-bottom { position: sticky; bottom: -22px; z-index: 2; margin: 12px -20px -22px; padding: 10px 20px 22px; background: var(--mc-gui-bg); }
+
+        /* First-level in-game hint — same copy as the start-screen subtitle,
+           shown only until the player's first real move, then dismissed for
+           good (mz_hint_seen). pointer-events:none so it never blocks input,
+           same pattern as #hud's own children. */
+        #game-hint {
+            position: absolute; top: calc(var(--safe-top) + 66px); left: 50%; transform: translateX(-50%);
+            z-index: 4; max-width: 86%; text-align: center;
+            background: linear-gradient(180deg, rgba(42,59,92,0.92), rgba(24,35,56,0.92));
+            border: 1px solid var(--mc-border-light);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35); backdrop-filter: blur(6px);
+            border-radius: 12px; padding: 8px 14px; font-size: 0.72rem; font-weight: 700;
+            color: var(--mc-muted); pointer-events: none;
+        }
+        #game-hint.hidden { display: none; }
+
+        /* ========== Start menu (elevated) ========== */
+        #start-screen {
+            gap: 0;
+            padding: 20px 18px;
+        }
+        .start-content {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; max-width: 340px; gap: 0;
+        }
+        .brand { text-align: center; margin-bottom: 4px; position: relative; }
+        .brand::before {
+            content: ''; position: absolute; inset: -36px -50px;
+            background: radial-gradient(ellipse at center, rgba(56,189,248,0.28), rgba(167,139,250,0.1), transparent 70%);
+            z-index: -1; filter: blur(16px); animation: brandPulse 4.5s ease-in-out infinite;
+        }
+        @keyframes brandPulse { 0%,100%{opacity:.85;transform:scale(1)} 50%{opacity:1;transform:scale(1.06)} }
+        .logo-sub {
+            display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.22em;
+            text-transform: uppercase; color: var(--mc-muted); margin-top: 6px;
+        }
+        .start-chips {
+            display: flex; gap: 8px; margin: 10px 0 16px; flex-wrap: wrap; justify-content: center;
+        }
+        .stat-chip {
+            display: flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 12px;
+            background: linear-gradient(180deg, rgba(48,68,108,0.9), rgba(24,35,56,0.95));
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+            font-size: 0.78rem; font-weight: 800; color: var(--mc-ink);
+        }
+        .stat-chip .sci { width: 16px; height: 16px; display: block; color: var(--mc-gold); }
+        .stat-chip .sci svg { width: 100%; height: 100%; display: block; }
+        .stat-chip .sv { color: var(--mc-gold); }
+
+        .mbtn {
+            width: 100%; padding: 14px 16px; border: none; border-radius: 16px;
+            font-family: var(--mc-font); font-weight: 800; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; gap: 12px; position: relative;
+            transition: transform 0.1s ease, box-shadow 0.25s, border-color 0.2s, filter 0.15s;
+            margin-bottom: 9px; color: var(--mc-ink);
+            box-shadow: 0 10px 26px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .mbtn .lead { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .mbtn .lead svg { width: 100%; height: 100%; display: block; }
+        .mbtn .body { flex: 1; text-align: left; display: flex; flex-direction: column; gap: 1px; }
+        .mbtn .body small { font-size: 0.7rem; font-weight: 700; opacity: 0.72; }
+        .mbtn .chev { width: 16px; height: 16px; opacity: 0.5; flex-shrink: 0; transition: transform 0.15s; }
+        .mbtn .chev svg { width: 100%; height: 100%; display: block; }
+        .mbtn:active { transform: scale(0.975); }
+        .mbtn:active .chev { transform: translateX(3px); }
+        .mbtn.primary {
+            color: #06231a;
+            background: linear-gradient(135deg, #3dd69f 0%, #1fa877 100%);
+            box-shadow: 0 14px 36px rgba(52,211,153,0.42), 0 0 24px rgba(52,211,153,0.2), inset 0 1px 0 rgba(255,255,255,0.35);
+        }
+        .mbtn.primary:hover { filter: brightness(1.06); box-shadow: 0 16px 42px rgba(52,211,153,0.5), 0 0 32px rgba(52,211,153,0.3), inset 0 1px 0 rgba(255,255,255,0.4); }
+        .mbtn.ghost {
+            background: linear-gradient(180deg, rgba(48,68,108,0.88), rgba(24,35,56,0.95));
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.35), 0 0 14px rgba(56,189,248,0.06), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .mbtn.ghost:hover { border-color: rgba(56,189,248,0.35); box-shadow: 0 8px 22px rgba(0,0,0,0.35), 0 0 22px rgba(56,189,248,0.15), inset 0 1px 0 rgba(255,255,255,0.1); }
+        .mbtn.gold {
+            color: #3a2600;
+            background: linear-gradient(135deg, #ffcf5c 0%, #f0a500 100%);
+            box-shadow: 0 12px 30px rgba(240,165,0,0.38), 0 0 18px rgba(251,191,36,0.18), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .mbtn.gold:hover { filter: brightness(1.05); box-shadow: 0 14px 36px rgba(240,165,0,0.48), 0 0 26px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.45); }
+        .mbtn.gold:disabled { opacity: 0.55; filter: grayscale(0.3); cursor: default; }
+        .mbtn.violet {
+            color: #150a35;
+            background: linear-gradient(135deg, #b79bff 0%, #7c5cf0 100%);
+            box-shadow: 0 12px 30px rgba(124,92,240,0.35), 0 0 18px rgba(124,92,240,0.15), inset 0 1px 0 rgba(255,255,255,0.35);
+        }
+        .mbtn.violet:hover { filter: brightness(1.05); box-shadow: 0 14px 36px rgba(124,92,240,0.45), 0 0 26px rgba(124,92,240,0.25), inset 0 1px 0 rgba(255,255,255,0.4); }
+
+        .mini-row {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+            width: 100%; margin-top: 6px;
+        }
+        .mini-btn {
+            padding: 13px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+            background: linear-gradient(180deg, rgba(48,68,108,0.85), rgba(24,35,56,0.95));
+            color: var(--mc-ink); font-family: var(--mc-font); font-weight: 800; font-size: 0.68rem;
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            box-shadow: 0 5px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+            transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .mini-btn:hover { border-color: rgba(56,189,248,0.35); box-shadow: 0 5px 16px rgba(0,0,0,0.3), 0 0 18px rgba(56,189,248,0.15); }
+        .mini-btn:active { transform: scale(0.95); }
+        .mini-btn .mi { width: 22px; height: 22px; display: block; color: #a8c4ef; }
+        .mini-btn .mi svg { width: 100%; height: 100%; display: block; }
+        .mini-btn .mt { letter-spacing: 0.03em; text-transform: uppercase; font-size: 0.58rem; color: var(--mc-muted); }
+
+        .lang-btn-start {
+            margin-top: 14px; padding: 8px 14px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+            background: linear-gradient(180deg, rgba(48,68,108,0.8), rgba(24,35,56,0.92));
+            display: flex; align-items: center; gap: 8px; color: var(--mc-ink);
+            font-family: var(--mc-font); font-weight: 800; font-size: 0.72rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .lang-btn-start:hover { border-color: rgba(56,189,248,0.35); }
+        .lang-btn-start .code { text-transform: uppercase; letter-spacing: 0.08em; }
+
+        .hud-pill .hico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px; color: var(--mc-gold); }
+        .hud-pill .hico svg { width: 100%; height: 100%; display: block; }
+        .btn-mc .bico { width: 18px; height: 18px; display: block; }
+        .btn-mc .bico svg { width: 100%; height: 100%; display: block; }
+        #btn-menu svg, #btn-sound svg { width: 18px; height: 18px; display: block; color: #c8daf8; }
+        #btn-menu, #btn-sound { display: inline-flex; align-items: center; justify-content: center; }
+        .tool .ico { width: 24px; height: 24px; display: block; color: #c8daf8; }
+        .tool .ico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(56,189,248,0.3)); }
+
+        .ach-row {
+            display: flex; align-items: center; gap: 12px; text-align: left;
+            padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .ach-row .aic { width: 22px; height: 22px; flex-shrink: 0; color: var(--mc-gold); }
+        .ach-row .aic svg { width: 100%; height: 100%; display: block; }
+        .ach-row.off { opacity: 0.42; }
+        .ach-row.off .aic { color: var(--mc-muted); }
+        .quest-bar {
+            height: 6px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; margin-top: 6px;
+        }
+        .quest-bar .fill {
+            height: 100%; background: linear-gradient(90deg, var(--mc-aqua), var(--mc-violet));
+            border-radius: 4px; transition: width 0.3s;
+        }
+    </style>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_PAUSE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game"></canvas>
+        <div id="hud">
+            <div class="hud-left">
+                <div class="hud-pill" id="pill-level">—</div>
+                <div class="hud-pill" id="pill-gems">—</div>
+                <div class="hud-pill" id="pill-coins"><span class="hico" id="i-coins-hud"></span><span class="val">0</span></div>
+            </div>
+            <div class="hud-right">
+                <button id="btn-lang" class="btn-mc" type="button"></button>
+                <button id="btn-sound" class="btn-mc" type="button"></button>
+                <button id="btn-menu" class="btn-mc" type="button"></button>
+            </div>
+        </div>
+        <div id="game-hint" class="hidden"><span id="game-hint-txt"></span></div>
+        <div id="tools">
+            <div class="tool" id="tl-undo"><div class="ico" id="i-undo"></div><div class="lbl" id="lbl-undo">Undo</div><div class="badge" id="badge-undo">0</div></div>
+            <div class="tool" id="tl-restart"><div class="ico" id="i-restart"></div><div class="lbl" id="lbl-restart">Restart</div></div>
+            <div class="tool" id="tl-hint"><div class="ico" id="i-hint"></div><div class="lbl" id="lbl-hint">Hint</div><div class="badge" id="badge-hint">0</div></div>
+        </div>
+    </div>
+ 
+    <div id="start-screen">
+        <div class="start-content">
+            <div class="brand">
+                <h1 id="title-txt">SLIDING<br>MAZE</h1>
+                <span class="logo-sub" id="logo-sub">Puzzle</span>
+            </div>
+            <div class="sub" id="title-sub">Swipe / WASD — roll until a wall.<br>Collect every gem, then reach the portal.</div>
+            <div class="start-chips">
+                <div class="stat-chip"><span class="sci" id="i-chip-coins"></span><span class="sv" id="start-coins">0</span></div>
+                <div class="stat-chip"><span class="sci" id="i-chip-streak"></span><span class="sv" id="start-streak">×0</span></div>
+                <div class="stat-chip"><span class="sci" id="i-chip-stars"></span><span class="sv" id="start-stars">0★</span></div>
+            </div>
+
+            <button class="mbtn primary" id="mode-play" type="button">
+                <span class="lead" id="i-play"></span>
+                <span class="body"><span id="m-play">Play</span><small id="m-play-sub">Level 1</small></span>
+                <span class="chev" id="i-chev1"></span>
+            </button>
+            <button class="mbtn ghost" id="mode-levels" type="button">
+                <span class="lead" id="i-grid"></span>
+                <span class="body"><span id="m-levels">Levels</span></span>
+                <span class="chev" id="i-chev2"></span>
+            </button>
+            <button class="mbtn gold" id="mode-daily" type="button">
+                <span class="lead" id="i-gift"></span>
+                <span class="body"><span id="m-daily">Daily gift</span><small id="daily-sub">+50</small></span>
+                <span class="chev" id="i-chev3"></span>
+            </button>
+            <button class="mbtn violet" id="mode-shop" type="button">
+                <span class="lead" id="i-shop"></span>
+                <span class="body"><span id="m-shop">Ball skins</span></span>
+                <span class="chev" id="i-chev4"></span>
+            </button>
+
+            <div class="mini-row">
+                <button class="mini-btn" id="mode-ach" type="button"><span class="mi" id="i-trophy"></span><span class="mt" id="m-ach">Ach</span></button>
+                <button class="mini-btn" id="mode-stats" type="button"><span class="mi" id="i-chart"></span><span class="mt" id="m-stats">Stats</span></button>
+                <button class="mini-btn" id="mode-quests" type="button"><span class="mi" id="i-quest"></span><span class="mt" id="m-quests">Quests</span></button>
+            </div>
+
+            <button class="lang-btn-start" id="btn-lang-start" type="button"></button>
+            <button id="btn-auth" class="btn-mc" style="display:none; font-size:0.5rem; padding:10px; margin-top:8px;">Log in</button>
+        </div>
+    </div>
+ 
+    <div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal-box"></div></div>
+    <div id="toast"></div>
+ 
+    <script>
+    // ==========================================
+    //  SLIDING MAZE — roll-to-wall puzzle (HTML5)
+    //  Architecture:
+    //    Platform        — GameDistribution HTML5 SDK (ads; localStorage save)
+    //    GameState       — pure data, serialized
+    //    MazeGenerator   — builds + BFS-verifies solvable levels
+    //    Maze            — grid model + slide resolution (sole movement authority)
+    //    MazeGame        — orchestrator: input, animation, wiring
+    //    Render          — canvas voxel + ambient bg + juice
+    //  Runs standalone: without GD SDK falls back to localStorage
+    //  + browser language and skips ads.
+    // ==========================================
+ 
+    // ==========================================
+    // LOCALIZATION
+    // ==========================================
+    const TRANSLATIONS = {
+        ru: {
+            title1: "СКОЛЬЗЯЩИЙ", title2: "ЛАБИРИНТ", logoSub: "Головоломка",
+            titleSub: "Свайп / WASD — катись до стены.<br>Собери все самоцветы и уйди в портал.",
+            modePlay: "Играть", modePlaySub: "Уровень {n}",
+            btnAuth: "Войти, чтобы сохранять прогресс",
+            pillLevel: "Уровень {n}", pillGems: "Самоцветы: {a}/{b}", pillMoves: "Ходы: {n}", pillCoins: "Монеты: {n}",
+            dailyReady: "Ежедневный подарок", dailyDone: "Уже получено", dailyAmount: "+50", rewardCoins: "Награда: +{n}", doubleReward: "Удвоить награду", rewardDoubled: "Награда удвоена!", streakBonus: "Серия: +{n}",
+            tlUndo: "Отмена", tlRestart: "Заново", tlHint: "Подсказка",
+            winTitle: "УРОВЕНЬ ПРОЙДЕН!",
+            winDesc: "Ходов: <b style='color:var(--mc-aqua)'>{moves}</b> · оптимум: <b style='color:var(--mc-gold)'>{opt}</b>",
+            nextLevel: "Дальше", replay: "Заново", menuBtn: "Меню",
+            fellTitle: "УПАЛ В ЯМУ!", fellDesc: "Шар вернулся на старт.",
+            resume: "Продолжить", restart: "Начать заново", toMenu: "Главное меню", menuTitle: "МЕНЮ",
+            close: "Закрыть",
+            needAd: "Смотри рекламу, чтобы получить", gotItem: "Получено!", adFail: "Реклама недоступна",
+            noUndo: "Нет ходов для отмены", hintMove: "Подсказка: {dir}",
+            toolEmpty: "Инструмент закончился. Как пополнить?", buyTool: "{price}", adGet: "Реклама · +1",
+            dirUp: "вверх", dirDown: "вниз", dirLeft: "влево", dirRight: "вправо",
+            modeShop: "Скины шара", shopBtn: "Скины", shopTitle: "СКИНЫ ШАРА", shopSub: "Твои монеты: <b style='color:var(--mc-gold)'>{n}</b>",
+            modeLevels: "Уровни", levelsTitle: "ВЫБОР УРОВНЯ", backToLevels: "К уровням",
+            equipped: "Экипировано", equipBtn: "Выбрать", watchAdBtn: "Смотреть рекламу",
+            skinPearl: "Жемчуг", skinLava: "Лава", skinEmerald: "Изумруд", skinAmethyst: "Аметист", skinGold: "Золото", skinObsidian: "Обсидиан", skinIce: "Лёд", skinRuby: "Рубин",
+            menuAch: "Призы", menuStats: "Стата", menuQuests: "Задания",
+            achTitle: "Достижения", statsTitle: "Статистика", questsTitle: "Задания",
+            statWins: "Побед", statStars: "Звёзд", statMoves: "Ходов", statLevels: "Уровней",
+            statPerfect: "Идеальных", statStreak: "Лучшая серия", statCoins: "Монет",
+            questClaim: "Забрать", questClaimed: "Получено", questClaimX2: "×2 за рекламу",
+            q_win_3: "Пройди 3 уровня", q_win_5: "Пройди 5 уровней", q_perfect_1: "1 идеальная победа",
+            q_perfect_2: "2 идеальных", q_stars_5: "Собери 5 звёзд сегодня",
+            ach_first: "Первый путь", ach_first_d: "Пройди 1 уровень",
+            ach_5: "Разгон", ach_5_d: "5 уровней",
+            ach_15: "Исследователь", ach_15_d: "15 уровней",
+            ach_30: "Мастер лабиринта", ach_30_d: "30 уровней",
+            ach_50: "Легенда", ach_50_d: "50 уровней",
+            ach_star10: "Коллекционер ★", ach_star10_d: "10 звёзд",
+            ach_star30: "Созвездие", ach_star30_d: "30 звёзд",
+            ach_perfect5: "Точность", ach_perfect5_d: "5 идеальных (3★)",
+            ach_coins100: "Богатство", ach_coins100_d: "100 монет",
+            ach_skins3: "Стилист", ach_skins3_d: "3 скина",
+            streakLabel: "Серия ×{n}",
+        },
+        en: {
+            title1: "SLIDING", title2: "MAZE", logoSub: "Puzzle",
+            titleSub: "Swipe / WASD — roll until a wall.<br>Collect every gem, then reach the portal.",
+            modePlay: "Play", modePlaySub: "Level {n}",
+            btnAuth: "Log in to save your progress",
+            pillLevel: "Level {n}", pillGems: "Gems: {a}/{b}", pillMoves: "Moves: {n}", pillCoins: "Coins: {n}",
+            dailyReady: "Daily gift", dailyDone: "Already claimed", dailyAmount: "+50", rewardCoins: "Reward: +{n}", doubleReward: "Double reward", rewardDoubled: "Reward doubled!", streakBonus: "Streak: +{n}",
+            tlUndo: "Undo", tlRestart: "Restart", tlHint: "Hint",
+            winTitle: "LEVEL CLEARED!",
+            winDesc: "Moves: <b style='color:var(--mc-aqua)'>{moves}</b> · best: <b style='color:var(--mc-gold)'>{opt}</b>",
+            nextLevel: "Next", replay: "Replay", menuBtn: "Menu",
+            fellTitle: "FELL IN A PIT!", fellDesc: "The ball returned to start.",
+            resume: "Resume", restart: "Restart", toMenu: "Main menu", menuTitle: "MENU",
+            close: "Close",
+            needAd: "Watch an ad to get it", gotItem: "Received!", adFail: "Ad unavailable",
+            noUndo: "Nothing to undo", hintMove: "Hint: {dir}",
+            toolEmpty: "Out of this tool. How to refill?", buyTool: "{price}", adGet: "Ad · +1",
+            dirUp: "up", dirDown: "down", dirLeft: "left", dirRight: "right",
+            modeShop: "Ball skins", shopBtn: "Skins", shopTitle: "BALL SKINS", shopSub: "Your coins: <b style='color:var(--mc-gold)'>{n}</b>",
+            modeLevels: "Levels", levelsTitle: "SELECT LEVEL", backToLevels: "Back to levels",
+            equipped: "Equipped", equipBtn: "Select", watchAdBtn: "Watch an ad",
+            skinPearl: "Pearl", skinLava: "Lava", skinEmerald: "Emerald", skinAmethyst: "Amethyst", skinGold: "Gold", skinObsidian: "Obsidian", skinIce: "Ice", skinRuby: "Ruby",
+            menuAch: "Prizes", menuStats: "Stats", menuQuests: "Quests",
+            achTitle: "Achievements", statsTitle: "Statistics", questsTitle: "Quests",
+            statWins: "Wins", statStars: "Stars", statMoves: "Moves", statLevels: "Levels",
+            statPerfect: "Perfect", statStreak: "Best streak", statCoins: "Coins",
+            questClaim: "Claim", questClaimed: "Claimed", questClaimX2: "×2 via ad",
+            q_win_3: "Clear 3 levels", q_win_5: "Clear 5 levels", q_perfect_1: "1 perfect win",
+            q_perfect_2: "2 perfect wins", q_stars_5: "Earn 5 stars today",
+            ach_first: "First path", ach_first_d: "Clear 1 level",
+            ach_5: "Warm-up", ach_5_d: "5 levels",
+            ach_15: "Explorer", ach_15_d: "15 levels",
+            ach_30: "Maze master", ach_30_d: "30 levels",
+            ach_50: "Legend", ach_50_d: "50 levels",
+            ach_star10: "Star collector", ach_star10_d: "10 stars",
+            ach_star30: "Constellation", ach_star30_d: "30 stars",
+            ach_perfect5: "Precision", ach_perfect5_d: "5 perfect (3★)",
+            ach_coins100: "Wealth", ach_coins100_d: "100 coins",
+            ach_skins3: "Stylist", ach_skins3_d: "3 skins",
+            streakLabel: "Streak ×{n}",
+        },
+        tr: {
+            title1: "KAYAN", title2: "LABİRENT", logoSub: "Bulmaca",
+            titleSub: "Kaydır / WASD — duvara kadar yuvarlan.<br>Tüm mücevherleri topla, portala ulaş.",
+            modePlay: "Oyna", modePlaySub: "Seviye {n}",
+            btnAuth: "İlerlemeyi kaydetmek için giriş yap",
+            pillLevel: "Seviye {n}", pillGems: "Mücevher: {a}/{b}", pillMoves: "Hamle: {n}", pillCoins: "Coin: {n}",
+            dailyReady: "Günlük hediye", dailyDone: "Alındı", dailyAmount: "+50", rewardCoins: "Ödül: +{n}", doubleReward: "Ödülü ikiye katla", rewardDoubled: "Ödül ikiye katlandı!", streakBonus: "Seri: +{n}",
+            tlUndo: "Geri al", tlRestart: "Yeniden", tlHint: "İpucu",
+            winTitle: "SEVİYE TAMAM!",
+            winDesc: "Hamle: <b style='color:var(--mc-aqua)'>{moves}</b> · en iyi: <b style='color:var(--mc-gold)'>{opt}</b>",
+            nextLevel: "Devam", replay: "Tekrar", menuBtn: "Menü",
+            fellTitle: "ÇUKURA DÜŞTÜN!", fellDesc: "Top başlangıca döndü.",
+            resume: "Devam et", restart: "Yeniden başlat", toMenu: "Ana menü", menuTitle: "MENÜ",
+            close: "Kapat",
+            needAd: "Almak için reklam izle", gotItem: "Alındı!", adFail: "Reklam yok",
+            noUndo: "Geri alınacak hamle yok", hintMove: "İpucu: {dir}",
+            toolEmpty: "Bu araç bitti. Nasıl dolduralım?", buyTool: "{price}", adGet: "Reklam · +1",
+            dirUp: "yukarı", dirDown: "aşağı", dirLeft: "sola", dirRight: "sağa",
+            modeShop: "Top kaplamaları", shopBtn: "Kaplamalar", shopTitle: "TOP KAPLAMALARI", shopSub: "Coin'in: <b style='color:var(--mc-gold)'>{n}</b>",
+            modeLevels: "Bölümler", levelsTitle: "SEVİYE SEÇ", backToLevels: "Bölümlere dön",
+            equipped: "Takıldı", equipBtn: "Seç", watchAdBtn: "Reklam izle",
+            skinPearl: "İnci", skinLava: "Lav", skinEmerald: "Zümrüt", skinAmethyst: "Ametist", skinGold: "Altın", skinObsidian: "Obsidyen", skinIce: "Buz", skinRuby: "Yakut",
+            menuAch: "Ödüller", menuStats: "İstatistik", menuQuests: "Görevler",
+            achTitle: "Başarılar", statsTitle: "İstatistik", questsTitle: "Görevler",
+            statWins: "Galibiyet", statStars: "Yıldız", statMoves: "Hamle", statLevels: "Seviye",
+            statPerfect: "Mükemmel", statStreak: "En iyi seri", statCoins: "Coin",
+            questClaim: "Al", questClaimed: "Alındı", questClaimX2: "×2 reklam",
+            q_win_3: "3 seviye bitir", q_win_5: "5 seviye bitir", q_perfect_1: "1 mükemmel",
+            q_perfect_2: "2 mükemmel", q_stars_5: "Bugün 5 yıldız",
+            ach_first: "İlk yol", ach_first_d: "1 seviye",
+            ach_5: "Isınma", ach_5_d: "5 seviye",
+            ach_15: "Kaşif", ach_15_d: "15 seviye",
+            ach_30: "Usta", ach_30_d: "30 seviye",
+            ach_50: "Efsane", ach_50_d: "50 seviye",
+            ach_star10: "Yıldız avcısı", ach_star10_d: "10 yıldız",
+            ach_star30: "Takımyıldız", ach_star30_d: "30 yıldız",
+            ach_perfect5: "İsabet", ach_perfect5_d: "5 mükemmel (3★)",
+            ach_coins100: "Zenginlik", ach_coins100_d: "100 coin",
+            ach_skins3: "Stilist", ach_skins3_d: "3 kaplama",
+            streakLabel: "Seri ×{n}",
+        }
+    };
+    let currentLang = 'en';
+
+    // Flag chip for each supported language, drawn as inline SVG (no image files).
+    // Shown on the language button as an indicator of the CURRENT language — the
+    // flag swaps together with the language when the button is tapped (see
+    // updateLangButton, called from applyStaticTexts on boot and every switch).
+    // Keys must match TRANSLATIONS. Rounded corners / trim come from .lang-flag CSS.
+    const LANG_FLAGS = {
+        // Russia — white / blue / red horizontal bands.
+        ru: '<svg class="lang-flag" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect width="30" height="20" fill="#fff"/>'
+          + '<rect y="6.667" width="30" height="6.666" fill="#0039A6"/>'
+          + '<rect y="13.333" width="30" height="6.667" fill="#D52B1E"/></svg>',
+        // United Kingdom (Union Jack) — the language flag for English.
+        en: '<svg class="lang-flag" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect width="30" height="20" fill="#012169"/>'
+          + '<path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="4"/>'
+          + '<path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.6"/>'
+          + '<rect x="12" width="6" height="20" fill="#fff"/>'
+          + '<rect y="7" width="30" height="6" fill="#fff"/>'
+          + '<rect x="13" width="4" height="20" fill="#C8102E"/>'
+          + '<rect y="8" width="30" height="4" fill="#C8102E"/></svg>',
+        // Turkey — red field, white crescent (two circles) + white star.
+        tr: '<svg class="lang-flag" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect width="30" height="20" fill="#E30A17"/>'
+          + '<circle cx="11" cy="10" r="5" fill="#fff"/>'
+          + '<circle cx="12.6" cy="10" r="4" fill="#E30A17"/>'
+          + '<polygon points="15.0,10 16.65,10.62 16.73,12.38 17.82,11.0 19.52,11.47 18.55,10 19.52,8.53 17.82,9.0 16.73,7.62 16.65,9.38" fill="#fff"/></svg>'
+    };
+    // Endonyms for the button tooltip (hover / long-press) — clarity aid.
+    const LANG_NAMES = { ru: 'Русский', en: 'English', tr: 'Türkçe' };
+    function t(key, params = {}) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS['ru'];
+        let str = dict[key] || TRANSLATIONS['ru'][key] || key;
+        Object.keys(params).forEach(p => { str = str.replace(`{${p}}`, params[p]); });
+        return str;
+    }
+
+    /* ============================================================
+       SVG ICON LIBRARY — hand-drawn stroke style, viewBox 24×24
+       ============================================================ */
+    const SVG = {
+        play:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5l13 7.5-13 7.5z" fill="currentColor" stroke="none"/></svg>`,
+        grid:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,
+        gift:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2 0-4-1.5-4-3s1-2.5 2.5-2.5S12 5 12 9zM12 9c2 0 4-1.5 4-3s-1-2.5-2.5-2.5S12 5 12 9z"/></svg>`,
+        shop:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13L4 8z"/><path d="M8 8V6a4 4 0 018 0v2"/><circle cx="9" cy="14" r=".7" fill="currentColor"/><circle cx="15" cy="14" r=".7" fill="currentColor"/></svg>`,
+        chev:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+        trophy:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a3 3 0 003 3M17 6h3a3 3 0 01-3 3"/><path d="M10 14v3M14 14v3M8 20h8M9 17h6"/></svg>`,
+        chart:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+        quest:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg>`,
+        sound:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 8.5a4 4 0 010 7M18.5 6a7 7 0 010 12"/></svg>`,
+        soundOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></svg>`,
+        menu:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+        undo:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>`,
+        restart:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>`,
+        hint:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z" fill="currentColor" stroke="none"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z" fill="currentColor" stroke="none"/></svg>`,
+        star:     `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 10l-5.5 4.8L18.2 22 12 18.3 5.8 22l1.7-7.2L2 10l7.1-1.1z"/></svg>`,
+        coins:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3H15"/></svg>`,
+        flame:    `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3 4 5 4 9a4 4 0 11-8 0c0-2 1-3 1-5 0 1 1 2 2 2 0-2-1-4 1-6z"/></svg>`,
+        spark:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></svg>`,
+        target:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+        shield:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+        path:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M8 12h8"/></svg>`,
+        medal:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="5"/><path d="M9 9l-2-6h10l-2 6"/><circle cx="12" cy="14" r="2" fill="currentColor"/></svg>`,
+        diamond:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 7-10 11L2 10z"/><path d="M2 10h20"/></svg>`,
+        ad:       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`,
+        back:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`,
+    };
+    function setIcon(id, svg) { const el = document.getElementById(id); if (el) el.innerHTML = svg; }
+    function installIcons() {
+        setIcon('i-play', SVG.play);
+        setIcon('i-grid', SVG.grid);
+        setIcon('i-gift', SVG.gift);
+        setIcon('i-shop', SVG.shop);
+        setIcon('i-chev1', SVG.chev); setIcon('i-chev2', SVG.chev);
+        setIcon('i-chev3', SVG.chev); setIcon('i-chev4', SVG.chev);
+        setIcon('i-trophy', SVG.trophy);
+        setIcon('i-chart', SVG.chart);
+        setIcon('i-quest', SVG.quest);
+        setIcon('i-undo', SVG.undo);
+        setIcon('i-restart', SVG.restart);
+        setIcon('i-hint', SVG.hint);
+        setIcon('i-coins-hud', SVG.coins);
+        setIcon('i-chip-coins', SVG.coins);
+        setIcon('i-chip-streak', SVG.flame);
+        setIcon('i-chip-stars', SVG.star);
+        setIcon('btn-menu', SVG.menu);
+        const bs = document.getElementById('btn-sound');
+        if (bs && !bs.innerHTML) bs.innerHTML = SVG.sound;
+    }
+
+    const ACHIEVEMENTS = [
+        { id: 'first', icon: 'spark', check: s => (s.totalWins || 0) >= 1, reward: 15 },
+        { id: '5', icon: 'path', check: s => s.maxLevel >= 6, reward: 25 },
+        { id: '15', icon: 'target', check: s => s.maxLevel >= 16, reward: 40 },
+        { id: '30', icon: 'medal', check: s => s.maxLevel >= 31, reward: 80 },
+        { id: '50', icon: 'trophy', check: s => s.maxLevel >= 51, reward: 150 },
+        { id: 'star10', icon: 'star', check: s => (s.totalStars || 0) >= 10, reward: 25 },
+        { id: 'star30', icon: 'star', check: s => (s.totalStars || 0) >= 30, reward: 60 },
+        { id: 'perfect5', icon: 'shield', check: s => (s.perfectWins || 0) >= 5, reward: 50 },
+        { id: 'coins100', icon: 'coins', check: s => (s.coins || 0) >= 100, reward: 20 },
+        { id: 'skins3', icon: 'diamond', check: s => (s.ownedSkins || []).length >= 3, reward: 40 },
+    ];
+    const QUEST_POOL = [
+        { id: 'win_3', type: 'wins', target: 3, reward: 20, nameKey: 'q_win_3' },
+        { id: 'win_5', type: 'wins', target: 5, reward: 35, nameKey: 'q_win_5' },
+        { id: 'perfect_1', type: 'perfect', target: 1, reward: 25, nameKey: 'q_perfect_1' },
+        { id: 'perfect_2', type: 'perfect', target: 2, reward: 40, nameKey: 'q_perfect_2' },
+        { id: 'stars_5', type: 'stars', target: 5, reward: 20, nameKey: 'q_stars_5' },
+    ];
+    function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+    // ==========================================
+    // UTILS
+    // ==========================================
+    function shadeColor(hex, percent) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        const num = parseInt(hex, 16);
+        const amt = Math.round(2.55 * percent);
+        let r = (num >> 16) + amt, g = ((num >> 8) & 0x00FF) + amt, b = (num & 0x0000FF) + amt;
+        return '#' + (0x1000000 + Math.max(0,Math.min(255,r))*0x10000 + Math.max(0,Math.min(255,g))*0x100 + Math.max(0,Math.min(255,b))).toString(16).slice(1);
+    }
+    function hexA(hex, a) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        const n = parseInt(hex, 16);
+        return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+    }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    // Deterministic PRNG (xmur3 seed hash + mulberry32 stream). Used ONLY by
+    // MazeGenerator so that "level N" is the same maze for every player, every
+    // reload (F5), and every replay — not re-rolled. Cosmetic randomness
+    // (particles, etc.) elsewhere stays on Math.random().
+    function xmur3(str) {
+        let h = 1779033703 ^ str.length;
+        for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+        return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return h >>> 0; };
+    }
+    function mulberry32(seed) {
+        return function () {
+            seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+            let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+    function makeRng(seedStr) { return mulberry32(xmur3(seedStr)()); }
+
+    // Bounded range shown/selectable on the level-select grid. Levels beyond
+    // this keep generating forever exactly as before (same deterministic
+    // MazeGenerator, same difficulty cap) — this only bounds the UI + which
+    // levels get their stars persisted (stars past here are never revisitable,
+    // so there's no point saving them).
+    const LEVEL_SELECT_MAX = 300;
+    // ~5 levels of typical coin income per tool purchase (avg first-clear
+    // reward ≈35 coins at 2 stars → 5×35=175, rounded). Grants +1 per buy,
+    // same as the ad path — no bulk pack, so the "5 levels" pacing is exact
+    // and not muddied by a multi-unit discount.
+    const TOOL_PRICE = { undo: 200, hint: 200 };
+ 
+    // Cell types
+    const CELL = { WALL: 0, FLOOR: 1, GEM: 2, PIT: 3, GOAL: 4 };
+    // Directions
+    const DIRS = { up: {x:0,y:-1}, down: {x:0,y:1}, left: {x:-1,y:0}, right: {x:1,y:0} };
+
+    // ==========================================
+    // BALL SKINS — shop catalog. Each entry is pure palette data consumed by
+    // drawBall(); adding a skin never touches render logic, only this list.
+    // unlock: 'default' (owned from the start), 'ad' (one-time rewarded video,
+    // then owned forever), 'coins' (spent from GameState.coins, then owned forever).
+    // nameKey resolves through TRANSLATIONS so names are localized like everything else.
+    // ==========================================
+    const SKINS = [
+        { id: 'pearl',    nameKey: 'skinPearl',    unlock: 'default',            body: ['#ffffff', '#67e8f9', '#0891b2'], facetA: '#0891b2', facetB: '#a5f3fc', glow: '#a5f3fc', light: '#22d3ee', trail: '#67e8f9' },
+        { id: 'lava',     nameKey: 'skinLava',      unlock: 'ad',                 body: ['#fff7ed', '#fb923c', '#7c2d12'], facetA: '#7c2d12', facetB: '#fdba74', glow: '#fb923c', light: '#f97316', trail: '#fdba74' },
+        { id: 'emerald',  nameKey: 'skinEmerald',   unlock: 'ad',                 body: ['#f0fdf4', '#4ade80', '#14532d'], facetA: '#14532d', facetB: '#86efac', glow: '#4ade80', light: '#22c55e', trail: '#86efac' },
+        { id: 'amethyst', nameKey: 'skinAmethyst',  unlock: 'coins', price: 180, body: ['#faf5ff', '#c084fc', '#581c87'], facetA: '#581c87', facetB: '#e9d5ff', glow: '#c084fc', light: '#a855f7', trail: '#e9d5ff' },
+        { id: 'ice',      nameKey: 'skinIce',       unlock: 'coins', price: 250, body: ['#f0f9ff', '#7dd3fc', '#0369a1'], facetA: '#0c4a6e', facetB: '#e0f2fe', glow: '#38bdf8', light: '#0ea5e9', trail: '#bae6fd' },
+        { id: 'gold',     nameKey: 'skinGold',      unlock: 'coins', price: 350, body: ['#fffbeb', '#fbbf24', '#92400e'], facetA: '#92400e', facetB: '#fde68a', glow: '#fbbf24', light: '#f59e0b', trail: '#fde68a' },
+        { id: 'ruby',     nameKey: 'skinRuby',      unlock: 'coins', price: 420, body: ['#fff1f2', '#fb7185', '#9f1239'], facetA: '#881337', facetB: '#fecdd3', glow: '#fb7185', light: '#e11d48', trail: '#fda4af' },
+        { id: 'obsidian', nameKey: 'skinObsidian',  unlock: 'coins', price: 550, body: ['#f5d0fe', '#7e22ce', '#0a0a0a'], facetA: '#0a0a0a', facetB: '#e879f9', glow: '#e879f9', light: '#c026d3', trail: '#e879f9' },
+    ];
+    function getSkin(id) { return SKINS.find(s => s.id === id) || SKINS[0]; }
+ 
+    // ==========================================
+    // ==========================================
+    // PLATFORM ADAPTER — GameDistribution HTML5 SDK
+    // Saves via localStorage only (GD has no platform/cloud storage API).
+    // Ads: interstitial + rewarded via gdsdk.showAd(); pause/resume is
+    // event-driven (SDK_GAME_PAUSE/SDK_GAME_START), not something the game
+    // tells the SDK — GD has no gameplayStart/Stop/happytime API at all.
+    // onAdOpen / onAdClose pause audio while any ad is on screen (unchanged
+    // contract — the game wires these the same way regardless of platform).
+    // ==========================================
+    class Platform {
+        constructor(state) {
+            this.state = state;
+            this.sdk = null;
+            this.user = null;
+            this._saveTimer = null;
+            this._dirty = false;
+            this.onAdOpen = null;
+            this.onAdClose = null;
+            this._available = false;
+            this._readyResolve = null;
+            this._pendingAdOk = null;
+            this._pendingAdFail = null;
+            this._pendingRewarded = false;
+            this._rewardGranted = false;
+
+            // Раздаём события GD_OPTIONS.onEvent на этот конкретный инстанс.
+            // Разбираем очередь сразу — на случай если SDK_READY пришёл ещё
+            // до того, как this.platform = new Platform(...) отработал.
+            window.__gdHandleEvent = (event) => this._onGdEvent(event);
+            if (window.__gdQueue && window.__gdQueue.length) {
+                const q = window.__gdQueue; window.__gdQueue = [];
+                q.forEach(e => this._onGdEvent(e));
+            }
+        }
+        async init() {
+            // Язык: браузер — основной и достоверный источник (реальный выбор игрока).
+            const navLang = (navigator.language || navigator.userLanguage || 'en').substring(0, 2);
+            const browserSupported = !!TRANSLATIONS[navLang];
+            if (browserSupported) currentLang = navLang;
+            // (GD не даёт ни countryCode, ни какой-либо ещё информации о игроке —
+            // в отличие от CrazyGames тут нечем перебивать язык браузера)
+
+            await new Promise((resolve) => {
+                this._readyResolve = resolve;
+                // страховка: если SDK_READY почему-то не пришёл (сеть/блокировщик
+                // рекламы срезал сам скрипт) — не держим игру на загрузке вечно
+                setTimeout(() => { if (this._readyResolve) { this._readyResolve(); this._readyResolve = null; } }, 6000);
+            });
+
+            await this.load();
+
+            const savedLang = (() => { try { return localStorage.getItem('maze_lang'); } catch (e) { return null; } })();
+            if (savedLang && TRANSLATIONS[savedLang]) currentLang = savedLang;
+        }
+
+        // GameDistribution не даёт API профиля/авторизации игрока — безопасный
+        // no-op (кнопка #btn-auth просто никогда не показывается, см. init()).
+        async authenticate() {}
+
+        buildSave() {
+            const s = this.state;
+            return {
+                maxLevel: s.maxLevel, stars: s.stars, tools: s.tools, coins: s.coins,
+                streak: s.streak, bestStreak: s.bestStreak, lastDaily: s.lastDaily, levelRewards: s.levelRewards,
+                ownedSkins: s.ownedSkins, ballSkin: s.ballSkin, lastActive: Date.now(),
+                totalWins: s.totalWins, totalStars: s.totalStars, perfectWins: s.perfectWins,
+                totalMoves: s.totalMoves, achievements: s.achievements,
+                dailyQuests: s.dailyQuests, lastQuestDay: s.lastQuestDay,
+                dayWins: s.dayWins, dayPerfect: s.dayPerfect, dayStars: s.dayStars
+            };
+        }
+        applySave(parsed) {
+            const s = this.state;
+            s.maxLevel = parsed.maxLevel || 1;
+            s.stars = parsed.stars || {};
+            if (parsed.tools) Object.assign(s.tools, parsed.tools);
+            s.coins = Number.isFinite(parsed.coins) ? parsed.coins : 0;
+            s.streak = Number.isFinite(parsed.streak) ? parsed.streak : 0;
+            s.bestStreak = Number.isFinite(parsed.bestStreak) ? parsed.bestStreak : s.streak;
+            s.lastDaily = parsed.lastDaily || '';
+            s.levelRewards = parsed.levelRewards || {};
+            s.ownedSkins = Array.isArray(parsed.ownedSkins) && parsed.ownedSkins.length ? parsed.ownedSkins : ['pearl'];
+            if (!s.ownedSkins.includes('pearl')) s.ownedSkins.push('pearl');
+            s.ballSkin = (parsed.ballSkin && s.ownedSkins.includes(parsed.ballSkin)) ? parsed.ballSkin : 'pearl';
+            s.totalWins = Number.isFinite(parsed.totalWins) ? parsed.totalWins : 0;
+            s.totalStars = Number.isFinite(parsed.totalStars) ? parsed.totalStars : 0;
+            s.perfectWins = Number.isFinite(parsed.perfectWins) ? parsed.perfectWins : 0;
+            s.totalMoves = Number.isFinite(parsed.totalMoves) ? parsed.totalMoves : 0;
+            s.achievements = parsed.achievements || {};
+            s.dailyQuests = Array.isArray(parsed.dailyQuests) ? parsed.dailyQuests : [];
+            s.lastQuestDay = parsed.lastQuestDay || '';
+            s.dayWins = Number.isFinite(parsed.dayWins) ? parsed.dayWins : 0;
+            s.dayPerfect = Number.isFinite(parsed.dayPerfect) ? parsed.dayPerfect : 0;
+            s.dayStars = Number.isFinite(parsed.dayStars) ? parsed.dayStars : 0;
+
+            // --- migrate old saves (pre-stats / pre-achievements) ---
+            // Reconstruct counters from progress that always existed, so veterans
+            // don't see empty stats / locked level-based achievements.
+            const cleared = Math.max(0, (s.maxLevel | 0) - 1);
+            s.totalWins = Math.max(s.totalWins | 0, cleared);
+            const starsSum = Object.values(s.stars || {}).reduce((a, b) => a + (b | 0), 0);
+            s.totalStars = Math.max(s.totalStars | 0, starsSum);
+            const perfectN = Object.values(s.stars || {}).filter(v => (v | 0) >= 3).length;
+            s.perfectWins = Math.max(s.perfectWins | 0, perfectN);
+            // Unlock already-earned achievements silently (no coin spam on first boot).
+            try {
+                for (const a of ACHIEVEMENTS) {
+                    if (!s.achievements[a.id] && a.check(s)) s.achievements[a.id] = true;
+                }
+            } catch (_) {}
+        }
+
+        // GD не даёт облачного/платформенного хранилища — только localStorage.
+        async load() {
+            let parsed = null;
+            try {
+                const raw = localStorage.getItem('sliding_maze_save');
+                if (raw) parsed = JSON.parse(raw);
+            } catch (e) { console.warn('[GD] load parse', e); }
+            if (parsed) this.applySave(parsed);
+        }
+        async saveCloud() {
+            try { localStorage.setItem('sliding_maze_save', JSON.stringify(this.buildSave())); }
+            catch (e) { console.warn('[GD] save failed', e); }
+        }
+        requestSave() {
+            this.saveCloud();
+            this._dirty = true;
+            if (this._saveTimer) return;
+            this._saveTimer = setTimeout(() => {
+                this._saveTimer = null;
+                if (this._dirty) { this._dirty = false; this.saveCloud(); }
+            }, 4000);
+        }
+
+        _adOpen() { try { if (this.onAdOpen) this.onAdOpen(); } catch (e) { console.warn('[GD] adOpen', e); } }
+        _adClose() { try { if (this.onAdClose) this.onAdClose(); } catch (e) { console.warn('[GD] adClose', e); } }
+
+        // Раздаёт события от GD_OPTIONS.onEvent. SDK_GAME_PAUSE/SDK_GAME_START
+        // общие и для интерстишла, и для rewarded — различаем через _pendingRewarded.
+        _onGdEvent(event) {
+            switch (event.name) {
+                case 'SDK_READY':
+                    this.sdk = window.gdsdk; this._available = true;
+                    try { this.sdk.preloadAd && this.sdk.preloadAd('rewarded'); } catch (e) {}
+                    if (this._readyResolve) { this._readyResolve(); this._readyResolve = null; }
+                    break;
+                case 'SDK_GAME_PAUSE':
+                    this._adOpen();
+                    break;
+                case 'SDK_GAME_START':
+                    this._adClose();
+                    if (this._pendingRewarded) {
+                        this._pendingRewarded = false;
+                        const ok = this._pendingAdOk, fail = this._pendingAdFail;
+                        this._pendingAdOk = this._pendingAdFail = null;
+                        if (this._rewardGranted) { this._rewardGranted = false; ok && ok(); }
+                        else { fail && fail(); }
+                        try { this.sdk && this.sdk.preloadAd && this.sdk.preloadAd('rewarded'); } catch (e) {}
+                    } else if (this._pendingAdOk) {
+                        const ok = this._pendingAdOk; this._pendingAdOk = null; ok();
+                    }
+                    break;
+                case 'SDK_REWARDED_WATCH_COMPLETE':
+                    this._rewardGranted = true;
+                    break;
+                default: break; // SDK_ERROR / SDK_GDPR_* — не блокируют игру
+            }
+        }
+
+        showFullscreenAd(afterClose) {
+            if (!this.sdk || typeof this.sdk.showAd !== 'function') { afterClose && afterClose(); return; }
+            this._pendingRewarded = false;
+            this._pendingAdOk = afterClose || null;
+            this.sdk.showAd().catch(() => { this._pendingAdOk = null; afterClose && afterClose(); });
+        }
+
+        // GD не даёт API "начала/конца геймплея" — в отличие от CrazyGames,
+        // пауза/резюм там целиком идёт через SDK_GAME_PAUSE/SDK_GAME_START выше.
+        gameplayStart() {}
+        gameplayStop() {}
+        // Аналога "happytime" (виктори-эффект платформы) у GD тоже нет — no-op.
+        happytime() {}
+
+        showRewardedAd(onSuccess, onFail) {
+            if (!this.sdk || typeof this.sdk.showAd !== 'function' || typeof this.sdk.preloadAd !== 'function') {
+                onSuccess && onSuccess();
+                return;
+            }
+            this._pendingRewarded = true; this._rewardGranted = false;
+            this._pendingAdOk = onSuccess || null; this._pendingAdFail = onFail || null;
+            this.sdk.showAd('rewarded').catch(() => {
+                this._pendingRewarded = false; this._pendingAdOk = this._pendingAdFail = null;
+                onFail && onFail();
+            });
+        }
+    }
+
+    // ==========================================
+    // GAME STATE (serialized)
+    // ==========================================
+    class GameState {
+        constructor() {
+            this.maxLevel = 1;
+            this.stars = {};                       // { level: 1..3 }
+            this.tools = { undo: 3, hint: 2 };     // starting stock
+            this.coins = 0;
+            this.streak = 0;
+            this.bestStreak = 0;
+            this.lastDaily = "";
+            this.levelRewards = {};
+            this.ownedSkins = ['pearl'];           // unlocked ball skins
+            this.ballSkin = 'pearl';               // currently equipped
+            this.totalWins = 0;
+            this.totalStars = 0;
+            this.perfectWins = 0;
+            this.totalMoves = 0;
+            this.achievements = {};
+            this.dailyQuests = [];
+            this.lastQuestDay = '';
+            this.dayWins = 0;
+            this.dayPerfect = 0;
+            this.dayStars = 0;
+        }
+    }
+ 
+    // ==========================================
+    // MAZE — grid model + slide resolution.
+    // Sole authority on movement. No rendering.
+    // grid[y][x] = CELL.*  ;  gems tracked separately as a Set of "x,y"
+    // ==========================================
+    class Maze {
+        constructor() {
+            this.grid = [];
+            this.w = 0; this.h = 0;
+            this.start = { x: 0, y: 0 };
+            this.goal = { x: 0, y: 0 };
+            this.ball = { x: 0, y: 0 };
+            this.gems = new Set();       // remaining gems "x,y"
+            this.totalGems = 0;
+        }
+ 
+        load(layout) {
+            this.grid = layout.grid.map(row => row.slice());
+            this.h = this.grid.length;
+            this.w = this.grid[0].length;
+            this.start = { ...layout.start };
+            this.goal = { ...layout.goal };
+            this.ball = { ...layout.start };
+            this._originalGems = layout.gems.map(g => g.x + ',' + g.y);
+            this.gems = new Set(this._originalGems);
+            this.totalGems = this.gems.size;
+            this.collectAtRest();
+        }
+        resetGems() { this.gems = new Set(this._originalGems); this.collectAtRest(); }
+
+        // Collect a gem the ball is currently standing on. Keeps the model honest
+        // with rest-cell collection physics (a gem under the ball is never stranded).
+        collectAtRest() { this.gems.delete(this.ball.x + ',' + this.ball.y); }
+ 
+        at(x, y) {
+            if (x < 0 || y < 0 || x >= this.w || y >= this.h) return CELL.WALL;
+            return this.grid[y][x];
+        }
+        isBlocked(x, y) { return this.at(x, y) === CELL.WALL; }
+        gemsLeft() { return this.gems.size; }
+        goalOpen() { return this.gems.size === 0; }
+ 
+        // Resolve a slide from a position in a direction (delegates to the
+        // shared pure physics so gameplay matches the generator's solver).
+        resolveSlide(from, dir) {
+            return simSlide(this.grid, this.w, this.h, this.gems, from, dir);
+        }
+ 
+        // Apply a resolved slide to maze state (mutates ball + gems).
+        applySlide(res) {
+            res.gems.forEach(g => this.gems.delete(g.x + ',' + g.y));
+            this.ball = { ...res.end };
+        }
+ 
+        resetBall() { this.ball = { ...this.start }; }
+    }
+ 
+    // ==========================================
+    // PURE SLIDE PHYSICS (single source of truth)
+    // Used by both Maze.resolveSlide and the generator's solver,
+    // so gameplay and verification can never diverge.
+    // gemsSet: Set of "x,y" strings of remaining gems.
+    // ==========================================
+    function simSlide(grid, w, h, gemsSet, from, dir) {
+        const d = DIRS[dir];
+        const blocked = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || grid[y][x] === CELL.WALL);
+        const path = [];
+        let cx = from.x, cy = from.y;
+        const collected = [];
+        let fell = false, won = false;
+        // A gem on the CURRENT cell (start of the slide, or where the ball came to rest
+        // last turn) is collected immediately — the ball is standing on it. Without this,
+        // a gem under the ball's rest position could only be taken by passing through it,
+        // which some geometries never allow (the 'die to grab the gem' bug).
+        const startKey = cx + ',' + cy;
+        if (gemsSet.has(startKey)) collected.push({ x: cx, y: cy });
+        while (true) {
+            const nx = cx + d.x, ny = cy + d.y;
+            if (blocked(nx, ny)) break;
+            cx = nx; cy = ny;
+            path.push({ x: cx, y: cy });
+            const cell = grid[cy][cx];
+            if (cell === CELL.PIT) { fell = true; break; }
+            const key = cx + ',' + cy;
+            if (gemsSet.has(key) && !collected.some(g => g.x === cx && g.y === cy)) collected.push({ x: cx, y: cy });
+            if (cell === CELL.GOAL && (gemsSet.size - collected.length) <= 0) { won = true; break; }
+        }
+        if (fell) return { path, end: { x: cx, y: cy }, gems: [], fell: true, won: false };
+        return { path, end: { x: cx, y: cy }, gems: collected, fell: false, won };
+    }
+ 
+    // ==========================================
+    // MAZE GENERATOR — build + BFS-verify solvable levels.
+    // Difficulty gated by minimum solution length (slides).
+    // ==========================================
+    const MazeGenerator = {
+        sizeFor(level)  { return clamp(6 + Math.floor(level / 2), 6, 11); },
+        gemsFor(level)  { return clamp(1 + Math.floor(level / 2), 1, 6); },
+        pitsFor(level)  { return clamp(Math.floor((level - 2) / 2), 0, 4); },
+        densityFor(level){ return clamp(0.12 + level * 0.012, 0.12, 0.24); },
+        minSlidesFor(level){ return clamp(3 + level, 4, 16); },
+ 
+        // Solve + STRICT winnability invariant.
+        // We build the entire reachable state graph from start, then compute — by
+        // reverse reachability from every winning transition — the set of states
+        // from which a win is STILL achievable. If any reachable state is NOT in
+        // that set, the layout has a soft-lock (the player could slide into a
+        // position from which the level can never be completed, e.g. by collecting
+        // gems in the wrong order) and the whole layout is rejected. Pits are never
+        // an exit, so a state whose only moves fall into pits is a dead end too.
+        // Returns { moves, path:[dir...] } for the shortest solution, or null.
+        solve(grid, w, h, start, gemList) {
+            const idx = new Map();
+            gemList.forEach((g, i) => idx.set(g.x + ',' + g.y, i));
+            const dirs = ['up', 'down', 'left', 'right'];
+            const stateId = (x, y, mask) => (y * w + x) * (1 << gemList.length) + mask;
+
+            // Initial mask: a gem sitting on the start cell is auto-collected (the
+            // ball rests on it), matching simSlide's rest-cell rule.
+            let startMask = (1 << gemList.length) - 1;
+            const startGem = idx.get(start.x + ',' + start.y);
+            if (startGem != null) startMask &= ~(1 << startGem);
+
+            // Forward BFS: discover all reachable states, record edges + which
+            // transitions win, so we can (a) reverse-search and (b) rebuild a path.
+            const startSid = stateId(start.x, start.y, startMask);
+            const nodes = new Map(); // sid -> {x,y,mask}
+            nodes.set(startSid, { x: start.x, y: start.y, mask: startMask });
+            const preds = new Map(); // sid -> [{from, dir}]
+            const winners = new Set(); // sids from which SOME dir wins this turn
+            const q = [{ x: start.x, y: start.y, mask: startMask, sid: startSid }];
+            let head = 0;
+            const touched = new Set([start.x + ',' + start.y]); // floor cells any slide passes over
+            while (head < q.length) {
+                const cur = q[head++];
+                const remaining = new Set();
+                gemList.forEach((g, i) => { if (cur.mask & (1 << i)) remaining.add(g.x + ',' + g.y); });
+                let anyMove = false;
+                for (const dir of dirs) {
+                    const res = simSlide(grid, w, h, remaining, { x: cur.x, y: cur.y }, dir);
+                    if (res.fell) continue; // pit is never an exit
+                    res.path.forEach(p => touched.add(p.x + ',' + p.y));
+                    let mask = cur.mask;
+                    res.gems.forEach(g => { const i = idx.get(g.x + ',' + g.y); if (i != null) mask &= ~(1 << i); });
+                    if (res.won) { winners.add(cur.sid); anyMove = true; continue; }
+                    if (res.end.x === cur.x && res.end.y === cur.y && mask === cur.mask) continue; // no-op
+                    anyMove = true;
+                    const nsid = stateId(res.end.x, res.end.y, mask);
+                    if (!nodes.has(nsid)) { nodes.set(nsid, { x: res.end.x, y: res.end.y, mask }); q.push({ x: res.end.x, y: res.end.y, mask, sid: nsid }); }
+                    let plist = preds.get(nsid); if (!plist) { plist = []; preds.set(nsid, plist); }
+                    plist.push({ from: cur.sid, dir });
+                }
+                // A reachable state with no move at all (walls/pits only) is a dead end.
+                if (!anyMove) return null;
+            }
+
+            // Reverse reachability: a state can win if it wins this turn, or if some
+            // successor can win. Seed the frontier with all winning states and walk
+            // predecessors. canWin ends up as the set of safe states.
+            const canWin = new Set(winners);
+            const rq = [...winners];
+            let rh = 0;
+            while (rh < rq.length) {
+                const sid = rq[rh++];
+                const plist = preds.get(sid);
+                if (!plist) continue;
+                for (const p of plist) {
+                    if (!canWin.has(p.from)) { canWin.add(p.from); rq.push(p.from); }
+                }
+            }
+
+            // STRICT invariant: every reachable state must be able to reach a win.
+            if (canWin.size !== nodes.size) return null;
+
+            // Shortest solution path (used by Hint): BFS from start; stop at the
+            // first state that has a winning move; record that move; walk back.
+            const back = new Map([[startSid, null]]);
+            const seenB = new Set([startSid]);
+            const bq = [{ x: start.x, y: start.y, mask: startMask, sid: startSid }];
+            let bh2 = 0, winFrom = null, winDir = null;
+            while (bh2 < bq.length) {
+                const cur = bq[bh2++];
+                const remaining = new Set();
+                gemList.forEach((g, i) => { if (cur.mask & (1 << i)) remaining.add(g.x + ',' + g.y); });
+                let done = false;
+                for (const dir of dirs) {
+                    const res = simSlide(grid, w, h, remaining, { x: cur.x, y: cur.y }, dir);
+                    if (res.fell) continue;
+                    let mask = cur.mask;
+                    res.gems.forEach(g => { const i = idx.get(g.x + ',' + g.y); if (i != null) mask &= ~(1 << i); });
+                    if (res.won) { winFrom = cur.sid; winDir = dir; done = true; break; }
+                    if (res.end.x === cur.x && res.end.y === cur.y && mask === cur.mask) continue;
+                    const nsid = stateId(res.end.x, res.end.y, mask);
+                    if (!seenB.has(nsid)) { seenB.add(nsid); back.set(nsid, { key: cur.sid, dir }); bq.push({ x: res.end.x, y: res.end.y, mask, sid: nsid }); }
+                }
+                if (done) break;
+            }
+            if (winFrom == null) return null; // shouldn't happen (invariant already passed)
+            const path = [winDir];
+            let k = winFrom;
+            while (back.get(k)) { const p = back.get(k); path.unshift(p.dir); k = p.key; }
+            // Cleanliness score: fraction of interior floor cells the ball can never
+            // reach. High values look like junk/dead space; attempt() prefers low.
+            let interiorFloor = 0, dead = 0;
+            for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                if (grid[y][x] === CELL.WALL) continue;
+                interiorFloor++;
+                if (!touched.has(x + ',' + y)) dead++;
+            }
+            const deadFloorPct = interiorFloor ? dead / interiorFloor : 0;
+            return { moves: path.length, path, deadFloorPct };
+        },
+ 
+        build(level) {
+            // Seed once per level: every tier/attempt below draws from this one
+            // deterministic stream, so level N always resolves to the identical
+            // accepted maze — reload, replay, any player.
+            this._rng = makeRng('maze-level-' + level);
+            const size = this.sizeFor(level);
+            const minSlides = this.minSlidesFor(level);
+            // Try target difficulty, then progressively relax until solvable.
+            // Guarantees a non-null, always-solvable layout.
+            const tiers = [
+                { gems: this.gemsFor(level), pits: this.pitsFor(level), density: this.densityFor(level) },
+                { gems: this.gemsFor(level), pits: Math.max(0, this.pitsFor(level) - 1), density: this.densityFor(level) * 0.75 },
+                { gems: Math.max(1, this.gemsFor(level) - 1), pits: 0, density: this.densityFor(level) * 0.6 },
+                { gems: 1, pits: 0, density: 0.1 }
+            ];
+            let best = null;
+            for (const tier of tiers) {
+                const r = this.attempt(level, size, tier.gems, tier.pits, tier.density, minSlides);
+                if (r.gatePass) return r.result;      // ideal: solvable + hard enough
+                if (r.result && (!best || r.result.optMoves > best.optMoves)) best = r.result;
+                if (best) break;                       // solvable (if not hard) — accept rather than over-relax
+            }
+            if (best) return best;
+            // absolute last resort: tiny open-ish level, keep relaxing density to 0
+            for (let d = 0.08; d >= 0; d -= 0.02) {
+                const r = this.attempt(level, 6, 1, 0, d, 3);
+                if (r.result) return r.result;
+            }
+            return null; // effectively unreachable
+        },
+ 
+        // One difficulty tier: up to maxAttempts random boards.
+        // Returns { result, gatePass } where result may be the hardest solvable found.
+        attempt(level, size, gemCount, pitCount, density, minSlides) {
+            const rng = this._rng;
+            const w = size, h = size, maxAttempts = 200;
+            let best = null;
+            for (let a = 0; a < maxAttempts; a++) {
+                const grid = [];
+                for (let y = 0; y < h; y++) {
+                    const row = [];
+                    for (let x = 0; x < w; x++) {
+                        const border = (x === 0 || y === 0 || x === w - 1 || y === h - 1);
+                        row.push(border ? CELL.WALL : (rng() < density ? CELL.WALL : CELL.FLOOR));
+                    }
+                    grid.push(row);
+                }
+                // Keep only the largest 4-connected floor region; wall off the rest.
+                // Isolated pockets can never be entered and just read as dead space,
+                // so removing them makes every board look intentional and full.
+                {
+                    const seen = Array.from({ length: h }, () => new Array(w).fill(false));
+                    let bestRegion = null;
+                    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                        if (grid[y][x] !== CELL.FLOOR || seen[y][x]) continue;
+                        const region = [];
+                        const stack = [[x, y]]; seen[y][x] = true;
+                        while (stack.length) {
+                            const [cx, cy] = stack.pop();
+                            region.push([cx, cy]);
+                            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                                const nx = cx + dx, ny = cy + dy;
+                                if (nx > 0 && ny > 0 && nx < w - 1 && ny < h - 1 && !seen[ny][nx] && grid[ny][nx] === CELL.FLOOR) { seen[ny][nx] = true; stack.push([nx, ny]); }
+                            }
+                        }
+                        if (!bestRegion || region.length > bestRegion.length) bestRegion = region;
+                    }
+                    if (bestRegion) {
+                        const keep = new Set(bestRegion.map(([x, y]) => x + ',' + y));
+                        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                            if (grid[y][x] === CELL.FLOOR && !keep.has(x + ',' + y)) grid[y][x] = CELL.WALL;
+                        }
+                    }
+                }
+                const floor = [];
+                for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (grid[y][x] === CELL.FLOOR) floor.push({ x, y });
+                if (floor.length < gemCount + pitCount + 3) continue;
+ 
+                const sh = floor.slice();
+                for (let i = sh.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; [sh[i], sh[j]] = [sh[j], sh[i]]; }
+                let ptr = 0;
+                const start = sh[ptr++], goal = sh[ptr++];
+                const gems = []; for (let i = 0; i < gemCount; i++) gems.push(sh[ptr++]);
+                const pits = []; for (let i = 0; i < pitCount; i++) pits.push(sh[ptr++]);
+ 
+                grid[goal.y][goal.x] = CELL.GOAL;
+                gems.forEach(g => { grid[g.y][g.x] = CELL.GEM; });
+                pits.forEach(p => { grid[p.y][p.x] = CELL.PIT; });
+ 
+                const sol = this.solve(grid, w, h, start, gems);
+                if (!sol) continue;
+ 
+                const result = { layout: { grid, w, h, start, goal, gems, level }, optMoves: sol.moves, optPath: sol.path, deadFloorPct: sol.deadFloorPct };
+                // Ideal layout: hard enough AND visually clean (little unreachable floor).
+                const CLEAN = 0.15;
+                if (sol.moves >= minSlides && sol.deadFloorPct <= CLEAN) return { result, gatePass: true };
+                // Fallback ranking: prefer cleaner boards, then harder ones.
+                if (!best || sol.deadFloorPct < best.deadFloorPct - 0.02 ||
+                    (Math.abs(sol.deadFloorPct - best.deadFloorPct) <= 0.02 && sol.moves > best.optMoves)) best = result;
+            }
+            return { result: best, gatePass: false };
+        }
+    };
+ 
+    // ==========================================
+    // SFX (WebAudio, no assets)
+    // ==========================================
+    // Sound direction: ice / glass / soft crystal — not brass, not beeps.
+    // Each one-shot = filtered noise transient + pitched body (physical stack).
+    class Sfx {
+        constructor() {
+            this.muted = false; this.ctx = null;
+            this.musicPlaying = false; this.musicGain = null; this.musicTimer = null;
+            this.platformMuted = false;
+            this._noiseBuf = null;
+            this.sfxGain = null;
+            try { this.muted = localStorage.getItem('mz_muted') === '1'; } catch (e) {}
+        }
+        unlock() {
+            this._ensure();
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+        }
+        suspend() { try { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); } catch (e) {} }
+        resume()  { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{}); } catch (e) {} }
+        _ensure() {
+            if (!this.ctx) {
+                try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+                if (this.ctx) {
+                    this.sfxGain = this.ctx.createGain();
+                    this.sfxGain.gain.value = 0.85;
+                    try {
+                        const comp = this.ctx.createDynamicsCompressor();
+                        comp.threshold.value = -18; comp.knee.value = 12;
+                        comp.ratio.value = 3; comp.attack.value = 0.003; comp.release.value = 0.12;
+                        this.sfxGain.connect(comp); comp.connect(this.ctx.destination);
+                    } catch (e) {
+                        this.sfxGain.connect(this.ctx.destination);
+                    }
+                }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+        }
+        _out() { return this.sfxGain || (this.ctx ? this.ctx.destination : null); }
+        _live() {
+            if (this.muted || this.platformMuted) return null;
+            this._ensure();
+            return this.ctx || null;
+        }
+        _noise() {
+            if (this._noiseBuf || !this.ctx) return this._noiseBuf;
+            const len = this.ctx.sampleRate | 0;
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            this._noiseBuf = buf;
+            return buf;
+        }
+        _burst(freq, q, dur, vol, type) {
+            const c = this._live(); if (!c) return;
+            const src = c.createBufferSource(); src.buffer = this._noise();
+            src.playbackRate.value = 0.9 + Math.random() * 0.25;
+            const f = c.createBiquadFilter(); f.type = type || 'bandpass';
+            f.frequency.value = freq; f.Q.value = q;
+            const g = c.createGain();
+            const now = c.currentTime;
+            g.gain.setValueAtTime(0, now);
+            g.gain.linearRampToValueAtTime(vol, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            src.connect(f); f.connect(g); g.connect(this._out());
+            src.start(now); src.stop(now + dur + 0.02);
+        }
+        _body(freq, dur, vol, type, bend) {
+            const c = this._live(); if (!c) return;
+            const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = Math.max(700, freq * 5);
+            o.type = type || 'sine'; o.frequency.value = freq;
+            const now = c.currentTime;
+            if (bend) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * bend), now + dur);
+            g.gain.setValueAtTime(0, now);
+            g.gain.linearRampToValueAtTime(vol, now + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            o.connect(lp); lp.connect(g); g.connect(this._out());
+            o.start(now); o.stop(now + dur + 0.02);
+        }
+        tone(freq, dur, type = 'sine', vol = 0.12) {
+            this._body(freq, dur, vol, type === 'square' || type === 'sawtooth' ? 'triangle' : type);
+        }
+        // Smooth ice glide / pit whoosh / wall contact
+        roll(surface) {
+            if (surface === 'pit') {
+                this._burst(280, 1.2, 0.22, 0.09, 'lowpass');
+                this._body(140, 0.28, 0.08, 'sine', 0.5);
+            } else if (surface === 'wall') this.bump();
+            else {
+                this._burst(2400, 0.55, 0.07, 0.035, 'bandpass');
+                this._body(320, 0.06, 0.03, 'sine');
+            }
+        }
+        bump(intensity = 0.55) {
+            const k = Math.max(0.25, Math.min(1, intensity));
+            this._burst(520 + k * 60, 1.8, 0.055 + k * 0.02, 0.09 + k * 0.06);
+            this._body(170 + k * 20, 0.12, 0.07 + k * 0.04, 'triangle', 0.75);
+        }
+        // Crystal gem ping
+        gem() {
+            this._burst(4800, 1.6, 0.03, 0.04);
+            this._body(1480, 0.28, 0.09, 'sine');
+            this._body(2220, 0.22, 0.045, 'sine');
+            setTimeout(() => this._body(2960, 0.26, 0.04, 'sine'), 50);
+        }
+        win() {
+            this._burst(900, 2.2, 0.05, 0.08);
+            [440, 554, 659, 880].forEach((f, i) => setTimeout(() => {
+                this._body(f, 0.42, 0.12, 'triangle');
+                this._body(f * 2, 0.28, 0.04, 'sine');
+            }, i * 95));
+            setTimeout(() => { this._body(1108, 0.9, 0.07, 'sine'); }, 400);
+        }
+        fell() {
+            this._burst(1600, 2.5, 0.05, 0.1);
+            this._body(480, 0.1, 0.08, 'triangle', 0.7);
+            [0.75, 0.55, 0.38].forEach((k, i) => setTimeout(() => {
+                this._burst(480 * k, 2, 0.07, 0.1);
+                this._body(180 * k, 0.15, 0.1, 'triangle', 0.65);
+            }, 70 + i * 80));
+            setTimeout(() => { this._burst(200, 1, 0.18, 0.08, 'lowpass'); this._body(90, 0.35, 0.1, 'sine', 0.55); }, 400);
+        }
+        click() { this._burst(2800, 4, 0.025, 0.04); this._body(920, 0.045, 0.03, 'sine'); }
+        hover() { this._burst(4500, 3, 0.015, 0.014); }
+        undo() {
+            this._burst(1500, 5, 0.025, 0.06);
+            setTimeout(() => this._burst(1200, 5, 0.025, 0.045), 45);
+            this._body(360, 0.12, 0.055, 'triangle', 0.85);
+        }
+        restart() { this._burst(1000, 0.7, 0.2, 0.07); this._body(160, 0.18, 0.06, 'triangle', 1.2); }
+        hint() { this._body(1480, 0.26, 0.08, 'sine'); setTimeout(() => this._body(1970, 0.3, 0.07, 'sine'), 65); }
+        denied() { this._burst(240, 1.5, 0.08, 0.09, 'lowpass'); this._body(120, 0.12, 0.08, 'sine', 0.85); }
+        coin() { this._body(1240, 0.06, 0.04, 'triangle'); this._body(1860, 0.05, 0.03, 'sine'); }
+        star(i) {
+            const f = [740, 932, 1244][i] || 740;
+            this._body(f, 0.4, 0.1, 'triangle'); this._body(f * 2, 0.25, 0.03, 'sine');
+        }
+        levelStart() { this._burst(800, 1.2, 0.1, 0.05); this._body(240, 0.15, 0.07, 'triangle', 1.15); }
+        toggleMute() {
+            this.muted = !this.muted;
+            try { localStorage.setItem('mz_muted', this.muted ? '1' : '0'); } catch (e) {}
+            if (this.muted) this.stopMusic();
+            return this.muted;
+        }
+        // Soft ice-ambient bed — chords, cooler tonality than Lumina
+        startMusic() {
+            if (this.muted || this.platformMuted || this.musicPlaying) return;
+            this._ensure(); if (!this.ctx) return;
+            this.musicPlaying = true;
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.value = 0.22;
+            this.musicGain.connect(this.ctx.destination);
+            this._musicStep(0);
+        }
+        stopMusic() {
+            this.musicPlaying = false;
+            if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+            if (this.musicGain && this.ctx) { try { this.musicGain.gain.setValueAtTime(0, this.ctx.currentTime); } catch (e) {} }
+        }
+        _musicStep(step) {
+            if (!this.musicPlaying || this.muted || this.platformMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const chords = [
+                [293.66, 349.23, 440.00],
+                [329.63, 392.00, 493.88],
+                [246.94, 293.66, 369.99],
+                [261.63, 329.63, 392.00],
+                [220.00, 277.18, 329.63],
+                [246.94, 311.13, 369.99],
+                [293.66, 369.99, 440.00],
+                [196.00, 246.94, 293.66],
+            ];
+            const i = step % chords.length;
+            const ch = chords[i];
+            const voice = (freq, amp, dur, type, detune) => {
+                try {
+                    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+                    o.type = type || 'sine';
+                    o.frequency.value = freq;
+                    if (detune) o.detune.value = detune;
+                    g.gain.setValueAtTime(0.0001, now);
+                    g.gain.exponentialRampToValueAtTime(amp, now + 0.85);
+                    g.gain.exponentialRampToValueAtTime(amp * 0.65, now + dur * 0.5);
+                    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                    o.connect(g); g.connect(this.musicGain);
+                    o.start(now); o.stop(now + dur + 0.05);
+                } catch (e) {}
+            };
+            voice(ch[0], 0.034, 3.2, 'sine', -5);
+            voice(ch[0], 0.024, 3.2, 'sine', 6);
+            voice(ch[1], 0.028, 3.0, 'sine', 0);
+            voice(ch[2], 0.022, 2.8, 'triangle', 0);
+            voice(ch[0] * 0.5, 0.028, 3.3, 'sine', 0);
+            if (step % 2 === 1) {
+                setTimeout(() => {
+                    if (!this.musicPlaying || this.muted) return;
+                    voice(ch[2] * 2, 0.014, 1.4, 'sine', 0);
+                }, 900);
+            }
+            this.musicTimer = setTimeout(() => this._musicStep(step + 1), 2600);
+        }
+    }
+ 
+    // ==========================================
+    // MAZE GAME — orchestrator
+    // ==========================================
+    class MazeGame {
+        constructor() {
+            this.state = new GameState();
+            this.platform = new Platform(this.state);
+            this.sfx = new Sfx();
+            this.maze = new Maze();
+ 
+            this.canvas = document.getElementById('game');
+            this.ctx = this.canvas.getContext('2d');
+ 
+            this.level = 1;
+            this.optMoves = 0;
+            this.optPath = [];
+            this.moves = 0;
+            this.running = false;
+            this.finished = false;
+ 
+            this.undoStack = [];   // [{ballBefore, gemsRestored:[...], moves}]
+            this.animBall = { x: 0, y: 0 };  // pixel-space smooth ball
+            this.slide = null;     // active slide animation
+            this.particles = [];
+            this.motes = [];
+            this.bgTime = 0;
+            this.flash = 0;
+            this.shake = 0;
+            this.hintDir = null;
+            this.hintTimer = 0;
+            this.fallAnim = null; // { t, maxT, fromX, fromY } — анимация падения в яму
+            this.ballScale = 1;
+            this.rollAngle = 0;      // ball rolling rotation
+            this.squash = 0;         // impact squash 0..1
+            this.squashDir = { x: 1, y: 0 };
+            this._toastTimer = null;
+            this.shopFromGame = false;
+            this.replayMode = false;      // true when the current level was launched from Level Select
+                                           // (i.e. level < maxLevel) — swaps the win-modal's "Next" for
+                                           // "Back to levels" instead of yanking the player to maxLevel
+ 
+            // grid geometry (computed on layout)
+            this.cell = 40; this.originX = 0; this.originY = 0;
+ 
+            this.resize = this.resize.bind(this);
+            this.loop = this.loop.bind(this);
+            this._lastTs = 0;
+        }
+ 
+        async boot() {
+            await this.platform.init();
+            this.applyStaticTexts();
+            this.bindUI();
+            // Music suspend/restore via single intent flag (_musicWanted).
+            // Ad and tab-hide can silence music and clear in any order; every
+            // restorer just re-runs resumeMusicIfWanted() so music only returns
+            // when intent is still set AND every gate is clear.
+            this.platform.onAdOpen = () => { this._adOpen = true; this.sfx.stopMusic(); };
+            this.platform.onAdClose = () => { this._adOpen = false; this.resumeMusicIfWanted(); };
+            this.resize();
+            window.addEventListener('resize', this.resize);
+            window.addEventListener('pagehide', () => this.platform.saveCloud());
+            // §1.6 — disable the browser context menu over the game area (right-click / long-press)
+            window.addEventListener('contextmenu', (e) => e.preventDefault());
+            // §1.3 — pause all audio on focus loss (tab switch / minimize), restore only if it was playing
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    this._hidden = true;
+                    this.platform.saveCloud();
+                    this.sfx.setRoll?.(0);
+                    this.sfx.stopMusic();
+                    this.sfx.suspend();
+                } else {
+                    this._hidden = false;
+                    this.sfx.resume();
+                    this.resumeMusicIfWanted();
+                }
+            });
+            // GD: нет отдельного loadingStop API — готовность игры к показу видна SDK сама
+            this.refreshStartScreen();
+            this.bindUISfx();
+            requestAnimationFrame(this.loop);
+        }
+
+        // Global click/hover sound delegation. Bubble-phase click so toggles
+        // (mute/lang) flip state before the blip; hover mouse-only + de-duped.
+        bindUISfx() {
+            const SEL = 'button, .tool, .mode-btn, .mbtn, .mini-btn, .lang-btn-start, [role="button"]';
+            document.addEventListener('click', (e) => {
+                const el = e.target.closest(SEL);
+                if (el && !el.disabled) this.sfx.click();
+            }, false);
+            let lastHover = null;
+            document.addEventListener('pointerover', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                const el = e.target.closest(SEL);
+                if (el === lastHover) return;
+                lastHover = el;
+                if (el && !el.disabled) this.sfx.hover();
+            });
+        }
+ 
+        applyStaticTexts() {
+            document.title = t('title1') + ' ' + t('title2');
+            document.documentElement.lang = currentLang;
+            document.getElementById('title-txt').innerHTML = t('title1') + '<br>' + t('title2');
+            const logoSub = document.getElementById('logo-sub');
+            if (logoSub) logoSub.textContent = t('logoSub');
+            document.getElementById('title-sub').innerHTML = t('titleSub');
+            document.getElementById('m-play').innerText = t('modePlay');
+            document.getElementById('m-shop').innerText = t('modeShop');
+            document.getElementById('m-levels').innerText = t('modeLevels');
+            const mDaily = document.getElementById('m-daily');
+            if (mDaily) mDaily.innerText = t('dailyReady');
+            document.getElementById('daily-sub').innerText = t('dailyAmount');
+            const ma = document.getElementById('m-ach'); if (ma) ma.textContent = t('menuAch');
+            const ms = document.getElementById('m-stats'); if (ms) ms.textContent = t('menuStats');
+            const mq = document.getElementById('m-quests'); if (mq) mq.textContent = t('menuQuests');
+            document.getElementById('btn-auth').innerText = t('btnAuth');
+            document.getElementById('lbl-undo').innerText = t('tlUndo');
+            document.getElementById('lbl-restart').innerText = t('tlRestart');
+            document.getElementById('lbl-hint').innerText = t('tlHint');
+            this.updateLangButton();
+            installIcons();
+        }
+        updateLangButton() {
+            const flag = LANG_FLAGS[currentLang] || '';
+            const code = (currentLang || 'en').toUpperCase();
+            const btn = document.getElementById('btn-lang');
+            if (btn) { btn.innerHTML = flag; btn.title = LANG_NAMES[currentLang] || ''; }
+            const bls = document.getElementById('btn-lang-start');
+            if (bls) bls.innerHTML = flag + '<span class="code">' + code + '</span>';
+        }
+        switchLang() {
+            const langs = Object.keys(TRANSLATIONS);
+            currentLang = langs[(langs.indexOf(currentLang) + 1) % langs.length];
+            try { localStorage.setItem('maze_lang', currentLang); } catch (e) {}
+            this.applyStaticTexts();
+            this.refreshStartScreen();
+            if (this.running || this.finished) this.updateHUD();
+        }
+        refreshStartScreen() {
+            document.getElementById('m-play-sub').innerText = t('modePlaySub', { n: this.state.maxLevel });
+            const today = new Date().toISOString().slice(0, 10);
+            const daily = document.getElementById('mode-daily');
+            const mDaily = document.getElementById('m-daily');
+            if (mDaily) mDaily.innerText = this.state.lastDaily === today ? t('dailyDone') : t('dailyReady');
+            if (daily) daily.disabled = this.state.lastDaily === today;
+            document.getElementById('daily-sub').innerText = t('dailyAmount');
+            const sc = document.getElementById('start-coins');
+            if (sc) sc.textContent = this.state.coins;
+            const ss = document.getElementById('start-streak');
+            if (ss) ss.textContent = '×' + (this.state.streak || 0);
+            const totalStars = this.state.totalStars || Object.values(this.state.stars || {}).reduce((a, b) => a + (b | 0), 0);
+            const st = document.getElementById('start-stars');
+            if (st) st.textContent = totalStars + '★';
+            this.updateCoinsHUD();
+            const bs = document.getElementById('btn-sound');
+            if (bs) bs.innerHTML = this.sfx.muted ? SVG.soundOff : SVG.sound;
+            this.ensureQuests();
+        }
+ 
+        bindUI() {
+            document.getElementById('mode-play').onclick = () => this.startGame();
+            document.getElementById('mode-levels').onclick = () => this.openLevels();
+            document.getElementById('mode-shop').onclick = () => this.openShop();
+            document.getElementById('mode-ach').onclick = () => this.openAchievements();
+            document.getElementById('mode-stats').onclick = () => this.openStats();
+            document.getElementById('mode-quests').onclick = () => this.openQuests();
+            document.getElementById('btn-auth').onclick = () => this.platform.authenticate().then(() => this.refreshStartScreen());
+            document.getElementById('btn-menu').onclick = () => this.openMenu();
+            document.getElementById('btn-lang').onclick = () => this.switchLang();
+            const bls = document.getElementById('btn-lang-start');
+            if (bls) bls.onclick = () => this.switchLang();
+            document.getElementById('btn-sound').onclick = () => {
+                const m = this.sfx.toggleMute();
+                document.getElementById('btn-sound').innerHTML = m ? SVG.soundOff : SVG.sound;
+                this.resumeMusicIfWanted();
+            };
+            document.getElementById('tl-undo').onclick = () => this.useUndo();
+            document.getElementById('tl-restart').onclick = () => this.restartLevel();
+            document.getElementById('tl-hint').onclick = () => this.useHint();
+            document.getElementById('mode-daily').onclick = () => this.claimDailyBonus();
+ 
+            // keyboard
+            window.addEventListener('keydown', (e) => {
+                const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+                const dir = map[e.code];
+                if (dir) { e.preventDefault(); this.tryMove(dir); }
+            });
+ 
+            // swipe
+            let sx = 0, sy = 0, sactive = false;
+            const TH = 24;
+            this.canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; sactive = true; });
+            this.canvas.addEventListener('pointerup', (e) => {
+                if (!sactive) return; sactive = false;
+                const dx = e.clientX - sx, dy = e.clientY - sy;
+                if (Math.abs(dx) < TH && Math.abs(dy) < TH) return;
+                const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+                this.tryMove(dir);
+            });
+        }
+ 
+        // ---------- level flow ----------
+        // ---------- music intent ----------
+        playMusic() { this._musicWanted = true; this.sfx.unlock(); this.sfx.startMusic(); }
+        resumeMusicIfWanted() {
+            if (this._musicWanted && !this._adOpen && !this._hidden) this.sfx.startMusic();
+        }
+
+        // ---------- level flow ----------
+        startGame() {
+            this.replayMode = false;
+            this.level = this.state.maxLevel;
+            document.getElementById('start-screen').classList.add('hidden');
+            this.playMusic();
+            this.loadLevel(this.level);
+            this.platform.gameplayStart();
+        }
+ 
+        loadLevel(level) {
+            const gen = MazeGenerator.build(level);
+            this.maze.load(gen.layout);
+            this.optMoves = gen.optMoves;
+            this.optPath = gen.optPath;
+            this.level = level;
+            this.moves = 0;
+            this.undoStack = [];
+            this.slide = null;
+            this.particles = [];
+            this.finished = false;
+            this.running = true;
+            this.hintDir = null; this.hintTimer = 0;
+            this.resize();
+            this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+            this.updateHUD();
+            this.updateToolBadges();
+            this.updateGameHint();
+            this.sfx.levelStart();
+        }
+        // Shown only on level 1 until first real move (mz_hint_seen persists).
+        updateGameHint() {
+            const el = document.getElementById('game-hint');
+            if (!el) return;
+            let seen = false;
+            try { seen = localStorage.getItem('mz_hint_seen') === '1'; } catch (e) {}
+            if (this.level === 1 && !seen) {
+                document.getElementById('game-hint-txt').innerHTML = t('titleSub');
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+ 
+        restartLevel() {
+            if (!this.maze.grid.length) return;
+            this.maze.resetBall();
+            this.maze.resetGems();
+            this.moves = 0; this.undoStack = []; this.slide = null; this.finished = false; this.running = true;
+            this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+            this.updateHUD();
+        }
+ 
+        // ---------- movement ----------
+        tryMove(dir) {
+            if (!this.running || this.finished || this.slide) return; // ignore during animation
+            const from = { ...this.maze.ball };
+            const res = this.maze.resolveSlide(from, dir);
+            if (res.path.length === 0) {
+                this.sfx.bump(); this.shake = Math.min(6, this.shake + 3);
+                const d = DIRS[dir];
+                this.squash = 0.7; this.squashDir = { x: d.x, y: d.y };
+                this.spawnDust(this.animBall.x + d.x * this.cell * 0.3, this.animBall.y + d.y * this.cell * 0.3, d);
+                return;
+            } // wall in face
+            this.hintDir = null;
+
+            // Dismiss the first-level hint for good on the player's first real
+            // move (not a bump into a wall) — never shown again after this.
+            const hintEl = document.getElementById('game-hint');
+            if (hintEl && !hintEl.classList.contains('hidden')) {
+                hintEl.classList.add('hidden');
+                try { localStorage.setItem('mz_hint_seen', '1'); } catch (e) {}
+            }
+ 
+            // snapshot for undo (pre-move state)
+            this.undoStack.push({ ball: from, gems: res.gems.map(g => g.x + ',' + g.y), fell: res.fell, moves: this.moves });
+ 
+            // begin slide animation; state is applied at animation end
+            this.slide = { dir, res, t: 0, dur: Math.max(0.12, res.path.length * 0.045), from, collectedShown: new Set() };
+            this.sfx.roll(res.fell ? 'pit' : 'floor');
+            this.sfx.unlock();
+        }
+ 
+        finishSlide() {
+            const s = this.slide; if (!s) return;
+            const res = s.res;
+            // apply to maze model
+            this.maze.applySlide(res);
+            this.moves++;
+            this.slide = null;
+            this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+ 
+            if (res.fell) {
+                this.sfx.fell();
+                this.flash = Math.min(1, this.flash + 0.5);
+                this.shake = Math.min(14, this.shake + 10);
+                // Анимация падения: шар уменьшается и проваливается
+                this.fallAnim = { t: 0, maxT: 0.55, fromX: this.animBall.x, fromY: this.animBall.y };
+                this.running = false;
+                return;
+            }
+            if (res.gems.length) { this.sfx.gem(); res.gems.forEach(g => { const c = this.cellCenter(g.x, g.y); this.spawnBurst(c.x, c.y, '#22d3ee'); }); }
+            this.updateHUD();
+ 
+            if (res.won) { this.onWin(); return; }
+            // impact: squash toward travel dir + dust puff at contact
+            const d = DIRS[res.dir || s.dir];
+            this.squash = 1; this.squashDir = { x: d.x, y: d.y };
+            this.spawnDust(this.animBall.x + d.x * this.cell * 0.3, this.animBall.y + d.y * this.cell * 0.3, d);
+            this.shake = Math.min(6, this.shake + Math.min(3, s.res.path.length * 0.4));
+            this.sfx.bump();
+        }
+ 
+        spawnDust(x, y, d) {
+            for (let i = 0; i < 7; i++) {
+                const perp = { x: -d.y, y: d.x };
+                const spread = (Math.random() - 0.5) * 120;
+                this.particles.push({
+                    x, y,
+                    vx: -d.x * (30 + Math.random() * 50) + perp.x * spread,
+                    vy: -d.y * (30 + Math.random() * 50) + perp.y * spread - 20,
+                    life: 0.3 + Math.random() * 0.25, max: 0.55,
+                    size: 2 + Math.random() * 3, color: Math.random() < 0.5 ? '#8a9385' : '#b8c0b0'
+                });
+            }
+        }
+ 
+        onWin() {
+            this.running = false; this.finished = true;
+            this.sfx.win();
+            this.platform.gameplayStop();
+            const c = this.cellCenter(this.maze.goal.x, this.maze.goal.y);
+            for (let i = 0; i < 3; i++) this.spawnBurst(c.x, c.y, ['#fbbf24','#22d3ee','#6ab04c'][i]);
+            this.flash = Math.min(1, this.flash + 0.5);
+            this.shake = Math.min(10, this.shake + 5);
+ 
+            // stars: 3 if within optimal+1, 2 if within +40%, else 1
+            let stars = 1;
+            if (this.moves <= this.optMoves + 1) stars = 3;
+            else if (this.moves <= Math.ceil(this.optMoves * 1.4) + 1) stars = 2;
+            const prev = this.state.stars[this.level] || 0;
+            const isNewBest = stars > prev;
+            if (isNewBest && this.level <= LEVEL_SELECT_MAX) {
+                this.state.totalStars = (this.state.totalStars || 0) + (stars - prev);
+                this.state.stars[this.level] = stars;
+            }
+            if (this.level >= this.state.maxLevel) this.state.maxLevel = this.level + 1;
+            this.state.totalWins = (this.state.totalWins || 0) + 1;
+            this.state.dayWins = (this.state.dayWins || 0) + 1;
+            this.state.totalMoves = (this.state.totalMoves || 0) + this.moves;
+            if (stars === 3) {
+                this.state.perfectWins = (this.state.perfectWins || 0) + 1;
+                this.state.dayPerfect = (this.state.dayPerfect || 0) + 1;
+            }
+            if (isNewBest) this.state.dayStars = (this.state.dayStars || 0) + (stars - prev);
+            const reward = isNewBest ? this.awardLevelCoins(stars, prev) : 0;
+            this.ensureQuests();
+            this.checkAchievements();
+            this.platform.saveCloud();
+            this.platform.happytime();   // no-op на GD (нет такого API) — оставлено для интерфейса
+            setTimeout(() => this.showWinModal(stars, reward), 500);
+        }
+ 
+        // ---------- tools ----------
+        useUndo() {
+            if (!this.running || this.finished || this.slide) return;
+            if (this.state.tools.undo <= 0) { this.offerTool('undo'); return; }
+            const last = this.undoStack.pop();
+            if (!last) { this.sfx.denied(); this.toast(t('noUndo')); return; }
+            this.maze.ball = { ...last.ball };
+            last.gems.forEach(k => this.maze.gems.add(k));
+            this.moves = last.moves;
+            this.state.tools.undo--;
+            this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+            this.sfx.undo();
+            this.updateHUD(); this.updateToolBadges();
+            this.platform.requestSave();
+        }
+ 
+        useHint() {
+            if (!this.running || this.finished || this.slide) return;
+            if (this.state.tools.hint <= 0) { this.offerTool('hint'); return; }
+            // recompute optimal from CURRENT state (robust even after detours)
+            const sol = MazeGenerator.solve(this.maze.grid, this.maze.w, this.maze.h, this.maze.ball, this.currentGemList());
+            if (!sol || !sol.path.length) { this.sfx.denied(); this.toast(t('noUndo')); return; }
+            const dir = sol.path[0];
+            this.hintDir = dir; this.hintTimer = 2.5;
+            this.state.tools.hint--;
+            this.sfx.hint();
+            this.toast(t('hintMove', { dir: t('dir' + dir.charAt(0).toUpperCase() + dir.slice(1)) }));
+            this.updateToolBadges();
+            this.platform.requestSave();
+        }
+ 
+        currentGemList() {
+            return Array.from(this.maze.gems).map(k => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+        }
+ 
+        offerTool(kind) {
+            const price = TOOL_PRICE[kind];
+            const label = t(kind === 'undo' ? 'tlUndo' : 'tlHint');
+            const canBuy = this.state.coins >= price;
+            this.wasRunning = this.running; this.running = false;
+            if (this.wasRunning) this.platform.gameplayStop();   // showing the modal/ad is a game break
+            const grant = (n) => { this.state.tools[kind] = (this.state.tools[kind] || 0) + n; this.updateToolBadges(); this.platform.requestSave(); };
+            const restore = () => { if (!this.finished) { this.running = this.wasRunning; if (this.wasRunning) this.platform.gameplayStart(); } };
+            this.modal(`
+                <h2>${label}</h2>
+                <p>${t('toolEmpty')}</p>
+                <div class="row"><button class="btn-mc btn-primary" id="ot-buy" ${canBuy ? '' : 'disabled'}>${t('buyTool', { price })}</button></div>
+                <div class="row"><button class="btn-mc btn-ad" id="ot-ad">${t('adGet')}</button></div>
+                <div class="row"><button class="btn-mc" id="ot-cancel">${t('close')}</button></div>
+            `);
+            document.getElementById('ot-buy').onclick = () => {
+                if (this.state.coins < price) return;
+                this.state.coins -= price; grant(1);
+                this.updateCoinsHUD();
+                this.toast(t('gotItem')); this.closeModal(); restore();
+            };
+            document.getElementById('ot-ad').onclick = () => {
+                this.closeModal();
+                this.platform.showRewardedAd(
+                    () => { grant(1); this.toast(t('gotItem')); restore(); },
+                    () => { this.toast(t('adFail')); restore(); }
+                );
+            };
+            document.getElementById('ot-cancel').onclick = () => { this.closeModal(); restore(); };
+        }
+ 
+        updateToolBadges() {
+            const set = (id, val) => { const b = document.getElementById(id); if (val > 0) { b.innerText = val; b.classList.remove('ad'); } else { b.innerText = '📺'; b.classList.add('ad'); } };
+            set('badge-undo', this.state.tools.undo);
+            set('badge-hint', this.state.tools.hint);
+        }
+ 
+        // ---------- HUD ----------
+        updateHUD() {
+            document.getElementById('pill-level').innerText = t('pillLevel', { n: this.level });
+            this.updateCoinsHUD();
+            document.getElementById('pill-gems').innerHTML = t('pillGems', {
+                a: '<span class="val">' + (this.maze.totalGems - this.maze.gemsLeft()) + '</span>',
+                b: this.maze.totalGems
+            });
+        }
+ 
+        // ---------- modals ----------
+        modal(html, aboveStart = false) {
+            document.getElementById('modal-box').innerHTML = html;
+            const ov = document.getElementById('modal-overlay');
+            ov.classList.toggle('above-start', aboveStart);
+            ov.classList.add('show');
+        }
+        closeModal() {
+            const ov = document.getElementById('modal-overlay');
+            ov.classList.remove('show');
+            ov.classList.remove('above-start');
+        }
+ 
+        showWinModal(stars, reward = 0) {
+            const s = (n) => `<span class="${n <= stars ? '' : 'off'}">★</span>`;
+            const advanceBtn = this.replayMode
+                ? `<button class="btn-mc btn-primary" id="mw-levels">${t('backToLevels')}</button>`
+                : `<button class="btn-mc btn-primary" id="mw-next">${t('nextLevel')}</button>`;
+            this.modal(`
+                <h2>${t('winTitle')}</h2>
+                <div class="stars">${s(1)}${s(2)}${s(3)}</div>
+                <p>${t('winDesc', { moves: this.moves, opt: this.optMoves })}</p>
+                <p style="color:var(--mc-gold)">${t('rewardCoins', { n: reward })}</p>
+                <div class="row"><button class="btn-mc btn-ad" id="mw-double">${t('doubleReward')}</button></div>
+                <div class="row">${advanceBtn}</div>
+                <div class="row"><button class="btn-mc" id="mw-menu">${t('menuBtn')}</button></div>
+            `);
+            for (let i = 0; i < stars; i++) setTimeout(() => this.sfx.star(i), 160 + i * 170);
+            // Конфетти при 3 звёздах
+            if (stars >= 3) {
+                this.flash = 1; this.shake = 8;
+                const colors = ['#fbbf24','#22d3ee','#a855f7','#6ab04c','#ef4444','#ffffff'];
+                for (let i = 0; i < 40; i++) {
+                    const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 200;
+                    this.particles.push({
+                        x: this.viewW / 2, y: this.viewH * 0.35,
+                        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70,
+                        life: 0.8 + Math.random() * 0.5, max: 1.3,
+                        size: 3 + Math.random() * 5, color: colors[i % colors.length]
+                    });
+                }
+            }
+            document.getElementById('mw-double').onclick = () => this.showRewardDoubleAd(reward);
+            if (this.replayMode) {
+                document.getElementById('mw-levels').onclick = () => { this.closeModal(); this.openLevels(); };
+            } else {
+                document.getElementById('mw-next').onclick = () => { this.closeModal(); if (this.level % 3 === 0) this.platform.showFullscreenAd(); this.loadLevel(this.state.maxLevel); this.platform.gameplayStart(); };
+            }
+            document.getElementById('mw-menu').onclick = () => { this.closeModal(); this.backToMenu(); };
+        }
+ 
+        showFellModal() {
+            this.modal(`
+                <h2>${t('fellTitle')}</h2>
+                <p>${t('fellDesc')}</p>
+                <div class="row"><button class="btn-mc btn-primary" id="mf-cont">${t('nextLevel').replace('▶️','▶️')}</button></div>
+            `);
+            document.getElementById('mf-cont').innerText = t('resume');
+            document.getElementById('mf-cont').onclick = () => { this.closeModal(); this.maze.resetBall(); this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y); this.running = true; this.platform.gameplayStart(); };
+        }
+ 
+        updateCoinsHUD() {
+            const el = document.querySelector('#pill-coins .val');
+            if (el) el.innerText = this.state.coins;
+        }
+
+        claimDailyBonus() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (this.state.lastDaily === today) return;
+            this.state.lastDaily = today;
+            this.state.coins += 50;
+            this.state.streak = (this.state.streak || 0) + 1;
+            if (this.state.streak > (this.state.bestStreak || 0)) this.state.bestStreak = this.state.streak;
+            const streakBonus = this.state.streak >= 3 ? 10 * Math.min(7, this.state.streak) : 0;
+            this.state.coins += streakBonus;
+            this.updateCoinsHUD(); this.platform.requestSave(); this.refreshStartScreen();
+            this.checkAchievements();
+            this.toast(t('gotItem') + ' +' + (50 + streakBonus));
+        }
+
+        ensureQuests() {
+            const today = todayKey();
+            if (this.state.lastQuestDay !== today || !this.state.dailyQuests.length) {
+                this.state.lastQuestDay = today;
+                this.state.dayWins = 0; this.state.dayPerfect = 0; this.state.dayStars = 0;
+                const pool = QUEST_POOL.slice();
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                this.state.dailyQuests = pool.slice(0, 3).map(q => ({
+                    id: q.id, type: q.type, target: q.target, reward: q.reward,
+                    nameKey: q.nameKey, progress: 0, claimed: false
+                }));
+                this.platform.requestSave();
+            }
+            for (const q of this.state.dailyQuests) {
+                let p = 0;
+                if (q.type === 'wins') p = this.state.dayWins;
+                else if (q.type === 'perfect') p = this.state.dayPerfect;
+                else if (q.type === 'stars') p = this.state.dayStars;
+                q.progress = Math.min(q.target, p);
+            }
+        }
+        claimQuest(id, double) {
+            const q = this.state.dailyQuests.find(x => x.id === id);
+            if (!q || q.claimed || q.progress < q.target) return;
+            const mul = double ? 2 : 1;
+            this.state.coins += q.reward * mul;
+            q.claimed = true;
+            this.platform.requestSave();
+            this.updateCoinsHUD();
+            this.refreshStartScreen();
+            this.checkAchievements();
+            this.toast('+' + (q.reward * mul));
+        }
+        checkAchievements() {
+            let unlocked = 0;
+            for (const a of ACHIEVEMENTS) {
+                if (this.state.achievements[a.id]) continue;
+                if (a.check(this.state)) {
+                    this.state.achievements[a.id] = true;
+                    this.state.coins += a.reward;
+                    unlocked++;
+                    this.toast(t('ach_' + a.id) + ' +' + a.reward);
+                }
+            }
+            if (unlocked) {
+                this.platform.requestSave();
+                this.updateCoinsHUD();
+                this.refreshStartScreen();
+            }
+            return unlocked;
+        }
+        openAchievements() {
+            this.ensureQuests(); this.checkAchievements();
+            let html = `<h2>${t('achTitle')}</h2>`;
+            let done = 0;
+            for (const a of ACHIEVEMENTS) {
+                const ok = !!this.state.achievements[a.id];
+                if (ok) done++;
+                const ic = SVG[a.icon] || SVG.spark;
+                html += `<div class="ach-row ${ok ? '' : 'off'}">
+                    <span class="aic">${ic}</span>
+                    <div style="flex:1"><b style="font-size:.88rem">${t('ach_' + a.id)}</b>
+                    <div style="font-size:.72rem;color:var(--mc-muted);margin-top:2px">${t('ach_' + a.id + '_d')}</div></div>
+                    <span style="font-size:.75rem;color:var(--mc-gold);font-weight:800">${ok ? '✓' : ('+' + a.reward)}</span>
+                </div>`;
+            }
+            html += `<p style="margin-top:12px;font-size:.82rem;color:var(--mc-muted)">${done} / ${ACHIEVEMENTS.length}</p>
+                <button class="btn-mc" id="ach-back" style="width:100%;margin-top:8px">${t('close')}</button>`;
+            this.modal(html, true);
+            document.getElementById('ach-back').onclick = () => this.closeModal();
+        }
+        openStats() {
+            const st = this.state.totalStars || Object.values(this.state.stars || {}).reduce((a, b) => a + (b | 0), 0);
+            const rows = [
+                [t('statLevels'), Math.max(0, (this.state.maxLevel || 1) - 1)],
+                [t('statWins'), this.state.totalWins || 0],
+                [t('statStars'), st],
+                [t('statPerfect'), this.state.perfectWins || 0],
+                [t('statMoves'), this.state.totalMoves || 0],
+                [t('statStreak'), this.state.bestStreak || 0],
+                [t('statCoins'), this.state.coins || 0],
+            ];
+            let html = `<h2>${t('statsTitle')}</h2>`;
+            for (const [k, v] of rows) {
+                html += `<div style="display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem"><span style="color:var(--mc-muted)">${k}</span><b>${v}</b></div>`;
+            }
+            html += `<button class="btn-mc" id="st-back" style="width:100%;margin-top:14px">${t('close')}</button>`;
+            this.modal(html, true);
+            document.getElementById('st-back').onclick = () => this.closeModal();
+        }
+        openQuests() {
+            this.ensureQuests();
+            let html = `<h2>${t('questsTitle')}</h2>`;
+            for (const q of this.state.dailyQuests) {
+                const done = q.progress >= q.target;
+                html += `<div style="text-align:left;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.06)">
+                    <div style="font-weight:800;margin-bottom:4px;font-size:.92rem">${t(q.nameKey)}</div>
+                    <div style="font-size:.78rem;color:var(--mc-muted)">${q.progress}/${q.target} · +${q.reward}</div>`;
+                if (q.claimed) {
+                    html += `<span style="font-size:.75rem;color:var(--mc-gold);font-weight:800">✓ ${t('questClaimed')}</span>`;
+                } else if (done) {
+                    html += `<div class="row" style="gap:8px;margin-top:8px">
+                        <button class="btn-mc btn-primary" data-qc="${q.id}" style="flex:1;padding:10px;font-size:.82rem">${t('questClaim')}</button>
+                        <button class="btn-mc btn-ad" data-qd="${q.id}" style="flex:1;padding:10px;font-size:.82rem">${t('questClaimX2')}</button>
+                    </div>`;
+                } else {
+                    html += `<div class="quest-bar"><div class="fill" style="width:${100 * q.progress / q.target}%"></div></div>`;
+                }
+                html += `</div>`;
+            }
+            html += `<button class="btn-mc" id="q-back" style="width:100%;margin-top:14px">${t('close')}</button>`;
+            this.modal(html, true);
+            document.getElementById('q-back').onclick = () => this.closeModal();
+            document.querySelectorAll('[data-qc]').forEach(b => b.onclick = () => { this.claimQuest(b.dataset.qc, false); this.openQuests(); });
+            document.querySelectorAll('[data-qd]').forEach(b => b.onclick = () => {
+                this.platform.showRewardedAd(() => { this.claimQuest(b.dataset.qd, true); this.openQuests(); }, () => {});
+            });
+        }
+
+        awardLevelCoins(stars, previousStars = 0) {
+            // Slightly higher payouts so new skin/tool prices stay reachable
+            let reward = 18 + stars * 12;
+            if (stars === 3) reward += 18;
+            if (previousStars > 0) reward = Math.max(12, reward - 12);
+            const streak = Math.min(5, Math.floor((this.state.maxLevel - 1) / 10));
+            reward += streak * 6;
+            this.state.coins += reward;
+            this.updateCoinsHUD();
+            return reward;
+        }
+
+        showRewardDoubleAd(reward) {
+            this.platform.showRewardedAd(() => {
+                this.state.coins += reward;
+                this.updateCoinsHUD();
+                this.platform.requestSave();
+                this.toast(t('rewardDoubled'));
+                const btn = document.getElementById('mw-double');
+                if (btn) btn.remove();
+            }, () => this.toast(t('adFail')));
+        }
+
+        openMenu() {
+            if (!this.maze.grid.length || document.getElementById('start-screen').classList.contains('hidden') === false) return;
+            this.wasRunning = this.running; this.running = false;
+            this.modal(`
+                <h2>${t('menuTitle')}</h2>
+                <div class="row"><button class="btn-mc btn-primary" id="mm-resume">${t('resume')}</button></div>
+                <div class="row"><button class="btn-mc" id="mm-shop">${t('shopBtn')}</button></div>
+                <div class="row"><button class="btn-mc" id="mm-restart">${t('restart')}</button></div>
+                <div class="row"><button class="btn-mc" id="mm-menu">${t('toMenu')}</button></div>
+            `);
+            document.getElementById('mm-resume').onclick = () => { this.closeModal(); if (!this.finished) this.running = this.wasRunning; };
+            document.getElementById('mm-shop').onclick = () => this.openShop(true);
+            document.getElementById('mm-restart').onclick = () => { this.closeModal(); this.restartLevel(); };
+            document.getElementById('mm-menu').onclick = () => { this.closeModal(); this.backToMenu(); };
+        }
+ 
+        backToMenu() {
+            this.running = false; this.finished = false;
+            this._musicWanted = false;
+            this.sfx.stopMusic();
+            this.platform.gameplayStop(); this.platform.saveCloud();
+            document.getElementById('start-screen').classList.remove('hidden');
+            this.refreshStartScreen();
+        }
+
+        // ---------- level select ----------
+        openLevels(fromGame = false) {
+            // Remembered so Close (without picking a level) can restore the paused
+            // state below when opened mid-game via the pause menu — same pattern
+            // as closeShop(). aboveStart is always true: harmless when opened from
+            // pause (start screen already hidden), required when opened from the
+            // start screen itself (otherwise the modal renders BEHIND it — the
+            // 'Levels button does nothing from the menu' bug).
+            this.levelsFromGame = fromGame;
+            this.modal(`
+                <h2 class="lv-sticky-top">${t('levelsTitle')}</h2>
+                <div id="level-grid"></div>
+                <div class="row lv-sticky-bottom"><button class="btn-mc" id="levels-close">${t('close')}</button></div>
+            `, true);
+            document.getElementById('levels-close').onclick = () => {
+                this.closeModal();
+                if (this.levelsFromGame && !this.finished) this.running = this.wasRunning;
+            };
+            this.renderLevelGrid();
+        }
+
+        renderLevelGrid() {
+            const grid = document.getElementById('level-grid');
+            if (!grid) return;
+            const maxUnlocked = Math.min(this.state.maxLevel, LEVEL_SELECT_MAX);
+            let html = '';
+            for (let lv = 1; lv <= LEVEL_SELECT_MAX; lv++) {
+                const locked = lv > maxUnlocked;
+                const isCurrent = lv === this.state.maxLevel;
+                if (locked) {
+                    html += `<div class="level-card locked"><div class="lv-num">🔒</div></div>`;
+                    continue;
+                }
+                const stars = this.state.stars[lv] || 0;
+                const starsHtml = `<div class="lv-stars">${[1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'off'}">★</span>`).join('')}</div>`;
+                html += `<div class="level-card ${isCurrent ? 'current' : ''}" data-lv="${lv}">
+                    <div class="lv-num">${lv}</div>
+                    ${starsHtml}
+                </div>`;
+            }
+            grid.innerHTML = html;
+            grid.querySelectorAll('[data-lv]').forEach(el => el.onclick = () => this.playFromLevelSelect(parseInt(el.dataset.lv, 10)));
+        }
+
+        playFromLevelSelect(level) {
+            this.closeModal();
+            this.replayMode = level < this.state.maxLevel;
+            document.getElementById('start-screen').classList.add('hidden');
+            this.playMusic();
+            this.loadLevel(level);
+            this.platform.gameplayStart();
+        }
+
+        // ---------- shop ----------
+        // fromGame=true means the shop was opened over a live level (via the pause
+        // menu), where openMenu() already parked running=false and stashed
+        // wasRunning. In that case Close must hand control back to the level, not
+        // leave the ball frozen. fromGame is remembered on the instance so it
+        // survives the openShop() re-render after a purchase.
+        openShop(fromGame = false) {
+            this.shopFromGame = fromGame;
+            this.modal(`
+                <h2>${t('shopTitle')}</h2>
+                <p>${t('shopSub', { n: this.state.coins })}</p>
+                <div id="shop-grid"></div>
+                <div class="row"><button class="btn-mc" id="shop-close">${t('close')}</button></div>
+            `, !fromGame);
+            document.getElementById('shop-close').onclick = () => this.closeShop();
+            this.renderShopGrid();
+        }
+
+        closeShop() {
+            this.closeModal();
+            // Resume the level only if the shop was opened from within it and the
+            // level isn't already finished (win/fall modal owns the state then).
+            if (this.shopFromGame && !this.finished) this.running = this.wasRunning;
+            this.shopFromGame = false;
+        }
+
+        renderShopGrid() {
+            const grid = document.getElementById('shop-grid');
+            if (!grid) return; // modal was closed mid-action (e.g. ad callback)
+            grid.innerHTML = SKINS.map(skin => {
+                const owned = this.state.ownedSkins.includes(skin.id);
+                const equipped = this.state.ballSkin === skin.id;
+                const swatchBg = `radial-gradient(circle at 35% 30%, ${skin.body[0]}, ${skin.body[1]} 55%, ${skin.body[2]} 100%)`;
+                let btn;
+                if (equipped) btn = `<button class="btn-mc" disabled>${t('equipped')}</button>`;
+                else if (owned) btn = `<button class="btn-mc btn-primary" data-eq="${skin.id}">${t('equipBtn')}</button>`;
+                else if (skin.unlock === 'ad') btn = `<button class="btn-mc btn-ad" data-ad="${skin.id}">${t('watchAdBtn')}</button>`;
+                else btn = `<button class="btn-mc ${this.state.coins < skin.price ? '' : 'btn-primary'}" data-buy="${skin.id}" ${this.state.coins < skin.price ? 'disabled' : ''}>🪙 ${skin.price}</button>`;
+                return `<div class="skin-card ${equipped ? 'equipped' : ''}">
+                    <div class="skin-swatch" style="background:${swatchBg}"></div>
+                    <div class="skin-name">${t(skin.nameKey)}</div>
+                    ${btn}
+                </div>`;
+            }).join('');
+            grid.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => this.equipSkin(b.dataset.eq));
+            grid.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => this.buySkin(b.dataset.buy));
+            grid.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => this.unlockSkinByAd(b.dataset.ad));
+        }
+
+        equipSkin(id) {
+            if (!this.state.ownedSkins.includes(id)) return;
+            this.state.ballSkin = id;
+            this.platform.requestSave();
+            this.renderShopGrid();
+        }
+
+        buySkin(id) {
+            const skin = getSkin(id);
+            if (skin.unlock !== 'coins' || this.state.ownedSkins.includes(id) || this.state.coins < skin.price) return;
+            this.state.coins -= skin.price;
+            this.state.ownedSkins.push(id);
+            this.state.ballSkin = id;
+            this.updateCoinsHUD();
+            this.checkAchievements();
+            this.platform.requestSave();
+            this.toast(t('gotItem'));
+            this.openShop(this.shopFromGame); // refresh header (coin count) + grid, keep origin
+        }
+
+        unlockSkinByAd(id) {
+            const skin = getSkin(id);
+            if (skin.unlock !== 'ad' || this.state.ownedSkins.includes(id)) return;
+            this.platform.showRewardedAd(
+                () => {
+                    if (!this.state.ownedSkins.includes(id)) this.state.ownedSkins.push(id);
+                    this.state.ballSkin = id;
+                    this.checkAchievements();
+                    this.platform.requestSave();
+                    this.toast(t('gotItem'));
+                    this.renderShopGrid();
+                },
+                () => this.toast(t('adFail'))
+            );
+        }
+ 
+        toast(msg) {
+            const el = document.getElementById('toast'); el.innerText = msg; el.classList.add('show');
+            clearTimeout(this._toastTimer); this._toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+        }
+ 
+        // ---------- geometry ----------
+        resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth, h = window.innerHeight;
+            this.canvas.width = w * dpr; this.canvas.height = h * dpr;
+            this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
+            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            this.viewW = w; this.viewH = h;
+            if (this.maze.grid.length) {
+                const top = 76, bottom = 82;
+                const availW = w - 20, availH = h - top - bottom;
+                this.cell = Math.floor(Math.min(availW / this.maze.w, availH / this.maze.h));
+                this.cell = clamp(this.cell, 16, 64);
+                const boardW = this.cell * this.maze.w, boardH = this.cell * this.maze.h;
+                this.originX = (w - boardW) / 2;
+                this.originY = top + (availH - boardH) / 2;
+                // Keep the resting ball glued to its cell after a resize — otherwise it renders at the
+                // old pixel position until the next move. During an active slide/fall the animation
+                // recomputes position each frame, so snap only when the ball is at rest.
+                if (this.maze.ball && !this.slide && !this.fallAnim) {
+                    this.animBall = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+                }
+            }
+        }
+        cellCenter(cx, cy) { return { x: this.originX + cx * this.cell + this.cell / 2, y: this.originY + cy * this.cell + this.cell / 2 }; }
+ 
+        spawnBurst(x, y, color) {
+            for (let i = 0; i < 10; i++) {
+                const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.5, sp = 70 + Math.random() * 120;
+                this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 0.5 + Math.random() * 0.3, max: 0.8, size: 3 + Math.random() * 3, color });
+            }
+        }
+ 
+        // ---------- loop / anim ----------
+        loop(ts) {
+            const dt = Math.min((ts - this._lastTs) / 1000, 0.05) || 0;
+            this._lastTs = ts;
+            this.updateAnims(dt);
+            this.render();
+            requestAnimationFrame(this.loop);
+        }
+ 
+        updateAnims(dt) {
+            this.bgTime += dt;
+            if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 3.2);
+            if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 40);
+            if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+            if (this.hintTimer > 0) { this.hintTimer -= dt; if (this.hintTimer <= 0) this.hintDir = null; }
+
+            // Анимация падения в яму
+            if (this.fallAnim) {
+                this.fallAnim.t += dt;
+                const p = Math.max(0, Math.min(1, this.fallAnim.t / this.fallAnim.maxT));
+                this.ballScale = 1 - p * 0.95;
+                this.animBall.y = this.fallAnim.fromY + p * this.cell * 0.6;
+                if (p >= 1) {
+                    this.fallAnim = null;
+                    this.ballScale = 0.15;
+                    this.maze.resetBall();
+                    const start = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+                    this.animBall = { x: start.x, y: start.y };
+                    this.squash = 1.2; this.squashDir = { x: 0, y: -1 };
+                    this.spawnBurst(start.x, start.y, '#67e8f9');
+                    this.showFellModal();
+                }
+            } else if (this.ballScale < 1) {
+                this.ballScale = Math.min(1, this.ballScale + dt * 3.5);
+            }
+
+            // active slide animation drives the ball along its path
+            if (this.slide) {
+                const s = this.slide;
+                const prevBall = { x: this.animBall.x, y: this.animBall.y };
+                s.t += dt / s.dur;
+                const path = s.res.path;
+                const total = path.length;
+                const p = clamp(s.t, 0, 1) * total;
+                const i = Math.min(Math.floor(p), total - 1);
+                const frac = p - i;
+                const prev = i === 0 ? s.from : path[i - 1];
+                const cur = path[i];
+                const a = this.cellCenter(prev.x, prev.y);
+                const b = this.cellCenter(cur.x, cur.y);
+                this.animBall = { x: a.x + (b.x - a.x) * frac, y: a.y + (b.y - a.y) * frac };
+                // rolling rotation proportional to distance travelled
+                const dist = Math.hypot(this.animBall.x - prevBall.x, this.animBall.y - prevBall.y);
+                this.rollAngle += dist / (this.cell * 0.34);
+                // gem pickup sparkle as the ball passes over
+                path.slice(0, i + 1).forEach(pt => {
+                    const key = pt.x + ',' + pt.y;
+                    if (s.res.gems.some(g => g.x === pt.x && g.y === pt.y) && !s.collectedShown.has(key)) {
+                        s.collectedShown.add(key);
+                        const c = this.cellCenter(pt.x, pt.y);
+                        this.spawnBurst(c.x, c.y, '#22d3ee');
+                        this.sfx.gem();
+                    }
+                });
+                if (s.t >= 1) this.finishSlide();
+            }
+ 
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                const p = this.particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt;
+                if (p.life <= 0) this.particles.splice(i, 1);
+            }
+            if (this.motes.length === 0 && this.viewW) this.initMotes();
+            for (const m of this.motes) {
+                m.y -= m.speed * dt; m.x += Math.sin(this.bgTime * m.sway + m.phase) * 8 * dt;
+                if (m.y < -10) { m.y = this.viewH + 10; m.x = Math.random() * this.viewW; }
+            }
+        }
+ 
+        initMotes() {
+            this.motes = [];
+            for (let i = 0; i < 36; i++) this.motes.push({
+                x: Math.random() * this.viewW, y: Math.random() * this.viewH,
+                size: 2 + Math.random() * 5, speed: 7 + Math.random() * 20,
+                sway: 0.5 + Math.random() * 1.6, phase: Math.random() * 6.28,
+                alpha: 0.14 + Math.random() * 0.35, hue: Math.random() < 0.4 ? '#34d399' : (Math.random() < 0.55 ? '#38bdf8' : '#a78bfa')
+            });
+        }
+ 
+        // ---------- render ----------
+        render() {
+            const ctx = this.ctx;
+            ctx.clearRect(0, 0, this.viewW, this.viewH);
+            if (!this.maze.grid.length || document.getElementById('start-screen').classList.contains('hidden') === false) return;
+ 
+            let ox = 0, oy = 0;
+            if (this.shake > 0) { ox = (Math.random() - 0.5) * this.shake; oy = (Math.random() - 0.5) * this.shake; }
+            ctx.save(); ctx.translate(ox, oy);
+ 
+            this.drawBackground();
+            this.drawMaze();
+            this.drawBall();
+            this.drawParticles();
+            this.drawHint();
+ 
+            ctx.restore();
+            if (this.flash > 0.01) { ctx.fillStyle = `rgba(200,230,255,${this.flash * 0.3})`; ctx.fillRect(0, 0, this.viewW, this.viewH); }
+        }
+ 
+        drawBackground() {
+            const ctx = this.ctx, w = this.viewW, h = this.viewH, tm = this.bgTime;
+            const base = ctx.createLinearGradient(0, 0, 0, h);
+            base.addColorStop(0, '#102438'); base.addColorStop(0.45, '#0b1626'); base.addColorStop(1, '#070c16');
+            ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+            const blobs = [
+                { c: '#38bdf8', bx: 0.22, by: 0.26, r: 0.48, sp: 0.12 },
+                { c: '#2dd4bf', bx: 0.8, by: 0.48, r: 0.42, sp: 0.09 },
+                { c: '#a78bfa', bx: 0.5, by: 0.8, r: 0.5, sp: 0.1 },
+                { c: '#34d399', bx: 0.12, by: 0.7, r: 0.32, sp: 0.08 }
+            ];
+            ctx.globalCompositeOperation = 'lighter';
+            for (const b of blobs) {
+                const cx = w * (b.bx + Math.sin(tm * b.sp) * 0.055), cy = h * (b.by + Math.cos(tm * b.sp * 1.3) * 0.045), rad = Math.min(w, h) * b.r;
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+                g.addColorStop(0, hexA(b.c, 0.18)); g.addColorStop(0.55, hexA(b.c, 0.06)); g.addColorStop(1, hexA(b.c, 0));
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            for (const m of this.motes) {
+                ctx.globalAlpha = m.alpha * (0.7 + Math.sin(tm * 1.2 + m.phase) * 0.3);
+                ctx.fillStyle = m.hue;
+                ctx.beginPath(); ctx.arc(m.x, m.y, m.size * 0.55, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            const vg = ctx.createRadialGradient(w / 2, h * 0.42, Math.min(w, h) * 0.26, w / 2, h * 0.5, Math.max(w, h) * 0.72);
+            vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+            ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+        }
+ 
+        cellHash(x, y) {
+            let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995;
+            h = Math.imul(h ^ (h >>> 13), 1274126177);
+            return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+        }
+        isWall(x, y) {
+            if (x < 0 || y < 0 || x >= this.maze.w || y >= this.maze.h) return true;
+            return this.maze.grid[y][x] === CELL.WALL;
+        }
+ 
+        drawMaze() {
+            const ctx = this.ctx, s = this.cell;
+            const bw = s * this.maze.w, bh = s * this.maze.h;
+            const ox = this.originX, oy = this.originY;
+ 
+            // framed, recessed board: drop shadow + stone frame + inner well + soft neon rim
+            const fr = Math.max(7, Math.floor(s * 0.3));
+            ctx.fillStyle = 'rgba(0,0,0,0.48)';
+            ctx.fillRect(ox - fr + 5, oy - fr + 12, bw + fr * 2, bh + fr * 2);
+            // soft rounded frame plate
+            const rr = (x0, y0, ww, hh, r) => { ctx.beginPath(); ctx.moveTo(x0+r,y0); ctx.arcTo(x0+ww,y0,x0+ww,y0+hh,r); ctx.arcTo(x0+ww,y0+hh,x0,y0+hh,r); ctx.arcTo(x0,y0+hh,x0,y0,r); ctx.arcTo(x0,y0,x0+ww,y0,r); ctx.closePath(); };
+            const fg = ctx.createLinearGradient(0, oy - fr, 0, oy + bh + fr);
+            fg.addColorStop(0, '#32486c'); fg.addColorStop(0.5, '#243552'); fg.addColorStop(1, '#1a2740');
+            ctx.fillStyle = fg; rr(ox - fr, oy - fr, bw + fr * 2, bh + fr * 2, fr * 0.7); ctx.fill();
+            // neon rim
+            const pulse = 0.5 + Math.sin(this.bgTime * 1.4) * 0.25;
+            ctx.strokeStyle = `rgba(56,189,248,${0.22 + pulse * 0.2})`; ctx.lineWidth = 2.5;
+            rr(ox - fr + 1, oy - fr + 1, bw + fr * 2 - 2, bh + fr * 2 - 2, fr * 0.65); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
+            rr(ox - fr, oy - fr, bw + fr * 2, bh + fr * 2, fr * 0.7); ctx.stroke();
+            // inner well
+            ctx.fillStyle = '#08101c'; rr(ox - 2, oy - 2, bw + 4, bh + 4, fr * 0.4); ctx.fill();
+ 
+            for (let y = 0; y < this.maze.h; y++) {
+                for (let x = 0; x < this.maze.w; x++) {
+                    const px = ox + x * s, py = oy + y * s;
+                    const cell = this.maze.grid[y][x];
+                    if (cell === CELL.WALL) { this.drawWall(px, py, s, x, y); continue; }
+                    this.drawFloor(px, py, s, x, y);
+                }
+            }
+            // ambient occlusion: darken floor edges next to walls (after floors laid)
+            for (let y = 0; y < this.maze.h; y++) {
+                for (let x = 0; x < this.maze.w; x++) {
+                    if (this.maze.grid[y][x] === CELL.WALL) continue;
+                    this.drawAO(ox + x * s, oy + y * s, s, x, y);
+                    const cell = this.maze.grid[y][x];
+                    if (cell === CELL.PIT) this.drawPit(ox + x * s, oy + y * s, s);
+                    if (cell === CELL.GOAL) this.drawGoal(ox + x * s, oy + y * s, s);
+                }
+            }
+            this.maze.gems.forEach(k => { const [x, y] = k.split(',').map(Number); this.drawGem(ox + x * s, oy + y * s, s); });
+        }
+ 
+        drawFloor(px, py, s, x, y) {
+            const ctx = this.ctx;
+            const alt = (x + y) % 2 === 0;
+            const g = ctx.createLinearGradient(0, py, 0, py + s);
+            if (alt) { g.addColorStop(0, '#223a60'); g.addColorStop(0.55, '#1a2e4e'); g.addColorStop(1, '#15263f'); }
+            else { g.addColorStop(0, '#1c3354'); g.addColorStop(0.55, '#162845'); g.addColorStop(1, '#121f36'); }
+            ctx.fillStyle = g; ctx.fillRect(px, py, s, s);
+            // subtle inner vignette for depth
+            const vg = ctx.createRadialGradient(px + s * 0.5, py + s * 0.45, s * 0.1, px + s * 0.5, py + s * 0.5, s * 0.72);
+            vg.addColorStop(0, 'rgba(255,255,255,0.03)'); vg.addColorStop(1, 'rgba(0,0,0,0.12)');
+            ctx.fillStyle = vg; ctx.fillRect(px, py, s, s);
+            ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px, py, s, Math.max(1, s * 0.05));
+            ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(px, py + s - Math.max(1, s * 0.05), s, Math.max(1, s * 0.05));
+        }
+ 
+        drawAO(px, py, s, x, y) {
+            const ctx = this.ctx;
+            const d = Math.max(3, s * 0.24);
+            const dark = 'rgba(0,0,0,0.42)', clear = 'rgba(0,0,0,0)';
+            if (this.isWall(x, y - 1)) { const g = ctx.createLinearGradient(0, py, 0, py + d); g.addColorStop(0, dark); g.addColorStop(1, clear); ctx.fillStyle = g; ctx.fillRect(px, py, s, d); }
+            if (this.isWall(x, y + 1)) { const g = ctx.createLinearGradient(0, py + s, 0, py + s - d); g.addColorStop(0, dark); g.addColorStop(1, clear); ctx.fillStyle = g; ctx.fillRect(px, py + s - d, s, d); }
+            if (this.isWall(x - 1, y)) { const g = ctx.createLinearGradient(px, 0, px + d, 0); g.addColorStop(0, dark); g.addColorStop(1, clear); ctx.fillStyle = g; ctx.fillRect(px, py, d, s); }
+            if (this.isWall(x + 1, y)) { const g = ctx.createLinearGradient(px + s, 0, px + s - d, 0); g.addColorStop(0, dark); g.addColorStop(1, clear); ctx.fillStyle = g; ctx.fillRect(px + s - d, py, d, s); }
+        }
+ 
+        drawWall(px, py, s, x, y) {
+            const ctx = this.ctx;
+            const bev = Math.max(2, Math.floor(s * 0.16));
+            // richer slate stone — cooler highlights, deeper base
+            const g = ctx.createLinearGradient(0, py, 0, py + s);
+            g.addColorStop(0, '#7a90b4'); g.addColorStop(0.35, '#5c6e8e'); g.addColorStop(0.7, '#46566f'); g.addColorStop(1, '#344052');
+            ctx.fillStyle = g; ctx.fillRect(px, py, s, s);
+            // micro-noise sheen (stable per cell)
+            const h = this.cellHash(x, y);
+            ctx.fillStyle = `rgba(255,255,255,${0.03 + h * 0.04})`;
+            ctx.fillRect(px + s * 0.15, py + s * 0.2, s * 0.35, s * 0.12);
+            // lit edges toward open space
+            ctx.fillStyle = 'rgba(220,235,255,0.28)';
+            if (!this.isWall(x, y - 1)) ctx.fillRect(px, py, s, bev);
+            if (!this.isWall(x - 1, y)) ctx.fillRect(px, py, bev, s);
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            if (!this.isWall(x, y + 1)) ctx.fillRect(px, py + s - bev, s, bev);
+            if (!this.isWall(x + 1, y)) ctx.fillRect(px + s - bev, py, bev, s);
+            // thin outer rim for a carved look
+            ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+        }
+ 
+        drawPit(px, py, s) {
+            const ctx = this.ctx, cx = px + s / 2, cy = py + s / 2;
+            // danger rim
+            ctx.fillStyle = hexA('#7f1d1d', 0.5); ctx.fillRect(px + 1, py + 1, s - 2, s - 2);
+            // depth
+            const g = ctx.createRadialGradient(cx, cy - s * 0.08, 1, cx, cy, s * 0.5);
+            g.addColorStop(0, '#000'); g.addColorStop(0.7, '#050807'); g.addColorStop(1, hexA('#1a0808', 0.3));
+            ctx.fillStyle = g; ctx.fillRect(px + 2, py + 2, s - 4, s - 4);
+            // faint swirling ember
+            ctx.globalAlpha = 0.3 + Math.sin(this.bgTime * 3 + px) * 0.2;
+            ctx.fillStyle = '#ef4444';
+            const a = this.bgTime * 2 + px;
+            ctx.fillRect(cx + Math.cos(a) * s * 0.18 - 1, cy + Math.sin(a) * s * 0.18 - 1, 3, 3);
+            ctx.globalAlpha = 1;
+        }
+ 
+        drawGoal(px, py, s) {
+            const ctx = this.ctx, cx = px + s / 2, cy = py + s / 2;
+            const open = this.maze.goalOpen();
+            if (open) {
+                const pulse = 0.7 + Math.sin(this.bgTime * 4) * 0.3;
+                // radiant portal — outer bloom
+                const gOuter = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.85);
+                gOuter.addColorStop(0, hexA('#c084fc', 0.35 * pulse)); gOuter.addColorStop(1, hexA('#a855f7', 0));
+                ctx.fillStyle = gOuter; ctx.beginPath(); ctx.arc(cx, cy, s * 0.85, 0, Math.PI * 2); ctx.fill();
+                // core
+                const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.55);
+                g.addColorStop(0, hexA('#f5e9ff', pulse)); g.addColorStop(0.45, hexA('#c084fc', 0.85)); g.addColorStop(1, hexA('#7b3fd0', 0));
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, s * 0.55, 0, Math.PI * 2); ctx.fill();
+                // rotating swirl particles
+                ctx.fillStyle = '#e9d5ff';
+                for (let i = 0; i < 8; i++) {
+                    const a = this.bgTime * 3.2 + i * (Math.PI / 4);
+                    const rr = s * (0.16 + (i % 2) * 0.14);
+                    ctx.globalAlpha = 0.55 + Math.sin(this.bgTime * 5 + i) * 0.35;
+                    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.5, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = hexA('#e9d5ff', 0.95); ctx.lineWidth = Math.max(2.5, s * 0.1);
+                ctx.beginPath(); ctx.arc(cx, cy, s * 0.32, 0, Math.PI * 2); ctx.stroke();
+            } else {
+                // locked: dark well + iron bars + big lock
+                ctx.fillStyle = 'rgba(10,12,18,0.75)';
+                ctx.fillRect(px + 2, py + 2, s - 4, s - 4);
+                const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.5);
+                g.addColorStop(0, hexA('#374151', 0.5)); g.addColorStop(1, hexA('#111827', 0.2));
+                ctx.fillStyle = g; ctx.fillRect(px, py, s, s);
+                // Iron grid bars
+                ctx.strokeStyle = hexA('#6b7280', 0.85); ctx.lineWidth = Math.max(2, s * 0.08);
+                ctx.beginPath();
+                ctx.moveTo(px + s * 0.25, py + 3); ctx.lineTo(px + s * 0.25, py + s - 3);
+                ctx.moveTo(px + s * 0.5, py + 3); ctx.lineTo(px + s * 0.5, py + s - 3);
+                ctx.moveTo(px + s * 0.75, py + 3); ctx.lineTo(px + s * 0.75, py + s - 3);
+                ctx.moveTo(px + 3, py + s * 0.35); ctx.lineTo(px + s - 3, py + s * 0.35);
+                ctx.moveTo(px + 3, py + s * 0.65); ctx.lineTo(px + s - 3, py + s * 0.65);
+                ctx.stroke();
+                // Outer ring
+                ctx.strokeStyle = hexA('#4b5563', 0.7); ctx.lineWidth = Math.max(2, s * 0.07);
+                ctx.beginPath(); ctx.arc(cx, cy, s * 0.32, 0, Math.PI * 2); ctx.stroke();
+                // Big lock icon
+                ctx.fillStyle = '#9ca3af';
+                ctx.fillRect(cx - s * 0.12, cy - s * 0.02, s * 0.24, s * 0.2);
+                ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = Math.max(2, s * 0.05);
+                ctx.beginPath(); ctx.arc(cx, cy - s * 0.02, s * 0.1, Math.PI, 0); ctx.stroke();
+                // Keyhole
+                ctx.fillStyle = '#1f2937';
+                ctx.beginPath(); ctx.arc(cx, cy + s * 0.04, s * 0.04, 0, Math.PI * 2); ctx.fill();
+                ctx.fillRect(cx - s * 0.02, cy + s * 0.04, s * 0.04, s * 0.08);
+            }
+        }
+ 
+        drawGem(px, py, s) {
+            const ctx = this.ctx, cx = px + s / 2, cy = py + s / 2, r = s * 0.28;
+            const bob = Math.sin(this.bgTime * 3 + (px + py)) * (s * 0.055);
+            const gy = cy + bob;
+            // outer soft glow
+            ctx.save();
+            ctx.globalAlpha = 0.28 + Math.sin(this.bgTime * 4 + px) * 0.15;
+            const ggOuter = ctx.createRadialGradient(cx, gy, 1, cx, gy, r * 2.4);
+            ggOuter.addColorStop(0, hexA('#22d3ee', 0.7)); ggOuter.addColorStop(1, hexA('#22d3ee', 0));
+            ctx.fillStyle = ggOuter; ctx.beginPath(); ctx.arc(cx, gy, r * 2.4, 0, Math.PI * 2); ctx.fill();
+            // inner glow halo
+            ctx.globalAlpha = 0.45 + Math.sin(this.bgTime * 4 + px) * 0.2;
+            const gg = ctx.createRadialGradient(cx, gy, 1, cx, gy, r * 1.9);
+            gg.addColorStop(0, hexA('#67e8f9', 0.95)); gg.addColorStop(1, hexA('#22d3ee', 0));
+            ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, gy, r * 1.9, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            // faceted diamond
+            ctx.fillStyle = '#0e7490';
+            ctx.beginPath(); ctx.moveTo(cx, gy - r); ctx.lineTo(cx + r, gy); ctx.lineTo(cx, gy + r); ctx.lineTo(cx - r, gy); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#22d3ee';
+            ctx.beginPath(); ctx.moveTo(cx, gy - r); ctx.lineTo(cx + r, gy); ctx.lineTo(cx, gy); ctx.lineTo(cx - r, gy); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#a5f3fc';
+            ctx.beginPath(); ctx.moveTo(cx, gy - r); ctx.lineTo(cx + r * 0.5, gy - r * 0.1); ctx.lineTo(cx, gy); ctx.lineTo(cx - r * 0.5, gy - r * 0.1); ctx.closePath(); ctx.fill();
+            // twinkle glint
+            const tw = (Math.sin(this.bgTime * 5 + px * 0.3) + 1) / 2;
+            if (tw > 0.65) {
+                ctx.globalAlpha = (tw - 0.65) / 0.35; ctx.fillStyle = '#fff';
+                ctx.fillRect(cx - 1.5, gy - r * 0.55, 3, r * 0.45); ctx.fillRect(cx - r * 0.4, gy - r * 0.18, r * 0.45, 2.5);
+                ctx.globalAlpha = 1;
+            }
+        }
+ 
+        drawBall() {
+            const ctx = this.ctx, s = this.cell, r = s * 0.36;
+            const bx = this.animBall.x, by = this.animBall.y;
+            const skin = getSkin(this.state.ballSkin);
+
+            // floor light pool
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const lg = ctx.createRadialGradient(bx, by, 1, bx, by, s * 2.0);
+            lg.addColorStop(0, hexA(skin.light, 0.42));
+            lg.addColorStop(0.45, hexA(skin.light, 0.14));
+            lg.addColorStop(1, hexA(skin.light, 0));
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(bx, by, s * 2.0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // motion trail
+            if (this.slide) {
+                const d = DIRS[this.slide.dir];
+                for (let i = 1; i <= 6; i++) {
+                    ctx.globalAlpha = 0.2 - i * 0.028;
+                    ctx.fillStyle = skin.trail;
+                    ctx.beginPath();
+                    ctx.arc(bx - d.x * i * 7.5, by - d.y * i * 7.5, r * (1 - i * 0.1), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            let sx = this.ballScale || 1, sy = this.ballScale || 1;
+            if (this.squash > 0) {
+                const q = this.squash * 0.35;
+                if (Math.abs(this.squashDir.x) > Math.abs(this.squashDir.y)) { sx *= (1 - q); sy *= (1 + q); }
+                else { sx *= (1 + q); sy *= (1 - q); }
+            }
+
+            // soft contact shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.beginPath(); ctx.ellipse(bx + r * 0.08, by + r * 0.78, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.save();
+            ctx.translate(bx, by); ctx.scale(sx, sy);
+
+            // glass orb body
+            const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, 1, r * 0.15, r * 0.2, r * 1.05);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.2, skin.body[0]);
+            g.addColorStop(0.5, skin.body[1]);
+            g.addColorStop(0.85, skin.body[2]);
+            g.addColorStop(1, '#050810');
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fillStyle = g; ctx.fill();
+
+            // rolling facets
+            ctx.save();
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+            ctx.rotate(this.rollAngle);
+            ctx.fillStyle = hexA(skin.facetA, 0.42);
+            ctx.fillRect(-r, -r * 0.12, r * 2, r * 0.24);
+            ctx.fillStyle = hexA(skin.facetB, 0.35);
+            ctx.fillRect(-r * 0.12, -r, r * 0.24, r * 2);
+            // secondary diagonal facet
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = hexA(skin.facetB, 0.18);
+            ctx.fillRect(-r, -r * 0.06, r * 2, r * 0.12);
+            ctx.restore();
+
+            // rim ring (premium edge)
+            ctx.strokeStyle = hexA(skin.glow, 0.55);
+            ctx.lineWidth = Math.max(1.2, r * 0.08);
+            ctx.beginPath(); ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+
+            // main specular
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.32, -r * 0.38, r * 0.28, r * 0.18, -0.5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fill();
+            // secondary glint
+            ctx.beginPath();
+            ctx.arc(r * 0.28, r * 0.22, r * 0.09, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fill();
+            ctx.restore();
+
+            // outer glow rings
+            const pulse = 0.5 + Math.sin(this.bgTime * 5) * 0.22;
+            ctx.globalAlpha = 0.5 + pulse * 0.25;
+            ctx.strokeStyle = skin.glow; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(bx, by, r + 2.8, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 0.18 + pulse * 0.12;
+            ctx.lineWidth = 5.5;
+            ctx.beginPath(); ctx.arc(bx, by, r + 6, 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
+ 
+        drawParticles() {
+            const ctx = this.ctx;
+            for (const p of this.particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }
+            ctx.globalAlpha = 1;
+        }
+ 
+        drawHint() {
+            if (!this.hintDir) return;
+            const ctx = this.ctx, s = this.cell, d = DIRS[this.hintDir];
+            const c = this.cellCenter(this.maze.ball.x, this.maze.ball.y);
+            const wave = (Math.sin(this.bgTime * 7) + 1) / 2; // 0..1
+            // Несколько стрелок «бегущих» в направлении хода
+            for (let i = 0; i < 3; i++) {
+                const offset = (wave + i * 0.33) % 1;
+                const dist = s * (0.45 + offset * 0.9);
+                const alpha = (1 - offset) * 0.9;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = i === 0 ? '#fbbf24' : '#fde68a';
+                ctx.translate(c.x + d.x * dist, c.y + d.y * dist);
+                ctx.rotate(Math.atan2(d.y, d.x));
+                const a = s * (0.2 - offset * 0.05);
+                ctx.beginPath();
+                ctx.moveTo(a, 0);
+                ctx.lineTo(-a, -a * 0.85);
+                ctx.lineTo(-a * 0.35, 0);
+                ctx.lineTo(-a, a * 0.85);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    }
+ 
+    // ==========================================
+    // BOOTSTRAP
+    // ==========================================
+    let app;
+    window.onload = () => { app = new MazeGame(); app.boot(); };
+    </script>
+</body>
+</html>

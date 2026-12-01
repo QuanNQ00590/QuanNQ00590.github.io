@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Bacteria Life &amp; Death prototype thumbnail</title>
+  <desc id="desc">Strategy / Action playable web prototype (Synthwave Void theme)</desc>
+  <rect width="960" height="540" fill="#09061a"/>
+  <rect x="58" y="48" width="844" height="444" rx="24" fill="#161033" stroke="#e879f9" stroke-width="4"/>
+  <text x="92" y="102" fill="#e879f9" font-family="Arial, sans-serif" font-size="34" font-weight="800">BACTERIA LIFE &amp; DEATH</text>
+  
+        <line x1="220" y1="296" x2="420" y2="196" stroke="#e879f9" stroke-width="5" stroke-dasharray="8 6"/>
+        <line x1="420" y1="196" x2="620" y2="296" stroke="#f43f5e" stroke-width="5" stroke-dasharray="8 6"/>
+        <line x1="220" y1="296" x2="620" y2="296" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="220" cy="296" r="42" fill="#1f2937" stroke="#e879f9" stroke-width="4"/>
+        <circle cx="420" cy="196" r="46" fill="#1f2937" stroke="#22d3ee" stroke-width="4"/>
+        <circle cx="620" cy="296" r="42" fill="#1f2937" stroke="#f43f5e" stroke-width="4"/>
+        <rect x="708" y="148" width="136" height="210" rx="12" fill="#1f2937" stroke="#fde047" stroke-width="3"/>
+        <text x="776" y="206" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#fde047" text-anchor="middle">SQUAD</text>
+        <text x="776" y="256" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#fff" text-anchor="middle">ATK +</text>
+        <text x="776" y="306" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#22d3ee" text-anchor="middle">WAVE</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Strategy / Action playable web prototype (Synthwave Void theme)</text>
+</svg>

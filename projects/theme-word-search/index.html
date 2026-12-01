@@ -1,0 +1,666 @@
+<!doctype html>
+<html>
+       <head>
+              <title>Word connect</title>
+              <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+              <meta id="gameViewport" name="viewport" content="width=device-width initial-scale=1">
+              <link href="styles.css" rel="stylesheet" type="text/css">
+
+              <script async src="./sdk-bundle/gamepush.gd.js?projectId=27820&publicToken=Bjzgw8zztqDtStTZkZbsrDfct0XaFCu2&callback=onGPInit"></script>
+              
+              <script>
+                     var autorized = false;
+                     var leaderboards;
+                     var gamePush;
+
+                     var preloaderShowed = false;
+
+                     let myPurchases = [];
+
+                     var gameCreated = false;
+                     var startGamePushInit = false;
+
+                     console.log('gamePush init start');
+
+                     window.onGPInit = function (gp) 
+                     {
+                            gamePush = gp;
+
+                            console.log('gamePush init complete');
+
+                            // Все возможности GamePush доступны здесь
+
+                            if (gameCreated && !startGamePushInit)
+                            {
+                                   InitYandex();
+                            }
+                     }
+
+                     function InitYandex()
+                     {
+                            gameCreated = true;
+
+                            console.log('game created');
+
+                            if (gamePush != null)
+                                   {
+                                          //gamePush = gp;
+
+                                          startGamePushInit = true;
+
+                                          var lang = gamePush.language;
+
+                                          console.log(lang);
+
+                                          document.setLanguage(lang);
+
+                                          gamePush.changeLanguage(lang);
+
+                                          if (gamePush.platform.type === 'YANDEX')
+                                          {                                                 
+                                                 //document.setYandexServer();
+                                          }
+
+
+                                          if (gamePush.platform.isBackendAllowed) 
+                                          {
+                                                 console.log("Бэкенд разрешен");
+                                          } else {
+                                                 document.backendDisabled();
+                                          }
+
+                                          initPlayer().then(()=>
+                                          {
+                                                 initCallbacks();
+                                                 
+                                                 /*if (gamePush.sounds.isMuted)
+                                                        document.muteAll();
+                                                 else
+                                                        document.unmuteAll();*/
+
+                                                 if (gamePush.sounds.isSFXMuted)
+                                                 {
+                                                        console.log("muteSounds");
+                                          
+                                                        document.muteSounds();
+                                                 }
+                                                 else
+                                                 {
+                                                        console.log("unmuteSounds");
+                                                        document.unmuteSounds();
+                                                 }
+                                                 
+                                                 //if (gamePush.sounds.isMusicMuted)
+                                                 //       document.muteMusic();
+
+                                                 document.setTimeToInterstitialMobile('60');
+                                                 document.setTimeToInterstitialDesktop('60'); 
+
+                                                 checkInterstitialLoading();
+                                                 checkRewardLoading();
+                                                 
+                                                 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+                                                 {
+                                                        document.setMobile();
+                                                        console.log('mobile');
+                                                 }
+                                                 else
+                                                 {
+                                                        document.setDesktop();
+                                                        console.log('desktop');
+                                                 }                                          
+                                          });
+                                   }
+                     }
+
+                     function sendMuteMusic()
+                     {
+                            //gamePush.sounds.muteMusic();
+                     }
+
+                     function sendMuteSound()
+                     {
+                            gamePush.sounds.muteSFX();
+                            console.log("receive mute SFX");
+                     }
+
+                     function sendUnmuteMusic()
+                     {
+                            //gamePush.sounds.unmuteMusic();
+                     }
+
+                     function sendUnmuteSound()
+                     {
+                            gamePush.sounds.unmuteSFX();
+                            console.log("receive unmute SFX");
+                     }
+
+                     function initCallbacks()
+                     {
+                            initSoundCallbacks();
+                            initAdsCallbacks();
+                     }
+
+                     function loadingStop()
+                     {
+   
+                     }
+                         
+                     function loadingStart()
+                     {
+
+                     }
+
+                     function initAdsCallbacks()
+                     {
+                            gamePush.ads.on('rewarded:start', () => 
+                            {
+                                   console.log('OnStartAd');
+                                   document.onStartAd();
+                            });
+                            // Закончился показ
+                            gamePush.ads.on('rewarded:close', (success) => 
+                            {
+                                   console.log('onCloseAd');
+
+                                   console.log('success - ' + success);
+
+                                   if (success)
+                                          document.onRewardOK();
+                                   
+                                   document.onCloseAd();
+                            });
+                            // Получена награда
+                            gamePush.ads.on('rewarded:reward', () => 
+                            {
+                                   console.log('rewardOk');
+                                   //document.rewardOk()
+                            });
+
+                            gamePush.ads.on('fullscreen:start', () => 
+                            {
+                                   console.log('OnStartAd');
+                                   document.onStartAd();
+                            });
+                            // Закончился показ
+                            gamePush.ads.on('fullscreen:close', (success) => 
+                            {
+                                   console.log('onCloseAd');
+                                   document.onCloseAd();
+                            });
+                     }
+
+
+                     function initSoundCallbacks()
+                     {
+                            // Выключили звук
+                            gamePush.sounds.on('mute', () => {
+                                   document.muteAll();
+                            });
+                            // Выключили звуковые эффекты
+                            gamePush.sounds.on('mute:sfx', () => {
+                                   document.muteSounds();
+                            });
+                            // Выключили музыку
+                            gamePush.sounds.on('mute:music', () => {
+                                   document.muteMusic();
+                            });
+
+                            // Включили звук
+                            gamePush.sounds.on('unmute', () => {
+                                   document.unmuteAll();
+                                   console.log("send unmute all");
+                            });
+                            // Включили звуковые эффекты
+                            gamePush.sounds.on('unmute:sfx', () => {
+                                   document.unmuteSounds();
+                                   console.log("send unmute SFX");
+                            });
+                            // Включили музыку звуковые эффекты
+                            gamePush.sounds.on('unmute:music', () => {
+                                    document.unmuteMusic();
+                            });
+                     }
+
+                     function setLanguage(lang)
+                     {
+                            console.log('changeLanguage - ' + lang);
+
+                            gamePush.changeLanguage(lang);
+                     }
+
+                     function GameReady()
+                     {
+                            gamePush.gameStart();
+
+                            console.log('GameReady');
+                     }
+
+                     function gameplayStart()
+                     {
+                            gamePush.gameplayStart();
+
+                            console.log('gameplayStart');
+                     }
+
+                     function gameplayStop()
+                     {
+                            gamePush.gameplayStop();
+
+                            console.log('gameplayStop');
+                     }
+
+                     async function initPlayer() 
+                     {
+                            console.log('initPlayer start');
+
+                            await gamePush.player.ready;
+
+                            var loginIn = gamePush.player.isLoggedIn;
+
+                            if (!loginIn)
+                            {
+                                   console.log('not autorize');
+
+                                   document.canLogin();
+
+                                   if (gamePush.platform.isSecretCodeAuthAvailable)
+                                   {
+                                          document.setSecretCode(gamePush.player.get('secretCode'));
+                                   }
+
+                                   ReadPlayerData();
+
+                                   if (!preloaderShowed)
+                                   {
+                                          gamePush.player.on('login', (success) => 
+                                          {
+                                                 initPlayer();
+                                          });
+                                          
+                                          startAdsForPlayer();
+                                   }
+                            }
+                            else
+                            {
+                                   OnPlayerAutorized();
+                            }
+                     }
+
+                     function startAdsForPlayer()
+                     {
+                            preloaderShowed = true;
+
+                            document.enableAds();
+
+                            if (gamePush.ads.isFullscreenAvailable)
+                            {
+                                   gamePush.ads.showPreloader();
+                            }
+
+                            if (gamePush.ads.isStickyAvailable)
+                            {
+                                   gamePush.ads.showSticky();
+                            }
+                     }
+
+                     function TryAutorize()
+                     {
+                            gamePush.player.login();
+                     }
+
+                     function OnPlayerAutorized()
+                     {
+                            autorized = true;
+
+                            ReadPayments().then(()=>
+                                   {
+                                          document.autorizeOk();
+
+                                          ReadPlayerData();
+
+                                          console.log('autorize ok');
+                                   });
+                     }
+
+                     function GetLeaderboard(name)
+                     {
+                            console.log('get leaderboard');
+                            console.log(name);
+
+                            gamePush.leaderboard.openScoped({
+                                          tag: name,
+                                          variant: name,
+                                          withMe: 'last',
+                                          // Показать N ближайших игроков сверху и снизу, максимум 10
+                                          showNearest: 5,
+                                   });
+                     }
+
+                     function LogString(str)
+                     {
+                            console.log(str);
+                     }
+
+                     function SetLeaderboardScore(name, myScore)
+                     {
+                            console.log(name + ': set score - ' + myScore);
+
+                            gamePush.leaderboard.publishRecord({
+                                          tag: name,
+                                          variant: name,
+                                          record: {
+                                                 rating: myScore,
+                                          },
+                                   });
+                     }
+
+                     function ReadPlayerData()
+                     {
+                            console.log('read data');
+
+                            const jsonStr = gamePush.player.get('json');
+
+                            console.log(jsonStr);
+                            
+                            if (jsonStr != null && jsonStr.length > 10)
+                            {
+                                   document.ReadData(jsonStr);
+                            }
+                     }
+
+                     async function SaveData(data)
+                     {
+                            console.log('try save data');
+
+
+                            gamePush.player.set('json', data);
+
+                                          await gamePush.player.sync({ storage: 'preferred' });
+
+                                          console.log('save data complete');
+                     }
+
+
+                     async function ReadPayments()
+                     {
+                            console.log('read payments');
+
+                            if (gamePush.payments.isAvailable) 
+                            {
+                                   const result = await gamePush.payments.fetchProducts();
+
+                                   console.log('payments active');
+
+                                   document.setPaymentsActive();
+
+                                   // Результат ответа
+                                   const {
+                                   // Список продуктов
+                                   products,
+                                   // Список покупок игрока
+                                   playerPurchases,
+                                   } = result;
+
+                                   myPurchases = playerPurchases;
+
+                                   products.forEach(product => {
+                                          console.log(`Товар: ${product.name}, Цена: ${product.price} ${product.currency}`);
+
+                                          var price = product.price + ' ' + product.currencySymbol;
+
+                                          console.log(product.tag + " : " + price);
+
+                                          document.setProductPrice(product.tag, price);
+                                   });
+
+                                   document.readPricesFinished();
+
+
+                                   const hasNoAds = playerPurchases.some(purchase => purchase.tag === 'remove_ads');
+
+                                   if (hasNoAds) {
+                                          document.disableAds();
+                                          console.log('disable asd');
+                                   }
+                                   else
+                                   {
+                                          startAdsForPlayer();
+                                   }
+
+                                   gamePush.payments.on('purchase', ({ product, purchase }) => 
+                                   {
+                                          console.log(product);
+                                          console.log(purchase);
+
+                                          if (product.tag === 'remove_ads')
+                                          {
+                                                 document.disableAds();    
+                                                 HideBanner(); 
+                                                 console.log('PurchaseOk'); 
+                                          }
+                                          else
+                                          {
+                                                 document.purchaseOk(product.tag, product.id);    
+                                                 console.log('PurchaseOk');
+                                          }
+                                   });
+                            }
+                            else
+                            {
+                                   console.log('payments NOT active');
+                                   startAdsForPlayer();
+                            }
+                     }
+
+                     async function ShowReviewDialog()
+                     {
+                            if (gamePush.app.canRequestReview) 
+                            {
+                                   if (gamePush.app.isAlreadyReviewed) 
+                                   {
+                                          const result = await gamePush.app.requestReview();
+
+                                          const { success, rating, error } = result;
+
+                                          if (success) 
+                                          {
+                                                 console.log(rating);
+
+                                                 // пример работы с рейтингом
+                                                 /*switch (rating) {
+                                                        case 5:
+                                                        showWindow('Мы очень рады, что вам понравилась игра!');
+                                                        break;
+                                                        case 4:
+                                                        case 3:
+                                                        // в том числе, если нельзя узнать оценку
+                                                        case 0:
+                                                        showWindow('Спасибо за отзыв!');
+                                                        break;
+                                                        case 2:
+                                                        case 1:
+                                                        showWindow('Будем стараться лучше!');
+                                                 }*/
+                                          }
+                                          
+                                   }
+                            }
+                     }
+
+                     function ConsumePurchase(token)
+                     {
+                            console.log('ConsumePurchase');
+
+                            gamePush.payments.consume({ id: token });
+                     }
+
+                     function RestoreMoneyPurchases()
+                     {
+                            console.log('RestoreMoneyPurchases');
+
+                            myPurchases.forEach(sendMoneyPurchase);
+
+                            console.log('RestoreMoneyPurchases complete');
+                     }
+
+
+                     function sendMoneyPurchase(purchase) 
+                     {
+                            if (purchase.tag !== 'remove_ads') 
+                            {
+                                console.log(purchase.tag + " : " + purchase.payload);
+
+                                document.purchaseOk(purchase.tag, purchase.productId);
+                            }
+                     }
+
+                     function Purchase(shopId)
+                     {
+                            gamePush.payments.purchase({ tag: shopId });
+                     }
+
+                     function HideBanner()
+                     {
+                            gamePush.ads.closeSticky();
+                     }    
+             
+                     function ShowAd() 
+                     {
+                            gamePush.ads.showFullscreen();
+                     }
+
+                     function ShowAdReward() 
+                     {
+                            gamePush.ads.showRewardedVideo();
+
+                     }
+
+                     function checkRewardLoading()
+                     {
+                            if (gamePush != null && gamePush.ads.isRewardedAvailable)
+                                   document.rewardLoaded();
+                     }
+
+                     function checkInterstitialLoading()
+                     {
+                            if (gamePush != null && gamePush.ads.isFullscreenAvailable)
+                                   document.interstitialLoaded();
+                     }
+
+                </script>
+                <style>
+
+                     body {
+                         
+                       /* Убираем лонгтап на IOS */
+                       -webkit-touch-callout:none;
+                       -webkit-user-select:none;
+                       -khtml-user-select:none;
+                       -moz-user-select:none;
+                       -ms-user-select:none;
+                       user-select:none;
+                       -webkit-tap-highlight-color:rgba(0,0,0,0);
+  
+                     }
+
+                   </style>
+       <script>window.__GS_BOOT_CFG__={version: 0, sdkSrc: 'sdk-bundle/gamepush.gd.js', platformType: 'GAME_DISTRIBUTION'};</script>
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f43f5e;--port-accent2:#2dd4bf;--port-bg:#160812;}</style>
+</head>
+
+
+       <body>
+              <div align="center" id="embed-html"></div>
+              <script type="text/javascript" src="html/html.nocache.js"></script>
+       </body>
+
+       <script>
+              function handleMouseDown(evt) {
+                evt.preventDefault();
+                evt.stopPropagation();
+                window.focus();
+              }
+
+              function handleMouseUp(evt) {
+                evt.preventDefault();
+                evt.stopPropagation();
+              }
+              document.addEventListener('contextmenu', event => event.preventDefault());
+              document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
+              document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
+       </script>
+</html>

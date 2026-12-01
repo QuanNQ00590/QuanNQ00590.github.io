@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Kitty Match</title>
+    <link rel="stylesheet" href="style.css">
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#f59e0b;--port-accent2:#ec4899;--port-bg:#110b1f;}</style>
+</head>
+<body>
+
+
+<div id="game_root">
+<!-- #game_content: 1920×1080 게임 콘텐츠 — zoom은 여기에만 적용 -->
+<!-- #game_root는 full-viewport로 유지 → GD SDK 광고가 정상 전체화면으로 렌더링됨 -->
+<div id="game_content">
+
+    <!-- 타이틀 화면 -->
+    <div id="title_screen" class="screen">
+        <div class="title_logo">Kitty Match 🐱</div>
+        <div class="title_subtitle">Match 3 Puzzle Game!</div>
+
+        <!-- 데모 보드 (자동 매치 미리보기) -->
+        <div id="demo_board"></div>
+
+        <!-- 메뉴 가로 배치 -->
+        <div class="title_menu_row">
+            <button class="menu_card" data-menu-idx="0" onclick="enter_story_mode()">
+                <div class="menu_card_icon">▶</div>
+                <div class="menu_card_label">STORY</div>
+            </button>
+            <button class="menu_card" data-menu-idx="1" onclick="enter_time_attack()">
+                <div class="menu_card_icon">⏱</div>
+                <div class="menu_card_label">TIME ATTACK</div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 레벨 선택 화면 -->
+    <div id="level_select_screen" class="screen" style="display:none;">
+        <div class="screen_header">
+            <button class="back_btn" onclick="show_title_screen()">⬅ BACK</button>
+            <div class="screen_title">SELECT LEVEL</div>
+            <div class="header_spacer"></div>
+        </div>
+        <div id="level_grid"></div>
+    </div>
+
+    <!-- 게임 화면 (1920x1080) -->
+    <div id="game_container" style="display:none;">
+
+        <div id="left_panel">
+
+            <!-- 통합 스탯 카드 -->
+            <div class="panel_box stats_card">
+                <div class="stats_row">
+                    <div class="panel_label">Stage</div>
+                    <div id="level_value" class="panel_value">1</div>
+                </div>
+                <div class="stats_row">
+                    <div class="panel_label">Score</div>
+                    <div>
+                        <span id="score_value" class="panel_value">0</span>
+                        <span id="target_value" class="panel_sub"> / 300</span>
+                    </div>
+                </div>
+                <!-- 진행도 바 -->
+                <div class="progress_bar">
+                    <div id="progress_fill" class="progress_fill"></div>
+                </div>
+                <div class="stats_row">
+                    <div id="moves_label" class="panel_label">Moves</div>
+                    <div id="moves_value" class="panel_value">40</div>
+                </div>
+            </div>
+
+            <div class="panel_box panel_cat">
+                <div id="cat_emotion"></div>
+                <div id="cat_name_label">MIMI</div>
+            </div>
+
+            <div id="hint_btn" class="panel_box hint_btn" onclick="show_hint()">
+                <div class="hint_icon">💡</div>
+                <div class="hint_text">Hint <span id="hint_count_label">×3</span></div>
+            </div>
+
+            <button class="panel_box pause_btn" onclick="toggle_pause()">
+                <div class="hint_icon">⏸</div>
+                <div class="hint_text">Pause</div>
+            </button>
+        </div>
+
+        <div id="board_wrap">
+            <div id="board"></div>
+        </div>
+
+    </div>
+
+    <!-- 하단 배너 광고 슬롯 (placeholder) -->
+    <div id="banner_ad" class="banner_ad" style="display:none;">[ AD BANNER 1920×90 ]</div>
+
+</div><!-- /#game_content -->
+</div><!-- /#game_root -->
+
+    <!-- 스크립트 참조 — 로드 순서 준수 -->
+    <!-- platform.js: APP 설정 (gdsdk_wrapper.js보다 먼저 로드) -->
+    <script src="platform.js"></script>
+    <!-- gdsdk_wrapper.js: GD SDK 래퍼 (game.js보다 먼저 로드) -->
+    <script src="gdsdk_wrapper.js"></script>
+    <script src="levels.js"></script>
+    <script src="sound.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

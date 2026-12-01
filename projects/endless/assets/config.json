@@ -1,0 +1,64 @@
+{
+
+	"gameStagePatternsBonusStage" : [ 
+		{ "floorSize" : [ 3 , 8 ] , "itemProbability" : [ 1 , 45 , 45 ] , "coinPlace" : [ 90 , 10 ] , "enemySpeed" : 180 } 
+	] ,
+	"gameStageSettingBonusStage" :  [
+		[
+			{ "floorRange" : 50 , "patternID" : 0 } 
+		]
+	] ,
+
+
+
+	"gameStagePatterns" : [
+		{ "floorSize" : [ 3 , 8 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 10 } ,
+		{ "floorSize" : [ 2 , 7 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 9 } ,
+		{ "floorSize" : [ 1 , 6 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 8 } ,
+		{ "floorSize" : [ 1 , 5 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 7 } ,
+		{ "floorSize" : [ 1 , 4 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 6 } ,
+		{ "floorSize" : [ 1 , 4 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 5 } ,
+		{ "floorSize" : [ 1 , 3 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 5 } ,
+		{ "floorSize" : [ 1 , 3 ] , "itemProbability" : [ 94 , 3 , 3 ] , "coinPlace" : [ 20 , 3 ] , "enemySpeed" : 4 } 
+
+	] ,
+
+	"gameStageSetting" : [
+		[
+			{ "floorRange" : 100 , "patternID" : 0 },
+			{ "floorRange" : 200 , "patternID" : 1 },
+			{ "floorRange" : 300 , "patternID" : 2 },
+			{ "floorRange" : 400 , "patternID" : 3 },
+			{ "floorRange" : 500 , "patternID" : 4 },
+			{ "floorRange" : 600 , "patternID" : 5 },
+			{ "floorRange" : 700 , "patternID" : 6 },
+			{ "floorRange" : 800 , "patternID" : 7 },
+			{ "floorRange" : 900 , "patternID" : 8 }
+		]
+	] ,
+
+	"gameBonusStageFloorSize" : [ 20 , 50 ] ,
+	"enemyAppendFloor" : 7 ,
+	"enemyRespornAppendFloor" : 7 ,
+	"gameStageFloorLimit" : 85 ,
+	"enemyDangerDistanceFloor" : 3 ,
+
+	"ItemDetail" : {
+		"item_lanthanum" : { "effectiveTime" : 7 } ,
+		"item_magicbottle" : { "effectiveTime" : 7 }
+	} ,
+
+	"charcterSetting" : [
+		{ "id" : "c1" , "shopPrice" : 100 } ,
+		{ "id" : "c2" , "shopPrice" : 300 } ,
+		{ "id" : "c3" , "shopPrice" : 500 } ,
+		{ "id" : "c4" , "shopPrice" : 750 } ,
+		{ "id" : "c5" , "shopPrice" : 1000 } ,
+		{ "id" : "c6" , "shopPrice" : 1500 } ,
+		{ "id" : "c7" , "shopPrice" : 2000 } ,
+		{ "id" : "c8" , "shopPrice" : 3000 } ,
+		{ "id" : "c9" , "shopPrice" : 5000 } ,
+		{ "id" : "c10" , "shopPrice" : 8000 }
+	]
+
+}

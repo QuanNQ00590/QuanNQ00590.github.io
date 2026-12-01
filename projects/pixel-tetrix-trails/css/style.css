@@ -1,0 +1,98 @@
+@font-face {
+  font-family: "Roboto Local";
+  src: url("../assets/fonts/Roboto-Latin-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  background: #160d20;
+  font-family: "Roboto Local", Arial, sans-serif;
+  touch-action: none;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: radial-gradient(circle at 50% 40%, #44265b 0%, #160d20 72%);
+}
+
+body {
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#game-shell {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  background: #130b19;
+  box-shadow: 0 0 70px rgba(0, 0, 0, .55);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#game {
+  cursor: default;
+}
+
+#drag-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  contain: strict;
+  visibility: hidden;
+}
+
+#rotate-message {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #27123d, #5d1d62);
+}
+
+.rotate-card {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 360px;
+  padding: 28px 32px;
+  border: 2px solid rgba(255,255,255,.5);
+  border-radius: 22px;
+  background: rgba(20, 9, 32, .72);
+  box-shadow: 0 18px 50px rgba(0,0,0,.38);
+  text-align: center;
+}
+
+.rotate-card strong { font-size: 24px; }
+.rotate-card span:last-child { color: #f6dfff; }
+.rotate-icon { font-size: 58px; line-height: 1; color: #ffd34f; }
+
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate-message { display: grid; }
+}

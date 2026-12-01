@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#161012" />
+    <title>Klumen let the light flow</title>
+    <meta name="description" content="A cozy light-circuit puzzle. Turn the filaments until light flows through the whole weave. No timers early on, no failing — just calm." />
+    <link rel="icon" href="./icon-512.png" />
+    <link rel="apple-touch-icon" href="./icon-512.png" />
+    <!-- Link previews (WhatsApp, Messenger, Slack, Twitter). og:image MUST be absolute:
+         a relative one is silently ignored by every scraper, which is why sharing the
+         link used to produce a bare URL with no card at all. The description is in
+         Portuguese because the people this gets shared to are, and because the Play
+         listing they land on next is titled "Klumen — Puzzle de Luz". -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Klumen" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:url" content="https://klumen.vercel.app/" />
+    <meta property="og:title" content="Klumen — deixa a luz fluir" />
+    <meta property="og:description" content="Um puzzle tranquilo sobre luz. Roda os filamentos até a teia inteira brilhar." />
+    <meta property="og:image" content="https://klumen.vercel.app/og-cover.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="500" />
+    <meta property="og:image:alt" content="Klumen — filamentos de luz a acender num tabuleiro escuro" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://klumen.vercel.app/og-cover.png" />
+    <!-- The intro has to exist BEFORE the game does.
+         #start is ordinary markup, so the browser paints the menu in its very first frame
+         — long before 200 KB of bundle has been fetched, parsed and run. On a fast phone
+         nobody notices; on a slow one you get the menu, and two seconds later an intro on
+         top of it, which is what was reported and what the emulator photographed. So the
+         decision is made here, in the head, in the only code that runs before anything is
+         painted: on a cold start the app is hidden and the intro's own backdrop is shown,
+         so the first painted frame is already the intro.
+         The timeout is not optional. If the intro script fails to load, the class would
+         stay on forever and the app would be invisible — a blank screen is a far worse
+         bug than a missing animation. -->
+    <style>
+      .intro-on #app { visibility: hidden; }
+      #introbg { display: none; position: fixed; inset: 0; z-index: 8999;
+                 background: radial-gradient(circle at 50% 46%, #2c1a1f 0%, #0f0a0d 80%); }
+      .intro-on #introbg { display: block; }
+    </style>
+    <script>
+      try {
+        if (sessionStorage.getItem("lumen.intro") !== "1") document.documentElement.classList.add("intro-on");
+      } catch (e) { document.documentElement.classList.add("intro-on"); }
+      setTimeout(function () { document.documentElement.classList.remove("intro-on"); }, 6000);
+    </script>
+    <script type="module" crossorigin src="./assets/index-DGjNOc4F.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DFlP3Rw0.css">
+  
+<script>
+  // Posto pelo tools/portal-zip.mjs. O SDK lê o gameId daqui ao arrancar, portanto isto
+  // tem de vir ANTES da etiqueta seguinte. Os acontecimentos que cheguem antes de o jogo
+  // carregar ficam em __gdq, e o src/gdads.ts bebe a fila quando acorda.
+  window.__gdq = [];
+  window.GD_OPTIONS = {
+    gameId: "e24064f9b2594b189a8f504970436040",
+    onEvent: function (e) { (window.__gdOn || function (x) { window.__gdq.push(x); })(e); }
+  };
+</script>
+
+
+<!-- GameDistribution Playalone Offline Mock SDK -->
+<script type="text/javascript">
+(function() {
+    console.log("[Playalone] GameDistribution Mock SDK Activated.");
+    window["GD_OPTIONS"] = window["GD_OPTIONS"] || {
+        gameId: "local-playalone",
+        onEvent: function(event) {
+            console.log("[Playalone Event]", event);
+        }
+    };
+    window["gdsdk"] = {
+        showAd: function(type) {
+            console.log("[Playalone] showAd requested:", type);
+            if (window["GD_OPTIONS"] && window["GD_OPTIONS"].onEvent) {
+                if (type === "rewarded") window["GD_OPTIONS"].onEvent({ name: "SDK_REWARDED_WATCH_COMPLETE" });
+                setTimeout(function() {
+                    window["GD_OPTIONS"].onEvent({ name: "SDK_GAME_START" });
+                }, 50);
+            }
+            return Promise.resolve();
+        },
+        showBanner: function() { return Promise.resolve(); },
+        play: function() {},
+        customLog: function() {},
+        preloadAd: function() { return Promise.resolve(); }
+    };
+    window["GameDistribution"] = "gdApi";
+    window["gdApi"] = function(opts) {
+        if (typeof opts === "object") {
+            if (opts.onInit) setTimeout(function() { opts.onInit(); }, 20);
+            if (opts.resumeGame) setTimeout(function() { opts.resumeGame(); }, 40);
+        }
+    };
+})();
+</script>
+
+<!-- Offline Mock SDK (Ad-Free Portfolio Prototype) -->
+<script>
+(function(){
+  if(window.__PORT_SDK_INIT__)return;window.__PORT_SDK_INIT__=true;
+  window.GD_OPTIONS=window.GD_OPTIONS||{gameId:"portfolio-prototype",onEvent:function(){}};
+  var origOnEvent=window.GD_OPTIONS.onEvent;
+  function fire(name){
+    try{
+      if(typeof window.GD_OPTIONS.onEvent==="function")window.GD_OPTIONS.onEvent({name:name});
+      else if(typeof origOnEvent==="function")origOnEvent({name:name});
+    }catch(e){}
+  }
+  window.gdsdk={
+    AdType:{Rewarded:"rewarded",Interstitial:"interstitial"},
+    showAd:function(type){
+      if(type==="rewarded")setTimeout(function(){fire("SDK_REWARDED_WATCH_COMPLETE");},10);
+      setTimeout(function(){fire("SDK_GAME_START");},20);
+      return Promise.resolve();
+    },
+    showBanner:function(){return Promise.resolve();},
+    preloadAd:function(){return Promise.resolve();},
+    play:function(){},
+    customLog:function(){}
+  };
+  window.GameDistribution=window.GameDistribution||"gdApi";
+  window.gdApi=function(o){if(o&&o.onInit)setTimeout(o.onInit,10);if(o&&o.resumeGame)setTimeout(o.resumeGame,20);};
+  window.CrazyGames={SDK:{
+    init:function(){return Promise.resolve();},
+    ad:{requestAd:function(t,cb){if(cb&&cb.adFinished)setTimeout(cb.adFinished,10);return Promise.resolve();}},
+    game:{gameplayStart:function(){},gameplayStop:function(){},happytime:function(){},loadingStart:function(){},loadingStop:function(){}},
+    user:{getUser:function(){return Promise.resolve(null);}},
+    data:{getItem:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}}
+  }};
+  setTimeout(function(){fire("SDK_READY");},15);
+})();
+</script>
+<style data-port-theme>:root{--port-accent:#10b981;--port-accent2:#2dd4bf;--port-bg:#071412;}</style>
+</head>
+  <body>
+    <div id="introbg"></div>
+    <!-- src/intro.ts, compiled and dropped in here at build time. Inline and not a module
+         so it runs at parse time, before a single byte of the game has been fetched.
+         Inside <body> and not in <head>, because in the head `document.body` is still
+         null and appending the canvas throws — which it did, silently, on the first
+         attempt: the backdrop showed and the animation never ran. -->
+    <script>(()=>{const G=["#2c1a1f","#0f0a0d"],M="255,205,120";const K=[[0,-1],[1,0],[0,1],[-1,0]],B=t=>t<0?0:t>1?1:t,U=t=>1-(1-B(t))**3,p=(t,e,r)=>U((t-e)/r);function N(t,e,r,o,n,d){if(n<=0||o<=0)return;const a=t.createRadialGradient(e,r,.5,e,r,o);a.addColorStop(0,`rgba(255,255,255,${.98*n})`),a.addColorStop(.35,`rgba(${M},${.9*n})`),a.addColorStop(1,`rgba(${M},0)`),t.fillStyle=a,t.beginPath(),t.arc(e,r,o,0,Math.PI*2),t.fill(),d>0&&(t.fillStyle=`rgba(255,255,255,${n})`,t.beginPath(),t.arc(e,r,d,0,Math.PI*2),t.fill())}const g=()=>document.documentElement.classList.remove("intro-on");function q(){var O,C;try{if(sessionStorage.getItem("lumen.intro")==="1"){g();return}sessionStorage.setItem("lumen.intro","1")}catch(T){}const t=document.createElement("canvas");t.id="intro";const e=t.getContext("2d");if(!e){g();return}document.body?document.body.appendChild(t):document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(t));let r=1,o=0,n=0,d=null;const a=()=>{r=Math.min(window.devicePixelRatio||1,2),o=window.innerWidth,n=window.innerHeight,t.width=Math.round(o*r),t.height=Math.round(n*r),t.style.width=`${o}px`,t.style.height=`${n}px`,e.setTransform(r,0,0,r,0,0),d=e.createRadialGradient(o/2,n*.46,Math.min(o,n)*.04,o/2,n*.46,Math.max(o,n)*.8),d.addColorStop(0,G[0]),d.addColorStop(1,G[1])};a(),window.addEventListener("resize",a);const D=(C=(O=window.matchMedia)==null?void 0:O.call(window,"(prefers-reduced-motion: reduce)").matches)!=null?C:!1,_=performance.now();let m=-1,A=!1;const P=()=>{A||(A=!0,window.removeEventListener("resize",a),t.remove(),g())},I=()=>{m<0&&!A&&(m=performance.now()-_)};t.addEventListener("pointerdown",I),window.addEventListener("keydown",I);const F=T=>{if(A)return;const c=D?Math.max(T-_,2050):T-_,$=m>=0?m:2050,H=m>=0?200:340,E=B((c-$)/H);if(E>=1){P();return}const u=1-E;e.clearRect(0,0,o,n),e.globalAlpha=1;const f=o/2,l=n*.46,i=Math.min(o,n)*.2,R=i*.95;E>0&&g(),e.globalAlpha=u,e.fillStyle=d,e.fillRect(0,0,o,n);const h=p(c,40,420);e.lineCap="round",e.lineWidth=i*.14;for(let s=0;s<4;s++){const L=360+s*110,S=p(c,L,480);if(S<=0)continue;const[y,v]=K[s],x=f+y*R*S,z=l+v*R*S;e.globalAlpha=u,e.strokeStyle=`rgba(${M},0.92)`,e.shadowColor=`rgba(${M},0.8)`,e.shadowBlur=i*.18,e.beginPath(),e.moveTo(f,l),e.lineTo(x,z),e.stroke(),e.shadowBlur=0;const b=p(c,L+480*.75,240);b>0&&N(e,f+y*R,l+v*R,i*.26*b,u*b,i*.085*b)}const k=1+Math.sin(c/2600*Math.PI*2)*.045*h;h>0&&N(e,f,l,i*.58*h*k,u*h,i*.21*h);const w=p(c,1e3,420);if(w>0){e.globalAlpha=u*w,e.textAlign="center",e.textBaseline="middle",e.font=`800 ${Math.round(i*.52)}px "SF Pro Rounded", ui-rounded, "Nunito", "Quicksand", system-ui, sans-serif`;const s=e.createLinearGradient(0,l+i*1.5,0,l+i*2.2);s.addColorStop(0,"#fff2d8"),s.addColorStop(1,"#ffbd7e"),e.fillStyle=s,e.fillText("Klumen",f,l+i*1.85+(1-w)*i*.16)}requestAnimationFrame(F)};requestAnimationFrame(F)}q();})();
+</script>
+    <div id="app">
+    <canvas id="game"></canvas>
+    <div id="coach" class="coach" hidden><span id="coach-text"></span><button id="coach-next" class="coach-next">OK</button></div>
+    <div id="hud"><span id="lv">Level 1</span></div>
+    <!-- Play HUD. The order is the reading order: what you own (lamps), then what this
+         board is costing you (clock, more time), then the way out (pause). The pause
+         used to be first and smallest — the least important control in the loudest
+         position, and still nobody found it. -->
+    <div id="timed-hud" hidden><span id="hearts"></span><div id="lightbar" hidden><div id="lightbar-fill"></div></div><span id="timer">0:45</span><button id="addtime" aria-label="add time">+⏱ <span class="coin-ic">✦</span><span id="addtime-cost">10</span></button><button id="pausebtn" aria-label="pause">❚❚</button></div>
+    <!-- shown while the win panel is tucked away so the finished board can be looked at -->
+    <div id="peekbar" hidden><button id="peek-back" class="link" data-i18n="backsum">Summary</button><button id="peek-next" class="play" data-i18n="next">Next</button></div>
+    <button id="mute" aria-label="sound">🔊</button>
+    <button id="help" aria-label="how to play" hidden>?</button>
+    <button id="cosbtn" aria-label="cosmetics" hidden>✦</button>
+    <button id="home" aria-label="menu" hidden>⌂</button>
+    <button id="ov-back" aria-label="back" hidden>✕</button>
+    <div id="controls" class="controls">
+      <button id="boost" aria-label="reveal" hidden><span class="boost-ic">🔍</span><span data-i18n="boost">Reveal</span><span class="boost-cost" id="boost-count">×3</span></button>
+      <button id="hint" aria-label="hint" hidden><span>💡</span><span id="hint-t" data-i18n="hint">Hint</span><span id="hint-n" class="hint-n"></span></button>
+    </div>
+    <div id="start" class="overlay">
+      <!-- The two things a player owns, side by side. They used to sit at opposite ends
+           of the menu — lights above the title, Lumens below the button — so the one
+           question they answer together ("what do I have?") took two looks. -->
+      <div id="friendbadge" class="friend-badge" data-i18n="friendbadge" hidden></div>
+      <div class="menu-purse">
+        <div id="menu-light" class="menu-light"></div>
+        <div class="menu-bal"><span class="coin-ic">✦</span> <span id="menu-bal">0</span></div>
+      </div>
+      <div class="title">Klumen</div>
+      <div class="sub" data-i18n="sub">let the light flow</div>
+      <div id="lvpick" hidden>
+        <button id="lv-down" aria-label="lower level">‹</button>
+        <button id="lv-pick" aria-label="all levels">1</button>
+        <button id="lv-up" aria-label="higher level">›</button>
+      </div>
+      <button id="play" class="play" data-i18n="play">Begin</button>
+      <!-- Six tiles rather than six underlined words. They used to be one run of text
+           that wrapped four-then-two and clipped the last one off the screen edge; as a
+           grid they are the same size, always aligned, and big enough to hit with a
+           thumb. The icon is what the eye finds — nobody reads six labels. -->
+      <div class="menu-links">
+        <button id="dailybtn" class="link"><span class="mi">🎁</span><span data-i18n="daily">Daily</span><span id="daily-dot" class="dot" hidden></span></button>
+        <button id="shopbtn" class="link"><span class="mi">✦</span><span data-i18n="shop">Shop</span></button>
+        <button id="cosmbtn" class="link"><span class="mi">🎨</span><span data-i18n="customise">Customise</span></button>
+        <button id="mechbtn" class="link"><span class="mi">📖</span><span data-i18n="mechmenu">Guide</span></button>
+        <button id="rankbtn" class="link"><span class="mi">🏆</span><span data-i18n="ranking">Ranking</span></button>
+        <button id="setbtn" class="link"><span class="mi">⚙️</span><span data-i18n="settingsbtn">Settings</span></button>
+      </div>
+      <div class="tip" data-i18n="tip">tap a tile to turn it · connect every filament</div>
+      <div id="webnote" class="webnote" hidden>
+        <div class="webnote-head"><span class="webnote-ic">⚠️</span><span data-i18n="webnotet">Your game is not saved here</span></div>
+        <span data-i18n="webnote">Everything you unlock lives in this browser alone. Clear your history and it all vanishes at once — every level, permanently. We keep no backup and cannot bring it back.</span>
+      </div>
+      <!-- O selo da Play. Nunca visível dentro de um iframe — ver showGetApp() em main.ts. -->
+      <a id="getapp-go" class="gp-badge" href="https://play.google.com/store/apps/details?id=com.jsoares.lumen" target="_blank" rel="noopener" aria-label="Get it on Google Play" hidden>
+        <svg class="gp-logo" viewBox="0 0 512 512" aria-hidden="true">
+          <path fill="#00D3FF" d="M47 12 L300 256 L47 500 C40 493 36 483 36 470 V42 C36 29 40 19 47 12Z"/>
+          <path fill="#FFCE00" d="M400 195 L300 256 L400 317 L470 275 C492 262 492 250 470 237Z"/>
+          <path fill="#FF3A44" d="M400 317 L300 256 L47 500 C55 508 68 509 82 501Z"/>
+          <path fill="#00F076" d="M400 195 L82 11 C68 3 55 4 47 12 L300 256Z"/>
+        </svg>
+        <span class="gp-txt"><span class="gp-sm">GET IT ON</span><span class="gp-lg">Google Play</span></span>
+      </a>
+      <a id="privacy-link" class="privacy-link" href="./privacy.html" target="_blank" rel="noopener" data-i18n="privacy" hidden>Privacy</a>
+    </div>
+    <div id="daily" class="overlay" hidden>
+      <div class="ov-title" data-i18n="daily">Daily bonus</div>
+      <div class="ov-sub" id="daily-streak"></div>
+      <div id="daily-grid" class="daily-grid"></div>
+      <button id="daily-claim" class="play" data-i18n="claim">Claim</button>
+      <button id="daily-close" class="chip" data-i18n="tomenu">Back to menu</button>
+    </div>
+    <div id="shop" class="overlay" hidden>
+      <div class="ov-title" data-i18n="shop">Shop</div>
+      <div class="shop-bal"><span class="coin-ic">✦</span> <span id="shop-bal">0</span> <span data-i18n="coins">Lumens</span></div>
+      <div id="coin-packs-sec" class="shop-sec" data-i18n="getcoins" hidden>Get Lumens</div>
+      <div id="coin-packs" class="shop-packs"></div>
+      <div class="shop-row">
+        <button id="shop-lives" class="shop-item"></button>
+        <button id="shop-reveals" class="shop-item"></button>
+        <button id="shop-cos" class="shop-item"></button>
+      </div>
+      <div class="shop-sec" data-i18n="upgrades">Permanent upgrades</div>
+      <div id="shop-upgrades" class="shop-upg"></div>
+      <button id="shop-adlife" class="shop-item wide"></button>
+      <button id="shop-adcoin" class="shop-item wide" hidden></button>
+      <button id="shop-adrev" class="shop-item wide" hidden></button>
+      <button id="shop-noads" class="shop-item wide" hidden></button>
+      <button id="shop-close" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <div id="cosmetics" class="overlay" hidden>
+      <!-- The sheet's own way out. #ov-back exists, but in sheet mode it sits at the top
+           of the SCREEN, hundreds of pixels above a panel that covers the bottom two
+           thirds — it reads as part of the game behind, not as this panel's exit. This
+           one lives on the sheet, where the thumb already is. -->
+      <button id="cos-x" class="sheet-x" aria-label="fechar" hidden>✕</button>
+      <div id="cos-grab" class="sheet-grab" hidden></div>
+      <div class="ov-title" data-i18n="customise">Customise</div>
+      <div class="shop-bal"><span class="coin-ic">✦</span> <span id="cos-bal">0</span> <span data-i18n="coins">Lumens</span></div>
+      <div class="tabs">
+        <button id="tab-comp" class="tab" data-i18n="companions">Companions</button>
+        <button id="tab-skins" class="tab" data-i18n="looksbtn">Looks</button>
+        <button id="tab-sound" class="tab" data-i18n="soundbtn">Sound</button>
+      </div>
+      <div id="comp-preview-wrap" class="comp-preview" hidden>
+        <canvas id="comp-preview" class="comp-preview-canvas"></canvas>
+        <div id="comp-preview-name" class="comp-preview-name"></div>
+        <div id="comp-preview-perk" class="comp-preview-perk"></div>
+      </div>
+      <div id="amb-vol-row" class="amb-vol-row" hidden>
+        <span class="amb-vol-ic">🔈</span>
+        <input id="amb-vol" type="range" min="0" max="100" value="50" aria-label="music volume" />
+        <span class="amb-vol-ic">🔊</span>
+      </div>
+      <div id="cos-tab-grid" class="comp-grid"></div>
+      <button id="cosmetics-close" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <!-- Settings.
+         These lived in the Shop, which sold none of them, and then briefly as a fourth
+         tab of "Customise", which is about how the game LOOKS. Neither is what a promo
+         code, a recovery code or a vibration switch is. They have a panel now, reached
+         from the menu — and the menu did not grow to make room: "How to play" gave up its
+         tile, because its five lines are the first three rows of the Guide said twice,
+         and it is still one tap away from the "?" during a level and still opens by
+         itself on level 1. -->
+    <!-- Settings.
+         These lived in the Shop, which sold none of them, and then briefly as a fourth
+         tab of "Customise", which is about how the game LOOKS. Neither is what a promo
+         code, a recovery code or a vibration switch is. They have a panel now, reached
+         from the menu — and the menu did not grow to make room: "How to play" gave up its
+         tile, because its five lines are the first three rows of the Guide said twice,
+         and it is still one tap away from the "?" during a level and still opens by
+         itself on level 1. -->
+    <!-- Settings.
+         These lived in the Shop, which sold none of them, and then briefly as a fourth
+         tab of "Customise", which is about how the game LOOKS. Neither is what a promo
+         code, a recovery code or a vibration switch is. They have a panel now, reached
+         from the menu — and the menu did not grow to make room: "How to play" gave up its
+         tile, because its five lines are the first three rows of the Guide said twice,
+         and it is still one tap away from the "?" during a level and still opens by
+         itself on level 1.
+         The controls are ROWS, not loose pills. A pill row says "here are four unrelated
+         buttons"; a settings screen is a list, each line naming one thing and showing its
+         state on the right, and that is what people already know how to read. -->
+    <div id="settings" class="overlay" hidden>
+      <button id="set-x" class="sheet-x" aria-label="fechar">✕</button>
+      <div class="ov-title" data-i18n="settingsbtn">Settings</div>
+      <div class="set-list">
+        <div class="shop-promo">
+          <input id="promo-code" autocomplete="off" spellcheck="false" />
+          <button id="promo-go" class="promo-go" data-i18n="redeem">Redeem</button>
+        </div>
+        <!-- Vibration is the one row that carries a state rather than an action. -->
+        <button id="vibe" class="set-row">
+          <span class="set-ic">📳</span>
+          <span class="set-lbl" data-i18n="vibelbl">Vibration</span>
+          <span class="set-val" id="vibe-val"></span>
+        </button>
+        <!-- Only while an awarded ad-free spell is running. Not a control: a prize that
+             expires and never says how much of it is left is a prize the player stops
+             believing in. -->
+        <div id="adfree-row" class="set-row set-flat" hidden>
+          <span class="set-ic">🚫</span>
+          <span class="set-lbl" data-i18n="adfreelbl">Ad-free</span>
+          <span class="set-val" id="adfree-val"></span>
+        </div>
+        <!-- The way out of a lost save. The box above takes the code back, so this is the
+             only new control the whole feature needs. -->
+        <button id="reccode" class="set-row">
+          <span class="set-ic">💾</span>
+          <span class="set-lbl" data-i18n="reccode">Save a copy of your progress</span>
+          <span class="set-go">›</span>
+        </button>
+        <button id="restart" class="set-row">
+          <span class="set-ic">🔆</span>
+          <span class="set-lbl" data-i18n="restartt">Restart the levels</span>
+          <span class="set-go">›</span>
+        </button>
+        <!-- Consent can be withdrawn as easily as it was given — Google requires the entry
+             point, and it is the right thing anyway. Shown only where there is a consent
+             SDK to open, which is the native build. -->
+        <button id="privopts" class="set-row" hidden>
+          <span class="set-ic">🔒</span>
+          <span class="set-lbl" data-i18n="privopts">Privacy options</span>
+          <span class="set-go">›</span>
+        </button>
+      </div>
+      <button id="settings-close" class="play" data-i18n="setdone">Done</button>
+    </div>
+    <!-- Saving a copy of the progress.
+         This used to be one tap: the settings row generated a code, threw up a notice and
+         opened the share sheet immediately — before the player had any idea what the code
+         was or why they might want it. The panel now explains first and shares second,
+         which is the order a person needs it in. -->
+    <!-- The month closing. Shown once, on the first launch after a month ends. -->
+    <div id="champ" class="overlay" hidden>
+      <div class="champ-cup">🏆</div>
+      <div class="ov-title" id="champ-title">Champions</div>
+      <div class="ov-sub" id="champ-sub"></div>
+      <ol id="champ-list" class="champ-list"></ol>
+      <div id="champ-prize" class="champ-prize" hidden></div>
+      <button id="champ-wear" class="chip" data-i18n="champwear" hidden>Wear it</button>
+      <button id="champ-close" class="play" data-i18n="setdone">Done</button>
+    </div>
+    <div id="backup" class="overlay" hidden>
+      <button id="backup-x" class="sheet-x" aria-label="fechar">✕</button>
+      <div class="ov-title" data-i18n="backupt">Save a copy</div>
+      <div class="backup-why" id="backup-why"></div>
+      <ol class="backup-steps" id="backup-steps"></ol>
+      <div class="backup-acts">
+        <button id="backup-copy" class="chip" data-i18n="backupcopy">Copy</button>
+        <button id="backup-send" class="chip" data-i18n="backupsend">Send</button>
+      </div>
+      <!-- Folded away by default. It is 240 characters of base64 and it made the panel
+           look like a wall of text, which is the last thing a screen meant to reassure
+           somebody should look like. Copy and Send work without ever opening it; this is
+           for the player who wants to see what they are being handed. -->
+      <button id="backup-see" class="backup-see"></button>
+      <div class="backup-code" id="backup-code" hidden></div>
+      <button id="backup-close" class="play" data-i18n="setdone">Done</button>
+    </div>
+    <div id="mechanics" class="overlay" hidden>
+      <div class="ov-title" data-i18n="mechmenu">How it works</div>
+      <div id="mech-note" class="ov-sub" hidden></div>
+      <div id="mech-list" class="mech-list"></div>
+      <button id="mechanics-close" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <div id="rankmodal" class="overlay" hidden>
+      <div class="ov-title" data-i18n="ranking">Ranking</div>
+      <!-- Last month's podium, ABOVE the all-time list. It was underneath it, which put
+           the only part of this screen that changes every month below a list that barely
+           moves — and below the fold on a phone, where nobody scrolled to find it. -->
+      <div id="rank-champs" class="champ-block" hidden></div>
+      <input id="rank-nick" maxlength="14" autocomplete="off" spellcheck="false" />
+      <div id="rank-nonick" class="rank-warn" hidden></div>
+      <ol id="rank-list" class="rank-list"></ol>
+      <a id="rank-full" class="link" target="_blank" rel="noopener" data-i18n="rankfull" hidden>See top 100</a>
+      <button id="rank-close" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <div id="win" class="overlay" hidden>
+      <div id="win-level" class="win-level"></div>
+      <div class="ov-title" data-i18n="won">it flows</div>
+      <div class="ov-sub" data-i18n="wonsub">the weave is whole</div>
+      <div id="win-reward" class="win-reward"></div>
+      <!-- What you actually have, not just what you just got. The panel showed "+46 ✦"
+           and nothing else, so the one moment a player is thinking about Lumens was the
+           one moment the balance was off screen — the coin HUD is hidden behind this. -->
+      <div id="win-bal" class="win-bal"></div>
+      <div id="win-extra" class="win-extra"></div>
+      <div id="win-time" class="win-time"></div>
+      <div id="win-next" class="win-next"></div>
+      <div id="win-bar" class="win-bar" hidden><div id="win-bar-fill"></div></div>
+      <button id="next" class="play" data-i18n="next">Next</button>
+      <!-- The same treatment the menu got. Three underlined phrases stacked in a column,
+           each a different length, is a list to read; three tiles are a thing to point at. -->
+      <div class="win-actions">
+        <button id="win-again" class="link"><span class="mi">↻</span><span data-i18n="playagain">Play it again</span></button>
+        <button id="win-peek" class="link"><span class="mi">👁</span><span data-i18n="seeboard">See the board</span></button>
+        <button id="win-comp" class="link"><span class="mi">⭐</span><span data-i18n="companions">Companions</span></button>
+        <button id="win-home" class="link"><span class="mi">⌂</span><span data-i18n="tomenu">Back to menu</span></button>
+      </div>
+    </div>
+    <div id="paused" class="overlay" hidden>
+      <div class="ov-title" data-i18n="pausedt">Paused</div>
+      <div class="ov-sub" data-i18n="pauseds">Nothing is moving. The board is exactly as you left it.</div>
+      <button id="resume" class="play" data-i18n="resume">Resume</button>
+      <button id="pause-home" class="chip" data-i18n="tomenu">Back to menu</button>
+    </div>
+    <div id="timeroffer" class="overlay" hidden>
+      <div class="mech-icon">⏱️</div>
+      <div class="ov-title" data-i18n="toffer_t">The next level is timed</div>
+      <div class="ov-sub" id="timeroffer-sub"></div>
+      <button id="timeroffer-take" class="play"></button>
+      <button id="timeroffer-buy" class="play" hidden></button>
+      <button id="timeroffer-skip" class="link" data-i18n="toffer_keep">Play it with the clock</button>
+    </div>
+    <div id="levelmap" class="overlay" hidden>
+      <div class="ov-title" data-i18n="levels">Levels</div>
+      <div id="levelmap-grid" class="lm-grid"></div>
+      <button id="levelmap-close" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <div id="timeup" class="overlay" hidden>
+      <div class="ov-title" id="timeup-title" data-i18n="timeup">Time's up</div>
+      <div class="ov-sub" id="timeup-sub"></div>
+      <div id="timeup-hearts" class="tu-hearts"></div>
+      <button id="retry" class="play" data-i18n="retry">Try again</button>
+      <button id="timeup-ad" class="link"></button>
+      <button id="refill" class="link"></button>
+      <button id="timeup-home" class="chip" data-i18n="tomenu">Back to menu</button>
+    </div>
+    <div id="confirm" class="overlay" hidden>
+      <div class="ov-title" id="cf-title"></div>
+      <div class="ov-sub" id="cf-sub"></div>
+      <div id="cf-cost" class="cf-cost"></div>
+      <button id="cf-ok" class="play"></button>
+      <button id="cf-cancel" class="link" data-i18n="cancel">Cancel</button>
+    </div>
+    <!-- Asked once, right after the first level clears. It used to be a notice that told
+         the player where to go and type a name; a step they had to remember and perform
+         later, which most never did. The field is here instead. -->
+    <div id="nickask" class="overlay" hidden>
+      <div id="nickask-icon" class="mech-icon">🏆</div>
+      <div class="ov-title" id="nickask-title"></div>
+      <div class="ov-sub" id="nickask-sub"></div>
+      <input id="nickask-input" maxlength="14" autocomplete="off" spellcheck="false" />
+      <button id="nickask-ok" class="play"></button>
+      <button id="nickask-skip" class="link"></button>
+    </div>
+    <div id="mechintro" class="overlay" hidden>
+      <div id="mech-icon" class="mech-icon">✦</div>
+      <div class="ov-title" id="mech-title"></div>
+      <div class="ov-sub" id="mech-sub"></div>
+      <div class="mech-hint" id="mech-hint"></div>
+      <button id="mech-ok" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <div id="how" class="overlay" hidden>
+      <div class="ov-title" data-i18n="howtitle">How to play</div>
+      <ul class="how-list">
+        <li><span class="how-ic">☀️</span><span data-i18n="how1">The glowing star in the middle is the source of light.</span></li>
+        <li><span class="how-ic">👆</span><span data-i18n="how2">Tap a tile to rotate it a quarter-turn.</span></li>
+        <li><span class="how-ic">🔗</span><span data-i18n="how3">Line every filament up with its neighbour so they join.</span></li>
+        <li><span class="how-ic">🔆</span><span data-i18n="how4">When light reaches the whole weave, the level is done.</span></li>
+        <li><span class="how-ic">🌙</span><span data-i18n="how5">Relax at your pace. Stuck? Use a Hint.</span></li>
+      </ul>
+      <button id="howclose" class="play" data-i18n="howok">Got it</button>
+    </div>
+    <!-- Shown while a rewarded ad is being fetched. Without it, tapping "watch an ad"
+         looks like nothing happened for several seconds — which is exactly why a tester
+         tapped three times and sat through three ads. -->
+    <div id="adwait" class="adwait" hidden><span class="adwait-dot"></span><span data-i18n="adwait">Loading ad…</span></div>
+    <div id="ov-fade" class="ov-fade" hidden></div>
+    </div>
+  </body>
+</html>

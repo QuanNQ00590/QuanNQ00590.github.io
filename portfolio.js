@@ -1,6 +1,6 @@
 /**
  * portfolio.js - FULLY SYNCED WITH INDEX.HTML
- * - Filter + Search + Sort + Game Porting sub-genre filter + ?tab=game-porting support
+ * - Filter + Search + Sort + Game Prototype sub-genre filter + #game-prototype support
  * - Hover -> show "View Project" / "Play Project" button
  * - Click -> open link in new tab
  */
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const desc = item.querySelector('.portfolio-item-description')?.textContent.toLowerCase() || '';
 
                 const matchesFilter = filter === 'all' || tagsArray.includes(filter);
-                const matchesSub = group !== 'game-porting' || activeSubgenre === 'all' || tagsArray.includes(activeSubgenre);
+                const matchesSub = group !== 'game-prototype' || activeSubgenre === 'all' || tagsArray.includes(activeSubgenre);
                 const matchesSearch = !query ||
                     title.includes(query) ||
                     desc.includes(query) ||
@@ -143,22 +143,24 @@ document.addEventListener('DOMContentLoaded', function () {
         return () => { clearTimeout(t); t = setTimeout(fn, wait); };
     }
 
-    // Activate ?tab=game-porting or #game-porting automatically
+    // Only filter if ?filter= or ?tab= query param is explicitly provided; #hash just scrolls while keeping all projects visible
     const params = new URLSearchParams(window.location.search);
-    const requestedTab = params.get('tab') || (window.location.hash ? window.location.hash.slice(1) : '');
-    if (requestedTab) {
-        const targetBtn = document.querySelector(`.filter-btn[data-filter="${requestedTab}"]`);
+    const requestedFilter = params.get('filter') || params.get('tab');
+    if (requestedFilter) {
+        const normalized = requestedFilter === 'game-porting' ? 'game-prototype' : requestedFilter;
+        const targetBtn = document.querySelector(`.filter-btn[data-filter="${normalized}"]`);
         if (targetBtn) {
             filters.forEach(b => b.classList.remove('active'));
             targetBtn.classList.add('active');
-            document.querySelectorAll('.nav-link').forEach(nl => {
-                if (nl.getAttribute('href')?.includes(`tab=${requestedTab}`)) {
-                    document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
-                    nl.classList.add('active');
-                }
-            });
         }
     }
 
     applyFilters();
+
+    if (window.location.hash) {
+        const targetEl = document.querySelector(window.location.hash);
+        if (targetEl) {
+            setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth' }), 60);
+        }
+    }
 });

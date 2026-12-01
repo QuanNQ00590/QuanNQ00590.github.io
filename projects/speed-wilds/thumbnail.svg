@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">SPEED WILDS prototype thumbnail</title>
-  <desc id="desc">Racing / Runner playable web prototype (Solaris Velvet theme)</desc>
+  <title id="title">Speed Wilds prototype thumbnail</title>
+  <desc id="desc">High-speed synthwave highway racer with nitro boosts</desc>
   <rect width="960" height="540" fill="#110b1f"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#1d1433" stroke="#f59e0b" stroke-width="4"/>
   <text x="92" y="102" fill="#f59e0b" font-family="Arial, sans-serif" font-size="42" font-weight="800">SPEED WILDS</text>
   
-        <rect x="112" y="138" width="736" height="240" rx="14" fill="#121626" stroke="#334155" stroke-width="3"/>
-        <line x1="132" y1="334" x2="828" y2="334" stroke="#ec4899" stroke-width="8" stroke-linecap="round"/>
-        <path d="M230 326 Q 350 185 470 300" fill="none" stroke="#2dd4bf" stroke-width="5" stroke-dasharray="9 7"/>
-        <circle cx="240" cy="296" r="28" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
-        <rect x="520" y="270" width="52" height="60" rx="8" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
-        <rect x="690" y="246" width="52" height="84" rx="8" fill="#2dd4bf" stroke="#fff" stroke-width="2"/>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Racing / Runner playable web prototype (Solaris Velvet theme)</text>
+        <rect x="112" y="138" width="736" height="250" rx="14" fill="#120c22" stroke="#f59e0b" stroke-width="3"/>
+        <polygon points="390,170 570,170 760,388 200,388" fill="#1e1b33" stroke="#f59e0b" stroke-width="3"/>
+        <line x1="480" y1="170" x2="480" y2="388" stroke="#2dd4bf" stroke-dasharray="14 10" stroke-width="5"/>
+        <rect x="444" y="296" width="72" height="44" rx="10" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+        <text x="210" y="210" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#2dd4bf">284 KM/H</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">High-speed synthwave highway racer with nitro boosts</text>
 </svg>

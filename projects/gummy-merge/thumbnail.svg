@@ -1,25 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">Candy prototype thumbnail</title>
-  <desc id="desc">Merge playable web prototype (Brass Workshop theme)</desc>
+  <title id="title">Gummy Merge prototype thumbnail</title>
+  <desc id="desc">Merge sweet gummy candies into giant treats</desc>
   <rect width="960" height="540" fill="#140e09"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#241910" stroke="#f59e0b" stroke-width="4"/>
-  <text x="92" y="102" fill="#f59e0b" font-family="Arial, sans-serif" font-size="42" font-weight="800">CANDY</text>
+  <text x="92" y="102" fill="#f59e0b" font-family="Arial, sans-serif" font-size="42" font-weight="800">GUMMY MERGE</text>
   
-        <g fill="#232736" stroke="#3b4158" stroke-width="3">
-          <rect x="112" y="132" width="102" height="102" rx="14" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b"/>
-          <rect x="228" y="132" width="102" height="102" rx="14" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4"/>
-          <rect x="344" y="132" width="102" height="102" rx="14" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185"/>
-          <rect x="112" y="248" width="102" height="102" rx="14" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4"/>
-          <rect x="228" y="248" width="102" height="102" rx="14" fill="#34d399" fill-opacity="0.26" stroke="#34d399"/>
-          <rect x="344" y="248" width="102" height="102" rx="14" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b"/>
-        </g>
-        <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle" font-size="34" fill="#fff">
-          <text x="163" y="195">16</text><text x="279" y="195">32</text><text x="395" y="195">64</text>
-          <text x="163" y="311">128</text><text x="279" y="311" fill="#34d399">512</text><text x="395" y="311">256</text>
-        </g>
-        <rect x="520" y="132" width="290" height="96" rx="14" fill="#1f2433" stroke="#34d399" stroke-width="3"/>
-        <rect x="520" y="250" width="290" height="100" rx="14" fill="#1f2433" stroke="#f59e0b" stroke-width="3"/>
-        <text x="665" y="190" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#34d399" text-anchor="middle">NEXT: 64</text>
-        <text x="665" y="310" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fff" text-anchor="middle">COMBO x4</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Merge playable web prototype (Brass Workshop theme)</text>
+        <rect x="148" y="136" width="330" height="262" rx="14" fill="#131926" stroke="#34d399" stroke-width="3"/>
+        <circle cx="242" cy="330" r="46" fill="#06b6d4" stroke="#fff" stroke-width="3"/>
+        <circle cx="350" cy="340" r="36" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+        <circle cx="290" cy="245" r="28" fill="#fb7185" stroke="#fff" stroke-width="3"/>
+        <circle cx="385" cy="215" r="22" fill="#34d399" stroke="#fff" stroke-width="2"/>
+        <line x1="385" y1="150" x2="385" y2="188" stroke="#fff" stroke-dasharray="6 5" stroke-width="3"/>
+        <rect x="516" y="150" width="318" height="232" rx="14" fill="#1f2433" stroke="#34d399" stroke-width="3"/>
+        <text x="675" y="246" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#34d399" text-anchor="middle">SWEET FUSION</text>
+        <text x="675" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">GIANT GUMMY</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Merge sweet gummy candies into giant treats</text>
 </svg>

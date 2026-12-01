@@ -1,20 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">Clay Craft Tycoon prototype thumbnail</title>
-  <desc id="desc">Idle / Sim playable web prototype (Abyssal Indigo theme)</desc>
+  <desc id="desc">Sculpt pottery, sell crafts, and expand your workshop</desc>
   <rect width="960" height="540" fill="#070a19"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#121833" stroke="#818cf8" stroke-width="4"/>
   <text x="92" y="102" fill="#818cf8" font-family="Arial, sans-serif" font-size="42" font-weight="800">CLAY CRAFT TYCOON</text>
   
-        <rect x="112" y="140" width="320" height="236" rx="14" fill="#151a2c" stroke="#818cf8" stroke-width="3"/>
-        <circle cx="272" cy="244" r="64" fill="#818cf8" fill-opacity="0.22" stroke="#818cf8" stroke-width="4"/>
-        <text x="272" y="256" font-family="Arial, sans-serif" font-weight="800" font-size="34" fill="#fff" text-anchor="middle">TAP +$</text>
-        <rect x="468" y="140" width="376" height="68" rx="12" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
-        <rect x="468" y="224" width="376" height="68" rx="12" fill="#1f2433" stroke="#2dd4bf" stroke-width="3"/>
-        <rect x="468" y="308" width="376" height="68" rx="12" fill="#1f2433" stroke="#fb7185" stroke-width="3"/>
-        <g font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">
-          <text x="656" y="182" fill="#fbbf24">UPGRADE PRODUCTION</text>
-          <text x="656" y="266" fill="#2dd4bf">HIRE CREW / AUTO</text>
-          <text x="656" y="350" fill="#fb7185">PRESTIGE BONUS</text>
-        </g>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Idle / Sim playable web prototype (Abyssal Indigo theme)</text>
+        <rect x="130" y="138" width="360" height="250" rx="14" fill="#1d1714" stroke="#fbbf24" stroke-width="3"/>
+        <path d="M270 184 L350 184 L335 230 L375 305 L345 348 L275 348 L245 305 L285 230 Z" fill="#fbbf24" stroke="#fff" stroke-width="3"/>
+        <rect x="524" y="150" width="310" height="226" rx="14" fill="#1f2433" stroke="#2dd4bf" stroke-width="3"/>
+        <text x="679" y="246" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fbbf24" text-anchor="middle">SCULPT &amp; GLAZE</text>
+        <text x="679" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#2dd4bf" text-anchor="middle">SELL CRAFT $450</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Sculpt pottery, sell crafts, and expand your workshop</text>
 </svg>

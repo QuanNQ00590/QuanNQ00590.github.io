@@ -1,24 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">solitaire prototype thumbnail</title>
-  <desc id="desc">Card &amp; Board playable web prototype (Synthwave Void theme)</desc>
+  <title id="title">Office Solitaire prototype thumbnail</title>
+  <desc id="desc">Classic Klondike solitaire in a crisp desk theme</desc>
   <rect width="960" height="540" fill="#09061a"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#161033" stroke="#e879f9" stroke-width="4"/>
-  <text x="92" y="102" fill="#e879f9" font-family="Arial, sans-serif" font-size="42" font-weight="800">SOLITAIRE</text>
+  <text x="92" y="102" fill="#e879f9" font-family="Arial, sans-serif" font-size="42" font-weight="800">OFFICE SOLITAIRE</text>
   
-        <g fill="#f4efe2" stroke="#555" stroke-width="3">
-          <rect x="120" y="142" width="112" height="156" rx="12" fill="#1e2238" stroke="#e879f9" stroke-width="4"/>
-          <rect x="256" y="142" width="112" height="156" rx="12"/>
-          <rect x="392" y="142" width="112" height="156" rx="12"/>
-          <rect x="528" y="142" width="112" height="156" rx="12"/>
-        </g>
-        <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle" font-size="44">
-          <text x="176" y="234" fill="#e879f9">★</text>
-          <text x="312" y="234" fill="#111">A♠</text>
-          <text x="448" y="234" fill="#e11d48">K♥</text>
-          <text x="584" y="234" fill="#0284c7">Q♦</text>
-        </g>
-        <rect x="676" y="142" width="168" height="156" rx="14" fill="#1f2433" stroke="#fde047" stroke-width="3"/>
-        <text x="760" y="210" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#fde047" text-anchor="middle">DECK</text>
-        <text x="760" y="254" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">SCORE +</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Card &amp; Board playable web prototype (Synthwave Void theme)</text>
+        <rect x="138" y="150" width="74" height="106" rx="8" fill="#f8fafc" stroke="#e879f9" stroke-width="3"/><text x="175" y="214" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#111" text-anchor="middle">A♠</text><rect x="226" y="168" width="74" height="106" rx="8" fill="#f8fafc" stroke="#f43f5e" stroke-width="3"/><text x="263" y="232" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#f43f5e" text-anchor="middle">K♥</text><rect x="314" y="186" width="74" height="106" rx="8" fill="#f8fafc" stroke="#22d3ee" stroke-width="3"/><text x="351" y="250" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#111" text-anchor="middle">Q♣</text><rect x="402" y="204" width="74" height="106" rx="8" fill="#f8fafc" stroke="#fde047" stroke-width="3"/><text x="439" y="268" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#f43f5e" text-anchor="middle">J♦</text>
+        <rect x="506" y="150" width="328" height="226" rx="14" fill="#1f2433" stroke="#fde047" stroke-width="3"/>
+        <text x="670" y="246" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fde047" text-anchor="middle">KLONDIKE DECK</text>
+        <text x="670" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">CLEAR ALL CARDS</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Classic Klondike solitaire in a crisp desk theme</text>
 </svg>

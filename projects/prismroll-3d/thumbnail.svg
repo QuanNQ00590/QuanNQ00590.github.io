@@ -1,16 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">PrismRoll 3D prototype thumbnail</title>
-  <desc id="desc">3D WebGL playable web prototype (Nordic Aurora theme)</desc>
+  <desc id="desc">Roll a 3D prism down narrow neon tracks and ramps</desc>
   <rect width="960" height="540" fill="#050d1a"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#0d1d33" stroke="#38bdf8" stroke-width="4"/>
   <text x="92" y="102" fill="#38bdf8" font-family="Arial, sans-serif" font-size="42" font-weight="800">PRISMROLL 3D</text>
   
-        <polygon points="120,378 820,378 720,210 220,210" fill="#121629" stroke="#38bdf8" stroke-width="3"/>
-        <line x1="270" y1="378" x2="320" y2="210" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
-        <line x1="470" y1="378" x2="470" y2="210" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
-        <line x1="670" y1="378" x2="620" y2="210" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
-        <circle cx="330" cy="260" r="40" fill="#34d399" stroke="#fff" stroke-width="3"/>
-        <circle cx="480" cy="242" r="54" fill="#38bdf8" stroke="#fff" stroke-width="4"/>
-        <circle cx="640" cy="272" r="34" fill="#a78bfa" stroke="#fff" stroke-width="3"/>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">3D WebGL playable web prototype (Nordic Aurora theme)</text>
+        <rect x="112" y="138" width="736" height="250" rx="14" fill="#0f1526" stroke="#38bdf8" stroke-width="3"/>
+        <polygon points="150,360 350,240 620,240 780,175 820,205 640,285 370,285 210,382" fill="#1e293b" stroke="#34d399" stroke-width="3"/>
+        <circle cx="380" cy="222" r="28" fill="#f43f5e" stroke="#fff" stroke-width="3"/>
+        <polygon points="690,175 710,195 690,215 670,195" fill="#38bdf8"/>
+        <text x="690" y="346" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#f43f5e" text-anchor="middle">ROLL TRACK</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Roll a 3D prism down narrow neon tracks and ramps</text>
 </svg>

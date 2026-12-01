@@ -1,18 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">Slithoria prototype thumbnail</title>
-  <desc id="desc">Arcade &amp; Action playable web prototype (Crimson Jade theme)</desc>
+  <desc id="desc">Slither, trap rivals, and absorb glowing energy orbs</desc>
   <rect width="960" height="540" fill="#160812"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#261020" stroke="#f43f5e" stroke-width="4"/>
   <text x="92" y="102" fill="#f43f5e" font-family="Arial, sans-serif" font-size="42" font-weight="800">SLITHORIA</text>
   
-        <rect x="112" y="138" width="490" height="240" rx="14" fill="#121526" stroke="#f43f5e" stroke-width="3"/>
-        <circle cx="230" cy="210" r="28" fill="#fbbf24" stroke="#fff" stroke-width="3"/>
-        <circle cx="360" cy="195" r="24" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
-        <circle cx="480" cy="220" r="30" fill="#2dd4bf" stroke="#fff" stroke-width="3"/>
-        <rect x="280" y="330" width="150" height="22" rx="11" fill="#f43f5e"/>
-        <rect x="634" y="138" width="214" height="112" rx="12" fill="#1f2433" stroke="#38bdf8" stroke-width="3"/>
-        <rect x="634" y="266" width="214" height="112" rx="12" fill="#1f2433" stroke="#2dd4bf" stroke-width="3"/>
-        <text x="741" y="202" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#38bdf8" text-anchor="middle">SCORE x3</text>
-        <text x="741" y="330" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#2dd4bf" text-anchor="middle">POWER UP</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Arcade &amp; Action playable web prototype (Crimson Jade theme)</text>
+        <rect x="112" y="138" width="736" height="250" rx="14" fill="#0f1422" stroke="#2dd4bf" stroke-width="3"/>
+        <path d="M180 280 Q 290 180 410 264 T 660 220" fill="none" stroke="#2dd4bf" stroke-width="26" stroke-linecap="round"/>
+        <circle cx="670" cy="218" r="20" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+        <circle cx="240" cy="180" r="11" fill="#f43f5e"/><circle cx="510" cy="320" r="11" fill="#f43f5e"/><circle cx="760" cy="290" r="11" fill="#f43f5e"/><circle cx="360" cy="340" r="11" fill="#f43f5e"/>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Slither, trap rivals, and absorb glowing energy orbs</text>
 </svg>

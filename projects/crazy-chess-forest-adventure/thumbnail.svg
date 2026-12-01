@@ -1,24 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">Crazy Chess Forest Adventure prototype thumbnail</title>
-  <desc id="desc">Card &amp; Board playable web prototype (Crimson Jade theme)</desc>
+  <title id="title">Crazy Chess Forest prototype thumbnail</title>
+  <desc id="desc">HP-based tactical chess battle with power-ups &amp; spells</desc>
   <rect width="960" height="540" fill="#160812"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#261020" stroke="#f43f5e" stroke-width="4"/>
-  <text x="92" y="102" fill="#f43f5e" font-family="Arial, sans-serif" font-size="34" font-weight="800">CRAZY CHESS FOREST ADVENTURE</text>
+  <text x="92" y="102" fill="#f43f5e" font-family="Arial, sans-serif" font-size="42" font-weight="800">CRAZY CHESS FOREST</text>
   
-        <g fill="#f4efe2" stroke="#555" stroke-width="3">
-          <rect x="120" y="142" width="112" height="156" rx="12" fill="#1e2238" stroke="#f43f5e" stroke-width="4"/>
-          <rect x="256" y="142" width="112" height="156" rx="12"/>
-          <rect x="392" y="142" width="112" height="156" rx="12"/>
-          <rect x="528" y="142" width="112" height="156" rx="12"/>
+        <g stroke="#334155" stroke-width="2">
+          <rect x="130" y="136" width="68" height="68" fill="#161b29"/><rect x="198" y="136" width="68" height="68" fill="#29324a"/><rect x="266" y="136" width="68" height="68" fill="#161b29"/><rect x="334" y="136" width="68" height="68" fill="#29324a"/><rect x="130" y="204" width="68" height="68" fill="#29324a"/><rect x="198" y="204" width="68" height="68" fill="#161b29"/><rect x="266" y="204" width="68" height="68" fill="#29324a"/><rect x="334" y="204" width="68" height="68" fill="#161b29"/><rect x="130" y="272" width="68" height="68" fill="#161b29"/><rect x="198" y="272" width="68" height="68" fill="#29324a"/><rect x="266" y="272" width="68" height="68" fill="#161b29"/><rect x="334" y="272" width="68" height="68" fill="#29324a"/><rect x="130" y="340" width="68" height="68" fill="#29324a"/><rect x="198" y="340" width="68" height="68" fill="#161b29"/><rect x="266" y="340" width="68" height="68" fill="#29324a"/><rect x="334" y="340" width="68" height="68" fill="#161b29"/>
         </g>
-        <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle" font-size="44">
-          <text x="176" y="234" fill="#f43f5e">★</text>
-          <text x="312" y="234" fill="#111">A♠</text>
-          <text x="448" y="234" fill="#e11d48">K♥</text>
-          <text x="584" y="234" fill="#0284c7">Q♦</text>
+        <g font-family="Arial, sans-serif" font-weight="800" font-size="38" text-anchor="middle">
+          <text x="164" y="182" fill="#fbbf24">♜</text><text x="300" y="250" fill="#f43f5e">♞</text>
+          <text x="232" y="318" fill="#38bdf8">♛</text><text x="368" y="386" fill="#2dd4bf">⚔</text>
         </g>
-        <rect x="676" y="142" width="168" height="156" rx="14" fill="#1f2433" stroke="#38bdf8" stroke-width="3"/>
-        <text x="760" y="210" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#38bdf8" text-anchor="middle">DECK</text>
-        <text x="760" y="254" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">SCORE +</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Card &amp; Board playable web prototype (Crimson Jade theme)</text>
+        <rect x="456" y="146" width="380" height="94" rx="12" fill="#1f2433" stroke="#2dd4bf" stroke-width="3"/>
+        <rect x="456" y="266" width="380" height="94" rx="12" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
+        <text x="646" y="202" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#2dd4bf" text-anchor="middle">KNIGHT HP 120 / ATK 35</text>
+        <text x="646" y="322" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fbbf24" text-anchor="middle">BOSS ROOK HP 240</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">HP-based tactical chess battle with power-ups &amp; spells</text>
 </svg>

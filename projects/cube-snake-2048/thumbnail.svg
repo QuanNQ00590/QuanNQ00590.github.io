@@ -1,25 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">Cube Snake 2048 Solo prototype thumbnail</title>
-  <desc id="desc">Merge playable web prototype (Cyber Cyan theme)</desc>
+  <title id="title">Cube Snake 2048 prototype thumbnail</title>
+  <desc id="desc">Eat smaller cubes and grow a 2048 chain in shrinking zone</desc>
   <rect width="960" height="540" fill="#080e1c"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#121c33" stroke="#06b6d4" stroke-width="4"/>
-  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="42" font-weight="800">CUBE SNAKE 2048 SOLO</text>
+  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="42" font-weight="800">CUBE SNAKE 2048</text>
   
-        <g fill="#232736" stroke="#3b4158" stroke-width="3">
-          <rect x="112" y="132" width="102" height="102" rx="14" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4"/>
-          <rect x="228" y="132" width="102" height="102" rx="14" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8"/>
-          <rect x="344" y="132" width="102" height="102" rx="14" fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e"/>
-          <rect x="112" y="248" width="102" height="102" rx="14" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8"/>
-          <rect x="228" y="248" width="102" height="102" rx="14" fill="#fbbf24" fill-opacity="0.26" stroke="#fbbf24"/>
-          <rect x="344" y="248" width="102" height="102" rx="14" fill="#06b6d4" fill-opacity="0.22" stroke="#06b6d4"/>
-        </g>
-        <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle" font-size="34" fill="#fff">
-          <text x="163" y="195">16</text><text x="279" y="195">32</text><text x="395" y="195">64</text>
-          <text x="163" y="311">128</text><text x="279" y="311" fill="#fbbf24">512</text><text x="395" y="311">256</text>
-        </g>
-        <rect x="520" y="132" width="290" height="96" rx="14" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
-        <rect x="520" y="250" width="290" height="100" rx="14" fill="#1f2433" stroke="#06b6d4" stroke-width="3"/>
-        <text x="665" y="190" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="#fbbf24" text-anchor="middle">NEXT: 64</text>
-        <text x="665" y="310" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fff" text-anchor="middle">COMBO x4</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Merge playable web prototype (Cyber Cyan theme)</text>
+        <rect x="120" y="138" width="440" height="250" rx="14" fill="#111626" stroke="#06b6d4" stroke-width="3"/>
+        <rect x="175" y="236" width="44" height="44" rx="8" fill="#38bdf8" stroke="#fff" stroke-width="2"/><text x="197" y="266" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#111" text-anchor="middle">8</text><rect x="225" y="236" width="44" height="44" rx="8" fill="#f43f5e" stroke="#fff" stroke-width="2"/><text x="247" y="266" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#111" text-anchor="middle">16</text><rect x="280" y="236" width="44" height="44" rx="8" fill="#06b6d4" stroke="#fff" stroke-width="2"/><text x="302" y="266" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#111" text-anchor="middle">32</text><rect x="342" y="236" width="44" height="44" rx="8" fill="#fbbf24" stroke="#fff" stroke-width="2"/><text x="364" y="266" font-family="Arial, sans-serif" font-weight="800" font-size="20" fill="#111" text-anchor="middle">64</text>
+        <rect x="440" y="242" width="32" height="32" rx="6" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+        <text x="456" y="264" font-family="Arial, sans-serif" font-weight="800" font-size="18" fill="#111" text-anchor="middle">4</text>
+        <rect x="594" y="150" width="242" height="226" rx="14" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
+        <text x="715" y="246" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fbbf24" text-anchor="middle">GROW CHAIN</text>
+        <text x="715" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">EAT SMALLER #</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Eat smaller cubes and grow a 2048 chain in shrinking zone</text>
 </svg>

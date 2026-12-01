@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">Crazy Marble League prototype thumbnail</title>
-  <desc id="desc">Sports playable web prototype (Nordic Aurora theme)</desc>
+  <desc id="desc">Physics marble tournament racing down obstacle tracks</desc>
   <rect width="960" height="540" fill="#050d1a"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#0d1d33" stroke="#38bdf8" stroke-width="4"/>
   <text x="92" y="102" fill="#38bdf8" font-family="Arial, sans-serif" font-size="42" font-weight="800">CRAZY MARBLE LEAGUE</text>
   
-        <rect x="112" y="138" width="736" height="240" rx="16" fill="#11221f" stroke="#34d399" stroke-width="4"/>
-        <line x1="480" y1="138" x2="480" y2="378" stroke="#fff" stroke-opacity="0.35" stroke-width="4"/>
-        <circle cx="480" cy="258" r="56" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="4"/>
-        <circle cx="310" cy="258" r="24" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
-        <circle cx="650" cy="258" r="24" fill="#a78bfa" stroke="#fff" stroke-width="3"/>
-        <circle cx="480" cy="258" r="14" fill="#f43f5e"/>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Sports playable web prototype (Nordic Aurora theme)</text>
+        <rect x="112" y="138" width="736" height="250" rx="14" fill="#101828" stroke="#38bdf8" stroke-width="3"/>
+        <path d="M150 185 L430 235 L780 195" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round"/>
+        <path d="M760 280 L380 325 L160 290" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="340" cy="205" r="20" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+        <circle cx="490" cy="212" r="20" fill="#a78bfa" stroke="#fff" stroke-width="2"/>
+        <circle cx="390" cy="306" r="20" fill="#f43f5e" stroke="#fff" stroke-width="2"/>
+        <text x="715" y="346" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#f43f5e" text-anchor="middle">GRAVITY RACE</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Physics marble tournament racing down obstacle tracks</text>
 </svg>

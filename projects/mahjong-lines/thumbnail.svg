@@ -1,24 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
   <title id="title">Mahjong Lines prototype thumbnail</title>
-  <desc id="desc">Card &amp; Board playable web prototype (Synthwave Void theme)</desc>
+  <desc id="desc">Clear matched Mahjong tiles along open grid lines</desc>
   <rect width="960" height="540" fill="#09061a"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#161033" stroke="#e879f9" stroke-width="4"/>
   <text x="92" y="102" fill="#e879f9" font-family="Arial, sans-serif" font-size="42" font-weight="800">MAHJONG LINES</text>
   
-        <g fill="#f4efe2" stroke="#555" stroke-width="3">
-          <rect x="120" y="142" width="112" height="156" rx="12" fill="#1e2238" stroke="#e879f9" stroke-width="4"/>
-          <rect x="256" y="142" width="112" height="156" rx="12"/>
-          <rect x="392" y="142" width="112" height="156" rx="12"/>
-          <rect x="528" y="142" width="112" height="156" rx="12"/>
+        <g fill="#f4efe2" stroke="#475569" stroke-width="3">
+          <rect x="132" y="142" width="94" height="110" rx="10"/><rect x="252" y="142" width="94" height="110" rx="10"/><rect x="372" y="142" width="94" height="110" rx="10"/><rect x="132" y="266" width="94" height="110" rx="10"/><rect x="252" y="266" width="94" height="110" rx="10"/><rect x="372" y="266" width="94" height="110" rx="10"/>
         </g>
-        <g font-family="Arial, sans-serif" font-weight="800" text-anchor="middle" font-size="44">
-          <text x="176" y="234" fill="#e879f9">★</text>
-          <text x="312" y="234" fill="#111">A♠</text>
-          <text x="448" y="234" fill="#e11d48">K♥</text>
-          <text x="584" y="234" fill="#0284c7">Q♦</text>
+        <g font-family="Arial, sans-serif" font-weight="800" font-size="40" text-anchor="middle">
+          <text x="179" y="210" fill="#f43f5e">🀄</text><text x="299" y="210" fill="#e879f9">🎋</text><text x="419" y="210" fill="#f43f5e">🀄</text>
+          <text x="179" y="334" fill="#22d3ee">●</text><text x="299" y="334" fill="#e879f9">🎋</text><text x="419" y="334" fill="#22d3ee">●</text>
         </g>
-        <rect x="676" y="142" width="168" height="156" rx="14" fill="#1f2433" stroke="#fde047" stroke-width="3"/>
-        <text x="760" y="210" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#fde047" text-anchor="middle">DECK</text>
-        <text x="760" y="254" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">SCORE +</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Card &amp; Board playable web prototype (Synthwave Void theme)</text>
+        <path d="M179 140 L179 124 L419 124 L419 140" fill="none" stroke="#fde047" stroke-width="5"/>
+        <rect x="526" y="160" width="308" height="200" rx="14" fill="#1f2433" stroke="#fde047" stroke-width="3"/>
+        <text x="680" y="250" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fde047" text-anchor="middle">PAIR &amp; CLEAR</text>
+        <text x="680" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">MATCH TILES</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">Clear matched Mahjong tiles along open grid lines</text>
 </svg>

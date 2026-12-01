@@ -1,27 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">A7 Parking Path A little room to thi prototype thumbnail</title>
-  <desc id="desc">Puzzle &amp; Logic playable web prototype (Cyber Cyan theme)</desc>
+  <title id="title">A7 Parking Path prototype thumbnail</title>
+  <desc id="desc">3D courtyard scooter puzzle over sinking floor tiles</desc>
   <rect width="960" height="540" fill="#080e1c"/>
   <rect x="58" y="48" width="844" height="444" rx="24" fill="#121c33" stroke="#06b6d4" stroke-width="4"/>
-  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="34" font-weight="800">A7 PARKING PATH A LITTLE ROO</text>
+  <text x="92" y="102" fill="#06b6d4" font-family="Arial, sans-serif" font-size="42" font-weight="800">A7 PARKING PATH</text>
   
-        <g stroke="#3b4158" stroke-width="3">
-          <rect x="120" y="136" width="78" height="78" rx="10" fill="#06b6d4" fill-opacity="0.85"/>
-          <rect x="210" y="136" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
-          <rect x="300" y="136" width="78" height="78" rx="10" fill="#f43f5e" fill-opacity="0.85"/>
-          <rect x="390" y="136" width="78" height="78" rx="10" fill="#fbbf24" fill-opacity="0.85"/>
-          <rect x="120" y="226" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
-          <rect x="210" y="226" width="78" height="78" rx="10" fill="#fbbf24" fill-opacity="0.85"/>
-          <rect x="300" y="226" width="78" height="78" rx="10" fill="#06b6d4" fill-opacity="0.85"/>
-          <rect x="390" y="226" width="78" height="78" rx="10" fill="#38bdf8" fill-opacity="0.85"/>
-          <rect x="120" y="316" width="78" height="78" rx="10" fill="#f43f5e" fill-opacity="0.85"/>
-          <rect x="210" y="316" width="78" height="78" rx="10" fill="#06b6d4" fill-opacity="0.85"/>
-          <rect x="300" y="316" width="78" height="78" rx="10" fill="#fbbf24" fill-opacity="0.85"/>
-          <rect x="390" y="316" width="78" height="78" rx="10" fill="#232838"/>
+        <g stroke="#334155" stroke-width="3">
+          <rect x="134" y="150" width="78" height="68" rx="8" fill="#1e2538"/><rect x="220" y="150" width="78" height="68" rx="8" fill="#1e2538"/><rect x="306" y="150" width="78" height="68" rx="8" fill="#1e2538"/><rect x="392" y="150" width="78" height="68" rx="8" fill="#1e2538"/><rect x="134" y="226" width="78" height="68" rx="8" fill="#1e2538"/><rect x="220" y="226" width="78" height="68" rx="8" fill="#1e2538"/><rect x="306" y="226" width="78" height="68" rx="8" fill="#f43f5e"/><rect x="392" y="226" width="78" height="68" rx="8" fill="#1e2538"/><rect x="134" y="302" width="78" height="68" rx="8" fill="#1e2538"/><rect x="220" y="302" width="78" height="68" rx="8" fill="#1e2538"/><rect x="306" y="302" width="78" height="68" rx="8" fill="#1e2538"/><rect x="392" y="302" width="78" height="68" rx="8" fill="#1e2538"/>
         </g>
-        <rect x="530" y="136" width="300" height="118" rx="12" fill="#1f2433" stroke="#06b6d4" stroke-width="3"/>
-        <rect x="530" y="276" width="300" height="118" rx="12" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
-        <text x="680" y="204" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#06b6d4" text-anchor="middle">LOGIC GRID</text>
-        <text x="680" y="344" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fbbf24" text-anchor="middle">SOLVE + LEVEL</text>
-  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="26">Puzzle &amp; Logic playable web prototype (Cyber Cyan theme)</text>
+        <circle cx="258" cy="256" r="22" fill="#fbbf24" stroke="#fff" stroke-width="3"/>
+        <rect x="504" y="150" width="330" height="226" rx="14" fill="#1f2433" stroke="#fbbf24" stroke-width="3"/>
+        <text x="669" y="246" font-family="Arial, sans-serif" font-weight="800" font-size="26" fill="#fbbf24" text-anchor="middle">3D PATHING</text>
+        <text x="669" y="298" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">AVOID SINK TILES</text>
+  <text x="92" y="466" fill="#888" font-family="Arial, sans-serif" font-size="24">3D courtyard scooter puzzle over sinking floor tiles</text>
 </svg>

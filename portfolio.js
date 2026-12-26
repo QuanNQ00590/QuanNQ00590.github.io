@@ -1,19 +1,16 @@
 /**
  * portfolio.js - FULLY SYNCED WITH INDEX.HTML
- * - Filter + Search + Sort + Game Prototype sub-genre filter + #game-prototype support
- * - Hover -> show "View Project" / "Play Project" button
- * - Click -> open link in new tab
+ * - Filter + Search + Sort
+ * - Hover → show "View Project" button (same as index)
+ * - Click → open link in new tab
  */
 
 document.addEventListener('DOMContentLoaded', function () {
     const items = document.querySelectorAll('.portfolio-item');
     const filters = document.querySelectorAll('.filter-btn');
-    const subfilters = document.querySelectorAll('.subfilter-btn');
     const search = document.getElementById('portfolioSearch');
     const sort = document.getElementById('portfolioSort');
     const empty = document.getElementById('emptyState');
-
-    let activeSubgenre = 'all';
 
     // === HOVER + CLICK BEHAVIOR ===
     items.forEach(item => {
@@ -30,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         item.style.cursor = 'pointer';
 
+        // Hover
         item.addEventListener('mouseenter', () => {
             if (overlay) overlay.style.opacity = '1';
             item.style.transform = 'translateY(-6px)';
@@ -42,16 +40,18 @@ document.addEventListener('DOMContentLoaded', function () {
             item.style.boxShadow = '';
         });
 
+        // Click card
         item.addEventListener('click', (e) => {
             e.preventDefault();
             window.open(link, '_blank', 'noopener,noreferrer');
         });
 
+        // Click button
         if (button) {
             button.addEventListener('click', (e) => {
                 e.stopPropagation();
                 window.open(link, '_blank', 'noopener,noreferrer');
-            });
+                       });
         }
     });
 
@@ -59,13 +59,6 @@ document.addEventListener('DOMContentLoaded', function () {
     filters.forEach(btn => btn.addEventListener('click', () => {
         filters.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        applyFilters();
-    }));
-
-    subfilters.forEach(btn => btn.addEventListener('click', () => {
-        subfilters.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeSubgenre = btn.getAttribute('data-subfilter') || 'all';
         applyFilters();
     }));
 
@@ -81,7 +74,6 @@ document.addEventListener('DOMContentLoaded', function () {
         let hasVisible = false;
 
         document.querySelectorAll('.portfolio-category').forEach(cat => {
-            const group = cat.getAttribute('data-group');
             const grid = cat.querySelector('.portfolio-grid');
             const catItems = Array.from(grid.querySelectorAll('.portfolio-item'));
             let visibleInCat = [];
@@ -96,17 +88,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 const desc = item.querySelector('.portfolio-item-description')?.textContent.toLowerCase() || '';
 
                 const matchesFilter = filter === 'all' || tagsArray.includes(filter);
-                const matchesSub = group !== 'game-prototype' || activeSubgenre === 'all' || tagsArray.includes(activeSubgenre);
-                const matchesSearch = !query ||
-                    title.includes(query) ||
+                const matchesSearch = !query || 
+                    title.includes(query) || 
                     desc.includes(query) ||
                     tagsArray.some(tag => tag.includes(query));
 
-                if (matchesFilter && matchesSub && matchesSearch) {
+                if (matchesFilter && matchesSearch) {
                     visibleInCat.push(item);
                 }
             });
 
+            // Sort
             if (order === 'title-asc') {
                 visibleInCat.sort((a, b) => {
                     const A = a.querySelector('.portfolio-item-title')?.textContent || '';
@@ -143,24 +135,5 @@ document.addEventListener('DOMContentLoaded', function () {
         return () => { clearTimeout(t); t = setTimeout(fn, wait); };
     }
 
-    // Only filter if ?filter= or ?tab= query param is explicitly provided; #hash just scrolls while keeping all projects visible
-    const params = new URLSearchParams(window.location.search);
-    const requestedFilter = params.get('filter') || params.get('tab');
-    if (requestedFilter) {
-        const normalized = requestedFilter === 'game-porting' ? 'game-prototype' : requestedFilter;
-        const targetBtn = document.querySelector(`.filter-btn[data-filter="${normalized}"]`);
-        if (targetBtn) {
-            filters.forEach(b => b.classList.remove('active'));
-            targetBtn.classList.add('active');
-        }
-    }
-
     applyFilters();
-
-    if (window.location.hash) {
-        const targetEl = document.querySelector(window.location.hash);
-        if (targetEl) {
-            setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth' }), 60);
-        }
-    }
 });

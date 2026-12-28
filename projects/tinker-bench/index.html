@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#131a2b">
+  <meta name="description" content="Tinker Bench v3.1 — game mô phỏng sửa chữa thiết bị nguyên bản, chơi trực tiếp trên trình duyệt. 66 thiết bị công nghệ thuộc 12 cấp độ, 21 lỗi, 16 linh kiện, 3 bậc thợ, điểm danh 7 ngày, nhiệm vụ ngày/tuần, thành tựu và khách VIP. Đồ họa Canvas và âm thanh Web Audio được tạo hoàn toàn trong game.">
+  <title>Tinker Bench v3.1 - Xưởng hồi sinh thiết bị</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131a2b'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%23ffb347'%3ETB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game" width="1920" height="1080" aria-label="Bàn sửa chữa của xưởng Tinker Bench"></canvas>
+
+      <!-- Thanh thông tin trên cùng -->
+      <header id="hud" class="hidden" aria-label="Thông tin xưởng">
+        <div class="brand">
+          <div class="brand-mark">TB</div>
+          <div class="brand-text">
+            <strong>Tinker Bench</strong>
+            <span>Xưởng hồi sinh</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat coin" id="statCoins" title="Xu đang có">
+            <span class="coin-ic" aria-hidden="true"></span>
+            <b id="coinsVal">0</b>
+          </div>
+          <div class="stat gem" id="statGems" title="Ngọc (mua bằng IAP hoặc nhận từ Thẻ Thợ Cả)">
+            <span class="ic">💎</span>
+            <b id="gemsVal">0</b>
+          </div>
+          <div class="stat" id="statRep" title="Uy tín của xưởng">
+            <span class="ic">⭐</span>
+            <b id="repVal">4.7</b>
+          </div>
+          <div class="stat lvl" title="Cấp độ xưởng">
+            <span class="lvl-badge">Lv <b id="levelVal">1</b></span>
+            <div class="xpbar"><i id="xpFill"></i></div>
+          </div>
+        </div>
+
+        <nav class="actions" aria-label="Điều hướng">
+          <button id="btnSpeed" class="hbtn speed" type="button" title="Chạy đua 180 giây">
+            <span class="ic" aria-hidden="true">⚡</span><span class="label" data-i18n="hud.speedRun">Chạy đua</span>
+          </button>
+          <button id="btnShop" class="hbtn primary" type="button">
+            <span class="ic" aria-hidden="true">🛒</span><span class="label" data-i18n="hud.shop">Cửa hàng</span><i id="dailyDot" class="dot hidden"></i>
+          </button>
+          <button id="btnQuests" class="hbtn" type="button" title="Nhiệm vụ ngày &amp; hợp đồng tuần">
+            <span class="ic" aria-hidden="true">📋</span><span class="label" data-i18n="hud.quests">Nhiệm vụ</span><i id="questDot" class="dot hidden"></i>
+          </button>
+          <button id="btnCodex" class="hbtn" type="button" title="Sổ tay thiết bị &amp; bậc thợ">
+            <span class="ic" aria-hidden="true">📖</span><span class="label" data-i18n="hud.codex">Sổ tay</span>
+          </button>
+          <button id="btnShowcase" class="hbtn" type="button">
+            <span class="ic" aria-hidden="true">🏆</span><span class="label" data-i18n="hud.showcase">Tủ trưng bày</span>
+          </button>
+          <button id="btnSettings" class="hbtn icon" type="button" aria-label="Cài đặt" title="Cài đặt" data-i18n="hud.settings" data-i18n-attr="aria-label,title">
+            <span class="ic" aria-hidden="true">⚙️</span>
+          </button>
+          <button id="btnHelp" class="hbtn icon" type="button" aria-label="Hướng dẫn" title="Hướng dẫn (H)" data-i18n="hud.help" data-i18n-attr="aria-label,title">
+            <span class="ic" aria-hidden="true">❓</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Thẻ đơn hàng bên trái -->
+      <aside id="orderCard" class="hidden" aria-live="polite"></aside>
+
+      <!-- Băng hướng dẫn tương tác cho đơn đầu tiên (FTUE) -->
+      <div id="ftueCoach" class="ftue-coach hidden" role="status" aria-live="polite"></div>
+
+      <!-- Đồng hồ chế độ Chạy đua -->
+      <div id="speedHud" class="hidden" aria-live="off">
+        <span class="speed-title">⚡ CHẠY ĐUA</span>
+        <b id="speedTimer">03:00</b>
+        <span class="speed-sep">·</span>
+        <span id="speedCombo">Combo ×1.0</span>
+        <span class="speed-sep">·</span>
+        <span id="speedScore">0 xu</span>
+        <button id="btnSpeedQuit" type="button">Dừng</button>
+      </div>
+
+      <!-- Gợi ý thao tác -->
+      <div id="hintBar" class="hidden" aria-live="polite">
+        <span id="hintIcon">👆</span>
+        <span id="hintText"></span>
+      </div>
+
+      <!-- Nút bỏ qua vệ sinh (vẫn bị trừ điểm sạch & hạng sao) -->
+      <button id="btnSkipClean" class="skip-btn hidden" type="button" title="Bỏ qua bước này – máy sẽ báo lỗi khi bật thử ON/OFF">⏭ Bỏ qua vệ sinh</button>
+
+      <!-- Thanh các bước sửa chữa -->
+      <div id="stepBar" class="hidden" aria-label="Các bước sửa chữa"></div>
+
+      <!-- Thông báo nhanh -->
+      <div id="toastRoot" aria-live="polite"></div>
+
+      <!-- Màn hình bắt đầu -->
+      <section id="startScreen">
+        <div class="start-inner">
+          <div class="start-kicker"><i></i> TINKER BENCH v3.1 · GAME NGUYÊN BẢN · CHƠI TRỰC TIẾP TRÊN TRÌNH DUYỆT</div>
+          <h1>Tinker <span>Bench</span></h1>
+          <p class="start-tag">Tinker Bench v3.1 - Tháo ốc, tháo/lắp cáp nguồn, kiểm tra, thay linh kiện, lau bụi và bật thử ON/OFF để đánh thức 66 thiết bị công nghệ thuộc 12 cấp độ.</p>
+
+          <div class="start-feats">
+            <div class="feat">
+              <div class="feat-ic" aria-hidden="true">🔧</div>
+              <div><b>66 thiết bị · 12 cấp độ · 3 bậc xưởng</b><span>11 bước sửa chữa từ lau bụi, tháo ốc, tháo/lắp cáp nguồn đến thay linh kiện và bật thử ON/OFF. Nâng cấp xưởng từ Tại Nhà lên Mặt Phố rồi Công Nghệ Cao.</span></div>
+            </div>
+            <div class="feat">
+              <div class="feat-ic" aria-hidden="true">📅</div>
+              <div><b>Điểm danh 7 ngày · Nhiệm vụ ngày &amp; tuần · Thành tựu</b><span>Chuỗi đăng nhập 7 ngày với rương quà đặc biệt, nhiệm vụ mỗi ngày, hợp đồng tuần, cột mốc 14/30 ngày và bộ thành tựu sưu tầm.</span></div>
+            </div>
+            <div class="feat">
+              <div class="feat-ic" aria-hidden="true">⭐</div>
+              <div><b>Khách VIP · Chạy đua 180 giây &amp; Xưởng sơn</b><span>Phục vụ khách VIP thưởng hậu hĩnh, chạy đua combo, hộp quà ngày, chợ đồ hỏng, 6 theme thảm và 4 món trang trí.</span></div>
+            </div>
+          </div>
+
+          <div class="start-actions">
+            <button id="btnStart" class="btn big coral" type="button">Bắt đầu ca làm <span>→</span></button>
+            <div class="start-save" id="startSaveInfo"></div>
+          </div>
+
+          <p class="start-note">Mọi hình ảnh, nhân vật, âm nhạc và hiệu ứng đều là nội dung nguyên bản, không dùng tài sản hay thương hiệu của game khác. Điểm danh, nhiệm vụ, thành tựu và tiến trình được lưu cục bộ trên trình duyệt này. Cửa hàng IAP và quảng cáo có thưởng chạy ở chế độ mô phỏng cho đến khi bạn kết nối SDK thanh toán/quảng cáo thật.</p>
+        </div>
+        <div class="start-credit">Tinker Bench v3.1 · 66 thiết bị · 12 cấp độ · Chơi bằng chuột hoặc cảm ứng · Tai nghe sẽ thú vị hơn 🎧</div>
+      </section>
+
+      <!-- Hộp thoại -->
+      <div id="modalRoot" class="hidden" role="dialog" aria-modal="true"></div>
+
+      <!-- Nhắc xoay ngang trên điện thoại -->
+      <div id="rotateHint">
+        <div class="rotate-phone">📱</div>
+        <h2>Xoay ngang để vào xưởng nhé!</h2>
+        <p>Tinker Bench được thiết kế cho màn hình ngang, giống một chiếc bàn sửa chữa thật sự.</p>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;background:#131a2b;color:#fff7e8;display:flex;align-items:center;justify-content:center;font-family:sans-serif;padding:24px;text-align:center;z-index:9999">
+      Tinker Bench cần JavaScript để vẽ bàn sửa chữa và phát âm thanh. Hãy bật JavaScript rồi tải lại trang nhé!
+    </div>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/data-extra.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/art-extra.js"></script>
+  <script src="js/monetization.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/retention.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

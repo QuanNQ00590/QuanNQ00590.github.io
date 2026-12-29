@@ -1,0 +1,12 @@
+vip_station_vip_station.png
+size:744,224
+filter:Linear,Linear
+VIP
+bounds:610,84,137,130
+rotate:90
+stand
+bounds:1,1,220,407
+rotate:90
+table
+bounds:411,14,207,196
+rotate:90

@@ -1,0 +1,12 @@
+pctable_pctable.png
+size:408,200
+filter:Linear,Linear
+pma:true
+PCtable
+bounds:2,2,193,270
+offsets:1,2,195,273
+rotate:90
+shadow
+bounds:274,5,190,129
+offsets:2,2,194,133
+rotate:90

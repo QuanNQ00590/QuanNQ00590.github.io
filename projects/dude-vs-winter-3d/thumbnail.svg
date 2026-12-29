@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Dude vs Winter 3D — playable HTML game thumbnail</title>
+  <desc id="desc">Stylized 3D winter diorama with a glowing campfire, snowy pines, mountains and moon. Three.js WebGL survival and base-building game with 3D shadows, Mitts AI and Blood Moon nights, mirrored natively for shinyobjectz/raea (Bevy 0.20).</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#070f22"/>
+      <stop offset="0.5" stop-color="#102447"/>
+      <stop offset="1" stop-color="#1c2554"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0.37" cy="0.72" r="0.5">
+      <stop offset="0" stop-color="#ffb347" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#cfe6ff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#ff9a3c" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snowTop" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#f6fbff"/>
+      <stop offset="0.55" stop-color="#cfe3f7"/>
+      <stop offset="1" stop-color="#9dbfe2"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4a7c"/>
+      <stop offset="1" stop-color="#12254a"/>
+    </linearGradient>
+    <linearGradient id="mountA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f9bd0"/>
+      <stop offset="1" stop-color="#2c4a7c"/>
+    </linearGradient>
+    <linearGradient id="mountB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fb8e6"/>
+      <stop offset="1" stop-color="#35578c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff3d6"/>
+      <stop offset="1" stop-color="#ffb347"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#030812" flood-opacity="0.55"/>
+    </filter>
+    <filter id="flame" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#dbe9ff" fill-opacity="0.07"/>
+    </pattern>
+    <clipPath id="topClip">
+      <ellipse cx="356" cy="362" rx="232" ry="88"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#dots)"/>
+  <rect width="960" height="540" fill="url(#warm)"/>
+
+  <!-- Night sky: stars and moon -->
+  <g fill="#eaf3ff">
+    <circle cx="448" cy="58" r="1.6" opacity="0.8"/><circle cx="492" cy="104" r="1.2" opacity="0.55"/>
+    <circle cx="548" cy="70" r="1.8" opacity="0.75"/><circle cx="604" cy="118" r="1.2" opacity="0.5"/>
+    <circle cx="670" cy="64" r="1.5" opacity="0.7"/><circle cx="716" cy="142" r="1.3" opacity="0.55"/>
+    <circle cx="866" cy="150" r="1.7" opacity="0.7"/><circle cx="884" cy="62" r="1.3" opacity="0.6"/>
+    <circle cx="598" cy="176" r="1.3" opacity="0.45"/><circle cx="462" cy="158" r="1.2" opacity="0.4"/>
+    <path d="M520 138l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" opacity="0.55"/>
+    <path d="M862 196l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity="0.45"/>
+  </g>
+  <circle cx="790" cy="96" r="92" fill="url(#moonGlow)"/>
+  <circle cx="790" cy="96" r="34" fill="#fff3cf"/>
+  <g fill="#e6d3a6" opacity="0.6">
+    <circle cx="778" cy="88" r="7"/><circle cx="802" cy="106" r="5"/><circle cx="796" cy="80" r="3.2"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="116" y="46" width="322" height="27" rx="13.5" fill="#1b3055" stroke="#8fb8e6" stroke-opacity="0.5"/>
+  <text x="131" y="64" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.3">PLAYABLE HTML GAME · THREE.JS WEBGL</text>
+
+  <text x="114" y="128" fill="url(#gold)" font-family="Segoe UI, Arial, sans-serif" font-size="51" font-weight="900" letter-spacing="-1">DUDE VS WINTER 3D</text>
+  <text x="118" y="156" fill="#f4e8d4" font-family="Segoe UI, Arial, sans-serif" font-size="17.5" font-weight="700">Diorama mùa đông 3D — sinh tồn &amp; xây dựng căn cứ</text>
+  <text x="118" y="178" fill="#9fb6d4" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Three.js WebGL · bóng đổ 3D · lửa trại nhấp nháy · Mitts AI · Blood Moon</text>
+
+  <!-- Stat pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="11.5">
+    <rect x="116" y="198" width="104" height="28" rx="14" fill="#63cfe8" fill-opacity="0.18" stroke="#8fe6ff" stroke-opacity="0.65"/>
+    <text x="168" y="216" text-anchor="middle" fill="#bdf0ff">THREE.JS</text>
+    <rect x="228" y="198" width="114" height="28" rx="14" fill="#ffb347" fill-opacity="0.18" stroke="#ffd166" stroke-opacity="0.65"/>
+    <text x="285" y="216" text-anchor="middle" fill="#ffe6ad">BÓNG ĐỔ 3D</text>
+    <rect x="350" y="198" width="104" height="28" rx="14" fill="#8fd4f2" fill-opacity="0.16" stroke="#8fd4f2" stroke-opacity="0.65"/>
+    <text x="402" y="216" text-anchor="middle" fill="#d9f4ff">MITTS AI</text>
+    <rect x="462" y="198" width="124" height="28" rx="14" fill="#ff5f8a" fill-opacity="0.18" stroke="#ff8fa8" stroke-opacity="0.65"/>
+    <text x="524" y="216" text-anchor="middle" fill="#ffd0da">BLOOD MOON</text>
+  </g>
+
+  <!-- Floating 3D diorama platform -->
+  <ellipse cx="356" cy="494" rx="196" ry="15" fill="#02060f" opacity="0.6"/>
+  <g filter="url(#sh)">
+    <ellipse cx="356" cy="382" rx="232" ry="88" fill="url(#side)"/>
+    <rect x="124" y="342" width="464" height="40" fill="url(#side)"/>
+    <ellipse cx="356" cy="362" rx="232" ry="88" fill="url(#snowTop)"/>
+  </g>
+  <ellipse cx="356" cy="362" rx="232" ry="88" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+
+  <!-- Diorama contents, clipped to the snow top -->
+  <g clip-path="url(#topClip)">
+    <!-- distant snow drifts -->
+    <ellipse cx="210" cy="336" rx="120" ry="34" fill="#b9d4ee" opacity="0.55"/>
+    <ellipse cx="500" cy="344" rx="130" ry="36" fill="#a9c8e6" opacity="0.5"/>
+
+    <!-- snow-capped mountains -->
+    <path d="M138 364L178 282L218 364Z" fill="#3a5f96"/>
+    <path d="M178 282L190 306L183 300L177 310L170 300L165 304Z" fill="#f2f9ff"/>
+    <path d="M180 372L262 214L344 372Z" fill="url(#mountA)"/>
+    <path d="M262 214L288 258L276 248L263 264L250 250L238 256Z" fill="#f4faff"/>
+    <path d="M262 214L288 258L276 248L263 264Z" fill="#c9dcf2"/>
+    <path d="M318 372L410 186L502 372Z" fill="url(#mountB)"/>
+    <path d="M410 186L441 239L427 227L411 245L396 228L382 236Z" fill="#ffffff"/>
+    <path d="M410 186L441 239L427 227L411 245Z" fill="#cfe1f5"/>
+    <path d="M410 212L400 262L418 262Z" fill="#ffffff" opacity="0.18"/>
+
+    <!-- pine trees -->
+    <rect x="199" y="348" width="13" height="28" rx="3" fill="#4a3228"/>
+    <path d="M205 264L229 314H181Z" fill="#15564f"/>
+    <path d="M205 264L218 290L210 285L204 293L197 285L191 288Z" fill="#f4faff"/>
+    <path d="M205 294L238 350H172Z" fill="#0f423e"/>
+    <path d="M205 294L222 322L213 316L205 326L195 317L188 321Z" fill="#eaf5ff"/>
+    <path d="M205 322L230 352H180Z" fill="#0c3634" opacity="0.55"/>
+
+    <rect x="494" y="352" width="13" height="26" rx="3" fill="#4a3228"/>
+    <path d="M500 278L523 324H477Z" fill="#15564f"/>
+    <path d="M500 278L512 302L505 297L499 305L492 297L487 300Z" fill="#f4faff"/>
+    <path d="M500 306L531 360H469Z" fill="#0f423e"/>
+    <path d="M500 306L516 332L508 327L500 336L491 328L484 331Z" fill="#eaf5ff"/>
+
+    <path d="M266 298L284 344H248Z" fill="#1b6b60"/>
+    <path d="M266 298L275 316L270 312L265 319L260 312L256 314Z" fill="#f4faff"/>
+    <rect x="262" y="342" width="8" height="12" rx="2" fill="#4a3228"/>
+
+    <path d="M452 304L468 342H436Z" fill="#1b6b60"/>
+    <path d="M452 304L460 320L455 316L451 322L446 316L442 318Z" fill="#f4faff"/>
+    <rect x="448" y="340" width="8" height="12" rx="2" fill="#4a3228"/>
+
+    <!-- campfire light pool on the snow -->
+    <ellipse cx="356" cy="392" rx="132" ry="46" fill="url(#fireGlow)"/>
+    <ellipse cx="356" cy="392" rx="46" ry="15" fill="#ffd58a" opacity="0.4"/>
+
+    <!-- Dude (left, warming hands by the fire) -->
+    <ellipse cx="298" cy="400" rx="24" ry="8" fill="#0b1a33" opacity="0.35"/>
+    <rect x="288" y="382" width="8" height="17" rx="3" fill="#2c3e66"/>
+    <rect x="302" y="382" width="8" height="17" rx="3" fill="#2c3e66"/>
+    <path d="M314 361L330 368" stroke="#e0574a" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="332" cy="369" r="4.5" fill="#ffd9b3"/>
+    <rect x="282" y="350" width="34" height="38" rx="12" fill="#e0574a" stroke="#9c2f28" stroke-width="2"/>
+    <rect x="282" y="373" width="34" height="6" fill="#7a3b2a"/>
+    <rect x="286" y="345" width="27" height="9" rx="4.5" fill="#ffd166"/>
+    <circle cx="299" cy="337" r="11" fill="#ffd9b3" stroke="#c98f68" stroke-width="1.5"/>
+    <path d="M287 334A12 12 0 0 1 311 334Z" fill="#3fa7a0"/>
+    <rect x="286" y="331" width="26" height="6" rx="3" fill="#2d817c"/>
+    <circle cx="299" cy="320" r="4.2" fill="#fff3cf"/>
+
+    <!-- Mitts (right, thawed companion) -->
+    <ellipse cx="418" cy="400" rx="22" ry="7" fill="#0b1a33" opacity="0.35"/>
+    <path d="M430 390C446 392 450 380 442 372" fill="none" stroke="#5fb2dd" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="406" cy="367" r="6" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="2"/>
+    <circle cx="430" cy="367" r="6" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="2"/>
+    <ellipse cx="418" cy="383" rx="17" ry="19" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="2.5"/>
+    <ellipse cx="418" cy="388" rx="10" ry="11" fill="#dff6ff"/>
+    <circle cx="411" cy="379" r="2.3" fill="#12324d"/>
+    <circle cx="425" cy="379" r="2.3" fill="#12324d"/>
+    <ellipse cx="418" cy="385" rx="2.8" ry="2.2" fill="#12324d"/>
+    <path d="M418 387v3" stroke="#12324d" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- little warm heart above Mitts -->
+    <path d="M444 350c-3-4-9-1-9 4 0 4 6 8 9 10 3-2 9-6 9-10 0-5-6-8-9-4z" fill="#ff7aa2" opacity="0.95"/>
+
+    <!-- campfire -->
+    <g transform="rotate(17 356 386)">
+      <rect x="330" y="381" width="52" height="10" rx="5" fill="#5a3626"/>
+      <rect x="332" y="382" width="48" height="4" rx="2" fill="#7a4a30"/>
+    </g>
+    <g transform="rotate(-17 356 386)">
+      <rect x="330" y="381" width="52" height="10" rx="5" fill="#6b4029"/>
+      <rect x="332" y="382" width="48" height="4" rx="2" fill="#8f5a3a"/>
+    </g>
+    <ellipse cx="333" cy="392" rx="7" ry="4.5" fill="#6b7c99"/>
+    <ellipse cx="379" cy="392" rx="7" ry="4.5" fill="#6b7c99"/>
+    <ellipse cx="356" cy="396" rx="8" ry="4.5" fill="#7d8fae"/>
+    <g filter="url(#flame)">
+      <path d="M356 320C378 346 387 364 377 381C370 391 342 391 335 381C325 364 340 350 346 338C350 348 354 344 356 320Z" fill="#ff7a1f"/>
+      <path d="M356 337C370 353 375 368 366 380C360 387 348 387 342 379C337 368 348 357 356 337Z" fill="#ffb347"/>
+      <path d="M356 351C364 361 366 372 360 380C356 385 350 383 349 377C347 368 352 360 356 351Z" fill="#ffe58f"/>
+    </g>
+    <g fill="#ffd166">
+      <circle cx="337" cy="316" r="2.6"/><circle cx="374" cy="302" r="2"/>
+      <circle cx="388" cy="326" r="1.8" fill="#ffe6ad"/><circle cx="328" cy="290" r="1.6"/>
+      <circle cx="368" cy="276" r="1.3" fill="#ffe6ad"/>
+    </g>
+  </g>
+
+  <!-- Snow lip highlight on the platform -->
+  <path d="M130 346C176 306 262 280 356 280C450 280 536 306 582 346" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Right feature tiles -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- Three.js / 3D shadows -->
+    <rect x="516" y="244" width="160" height="106" rx="15" fill="#12233f" stroke="#63cfe8" stroke-opacity="0.36" stroke-width="2"/>
+    <ellipse cx="567" cy="307" rx="28" ry="6" fill="#030812" opacity="0.45"/>
+    <polygon points="545,262 567,250 589,262 567,274" fill="#eef8ff"/>
+    <polygon points="545,262 567,274 567,302 545,290" fill="#6fa3d8"/>
+    <polygon points="589,262 567,274 567,302 589,290" fill="#3b6ca3"/>
+    <polygon points="549,262 567,258 585,262 567,268" fill="#ffffff" opacity="0.55"/>
+    <text x="602" y="267" fill="#e9f2ff" font-size="11" font-weight="900">THREE.JS</text>
+    <text x="602" y="282" fill="#8fa4bd" font-size="9.5">WebGL · bóng</text>
+    <text x="602" y="296" fill="#8fa4bd" font-size="9.5">đổ 3D</text>
+    <rect x="600" y="305" width="56" height="17" rx="8.5" fill="#63cfe8" fill-opacity="0.16"/>
+    <text x="628" y="317.5" text-anchor="middle" fill="#bdf0ff" font-size="8.5" font-weight="800">R128+</text>
+
+    <!-- Mitts AI -->
+    <rect x="684" y="244" width="160" height="106" rx="15" fill="#12233f" stroke="#8fd4f2" stroke-opacity="0.36" stroke-width="2"/>
+    <circle cx="704" cy="262" r="6" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="1.6"/>
+    <circle cx="728" cy="262" r="6" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="1.6"/>
+    <ellipse cx="716" cy="281" rx="19" ry="20" fill="#8fd4f2" stroke="#3f8fc0" stroke-width="2"/>
+    <ellipse cx="716" cy="287" rx="11" ry="11" fill="#dff6ff"/>
+    <circle cx="708" cy="276" r="2.4" fill="#12324d"/><circle cx="724" cy="276" r="2.4" fill="#12324d"/>
+    <ellipse cx="716" cy="283" rx="3" ry="2.3" fill="#12324d"/>
+    <path d="M736 262c-2.6-3.6-8-0.8-8 3.6 0 3.6 5.4 7.2 8 9 2.6-1.8 8-5.4 8-9 0-4.4-5.4-7.2-8-3.6z" fill="#ff7aa2"/>
+    <text x="746" y="268" fill="#e9f2ff" font-size="11" font-weight="900">MITTS AI</text>
+    <text x="746" y="284" fill="#8fa4bd" font-size="9.5">Bạn đồng</text>
+    <text x="746" y="298" fill="#8fa4bd" font-size="9.5">hành · thức tỉnh</text>
+    <rect x="758" y="306" width="72" height="17" rx="8.5" fill="#ffd166" fill-opacity="0.16"/>
+    <text x="794" y="318.5" text-anchor="middle" fill="#ffe6ad" font-size="8.5" font-weight="800">Bevy 0.20</text>
+
+    <!-- Gameplay focus strip -->
+    <rect x="516" y="362" width="328" height="118" rx="15" fill="#101f38" stroke="#8fa4bd" stroke-opacity="0.24" stroke-width="2"/>
+    <g font-size="10.5" font-weight="800" fill="#d9e6f7">
+      <circle cx="538" cy="385" r="4.5" fill="#7ef2c0"/><text x="550" y="389">Diorama 3D: núi tuyết, cây thông, lều trại</text>
+      <circle cx="538" cy="409" r="4.5" fill="#63cfe8"/><text x="550" y="413">Lửa trại nhấp nháy · sưởi ấm · nấu ăn</text>
+      <circle cx="538" cy="433" r="4.5" fill="#ffd166"/><text x="550" y="437">Mitts AI đồng hành · xây dựng căn cứ</text>
+      <circle cx="538" cy="457" r="4.5" fill="#ff8a6b"/><text x="550" y="461">Đêm Blood Moon · sóng quái · sinh tồn</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <text x="118" y="506" fill="#7f93ad" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600">Three.js + WebGL · mirrored natively for shinyobjectz/raea (Bevy 0.20) · no third-party art</text>
+  <g transform="translate(812 498)">
+    <rect x="-26" y="-13" width="52" height="24" rx="12" fill="#63cfe8" fill-opacity="0.16" stroke="#8fe6ff" stroke-opacity="0.55"/>
+    <text x="0" y="3" text-anchor="middle" fill="#bdf0ff" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="900">3D</text>
+  </g>
+</svg>

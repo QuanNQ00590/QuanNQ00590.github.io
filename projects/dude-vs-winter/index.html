@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1622">
+  <meta name="description" content="Dude vs Winter — 2D Edition. A cozy top-down survival game: keep your fire alive and outlast the frost.">
+  <title>Dude vs Winter — 2D Edition</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Classic (non-module) scripts so the game runs straight from file://. Order matters. -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/minigames.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</head>
+<body>
+
+  <!-- ====================================================================
+       Game canvas (full viewport)
+       ==================================================================== -->
+  <canvas id="gameCanvas" aria-label="Dude vs Winter game world">Your browser does not support the HTML canvas element.</canvas>
+
+  <!-- ====================================================================
+       Inline SVG icon sprite (kept inline so everything works offline)
+       ==================================================================== -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24">
+      <path d="M12 22c4.1 0 7-2.7 7-6.6 0-2.6-1.5-4.6-3-6.2-.4 1.2-1.1 2-2.1 2.5.3-3.2-1-6.5-3.9-9.2.1 2.9-.9 4.8-2.5 6.6-1.4 1.6-2.5 3.6-2.5 6.2C5 19.3 7.9 22 12 22z"/>
+      <path d="M12 22c1.9 0 3.3-1.3 3.3-3.2 0-1.6-1.1-2.7-2.1-3.7-.5.7-1 1.2-1.7 1.6-.3-1.2-.9-2.3-1.9-3.2.1 1.2-.4 2.1-1 2.9-.6.8-1 1.6-1 2.6 0 1.8 1.6 3 4.4 3z" opacity=".55"/>
+    </symbol>
+    <symbol id="i-food" viewBox="0 0 24 24">
+      <circle cx="15" cy="9" r="5.4"/>
+      <path d="M11.2 12.8 6.2 17.8"/>
+      <circle cx="5.1" cy="18.9" r="1.8"/>
+    </symbol>
+    <symbol id="i-food-cooked" viewBox="0 0 24 24">
+      <circle cx="15" cy="9.6" r="5.2"/>
+      <path d="M11.3 13.3 6.4 18.2"/>
+      <circle cx="5.3" cy="19.3" r="1.7"/>
+      <path d="M4.6 8.2c-.9-1 .9-1.9 0-3.2"/>
+      <path d="M8.2 5.4c-.9-1 .9-1.9 0-3.2"/>
+    </symbol>
+    <symbol id="i-wood" viewBox="0 0 24 24">
+      <path d="M6.5 7.5H19a2.3 2.3 0 0 1 2.3 2.3v4.4a2.3 2.3 0 0 1-2.3 2.3H6.5"/>
+      <ellipse cx="6.5" cy="12" rx="3" ry="4.5"/>
+      <circle cx="6.5" cy="12" r="1.2"/>
+      <path d="M12 12h4.5"/>
+    </symbol>
+    <symbol id="i-stone" viewBox="0 0 24 24">
+      <path d="M3.5 16.5 6.2 8.6 12 5l5.6 2.6 3.4 7.6-2.4 3.8H6.2z"/>
+      <path d="M6.2 8.6 11 12l6.6-1.8"/>
+      <path d="M11 12l-1.6 7"/>
+    </symbol>
+    <symbol id="i-bait" viewBox="0 0 24 24">
+      <circle cx="6.5" cy="3.2" r="1.4"/>
+      <path d="M6.5 4.6V13a5.3 5.3 0 0 0 10.6 0V7.2"/>
+      <path d="M17.1 7.2 15.3 9"/>
+      <path d="M17.1 7.2l1.8 1.8"/>
+    </symbol>
+    <symbol id="i-goldfish" viewBox="0 0 24 24">
+      <path d="M3 12c2.8-4.2 7.2-5.6 11-4.2 1.9.7 3.4 2.2 4.5 4.2-1.1 2-2.6 3.5-4.5 4.2-3.8 1.4-8.2 0-11-4.2z"/>
+      <path d="M18.5 12 22 8.5v7z"/>
+      <circle cx="7.6" cy="11" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M11 5 6.5 8.8H3.5v6.4h3L11 19z"/>
+      <path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8"/>
+      <path d="M18 6a8.5 8.5 0 0 1 0 12"/>
+    </symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24">
+      <path d="M11 5 6.5 8.8H3.5v6.4h3L11 19z"/>
+      <path d="m15.5 9.5 5 5"/>
+      <path d="m20.5 9.5-5 5"/>
+    </symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/>
+      <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M7 4.5v15l12-7.5z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+      <path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 5 5.8v5.4c0 4.5 3 8 7 9.8 4-1.8 7-5.3 7-9.8V5.8z"/>
+      <path d="m9.2 11.8 2 2 3.6-3.9"/>
+    </symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24">
+      <circle cx="5.2" cy="10.4" r="2"/>
+      <circle cx="9.3" cy="6.4" r="2.1"/>
+      <circle cx="14.7" cy="6.4" r="2.1"/>
+      <circle cx="18.8" cy="10.4" r="2"/>
+      <path d="M12 11.4c-2.9 0-5.6 2.6-5.6 5.1 0 1.7 1.4 2.5 3 2.5 1 0 1.7-.5 2.6-.5s1.6.5 2.6.5c1.6 0 3-.8 3-2.5 0-2.5-2.7-5.1-5.6-5.1z"/>
+    </symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24">
+      <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
+      <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+      <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+    </symbol>
+  </svg>
+
+  <!-- ====================================================================
+       UI layer (HUD, toasts, touch controls, overlays)
+       ==================================================================== -->
+  <div id="ui-layer">
+
+    <!-- ============================ HUD ============================ -->
+    <div id="hud">
+
+      <!-- Top-left: player vitals + campfire indicator -->
+      <section id="hud-stats" class="hud hud-top-left" aria-label="Player status">
+        <div class="status-card glass">
+
+          <div class="vital vital-hp">
+            <span class="vital-icon" aria-hidden="true"><svg class="icon icon-solid"><use href="#i-heart"></use></svg></span>
+            <div class="vital-body">
+              <div class="vital-label"><span>Health</span><span class="vital-value" id="val-hp">100</span></div>
+              <div class="bar-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="bar-fill bar-fill-hp" id="bar-hp" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vital vital-warmth">
+            <span class="vital-icon" aria-hidden="true"><svg class="icon icon-solid"><use href="#i-flame"></use></svg></span>
+            <div class="vital-body">
+              <div class="vital-label"><span>Warmth</span><span class="vital-value" id="val-warmth">100</span></div>
+              <div class="bar-track" role="progressbar" aria-label="Warmth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="bar-fill bar-fill-warmth" id="bar-warmth" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vital vital-hunger">
+            <span class="vital-icon" aria-hidden="true"><svg class="icon"><use href="#i-food"></use></svg></span>
+            <div class="vital-body">
+              <div class="vital-label"><span>Hunger</span><span class="vital-value" id="val-hunger">100</span></div>
+              <div class="bar-track" role="progressbar" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="bar-fill bar-fill-hunger" id="bar-hunger" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campfire fuel / level indicator -->
+          <div id="campfire-status" class="campfire is-out" role="status" aria-live="off">
+            <span class="campfire-icon" aria-hidden="true"><svg class="icon icon-solid"><use href="#i-flame"></use></svg></span>
+            <div class="campfire-info">
+              <div class="campfire-row">
+                <span class="campfire-title">Campfire</span>
+                <span class="campfire-level" id="campfire-level">Out</span>
+              </div>
+              <div class="campfire-meter" role="progressbar" aria-label="Campfire fuel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="campfire-fuel" id="campfire-fuel" style="width: 0%"></div>
+              </div>
+              <div class="campfire-sub" id="campfire-fuel-text">Keep it burning to stay warm</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Top-center: day counter, phase / blood moon banner, objective -->
+      <section id="hud-time" class="hud hud-top-center" aria-label="World status">
+        <div class="day-chip glass">
+          <svg class="icon day-icon" aria-hidden="true"><use href="#i-sun"></use></svg>
+          <span id="day-display">Day 1</span>
+        </div>
+        <div id="phase-display" class="phase-chip glass" data-phase="day" role="status" aria-live="polite">Day</div>
+        <div id="objective-text" class="objective-chip glass" role="status" aria-live="polite">Gather wood and build a campfire before nightfall.</div>
+      </section>
+
+      <!-- Top-right: resources, system buttons, reserved 160x160 minimap slot -->
+      <section class="hud hud-top-right" aria-label="Resources and system controls">
+        <div class="top-right-stack">
+
+          <div class="resource-bar glass" aria-label="Resources">
+            <div class="resource" title="Wood">
+              <svg class="icon res-icon res-wood" aria-hidden="true"><use href="#i-wood"></use></svg>
+              <span id="res-wood" class="res-count">0</span>
+            </div>
+            <div class="resource" title="Stone">
+              <svg class="icon res-icon res-stone" aria-hidden="true"><use href="#i-stone"></use></svg>
+              <span id="res-stone" class="res-count">0</span>
+            </div>
+            <div class="resource" title="Raw meat">
+              <svg class="icon res-icon res-meat" aria-hidden="true"><use href="#i-food"></use></svg>
+              <span id="res-meat" class="res-count">0</span>
+            </div>
+            <div class="resource" title="Cooked meat">
+              <svg class="icon res-icon res-cooked" aria-hidden="true"><use href="#i-food-cooked"></use></svg>
+              <span id="res-cooked" class="res-count">0</span>
+            </div>
+            <div class="resource" title="Bait">
+              <svg class="icon res-icon res-bait" aria-hidden="true"><use href="#i-bait"></use></svg>
+              <span id="res-bait" class="res-count">0</span>
+            </div>
+            <div class="resource" title="Goldfish">
+              <svg class="icon res-icon res-goldfish" aria-hidden="true"><use href="#i-goldfish"></use></svg>
+              <span id="res-goldfish" class="res-count">0</span>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <button id="btn-mute" class="btn btn-icon" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
+              <svg class="icon icon-sound" aria-hidden="true"><use href="#i-sound"></use></svg>
+              <svg class="icon icon-muted" aria-hidden="true"><use href="#i-muted"></use></svg>
+            </button>
+            <button id="btn-build-menu" class="btn btn-icon" type="button" aria-label="Open build and craft menu" title="Build &amp; Craft (B)">
+              <svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg>
+            </button>
+            <button id="btn-pause" class="btn btn-icon" type="button" aria-label="Pause game" title="Pause (Esc)">
+              <svg class="icon icon-solid" aria-hidden="true"><use href="#i-pause"></use></svg>
+            </button>
+          </div>
+
+          <!-- Reserved 160x160 slot for the minimap canvas (JS may append its canvas here) -->
+          <div id="minimap-holder" class="minimap-holder" aria-label="Minimap"></div>
+
+        </div>
+      </section>
+
+      <!-- Bottom-center: context prompt, placement hint, control hints -->
+      <section class="hud hud-bottom-center" aria-label="Prompts and controls">
+        <div id="interact-prompt" class="prompt-chip glass" role="status"></div>
+        <div id="placement-hint" class="placement-chip glass" role="status"></div>
+        <div class="controls-bar glass" aria-label="Control hints">
+          <span class="control-hint"><kbd>WASD</kbd><span>Move</span></span>
+          <span class="control-hint"><kbd>SPACE</kbd><span>Interact</span></span>
+          <span class="control-hint"><kbd>B</kbd><span>Build/Craft</span></span>
+          <span class="control-hint"><kbd>R</kbd><span>Rotate</span></span>
+          <span class="control-hint"><kbd>E</kbd><span>Eat</span></span>
+          <span class="control-hint"><kbd>ESC</kbd><span>Pause</span></span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============================ Onboarding tutorial card (shown by tutorial.js when loaded) ============================ -->
+    <aside id="tutorial-card" class="hidden" hidden aria-live="polite">
+      <div class="tutorial-head">
+        <span id="tutorial-step">Step 1 of 9</span>
+        <button id="btn-skip-tutorial" type="button">Skip</button>
+      </div>
+      <h3 id="tutorial-title">Find your feet</h3>
+      <p id="tutorial-text"></p>
+      <div id="tutorial-dots" aria-hidden="true"></div>
+    </aside>
+
+    <!-- ============================ Toasts ============================ -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- ============================ Touch controls (shown via CSS on touch devices) ============================ -->
+    <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+      <div id="joystick-zone" class="joystick-zone" aria-label="Movement joystick">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button id="btn-touch-rotate" class="touch-btn" type="button" aria-label="Rotate placement">
+          <svg class="icon" aria-hidden="true"><use href="#i-rotate"></use></svg>
+          <span>Rotate</span>
+        </button>
+        <button id="btn-touch-build" class="touch-btn" type="button" aria-label="Open build menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-wrench"></use></svg>
+          <span>Build</span>
+        </button>
+        <button id="btn-touch-eat" class="touch-btn" type="button" aria-label="Eat">
+          <svg class="icon" aria-hidden="true"><use href="#i-food-cooked"></use></svg>
+          <span>Eat</span>
+        </button>
+        <button id="btn-touch-interact" class="touch-btn touch-btn-primary" type="button" aria-label="Interact">
+          <svg class="icon" aria-hidden="true"><use href="#i-hand"></use></svg>
+          <span>Use</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================ Fishing minigame overlay ============================ -->
+    <div id="fishing-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fishing-title" aria-hidden="true">
+      <div class="overlay-card fishing-card">
+        <div class="fishing-emblem" aria-hidden="true">
+          <svg class="icon"><use href="#i-goldfish"></use></svg>
+        </div>
+        <div class="card-eyebrow">Ice Hole</div>
+        <h2 id="fishing-title" class="card-title">Something's Biting!</h2>
+        <p id="fishing-status" role="status" aria-live="polite">Stop the cursor inside the glowing zone to reel it in.</p>
+
+        <div id="fishing-bar-track">
+          <div id="fishing-zone" class="green"></div>
+          <div id="fishing-cursor"></div>
+        </div>
+
+        <button id="btn-fish-action" class="btn btn-primary btn-lg fishing-action" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-bait"></use></svg>
+          <span>Reel In!</span>
+        </button>
+        <p class="fishing-tip"><kbd>SPACE</kbd><span>or click to strike</span></p>
+      </div>
+    </div>
+
+    <!-- ============================ Crafting / building modal ============================ -->
+    <div id="build-modal" class="overlay hidden" hidden role="dialog" aria-modal="true" aria-labelledby="build-title" aria-hidden="true">
+      <div class="overlay-card build-card">
+        <header class="card-header">
+          <div>
+            <div class="card-eyebrow">Workbench</div>
+            <h2 id="build-title" class="card-title">Build &amp; Craft</h2>
+          </div>
+          <button id="btn-close-build" class="btn close-btn" type="button" aria-label="Close build menu" title="Close (Esc)">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+
+        <div class="tab-row" role="tablist" aria-label="Build categories">
+          <button id="tab-buildings" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="build-grid" data-tab="buildings">Buildings</button>
+          <button id="tab-upgrades" class="tab" type="button" role="tab" aria-selected="false" aria-controls="build-grid" data-tab="upgrades" tabindex="-1">Upgrades</button>
+          <button id="tab-decor" class="tab" type="button" role="tab" aria-selected="false" aria-controls="build-grid" data-tab="decor" tabindex="-1">Decor</button>
+        </div>
+
+        <!-- Populated by game.js with .build-item / .build-card buttons for the active tab -->
+        <div id="build-grid" class="build-grid" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- ============================ Companion (Mitts) modal ============================ -->
+    <div id="mitts-modal" class="overlay hidden" hidden role="dialog" aria-modal="true" aria-labelledby="mitts-title" aria-hidden="true">
+      <div class="overlay-card mitts-card">
+        <header class="card-header">
+          <div>
+            <div class="card-eyebrow">Companion</div>
+            <h2 id="mitts-title" class="card-title">Mitts the Snow Pup</h2>
+          </div>
+          <button id="btn-close-mitts" class="btn close-btn" type="button" aria-label="Close Mitts panel" title="Close (Esc)">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+
+        <div class="mitts-status-row">
+          <span class="mitts-avatar" aria-hidden="true"><svg class="icon icon-solid"><use href="#i-paw"></use></svg></span>
+          <p id="mitts-status" role="status" aria-live="polite">Mitts is bundled up and ready to help.</p>
+        </div>
+
+        <div class="mitts-tasks" role="group" aria-label="Mitts tasks">
+          <button class="btn mitts-task" type="button" data-task="wood" aria-pressed="false">
+            <span class="task-icon" aria-hidden="true"><svg class="icon"><use href="#i-wood"></use></svg></span>
+            <span class="task-text">
+              <span class="task-name">Gather Wood</span>
+              <span class="task-desc">Sniffs out branches and logs</span>
+            </span>
+          </button>
+          <button class="btn mitts-task" type="button" data-task="stone" aria-pressed="false">
+            <span class="task-icon" aria-hidden="true"><svg class="icon"><use href="#i-stone"></use></svg></span>
+            <span class="task-text">
+              <span class="task-name">Gather Stone</span>
+              <span class="task-desc">Digs up pebbles and flint</span>
+            </span>
+          </button>
+          <button class="btn mitts-task" type="button" data-task="defend" aria-pressed="false">
+            <span class="task-icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"></use></svg></span>
+            <span class="task-text">
+              <span class="task-name">Defend Camp</span>
+              <span class="task-desc">Stands guard by the fire</span>
+            </span>
+          </button>
+          <button class="btn mitts-task" type="button" data-task="idle" aria-pressed="false">
+            <span class="task-icon" aria-hidden="true"><svg class="icon icon-solid"><use href="#i-paw"></use></svg></span>
+            <span class="task-text">
+              <span class="task-name">Rest</span>
+              <span class="task-desc">Curls up for a cozy nap</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ Menu overlay ============================ -->
+    <div id="menu-overlay" class="overlay menu-overlay" role="dialog" aria-modal="true" aria-labelledby="game-title">
+      <div class="menu-panel">
+
+        <p class="menu-eyebrow">
+          <span class="eyebrow-flake" aria-hidden="true">❄</span>
+          <span>A frostbitten survival showdown</span>
+          <span class="eyebrow-flake" aria-hidden="true">❄</span>
+        </p>
+
+        <h1 id="game-title" class="game-title">
+          <span class="title-dude">DUDE</span>
+          <span class="title-vs">vs</span>
+          <span class="title-winter">WINTER</span>
+        </h1>
+
+        <div class="edition-row">
+          <span class="edition-badge">2D Edition</span>
+        </div>
+
+        <p class="menu-tagline">Stoke the fire, feed Mitts, and outlast the frost before the Blood Moon rises.</p>
+
+        <div class="menu-buttons">
+          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">Start Game</button>
+          <button id="btn-continue-game" class="btn btn-secondary btn-lg" type="button">Continue</button>
+          <button id="btn-restart-game" class="btn btn-ghost btn-lg" type="button">Restart</button>
+        </div>
+
+        <!-- Filled by game.js on pause / game over; hidden automatically while empty -->
+        <div id="gameover-stats" class="gameover-stats" aria-live="polite"></div>
+
+        <div class="menu-controls">
+          <h3 class="menu-controls-title">Field Guide</h3>
+          <ul class="menu-controls-list">
+            <li><kbd>WASD</kbd><span>Move</span></li>
+            <li><kbd>SPACE</kbd><span>Interact</span></li>
+            <li><kbd>B</kbd><span>Build / Craft</span></li>
+            <li><kbd>R</kbd><span>Rotate</span></li>
+            <li><kbd>E</kbd><span>Eat</span></li>
+            <li><kbd>ESC</kbd><span>Pause</span></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /#ui-layer -->
+
+  <noscript>
+    <div class="noscript-note">Dude vs Winter needs JavaScript enabled to play.</div>
+  </noscript>
+
+</body>
+</html>

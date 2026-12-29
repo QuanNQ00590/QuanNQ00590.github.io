@@ -1,0 +1,15 @@
+{
+  "name": "Streamer Studio Tycoon",
+  "short_name": "Streamer Studio",
+  "description": "Game quản lý studio livestream — idle tycoon mobile 9:16, chơi offline, không giao dịch thật.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0a26",
+  "theme_color": "#0c0a26",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

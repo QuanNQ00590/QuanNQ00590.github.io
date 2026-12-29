@@ -1,0 +1,21 @@
+sigar_sigar.png
+size:1180,228
+filter:Linear,Linear
+Levels 1 copy
+bounds:1,15,212,382
+rotate:90
+cigar
+bounds:1042,48,179,137
+rotate:90
+cigars
+bounds:766,17,118,78
+shadow1
+bounds:641,98,266,129
+shadow2
+bounds:910,1,226,129
+rotate:90
+smoking_pipe
+bounds:641,8,87,122
+rotate:90
+table
+bounds:386,1,252,226

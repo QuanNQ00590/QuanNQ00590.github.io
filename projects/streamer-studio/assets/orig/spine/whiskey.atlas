@@ -1,0 +1,20 @@
+whiskey_whiskey.png
+size:980,272
+filter:Linear,Linear
+Group 3
+bounds:872,38,53,122
+glass1
+bounds:928,114,51,53
+glass2
+bounds:928,58,51,53
+glass3
+bounds:914,170,59,100
+shadow1
+bounds:629,14,240,146
+shadow2
+bounds:629,163,282,107
+table1
+bounds:400,18,226,252
+table2
+bounds:1,1,269,396
+rotate:90

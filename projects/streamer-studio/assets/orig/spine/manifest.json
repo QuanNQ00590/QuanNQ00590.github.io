@@ -1,0 +1,142 @@
+{
+ "doodle": {
+  "source": "Doodle",
+  "kind": "skel",
+  "pages": [
+   "doodle_doodle.png"
+  ]
+ },
+ "staff_doodle": {
+  "source": "staff_doodle",
+  "kind": "skel",
+  "pages": [
+   "staff_doodle_staff_doodle.png"
+  ]
+ },
+ "tea_station": {
+  "source": "tea_station",
+  "kind": "json",
+  "pages": [
+   "tea_station_tea_station.png"
+  ]
+ },
+ "whiskey": {
+  "source": "Whiskey",
+  "kind": "json",
+  "pages": [
+   "whiskey_whiskey.png"
+  ]
+ },
+ "chocolate_station": {
+  "source": "chocolate_station",
+  "kind": "json",
+  "pages": [
+   "chocolate_station_chocolate_station.png"
+  ]
+ },
+ "candles_station": {
+  "source": "candles_station",
+  "kind": "json",
+  "pages": [
+   "candles_station_candles_station.png"
+  ]
+ },
+ "stations_cocktail": {
+  "source": "stations_Cocktail",
+  "kind": "skel",
+  "pages": [
+   "stations_cocktail_stations_cocktail.png"
+  ]
+ },
+ "sigar": {
+  "source": "Sigar",
+  "kind": "json",
+  "pages": [
+   "sigar_sigar.png"
+  ]
+ },
+ "wheel_station": {
+  "source": "wheel_station",
+  "kind": "skel",
+  "pages": [
+   "wheel_station_wheel_station.png"
+  ]
+ },
+ "vip_station": {
+  "source": "VIP_station",
+  "kind": "json",
+  "pages": [
+   "vip_station_vip_station.png"
+  ]
+ },
+ "masks_station": {
+  "source": "masks_station",
+  "kind": "json",
+  "pages": [
+   "masks_station_masks_station.png"
+  ]
+ },
+ "umbrella_station": {
+  "source": "umbrella_station",
+  "kind": "json",
+  "pages": [
+   "umbrella_station_umbrella_station.png"
+  ]
+ },
+ "phonetable": {
+  "source": "PHONEtable",
+  "kind": "skel",
+  "pages": [
+   "phonetable_phonetable.png"
+  ]
+ },
+ "pctable": {
+  "source": "PCtable",
+  "kind": "skel",
+  "pages": [
+   "pctable_pctable.png"
+  ]
+ },
+ "table_poker": {
+  "source": "table_poker",
+  "kind": "skel",
+  "pages": [
+   "table_poker_table_poker.png"
+  ]
+ },
+ "beer_station": {
+  "source": "beer_station",
+  "kind": "skel",
+  "pages": [
+   "beer_station_beer_station.png"
+  ]
+ },
+ "key_station": {
+  "source": "key station",
+  "kind": "json",
+  "pages": [
+   "key_station_key_station.png"
+  ]
+ },
+ "dice_station": {
+  "source": "dice_station",
+  "kind": "skel",
+  "pages": [
+   "dice_station_dice_station.png"
+  ]
+ },
+ "sponge_station": {
+  "source": "sponge_station",
+  "kind": "json",
+  "pages": [
+   "sponge_station_sponge_station.png"
+  ]
+ },
+ "stones_station": {
+  "source": "stones_station",
+  "kind": "json",
+  "pages": [
+   "stones_station_stones_station.png"
+  ]
+ }
+}

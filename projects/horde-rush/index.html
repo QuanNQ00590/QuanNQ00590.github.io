@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Horde Rush — Web Port</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-B9E09HsF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BisDeSVl.css">
+</head>
+<body>
+  <div id="app">
+    <div id="game-shell">
+      <!-- Top HUD -->
+      <header id="top-hud">
+        <div class="hud-left">
+          <div class="currency-pill cash" title="Minerals / Cash">
+            <span class="pill-icon">💠</span>
+            <span id="hud-cash">0</span>
+          </div>
+          <div class="currency-pill gems" title="Gems">
+            <span class="pill-icon">💎</span>
+            <span id="hud-gems">0</span>
+          </div>
+          <div class="currency-pill crowns" title="Crowns (Prestige)">
+            <span class="pill-icon">👑</span>
+            <span id="hud-crowns">0</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-map" class="hud-icon-btn" title="World Map">🗺️</button>
+          <button id="btn-quests" class="hud-icon-btn" title="Daily Quests">📜</button>
+          <button id="btn-speed" class="hud-icon-btn speed-btn" title="Game Speed">1x</button>
+          <button id="btn-settings" class="hud-icon-btn settings-btn" title="Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Stage / Level Progress Bar -->
+      <div id="stage-bar">
+        <div class="stage-info">
+          <span id="hud-zone" class="zone-tag">Zone 1 · Orc Cave</span>
+          <span id="hud-level" class="level-tag">Level 1</span>
+          <span id="hud-layout" class="layout-tag">Winding Road</span>
+        </div>
+        <div class="progress-track">
+          <div id="wave-fill" class="progress-fill"></div>
+          <span id="wave-text" class="progress-text">0%</span>
+        </div>
+      </div>
+
+      <!-- Battlefield Canvas Area (100% unobstructed) -->
+      <div id="battle-stage">
+        <canvas id="battle-canvas"></canvas>
+
+        <!-- Center Banner (Level Cleared / Base Fell / Zone Unlocked) -->
+        <div id="battle-banner" class="hidden">
+          <div id="banner-title">LEVEL CLEARED!</div>
+          <div id="banner-sub">Advancing to Level 2...</div>
+        </div>
+
+        <!-- Milestone Toast -->
+        <div id="toast-container"></div>
+      </div>
+
+      <!-- Docked Tactical Footer (Base HP + Boost/Auto + Active Skills — never covers battlefield!) -->
+      <div id="battle-footer">
+        <div id="footer-top-row">
+          <div id="base-hp-wrap">
+            <div class="base-hp-track">
+              <div id="base-hp-fill" class="base-hp-fill"></div>
+              <span id="base-hp-text" class="base-hp-text">Base 25 / 25</span>
+            </div>
+          </div>
+          <div id="battle-side-controls">
+            <button id="btn-boost" class="side-action-btn" title="Activate 2x Cash & Spawn Boost">
+              <span class="side-ico">⚡</span>
+              <span id="boost-label">2x Boost</span>
+            </button>
+            <button id="btn-autocast" class="side-action-btn active" title="Toggle Auto-Cast Skills">
+              <span class="side-ico">✨</span>
+              <span>Auto</span>
+            </button>
+          </div>
+        </div>
+        <div id="skill-bar"></div>
+      </div>
+
+      <!-- Bottom Management Drawer -->
+      <section id="bottom-panel">
+        <div id="panel-content"></div>
+        <nav id="tab-bar">
+          <button class="tab-btn active" data-tab="army">
+            <span class="tab-ico">⚔️</span>
+            <span class="tab-lbl">Army</span>
+          </button>
+          <button class="tab-btn" data-tab="skills">
+            <span class="tab-ico">🔥</span>
+            <span class="tab-lbl">Arsenal</span>
+          </button>
+          <button class="tab-btn" data-tab="towers">
+            <span class="tab-ico">🏰</span>
+            <span class="tab-lbl">Towers</span>
+          </button>
+          <button class="tab-btn" data-tab="heroes">
+            <span class="tab-ico">🛡️</span>
+            <span class="tab-lbl">Heroes</span>
+          </button>
+          <button class="tab-btn" data-tab="prestige">
+            <span class="tab-ico">👑</span>
+            <span class="tab-lbl">Prestige</span>
+          </button>
+        </nav>
+      </section>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="hidden">
+      <div id="modal-box">
+        <div id="modal-header">
+          <h2 id="modal-title">Modal</h2>
+          <button id="modal-close" class="modal-close-btn">✕</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

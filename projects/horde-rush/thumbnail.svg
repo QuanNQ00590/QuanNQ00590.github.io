@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Horde Rush — playable HTML game thumbnail</title>
+  <desc id="desc">Vibrant neon-arcade horde battle with mineral crystals, a hero squad and a wave progress bar. Fast-paced action horde survival and upgrade game with mineral mining, gem progression, daily quests, speed toggle and escalating enemy waves.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#160a33"/>
+      <stop offset="0.5" stop-color="#2a1052"/>
+      <stop offset="1" stop-color="#0b1b45"/>
+    </linearGradient>
+    <radialGradient id="glowPink" cx="0.28" cy="0.78" r="0.5">
+      <stop offset="0" stop-color="#ff3fb4" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ff3fb4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="0.84" cy="0.16" r="0.46">
+      <stop offset="0" stop-color="#3fd8ff" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#3fd8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="floorGlow" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#ff4fd8" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#7a3bff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#7a3bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe066" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff5a8"/>
+      <stop offset="0.5" stop-color="#ffd166"/>
+      <stop offset="1" stop-color="#ff7ac8"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3fd8ff"/>
+      <stop offset="1" stop-color="#ff4fd8"/>
+    </linearGradient>
+    <linearGradient id="arenaStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fd8ff"/>
+      <stop offset="0.5" stop-color="#b46bff"/>
+      <stop offset="1" stop-color="#ff4fd8"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9ae6"/>
+      <stop offset="1" stop-color="#c237e8"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#06020f" flood-opacity="0.55"/>
+    </filter>
+    <filter id="neon" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#ffe6ff" fill-opacity="0.07"/>
+    </pattern>
+    <clipPath id="arenaClip">
+      <rect x="116" y="244" width="380" height="236" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#dots)"/>
+  <rect width="960" height="540" fill="url(#glowPink)"/>
+  <rect width="960" height="540" fill="url(#glowCyan)"/>
+
+  <!-- Header -->
+  <rect x="116" y="46" width="292" height="27" rx="13.5" fill="#2c1656" stroke="#ff8fe0" stroke-opacity="0.5"/>
+  <text x="131" y="64" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.3">PLAYABLE HTML GAME · NEON ARCADE</text>
+
+  <text x="114" y="130" fill="url(#titleGrad)" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="900" letter-spacing="-0.5">HORDE RUSH</text>
+  <text x="118" y="157" fill="#f6e9ff" font-family="Segoe UI, Arial, sans-serif" font-size="17.5" font-weight="700">Sinh tồn đại chiến · đào khoáng · nâng cấp vô tận</text>
+  <text x="118" y="179" fill="#b7a4e0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">Khoáng sản · gem · nhiệm vụ ngày · tốc độ x2 · sóng quái leo thang</text>
+
+  <!-- Stat pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="11.5">
+    <rect x="116" y="198" width="112" height="28" rx="14" fill="#3fd8ff" fill-opacity="0.18" stroke="#7fe6ff" stroke-opacity="0.7"/>
+    <text x="172" y="216" text-anchor="middle" fill="#bdf4ff">KHOÁNG SẢN</text>
+    <rect x="236" y="198" width="128" height="28" rx="14" fill="#ff4fd8" fill-opacity="0.18" stroke="#ff8fe0" stroke-opacity="0.7"/>
+    <text x="300" y="216" text-anchor="middle" fill="#ffd0f4">GEM NÂNG CẤP</text>
+    <rect x="372" y="198" width="122" height="28" rx="14" fill="#ffd166" fill-opacity="0.16" stroke="#ffe066" stroke-opacity="0.7"/>
+    <text x="433" y="216" text-anchor="middle" fill="#fff0b8">VÔ TẬN WAVE</text>
+  </g>
+
+  <!-- Neon arena panel -->
+  <g filter="url(#sh)">
+    <rect x="116" y="244" width="380" height="236" rx="24" fill="#0e0828" stroke="url(#arenaStroke)" stroke-width="3"/>
+  </g>
+  <g clip-path="url(#arenaClip)">
+    <ellipse cx="306" cy="396" rx="230" ry="120" fill="url(#floorGlow)"/>
+    <!-- perspective neon floor grid -->
+    <g stroke="#8a5bff" stroke-opacity="0.34" stroke-width="1.4" fill="none">
+      <path d="M306 322L118 476M306 322L196 486M306 322L262 486M306 322L350 486M306 322L416 486M306 322L494 476"/>
+      <path d="M126 350H486M122 376H490M118 408H494M116 446H496"/>
+    </g>
+    <ellipse cx="306" cy="390" rx="118" ry="42" fill="none" stroke="#ff4fd8" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="10 8"/>
+
+    <!-- wave bar HUD -->
+    <rect x="128" y="256" width="356" height="26" rx="13" fill="#160c38" fill-opacity="0.9" stroke="#b46bff" stroke-opacity="0.4"/>
+    <text x="144" y="273.5" fill="#ffe066" font-size="11" font-weight="900" font-family="Segoe UI, Arial, sans-serif">WAVE 12</text>
+    <rect x="212" y="264" width="226" height="10" rx="5" fill="#281552" stroke="#ff4fd8" stroke-opacity="0.6"/>
+    <rect x="214" y="266" width="140" height="6" rx="3" fill="url(#waveGrad)"/>
+    <circle cx="386" cy="269" r="9" fill="#ff4fd8" stroke="#2a0f4a" stroke-width="1.6"/>
+    <circle cx="383" cy="267.5" r="1.6" fill="#2a0f4a"/><circle cx="389" cy="267.5" r="1.6" fill="#2a0f4a"/>
+    <path d="M383.5 272h5v2.4h-5z" fill="#2a0f4a"/>
+    <text x="404" y="273.5" fill="#ffd0f4" font-size="9" font-weight="900" font-family="Segoe UI, Arial, sans-serif">BOSS 40%</text>
+
+    <!-- mineral crystal cluster (left) -->
+    <ellipse cx="166" cy="446" rx="42" ry="10" fill="#3fd8ff" opacity="0.22"/>
+    <g filter="url(#neon)">
+      <polygon points="140,444 145,418 153,410 158,424 154,444" fill="#2aa8e8"/>
+      <polygon points="148,444 154,394 165,380 175,396 170,444" fill="#3fd8ff"/>
+      <polygon points="159,388 165,380 168,444 158,444" fill="#bff6ff" opacity="0.65"/>
+      <polygon points="170,444 176,410 186,400 193,414 188,444" fill="#4fd1ff"/>
+      <polygon points="181,405 186,400 184,444 176,444" fill="#d6faff" opacity="0.5"/>
+      <polygon points="130,446 134,428 140,422 144,432 140,446" fill="#2f9fe0"/>
+    </g>
+    <polygon points="158,446 161,430 165,424 170,432 168,446" fill="#9fe9ff" opacity="0.9"/>
+
+    <!-- mineral crystal cluster (right) -->
+    <ellipse cx="456" cy="458" rx="40" ry="10" fill="#ff4fd8" opacity="0.24"/>
+    <g filter="url(#neon)">
+      <polygon points="428,456 434,420 444,404 455,418 449,456" fill="#ff4fd8"/>
+      <polygon points="440,410 444,404 446,456 436,456" fill="#ffd0f4" opacity="0.6"/>
+      <polygon points="449,456 456,428 466,418 474,432 468,456" fill="#b44bff"/>
+      <polygon points="461,423 466,418 464,456 455,456" fill="#ead6ff" opacity="0.5"/>
+      <polygon points="470,458 474,440 480,434 484,444 478,458" fill="#ff7ae0"/>
+    </g>
+    <polygon points="448,458 452,442 456,436 461,444 458,458" fill="#ffb3ee" opacity="0.9"/>
+
+    <!-- pesky enemies closing in -->
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <rect x="190" y="322" width="22" height="4" rx="2" fill="#2a1548"/><rect x="190" y="322" width="14" height="4" rx="2" fill="#ff4f6d"/>
+      <circle cx="200" cy="350" r="12" fill="#ff4f6d" stroke="#8f1f3c" stroke-width="2"/>
+      <polygon points="191,341 193,331 199,340" fill="#ff8a5c"/><polygon points="201,340 207,331 209,342" fill="#ff8a5c"/>
+      <circle cx="196" cy="349" r="2.4" fill="#fff"/><circle cx="205" cy="349" r="2.4" fill="#fff"/>
+      <circle cx="196.6" cy="349.4" r="1.2" fill="#2a0f2a"/><circle cx="205.6" cy="349.4" r="1.2" fill="#2a0f2a"/>
+
+      <rect x="248" y="316" width="20" height="4" rx="2" fill="#2a1548"/><rect x="248" y="316" width="9" height="4" rx="2" fill="#ff6b4f"/>
+      <circle cx="257" cy="336" r="9.5" fill="#a56bff" stroke="#4b249c" stroke-width="2"/>
+      <polygon points="250,329 252,321 257,328" fill="#c9a6ff"/><polygon points="258,328 263,321 264,330" fill="#c9a6ff"/>
+      <circle cx="254" cy="335.5" r="1.9" fill="#fff"/><circle cx="261" cy="335.5" r="1.9" fill="#fff"/>
+
+      <rect x="400" y="320" width="24" height="4" rx="2" fill="#2a1548"/><rect x="400" y="320" width="16" height="4" rx="2" fill="#ff4f6d"/>
+      <circle cx="411" cy="340" r="12" fill="#ff4f6d" stroke="#8f1f3c" stroke-width="2"/>
+      <polygon points="402,331 405,320 411,330" fill="#ff8a5c"/><polygon points="413,330 419,321 420,332" fill="#ff8a5c"/>
+      <circle cx="407" cy="339" r="2.4" fill="#fff"/><circle cx="416" cy="339" r="2.4" fill="#fff"/>
+      <circle cx="407.6" cy="339.4" r="1.2" fill="#2a0f2a"/><circle cx="416.6" cy="339.4" r="1.2" fill="#2a0f2a"/>
+
+      <rect x="420" y="390" width="22" height="4" rx="2" fill="#2a1548"/><rect x="420" y="390" width="11" height="4" rx="2" fill="#ff9a3c"/>
+      <circle cx="431" cy="408" r="11" fill="#ff9a3c" stroke="#9a4f12" stroke-width="2"/>
+      <polygon points="423,400 425,390 431,399" fill="#ffc66b"/><polygon points="432,399 438,391 439,401" fill="#ffc66b"/>
+      <circle cx="427" cy="407" r="2.2" fill="#fff"/><circle cx="435" cy="407" r="2.2" fill="#fff"/>
+
+      <rect x="160" y="376" width="20" height="4" rx="2" fill="#2a1548"/><rect x="160" y="376" width="8" height="4" rx="2" fill="#ff4f6d"/>
+      <circle cx="169" cy="392" r="9" fill="#a56bff" stroke="#4b249c" stroke-width="2"/>
+      <circle cx="166" cy="391" r="1.9" fill="#fff"/><circle cx="172.5" cy="391" r="1.9" fill="#fff"/>
+
+      <rect x="372" y="432" width="20" height="4" rx="2" fill="#2a1548"/><rect x="372" y="432" width="12" height="4" rx="2" fill="#ff4f6d"/>
+      <circle cx="382" cy="447" r="9" fill="#ff4f6d" stroke="#8f1f3c" stroke-width="2"/>
+      <circle cx="379" cy="446" r="1.9" fill="#fff"/><circle cx="385.5" cy="446" r="1.9" fill="#fff"/>
+    </g>
+
+    <!-- hero squad: aura rings -->
+    <ellipse cx="306" cy="414" rx="42" ry="12" fill="none" stroke="#3fd8ff" stroke-opacity="0.75" stroke-width="2"/>
+    <ellipse cx="250" cy="414" rx="28" ry="9" fill="none" stroke="#ff4fd8" stroke-opacity="0.7" stroke-width="2"/>
+    <ellipse cx="360" cy="412" rx="28" ry="9" fill="none" stroke="#ffd166" stroke-opacity="0.7" stroke-width="2"/>
+
+    <!-- hero: mage (right) -->
+    <ellipse cx="360" cy="412" rx="22" ry="6" fill="#05020f" opacity="0.5"/>
+    <rect x="351" y="398" width="7" height="13" rx="3" fill="#5a3a9a"/>
+    <rect x="364" y="398" width="7" height="13" rx="3" fill="#5a3a9a"/>
+    <rect x="347" y="376" width="26" height="28" rx="9" fill="#ffd166" stroke="#a86a1f" stroke-width="2"/>
+    <circle cx="360" cy="365" r="10" fill="#ffe0bd"/>
+    <polygon points="360,340 375,364 345,364" fill="#7a4fd8" stroke="#4b2a9c" stroke-width="2"/>
+    <ellipse cx="360" cy="364" rx="17" ry="4" fill="#5c37b8"/>
+    <path d="M360 346l2 4.4 4.6 1.6-4.6 1.6-2 4.4-2-4.4-4.6-1.6 4.6-1.6z" fill="#ffe066"/>
+    <path d="M375 402L381 356" stroke="#c99a4a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="381" cy="352" r="11" fill="url(#fireGlow)"/>
+    <circle cx="381" cy="352" r="5" fill="#c9a6ff" stroke="#7a4fd8" stroke-width="1.6"/>
+
+    <!-- hero: gunner (left) -->
+    <ellipse cx="250" cy="412" rx="20" ry="6" fill="#05020f" opacity="0.5"/>
+    <rect x="241" y="398" width="7" height="13" rx="3" fill="#6a2a6e"/>
+    <rect x="253" y="398" width="7" height="13" rx="3" fill="#6a2a6e"/>
+    <rect x="218" y="383" width="24" height="8" rx="4" fill="#ffd166" stroke="#a86a1f" stroke-width="1.6"/>
+    <rect x="238" y="380" width="24" height="26" rx="9" fill="#ff4fd8" stroke="#8f2f8f" stroke-width="2"/>
+    <circle cx="250" cy="367" r="10.5" fill="#ffd9b3"/>
+    <path d="M239 364C240 354 260 352 261 364C255 359 245 359 239 364Z" fill="#ffd166"/>
+    <rect x="242" y="363" width="16" height="5" rx="2.5" fill="#2a1548"/>
+    <circle cx="247" cy="365.5" r="1.4" fill="#3fd8ff"/><circle cx="253" cy="365.5" r="1.4" fill="#3fd8ff"/>
+    <ellipse cx="220" cy="387" rx="7" ry="8" fill="url(#fireGlow)"/>
+    <circle cx="220" cy="387" r="3" fill="#fff3a8"/>
+    <circle cx="198" cy="368" r="3" fill="#3fd8ff"/><circle cx="186" cy="354" r="2.2" fill="#9fe9ff"/>
+
+    <!-- hero: captain (center) -->
+    <ellipse cx="306" cy="414" rx="26" ry="7" fill="#05020f" opacity="0.55"/>
+    <rect x="296" y="396" width="8" height="17" rx="3" fill="#164f7a"/>
+    <rect x="309" y="396" width="8" height="17" rx="3" fill="#164f7a"/>
+    <rect x="330" y="380" width="26" height="8" rx="4" fill="#ffd166" stroke="#a86a1f" stroke-width="1.6"/>
+    <circle cx="358" cy="382" r="9" fill="url(#fireGlow)"/>
+    <path d="M357 374l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff6c2"/>
+    <rect x="291" y="364" width="31" height="36" rx="11" fill="#3fd8ff" stroke="#1b6fa8" stroke-width="2"/>
+    <rect x="291" y="384" width="31" height="6" fill="#1b4f7a" opacity="0.75"/>
+    <path d="M300 364L306 372L312 364" fill="none" stroke="#bdf4ff" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="306" cy="350" r="12.5" fill="#ffe0bd" stroke="#c98f68" stroke-width="1.5"/>
+    <path d="M293 348C293 334 319 334 319 348L316 342H296Z" fill="#1b6fa8"/>
+    <rect x="295" y="345" width="22" height="7" rx="3.5" fill="#17345c"/>
+    <circle cx="301" cy="348.5" r="1.5" fill="#7fe6ff"/><circle cx="311" cy="348.5" r="1.5" fill="#7fe6ff"/>
+  </g>
+  <!-- crisp arena border on top of clipped contents -->
+  <rect x="116" y="244" width="380" height="236" rx="24" fill="none" stroke="url(#arenaStroke)" stroke-width="3"/>
+
+  <!-- Right feature tiles -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- mineral mining -->
+    <rect x="516" y="244" width="160" height="106" rx="15" fill="#170f3a" stroke="#3fd8ff" stroke-opacity="0.4" stroke-width="2"/>
+    <ellipse cx="548" cy="308" rx="26" ry="6" fill="#3fd8ff" opacity="0.22"/>
+    <polygon points="530,306 535,280 543,270 550,282 546,306" fill="#2aa8e8"/>
+    <polygon points="538,276 543,270 545,306 536,306" fill="#bff6ff" opacity="0.65"/>
+    <polygon points="546,306 551,286 559,278 565,288 561,306" fill="#4fd1ff"/>
+    <polygon points="524,306 528,292 533,287 536,296 532,306" fill="#2f9fe0"/>
+    <text x="590" y="270" fill="#e9f2ff" font-size="10.5" font-weight="900">KHOÁNG SẢN</text>
+    <text x="590" y="286" fill="#a99bc9" font-size="9">Đào khoáng</text>
+    <text x="590" y="299" fill="#a99bc9" font-size="9">Nâng cấp</text>
+    <rect x="588" y="306" width="56" height="17" rx="8.5" fill="#3fd8ff" fill-opacity="0.16"/>
+    <text x="616" y="318.5" text-anchor="middle" fill="#bdf4ff" font-size="8.5" font-weight="800">MINING</text>
+
+    <!-- gem progression -->
+    <rect x="684" y="244" width="160" height="106" rx="15" fill="#170f3a" stroke="#ff4fd8" stroke-opacity="0.4" stroke-width="2"/>
+    <polygon points="716,264 738,264 748,280 716,306 684,280" fill="#ff4fd8" opacity="0.25"/>
+    <polygon points="703,266 729,266 740,281 716,302 692,281" fill="url(#gem)" stroke="#ffb3ee" stroke-width="1.6"/>
+    <path d="M703 266L716 281L729 266M692 281H740M716 281V302" fill="none" stroke="#ffe6ff" stroke-opacity="0.65" stroke-width="1.4"/>
+    <text x="752" y="270" fill="#e9f2ff" font-size="10.5" font-weight="900">GEM · QUESTS</text>
+    <text x="752" y="286" fill="#a99bc9" font-size="9">Tiến trình gem</text>
+    <text x="752" y="299" fill="#a99bc9" font-size="9">Nhiệm vụ ngày</text>
+    <rect x="750" y="306" width="62" height="17" rx="8.5" fill="#ffd166" fill-opacity="0.16"/>
+    <text x="781" y="318.5" text-anchor="middle" fill="#ffe6ad" font-size="8.5" font-weight="800">x2 SPEED</text>
+
+    <!-- gameplay focus strip -->
+    <rect x="516" y="362" width="328" height="118" rx="15" fill="#140d33" stroke="#b98cff" stroke-opacity="0.26" stroke-width="2"/>
+    <g font-size="10.5" font-weight="800" fill="#e4d9fb">
+      <circle cx="538" cy="385" r="4.5" fill="#3fd8ff"/><text x="550" y="389">Khai thác khoáng sản · nâng cấp vũ khí</text>
+      <circle cx="538" cy="409" r="4.5" fill="#ff4fd8"/><text x="550" y="413">Gem · nhiệm vụ ngày · nút tốc độ x2</text>
+      <circle cx="538" cy="433" r="4.5" fill="#ffd166"/><text x="550" y="437">Đội anh hùng · kỹ năng · sóng quái leo thang</text>
+      <circle cx="538" cy="457" r="4.5" fill="#7ef2c0"/><text x="550" y="461">Vòng chơi nhanh · chế độ chơi lại vô tận</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <text x="118" y="506" fill="#8f82b3" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600">Vibrant neon arcade horde survival · 100% Canvas 2D + Web Audio · no third-party art</text>
+  <g transform="translate(812 498)">
+    <rect x="-28" y="-13" width="56" height="24" rx="12" fill="#ff4fd8" fill-opacity="0.16" stroke="#ff8fe0" stroke-opacity="0.55"/>
+    <text x="0" y="3" text-anchor="middle" fill="#ffd0f4" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="900">ARCADE</text>
+  </g>
+</svg>

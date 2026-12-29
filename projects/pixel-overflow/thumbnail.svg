@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Pixel Overflow: Color by Number — playable HTML game thumbnail</title>
+  <desc id="desc">A colorful pixel-art Shiba Inu on a numbered canvas grid beside an overflowing paint palette spilling swatches and drips. Tactile color-by-number pixel art game with overflowing palette mechanics, over 100 playable levels and custom photo-to-pixel-art import.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241a56"/>
+      <stop offset="0.5" stop-color="#452f92"/>
+      <stop offset="1" stop-color="#1b2f6b"/>
+    </linearGradient>
+    <radialGradient id="glowPink" cx="0.24" cy="0.8" r="0.5">
+      <stop offset="0" stop-color="#ff7ac8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff7ac8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="0.85" cy="0.14" r="0.46">
+      <stop offset="0" stop-color="#4fe3ff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4fe3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="boardGlow" cx="0.32" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#ffd166" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="0.5" stop-color="#ff8ab0"/>
+      <stop offset="1" stop-color="#9be7ff"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#06021a" flood-opacity="0.55"/>
+    </filter>
+    <filter id="blob" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#12082e" flood-opacity="0.5"/>
+    </filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#fff3ff" fill-opacity="0.07"/>
+    </pattern>
+    <clipPath id="canvasClip">
+      <rect x="150" y="268" width="195" height="195"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#dots)"/>
+  <rect width="960" height="540" fill="url(#glowPink)"/>
+  <rect width="960" height="540" fill="url(#glowCyan)"/>
+
+  <!-- Floating pixel confetti -->
+  <g opacity="0.85">
+    <rect x="452" y="60" width="12" height="12" rx="2" fill="#ffd166" transform="rotate(14 458 66)"/>
+    <rect x="500" y="110" width="9" height="9" rx="2" fill="#ff7aa2" transform="rotate(-12 504 114)"/>
+    <rect x="548" y="70" width="14" height="14" rx="3" fill="#4fe3ff" transform="rotate(18 555 77)"/>
+    <rect x="614" y="132" width="8" height="8" rx="2" fill="#7ef2a0"/>
+    <rect x="664" y="62" width="12" height="12" rx="2" fill="#ff7aa2" transform="rotate(-16 670 68)"/>
+    <rect x="716" y="156" width="9" height="9" rx="2" fill="#ffd166" transform="rotate(20 720 160)"/>
+    <rect x="560" y="182" width="8" height="8" rx="2" fill="#9b8cff"/>
+    <rect x="876" y="150" width="10" height="10" rx="2" fill="#4fe3ff" transform="rotate(12 881 155)"/>
+    <rect x="836" y="62" width="8" height="8" rx="2" fill="#ffe066" transform="rotate(-18 840 66)"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="116" y="46" width="304" height="27" rx="13.5" fill="#33206b" stroke="#ffe066" stroke-opacity="0.5"/>
+  <text x="131" y="64" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.3">PLAYABLE HTML GAME · COLOR BY NUMBER</text>
+
+  <text x="114" y="130" fill="url(#titleGrad)" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="900" letter-spacing="-1">PIXEL OVERFLOW</text>
+  <text x="118" y="157" fill="#f6ecff" font-family="Segoe UI, Arial, sans-serif" font-size="17.5" font-weight="700">Color by Number — tô màu Shiba Inu trên lưới pixel</text>
+  <text x="118" y="179" fill="#bdaee6" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">100+ màn chơi · bảng màu tràn viền · nhập ảnh thành pixel art</text>
+
+  <!-- Stat pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="11.5">
+    <rect x="116" y="198" width="118" height="28" rx="14" fill="#ffd166" fill-opacity="0.18" stroke="#ffe066" stroke-opacity="0.7"/>
+    <text x="175" y="216" text-anchor="middle" fill="#fff0b8">100+ LEVELS</text>
+    <rect x="242" y="198" width="136" height="28" rx="14" fill="#4fe3ff" fill-opacity="0.16" stroke="#7fe6ff" stroke-opacity="0.7"/>
+    <text x="310" y="216" text-anchor="middle" fill="#bdf4ff">ẢNH → PIXEL ART</text>
+    <rect x="386" y="198" width="98" height="28" rx="14" fill="#ff7aa2" fill-opacity="0.18" stroke="#ff9ab8" stroke-opacity="0.7"/>
+    <text x="435" y="216" text-anchor="middle" fill="#ffd0dc">THƯ GIÃN</text>
+  </g>
+
+  <!-- Artwork board -->
+  <g filter="url(#sh)">
+    <rect x="116" y="244" width="380" height="236" rx="24" fill="#1c1348" stroke="#ffd166" stroke-opacity="0.4" stroke-width="2.5"/>
+  </g>
+  <rect x="116" y="244" width="380" height="236" rx="24" fill="url(#boardGlow)"/>
+  <rect x="128" y="256" width="356" height="212" rx="18" fill="none" stroke="#9b8cff" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="9 7"/>
+
+  <!-- Pixel canvas frame -->
+  <rect x="141" y="259" width="213" height="213" rx="14" fill="#f6f9ff"/>
+  <rect x="150" y="268" width="195" height="195" fill="#bfe6ff"/>
+
+  <!-- numbered, still-unfilled background cells -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="6.6" font-weight="800" fill="#3f4f80" text-anchor="middle">
+    <rect x="150" y="268" width="13" height="13" fill="#eef5ff"/><text x="156.5" y="277.5">1</text>
+    <rect x="202" y="268" width="13" height="13" fill="#eef5ff"/><text x="208.5" y="277.5">2</text>
+    <rect x="215" y="268" width="13" height="13" fill="#eef5ff"/><text x="221.5" y="277.5">2</text>
+    <rect x="228" y="268" width="13" height="13" fill="#eef5ff"/><text x="234.5" y="277.5">1</text>
+    <rect x="241" y="268" width="13" height="13" fill="#eef5ff"/><text x="247.5" y="277.5">2</text>
+    <rect x="254" y="268" width="13" height="13" fill="#eef5ff"/><text x="260.5" y="277.5">3</text>
+    <rect x="267" y="268" width="13" height="13" fill="#eef5ff"/><text x="273.5" y="277.5">3</text>
+    <rect x="280" y="268" width="13" height="13" fill="#eef5ff"/><text x="286.5" y="277.5">4</text>
+    <rect x="319" y="268" width="13" height="13" fill="#eef5ff"/><text x="325.5" y="277.5">1</text>
+    <rect x="332" y="268" width="13" height="13" fill="#eef5ff"/><text x="338.5" y="277.5">2</text>
+    <rect x="150" y="281" width="13" height="13" fill="#eef5ff"/><text x="156.5" y="290.5">3</text>
+    <rect x="332" y="281" width="13" height="13" fill="#eef5ff"/><text x="338.5" y="290.5">1</text>
+    <rect x="150" y="294" width="13" height="13" fill="#eef5ff"/><text x="156.5" y="303.5">1</text>
+    <rect x="332" y="294" width="13" height="13" fill="#eef5ff"/><text x="338.5" y="303.5">4</text>
+    <rect x="150" y="307" width="13" height="13" fill="#eef5ff"/><text x="156.5" y="316.5">2</text>
+    <rect x="332" y="307" width="13" height="13" fill="#eef5ff"/><text x="338.5" y="316.5">3</text>
+  </g>
+
+  <!-- pixel-art Shiba Inu + painted background cells -->
+  <g clip-path="url(#canvasClip)">
+      <rect x="176" y="268" width="26" height="13" fill="#f2a33c"/>
+      <rect x="293" y="268" width="26" height="13" fill="#f2a33c"/>
+      <rect x="163" y="281" width="52" height="13" fill="#f2a33c"/>
+      <rect x="280" y="281" width="52" height="13" fill="#f2a33c"/>
+      <rect x="163" y="294" width="169" height="13" fill="#f2a33c"/>
+      <rect x="163" y="307" width="13" height="13" fill="#f2a33c"/>
+      <rect x="176" y="307" width="26" height="13" fill="#9a5220"/>
+      <rect x="202" y="307" width="91" height="13" fill="#f2a33c"/>
+      <rect x="293" y="307" width="26" height="13" fill="#9a5220"/>
+      <rect x="319" y="307" width="13" height="13" fill="#f2a33c"/>
+      <rect x="150" y="320" width="195" height="13" fill="#f2a33c"/>
+      <rect x="150" y="333" width="26" height="13" fill="#f2a33c"/>
+      <rect x="176" y="333" width="39" height="13" fill="#ffe4b8"/>
+      <rect x="215" y="333" width="65" height="13" fill="#f2a33c"/>
+      <rect x="280" y="333" width="39" height="13" fill="#ffe4b8"/>
+      <rect x="319" y="333" width="26" height="13" fill="#f2a33c"/>
+      <rect x="150" y="346" width="26" height="13" fill="#f2a33c"/>
+      <rect x="176" y="346" width="13" height="13" fill="#ffffff"/>
+      <rect x="189" y="346" width="13" height="13" fill="#35221a"/>
+      <rect x="202" y="346" width="91" height="13" fill="#f2a33c"/>
+      <rect x="293" y="346" width="13" height="13" fill="#ffffff"/>
+      <rect x="306" y="346" width="13" height="13" fill="#35221a"/>
+      <rect x="319" y="346" width="26" height="13" fill="#f2a33c"/>
+      <rect x="150" y="359" width="65" height="13" fill="#f2a33c"/>
+      <rect x="215" y="359" width="65" height="13" fill="#ffe4b8"/>
+      <rect x="280" y="359" width="65" height="13" fill="#f2a33c"/>
+      <rect x="150" y="372" width="52" height="13" fill="#f2a33c"/>
+      <rect x="202" y="372" width="26" height="13" fill="#ffe4b8"/>
+      <rect x="228" y="372" width="39" height="13" fill="#35221a"/>
+      <rect x="267" y="372" width="26" height="13" fill="#ffe4b8"/>
+      <rect x="293" y="372" width="52" height="13" fill="#f2a33c"/>
+      <rect x="150" y="385" width="52" height="13" fill="#f2a33c"/>
+      <rect x="202" y="385" width="26" height="13" fill="#ffe4b8"/>
+      <rect x="228" y="385" width="13" height="13" fill="#35221a"/>
+      <rect x="241" y="385" width="13" height="13" fill="#ffe4b8"/>
+      <rect x="254" y="385" width="13" height="13" fill="#35221a"/>
+      <rect x="267" y="385" width="26" height="13" fill="#ffe4b8"/>
+      <rect x="293" y="385" width="52" height="13" fill="#f2a33c"/>
+      <rect x="150" y="398" width="65" height="13" fill="#f2a33c"/>
+      <rect x="215" y="398" width="26" height="13" fill="#ffe4b8"/>
+      <rect x="241" y="398" width="26" height="13" fill="#ff7aa2"/>
+      <rect x="267" y="398" width="13" height="13" fill="#ffe4b8"/>
+      <rect x="280" y="398" width="65" height="13" fill="#f2a33c"/>
+      <rect x="150" y="411" width="52" height="13" fill="#f2a33c"/>
+      <rect x="202" y="411" width="91" height="13" fill="#ffe4b8"/>
+      <rect x="293" y="411" width="52" height="13" fill="#f2a33c"/>
+      <rect x="150" y="424" width="39" height="13" fill="#f2a33c"/>
+      <rect x="189" y="424" width="117" height="13" fill="#ffe4b8"/>
+      <rect x="306" y="424" width="39" height="13" fill="#f2a33c"/>
+      <rect x="150" y="437" width="52" height="13" fill="#f2a33c"/>
+      <rect x="202" y="437" width="91" height="13" fill="#ffe4b8"/>
+      <rect x="293" y="437" width="52" height="13" fill="#f2a33c"/>
+      <rect x="150" y="450" width="195" height="13" fill="#f2a33c"/>
+
+      <!-- soft highlight across the finished pixels -->
+      <path d="M150 268H345V300L150 360Z" fill="#ffffff" opacity="0.10"/>
+      <!-- crisp pixel grid overlay -->
+      <g stroke="#1c1348" stroke-opacity="0.10" stroke-width="1">
+        <path d="M163 268V463M176 268V463M189 268V463M202 268V463M215 268V463M228 268V463M241 268V463M254 268V463M267 268V463M280 268V463M293 268V463M306 268V463M319 268V463M332 268V463"/>
+        <path d="M150 281H345M150 294H345M150 307H345M150 320H345M150 333H345M150 346H345M150 359H345M150 372H345M150 385H345M150 398H345M150 411H345M150 424H345M150 437H345M150 450H345"/>
+      </g>
+  </g>
+  <rect x="150" y="268" width="195" height="195" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <rect x="141" y="259" width="213" height="213" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
+
+  <!-- small progress chip under the canvas -->
+  <rect x="196" y="478" width="100" height="0" fill="none"/>
+  <rect x="252" y="458" width="96" height="18" rx="9" fill="#1c1348" fill-opacity="0.9" stroke="#7ef2a0" stroke-opacity="0.6"/>
+  <text x="300" y="470.8" text-anchor="middle" fill="#b8ffe0" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="800">SHIBA · 82% XONG</text>
+
+  <!-- overflowing paint palette -->
+  <g filter="url(#sh)">
+    <rect x="358" y="298" width="126" height="158" rx="18" fill="#f7f0ff" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2"/>
+  </g>
+  <text x="418" y="317" text-anchor="middle" fill="#6b56b8" font-family="Segoe UI, Arial, sans-serif" font-size="8.5" font-weight="900" letter-spacing="1.2">PALETTE</text>
+  <g stroke="#ffffff" stroke-width="2">
+    <circle cx="390" cy="338" r="11.5" fill="#f2a33c"/><circle cx="434" cy="338" r="11.5" fill="#ffe4b8"/>
+    <circle cx="390" cy="371" r="11.5" fill="#bfe6ff"/><circle cx="434" cy="371" r="11.5" fill="#ff7aa2"/>
+    <circle cx="390" cy="404" r="11.5" fill="#ffd166"/><circle cx="434" cy="404" r="11.5" fill="#9b8cff"/>
+    <circle cx="390" cy="437" r="11.5" fill="#4fe3ff"/><circle cx="434" cy="437" r="11.5" fill="#7ef2a0"/>
+  </g>
+  <g fill="#ffffff" opacity="0.55">
+    <ellipse cx="386" cy="334" rx="3.4" ry="2.2" transform="rotate(-28 386 334)"/><ellipse cx="430" cy="334" rx="3.4" ry="2.2" transform="rotate(-28 430 334)"/>
+    <ellipse cx="386" cy="367" rx="3.4" ry="2.2" transform="rotate(-28 386 367)"/><ellipse cx="430" cy="367" rx="3.4" ry="2.2" transform="rotate(-28 430 367)"/>
+    <ellipse cx="386" cy="400" rx="3.4" ry="2.2" transform="rotate(-28 386 400)"/><ellipse cx="430" cy="400" rx="3.4" ry="2.2" transform="rotate(-28 430 400)"/>
+    <ellipse cx="386" cy="433" rx="3.4" ry="2.2" transform="rotate(-28 386 433)"/><ellipse cx="430" cy="433" rx="3.4" ry="2.2" transform="rotate(-28 430 433)"/>
+  </g>
+
+  <!-- swatches overflowing the palette edges -->
+  <g filter="url(#blob)">
+    <circle cx="356" cy="318" r="12" fill="#ffd166" stroke="#fff7d6" stroke-width="2"/>
+    <circle cx="486" cy="330" r="10" fill="#ff7aa2" stroke="#ffe0ec" stroke-width="2"/>
+    <circle cx="488" cy="390" r="9" fill="#4fe3ff" stroke="#dffaff" stroke-width="2"/>
+    <circle cx="356" cy="388" r="10" fill="#7ef2a0" stroke="#e3fff0" stroke-width="2"/>
+    <circle cx="354" cy="440" r="11" fill="#9b8cff" stroke="#ece6ff" stroke-width="2"/>
+    <circle cx="482" cy="446" r="8" fill="#ffd166" stroke="#fff7d6" stroke-width="2"/>
+  </g>
+  <!-- glossy highlights on the overflow blobs -->
+  <g fill="#ffffff" opacity="0.6">
+    <ellipse cx="352" cy="314" rx="3.6" ry="2.2" transform="rotate(-28 352 314)"/>
+    <ellipse cx="483" cy="327" rx="3" ry="1.9" transform="rotate(-28 483 327)"/>
+    <ellipse cx="485" cy="387" rx="2.8" ry="1.8" transform="rotate(-28 485 387)"/>
+    <ellipse cx="352.5" cy="385" rx="3" ry="1.9" transform="rotate(-28 352.5 385)"/>
+    <ellipse cx="350.5" cy="437" rx="3.2" ry="2" transform="rotate(-28 350.5 437)"/>
+  </g>
+
+  <!-- paint drips spilling past the panel's bottom edge -->
+  <g filter="url(#blob)">
+    <path d="M378 452V476A8.5 8.5 0 0 0 395 476V452Z" fill="#ff7aa2"/>
+    <path d="M424 452V468A7 7 0 0 0 438 468V452Z" fill="#4fe3ff"/>
+    <path d="M448 452V462A6.5 6.5 0 0 0 461 462V452Z" fill="#ffd166"/>
+    <path d="M346 444V472A7 7 0 0 0 360 472V444Z" fill="#7ef2a0"/>
+  </g>
+  <g fill="#ffffff" opacity="0.55">
+    <ellipse cx="382" cy="472" rx="2.2" ry="3.4"/><ellipse cx="349" cy="468" rx="2" ry="3.2"/>
+  </g>
+
+  <!-- paint brush resting on the palette -->
+  <path d="M490 280L466 302" stroke="#d99a5c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M490 280L481 288.5" stroke="#f6f0ff" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="456,296 468,299 466,310 455,312" fill="#ff7aa2"/>
+  <ellipse cx="459" cy="309" rx="4" ry="5" fill="#ff7aa2"/>
+
+  <!-- Right feature tiles -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- 100+ levels -->
+    <rect x="516" y="244" width="160" height="106" rx="15" fill="#2a1f66" stroke="#ffd166" stroke-opacity="0.4" stroke-width="2"/>
+    <g>
+      <rect x="527" y="261" width="12" height="12" fill="#ffd166"/><rect x="539" y="261" width="12" height="12" fill="#ff7aa2"/>
+      <rect x="551" y="261" width="12" height="12" fill="#4fe3ff"/><rect x="563" y="261" width="12" height="12" fill="#7ef2a0"/>
+      <rect x="527" y="273" width="12" height="12" fill="#9b8cff"/><rect x="539" y="273" width="12" height="12" fill="#f2a33c"/>
+      <rect x="551" y="273" width="12" height="12" fill="#bfe6ff"/><rect x="563" y="273" width="12" height="12" fill="#ff7aa2"/>
+      <rect x="527" y="285" width="12" height="12" fill="#7ef2a0"/><rect x="539" y="285" width="12" height="12" fill="#ffd166"/>
+      <rect x="551" y="285" width="12" height="12" fill="#f2a33c"/><rect x="563" y="285" width="12" height="12" fill="#4fe3ff"/>
+      <rect x="527" y="297" width="12" height="12" fill="#ff7aa2"/><rect x="539" y="297" width="12" height="12" fill="#9b8cff"/>
+      <rect x="551" y="297" width="12" height="12" fill="#7ef2a0"/><rect x="563" y="297" width="12" height="12" fill="#bfe6ff"/>
+      <rect x="527" y="309" width="12" height="12" fill="#f2a33c"/><rect x="539" y="309" width="12" height="12" fill="#4fe3ff"/>
+      <rect x="551" y="309" width="12" height="12" fill="#ffe4b8"/><rect x="563" y="309" width="12" height="12" fill="#ffd166"/>
+    </g>
+    <text x="586" y="270" fill="#e9f2ff" font-size="10.5" font-weight="900">100+ LEVELS</text>
+    <text x="586" y="286" fill="#bdaee6" font-size="9">Pixel art đa dạng</text>
+    <text x="586" y="299" fill="#bdaee6" font-size="9">Chủ đề mới</text>
+    <rect x="584" y="306" width="62" height="17" rx="8.5" fill="#ffd166" fill-opacity="0.16"/>
+    <text x="615" y="318.5" text-anchor="middle" fill="#fff0b8" font-size="8.5" font-weight="800">COLOR BY #</text>
+
+    <!-- photo to pixel art -->
+    <rect x="684" y="244" width="160" height="106" rx="15" fill="#2a1f66" stroke="#4fe3ff" stroke-opacity="0.4" stroke-width="2"/>
+    <rect x="692" y="262" width="46" height="46" rx="8" fill="#1b1348" stroke="#4fe3ff" stroke-width="2"/>
+    <g>
+      <rect x="698" y="268" width="9" height="9" fill="#4fe3ff"/><rect x="707" y="268" width="9" height="9" fill="#bfe6ff"/>
+      <rect x="716" y="268" width="9" height="9" fill="#ff7aa2"/><rect x="725" y="268" width="9" height="9" fill="#ffd166"/>
+      <rect x="698" y="277" width="9" height="9" fill="#bfe6ff"/><rect x="707" y="277" width="9" height="9" fill="#f2a33c"/>
+      <rect x="716" y="277" width="9" height="9" fill="#ffd166"/><rect x="725" y="277" width="9" height="9" fill="#7ef2a0"/>
+      <rect x="698" y="286" width="9" height="9" fill="#ff7aa2"/><rect x="707" y="286" width="9" height="9" fill="#ffd166"/>
+      <rect x="716" y="286" width="9" height="9" fill="#9b8cff"/><rect x="725" y="286" width="9" height="9" fill="#4fe3ff"/>
+      <rect x="698" y="295" width="9" height="9" fill="#7ef2a0"/><rect x="707" y="295" width="9" height="9" fill="#9b8cff"/>
+      <rect x="716" y="295" width="9" height="9" fill="#f2a33c"/><rect x="725" y="295" width="9" height="9" fill="#bfe6ff"/>
+    </g>
+    <path d="M740 268l8-8M740 268v8h8" fill="none" stroke="#4fe3ff" stroke-width="0" />
+    <text x="746" y="266" fill="#e9f2ff" font-size="10" font-weight="900">PHOTO → PIXEL</text>
+    <text x="746" y="283" fill="#bdaee6" font-size="9">Nhập ảnh của bạn</text>
+    <text x="746" y="296" fill="#bdaee6" font-size="9">Tạo tranh riêng</text>
+    <rect x="744" y="304" width="64" height="17" rx="8.5" fill="#4fe3ff" fill-opacity="0.16"/>
+    <text x="776" y="316.5" text-anchor="middle" fill="#bdf4ff" font-size="8.5" font-weight="800">IMPORT</text>
+
+    <!-- gameplay focus strip -->
+    <rect x="516" y="362" width="328" height="118" rx="15" fill="#241a5c" stroke="#c9b3ff" stroke-opacity="0.26" stroke-width="2"/>
+    <g font-size="10.5" font-weight="800" fill="#ece3fb">
+      <circle cx="538" cy="385" r="4.5" fill="#f2a33c"/><text x="550" y="389">Tô màu theo số · 100+ màn chơi thủ công</text>
+      <circle cx="538" cy="409" r="4.5" fill="#ff7aa2"/><text x="550" y="413">Cơ chế bảng màu tràn viền độc đáo</text>
+      <circle cx="538" cy="433" r="4.5" fill="#4fe3ff"/><text x="550" y="437">Nhập ảnh → pixel art tùy chỉnh</text>
+      <circle cx="538" cy="457" r="4.5" fill="#7ef2a0"/><text x="550" y="461">Thao tác chạm thoải mái · thư giãn mỗi ngày</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <text x="118" y="506" fill="#9a8cc4" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600">Tactile color-by-number pixel art · Canvas 2D + Web Audio · no third-party art</text>
+  <g transform="translate(812 498)">
+    <rect x="-28" y="-13" width="56" height="24" rx="12" fill="#ffd166" fill-opacity="0.16" stroke="#ffe066" stroke-opacity="0.55"/>
+    <text x="0" y="3" text-anchor="middle" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="900">100+</text>
+  </g>
+</svg>

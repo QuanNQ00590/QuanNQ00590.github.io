@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0a26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Streamer Studio Tycoon — game quản lý studio livestream, giao diện mobile 9:16 dọc. Nâng cấp quầy hàng, chiêu mộ streamer, mở phòng live và chăm sóc fan.">
+  <title>Streamer Studio Tycoon — Quản lý Studio Livestream</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <span class="blob b4"></span>
+  </div>
+
+  <div id="stageOuter">
+    <div id="phoneSlot">
+      <div id="bezel" aria-hidden="true"></div>
+      <div id="phone">
+        <div id="app">
+
+          <!-- ===================== TOP HUD ===================== -->
+          <header id="topHud">
+            <div class="top-row1">
+              <button class="quest-chip" id="questChip" data-act="openWindow" data-win="quests">
+                <span class="qc-ico" id="qcIco">📜</span>
+                <span class="qc-txt">
+                  <span class="qc-top-line"><b id="qcTitle">Nhiệm vụ 1/30</b><small id="qcDesc">Đón tiếp 5 fan đầu tiên</small></span>
+                  <span class="qc-prog-wrap">
+                    <span class="qc-prog"><i id="qcFill"></i><em id="qcCount">0/5</em></span>
+                  </span>
+                </span>
+                <span class="qc-rw" id="qcRw">💰</span>
+                <span class="qc-badge" id="qcBadge" hidden>✓</span>
+              </button>
+              <div class="top-mini">
+                <button class="mini-icon" id="btnSpinTop" data-act="openWindow" data-win="spin" aria-label="Vòng quay" title="Vòng quay may mắn">🎡<i class="mini-badge" id="spinBadge" hidden>3</i></button>
+                <button class="mini-icon" id="btnShopTop" data-act="openWindow" data-win="shop" aria-label="Cửa hàng" title="Cửa hàng">🛍️<i class="mini-dot" id="shopDot" hidden></i></button>
+                <button class="mini-icon" data-act="openWindow" data-win="settings" aria-label="Cài đặt" title="Cài đặt">⚙️</button>
+              </div>
+            </div>
+            <div class="top-row2">
+              <button class="zone-arrow" data-act="zonePrev" aria-label="Khu trước">◀</button>
+              <div class="wallets">
+                <div class="wallet w-coins" id="walletCoins" title="Xu — tiền tệ Sảnh Studio"><span class="wi"><img class="ui-ico" src="assets/orig/ui/icon_coin.png" alt="" onerror="this.replaceWith(document.createTextNode('💰'))"></span><b id="wCoins">50</b></div>
+                <div class="wallet w-cash" id="walletCash" title="Đô-la — tiền tệ Khu Nội Dung & Sảnh Sự Kiện"><span class="wi">💵</span><b id="wCash">0</b></div>
+                <button class="wallet w-gems" id="walletGems" data-act="openWindow" data-win="shop" title="Ngọc — chạm để mở Cửa hàng"><span class="wi">💎</span><b id="wGems">900</b><i class="plus">+</i></button>
+                <div class="wallet w-parts" id="walletParts" title="Linh kiện — nâng cấp thiết bị streamer"><span class="wi">⚙️</span><b id="wParts">10</b></div>
+              </div>
+              <button class="zone-arrow" data-act="zoneNext" aria-label="Khu sau">▶</button>
+            </div>
+            <div class="zone-banner" id="zoneBanner">
+              <span class="zb-ico" id="zbIco">🏠</span>
+              <b class="zb-name" id="zbName">Sảnh Studio</b>
+              <span class="zb-sep">·</span>
+              <span class="zb-rate" id="zbRate">+72 Xu/phút</span>
+              <span class="zb-live" id="zbLive"></span>
+            </div>
+            <div class="zone-dots" id="zoneDots"></div>
+          </header>
+
+          <!-- ===================== SCENE ===================== -->
+          <main id="scene" aria-label="Khu vực studio">
+            <div id="sceneInner"></div>
+          </main>
+
+          <!-- ===================== FLOATING SIDE BUTTONS ===================== -->
+          <div id="floatBtns">
+            <div class="left-float-col">
+              <button class="pass-btn" id="passBtn" data-act="openWindow" data-win="pass" title="Lộ trình Sao — nhận thưởng theo mốc ★">
+                <span class="ps-ico"><img class="ui-ico" src="assets/orig/ui/OrangeStar.png" alt="" onerror="this.replaceWith(document.createTextNode('⭐'))"></span>
+                <span class="ps-txt"><b>Lộ trình ★</b><small id="passSub">0/31★</small></span>
+                <i class="mini-badge" id="passBadge" hidden>1</i>
+              </button>
+              <button class="travel-btn" id="travelBtn" data-act="openWindow" data-win="prestige" title="Chuyển lên chi nhánh mới">
+                <span class="tv-ico">🌟</span>
+                <span class="tv-txt"><b id="tvTitle">Creator Hub</b><small id="tvSub">0/30 nhiệm vụ</small></span>
+                <span class="tv-bar"><i id="tvFill"></i></span>
+              </button>
+            </div>
+            <div class="bonus-col">
+              <button class="bonus-btn bonus-flash" id="bonusFlash" data-act="buyFlashOffer" title="Ưu đãi chớp nhoáng — 5💎 nhận ngay +4 phút thu nhập ×1.5" hidden><span class="bx-main">⚡</span><small id="bonusFlashSub">30s</small></button>
+              <button class="bonus-btn bonus-x2" id="bonusX2" data-act="quickX2" title="Nhân đôi thu nhập 2 phút"><span class="bx-main">×2</span><small id="bonusX2Sub">2p</small></button>
+              <button class="bonus-btn bonus-piggy" id="bonusPiggy" data-act="openWindow" data-win="shop" title="Heo tiết kiệm">🐷<i class="mini-badge" id="piggyBadge" hidden></i></button>
+            </div>
+          </div>
+
+          <!-- ===================== BOTTOM NAV ===================== -->
+          <nav id="bottomNav" aria-label="Điều hướng chính">
+            <button class="nav-btn nav-left" data-act="openWindow" data-win="streamers">
+              <span class="nb-ico">🎤</span>
+              <span class="nb-label">Streamer</span>
+              <span class="nb-sub" id="navStreamerSub">1/24</span>
+              <span class="nb-dot nb-dot-left" id="navStreamerDot" hidden></span>
+            </button>
+            <button class="nav-btn nav-center" id="navGacha" data-act="openWindow" data-win="gacha">
+              <span class="nb-glow"></span>
+              <span class="nb-ico">✨</span>
+              <span class="nb-label">Chiêu mộ</span>
+              <span class="nb-dot" id="navGachaDot" hidden></span>
+            </button>
+            <button class="nav-btn nav-right" data-act="openWindow" data-win="upgrades">
+              <span class="nb-ico">⬆️</span>
+              <span class="nb-label">Nâng cấp</span>
+              <span class="nb-dot" id="navUpDot" hidden></span>
+            </button>
+          </nav>
+
+          <!-- ===================== OVERLAY LAYERS ===================== -->
+          <div id="ftueLayer"></div>
+          <div id="calloutLayer" class="layer"></div>
+          <div id="winLayer" class="layer"></div>
+          <div id="sheetLayer" class="layer"></div>
+          <div id="modalLayer" class="layer"></div>
+          <div id="toastLayer"></div>
+          <div id="floatLayer" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div id="desktopCaption">Streamer Studio Tycoon · bản mobile 9:16 · <span>nhấn ESC để đóng · phím Space để thu tất cả</span></div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:16px;color:#fff">Trò chơi cần JavaScript để chạy. Hãy bật JavaScript và tải lại trang.</div>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+  <script src="vendor/spine-webgl.min.js"></script>
+  <script src="assets/orig/spine_bundle.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

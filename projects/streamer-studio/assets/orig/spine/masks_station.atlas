@@ -1,0 +1,17 @@
+masks_station_masks_station.png
+size:1048,260
+filter:Linear,Linear
+machine
+bounds:1,15,244,376
+rotate:90
+mirror
+bounds:905,66,140,193
+shadow1
+bounds:597,1,258,151
+rotate:90
+shadow2
+bounds:751,8,251,151
+rotate:90
+table
+bounds:380,26,233,214
+rotate:90

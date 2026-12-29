@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Small Magic — playable HTML game thumbnail</title>
+  <desc id="desc">Mystical moonlit meadow with eight glowing spell runes in an arc above two duelling wizards and their clashing spell aura. Atmospheric best-of-3 spellcasting duel with eight elemental spells, an AI bot opponent and painterly visual effects.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#070b22"/>
+      <stop offset="0.5" stop-color="#121a45"/>
+      <stop offset="1" stop-color="#0a2a36"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.45"/>
+      <stop offset="0.45" stop-color="#ffe6ad" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffe6ad" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="meadowGlow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#3fd8c8" stop-opacity="0.30"/>
+      <stop offset="0.6" stop-color="#2a6a9a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#2a6a9a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7fe6ff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#3fa8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraPink" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb0c0" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ff4f8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="clash" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffe6ad" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffe6ad" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c173a"/>
+      <stop offset="0.55" stop-color="#10294a"/>
+      <stop offset="1" stop-color="#0f3a40"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff8e0"/>
+      <stop offset="0.6" stop-color="#ffe6ad"/>
+      <stop offset="1" stop-color="#8fe6ff"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#02040f" flood-opacity="0.55"/>
+    </filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#dff6ff" fill-opacity="0.07"/>
+    </pattern>
+    <clipPath id="sceneClip">
+      <rect x="116" y="244" width="380" height="236" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#dots)"/>
+  <rect width="960" height="540" fill="url(#meadowGlow)"/>
+
+  <!-- Night sky: stars, moon, fireflies -->
+  <g fill="#eaf3ff">
+    <circle cx="450" cy="56" r="1.6" opacity="0.8"/><circle cx="500" cy="100" r="1.2" opacity="0.55"/>
+    <circle cx="556" cy="66" r="1.8" opacity="0.75"/><circle cx="612" cy="122" r="1.2" opacity="0.5"/>
+    <circle cx="668" cy="60" r="1.5" opacity="0.7"/><circle cx="720" cy="150" r="1.3" opacity="0.55"/>
+    <circle cx="872" cy="150" r="1.7" opacity="0.7"/><circle cx="888" cy="58" r="1.3" opacity="0.6"/>
+    <path d="M528 140l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" opacity="0.55"/>
+    <path d="M690 190l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity="0.45"/>
+    <path d="M870 208l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" opacity="0.4"/>
+  </g>
+  <circle cx="786" cy="96" r="96" fill="url(#moonGlow)"/>
+  <circle cx="786" cy="96" r="35" fill="#fff3cf"/>
+  <g fill="#e6d3a6" opacity="0.6">
+    <circle cx="774" cy="88" r="7"/><circle cx="798" cy="106" r="5"/><circle cx="793" cy="79" r="3.2"/>
+  </g>
+  <!-- fireflies in the open air -->
+  <g fill="#ffe98a" filter="url(#glow)">
+    <circle cx="470" cy="206" r="2.4"/><circle cx="618" cy="212" r="2"/><circle cx="668" cy="226" r="1.8"/>
+    <circle cx="556" cy="224" r="1.6"/><circle cx="452" cy="228" r="1.6"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="116" y="46" width="286" height="27" rx="13.5" fill="#182358" stroke="#9be7ff" stroke-opacity="0.5"/>
+  <text x="131" y="64" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.3">PLAYABLE HTML GAME · SPELL DUEL</text>
+
+  <text x="114" y="129" fill="url(#gold)" font-family="Segoe UI, Arial, sans-serif" font-size="58" font-weight="900" letter-spacing="-0.5">SMALL MAGIC</text>
+  <text x="118" y="156" fill="#f4ecdc" font-family="Segoe UI, Arial, sans-serif" font-size="17.5" font-weight="700">Đấu pháp thuật giữa đồng cỏ ánh trăng</text>
+  <text x="118" y="178" fill="#9fb4d6" font-family="Segoe UI, Arial, sans-serif" font-size="11.5">8 nguyên tố · BO3 vs AI · hiệu ứng hội họa · đom đóm · ánh trăng</text>
+
+  <!-- Stat pills -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="11.5">
+    <rect x="116" y="198" width="124" height="28" rx="14" fill="#7fe6ff" fill-opacity="0.16" stroke="#9be7ff" stroke-opacity="0.65"/>
+    <text x="178" y="216" text-anchor="middle" fill="#c9f4ff">8 PHÉP THUẬT</text>
+    <rect x="248" y="198" width="108" height="28" rx="14" fill="#ff8a8a" fill-opacity="0.16" stroke="#ffb0b0" stroke-opacity="0.65"/>
+    <text x="302" y="216" text-anchor="middle" fill="#ffd6d6">BO3 VS AI</text>
+    <rect x="364" y="198" width="100" height="28" rx="14" fill="#ffd166" fill-opacity="0.16" stroke="#ffe066" stroke-opacity="0.65"/>
+    <text x="414" y="216" text-anchor="middle" fill="#fff0b8">HỘI HỌA</text>
+  </g>
+
+  <!-- Moonlit meadow duel panel -->
+  <g filter="url(#sh)">
+    <rect x="116" y="244" width="380" height="236" rx="24" fill="url(#panel)" stroke="#9be7ff" stroke-opacity="0.38" stroke-width="2.5"/>
+  </g>
+  <g clip-path="url(#sceneClip)">
+    <!-- moonlit halo in the scene -->
+    <ellipse cx="306" cy="356" rx="190" ry="112" fill="url(#meadowGlow)"/>
+    <!-- scattered stars and soft bokeh -->
+    <g fill="#eaf3ff">
+      <circle cx="142" cy="284" r="1.5" opacity="0.7"/><circle cx="170" cy="330" r="1.1" opacity="0.5"/>
+      <circle cx="472" cy="300" r="1.5" opacity="0.7"/><circle cx="452" cy="352" r="1.1" opacity="0.5"/>
+      <circle cx="132" cy="404" r="1.2" opacity="0.45"/><circle cx="480" cy="420" r="1.3" opacity="0.45"/>
+    </g>
+    <circle cx="422" cy="292" r="12" fill="#fff3cf" opacity="0.12"/>
+    <circle cx="164" cy="358" r="9" fill="#9be7ff" opacity="0.10"/>
+
+    <!-- distant hills -->
+    <path d="M116 428C170 398 226 414 286 402C350 390 420 408 496 388V480H116Z" fill="#143c52" opacity="0.75"/>
+    <path d="M116 434C190 420 250 432 318 424C384 416 446 428 496 420V480H116Z" fill="#123a45"/>
+    <!-- meadow foreground -->
+    <path d="M116 452C190 436 262 448 330 440C398 432 450 442 496 434V480H116Z" fill="#0f3a3a"/>
+    <!-- grass blades -->
+    <g stroke="#2a8a72" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8">
+      <path d="M132 468c2-8 6-12 10-16M140 470c0-7 2-12 4-16M156 466c3-7 8-10 13-13M176 470c0-6 3-10 6-14M296 466c2-6 6-10 10-13M316 470c0-6 2-10 4-14M332 466c2-6 6-10 10-12M462 466c2-7 6-11 10-14M478 470c0-6 3-10 6-13M446 468c-2-7-6-11-10-14"/>
+    </g>
+    <!-- tiny meadow flowers -->
+    <g>
+      <circle cx="150" cy="452" r="2.6" fill="#ffd6f0"/><circle cx="150" cy="452" r="1" fill="#ffe066"/>
+      <circle cx="342" cy="450" r="2.6" fill="#bfe6ff"/><circle cx="342" cy="450" r="1" fill="#ffe066"/>
+      <circle cx="458" cy="448" r="2.4" fill="#ffe6ad"/><circle cx="458" cy="448" r="1" fill="#ff9a6b"/>
+      <circle cx="190" cy="462" r="2.2" fill="#c9b3ff"/>
+    </g>
+
+    <!-- 8 glowing spell runes in an arc -->
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <!-- fire -->
+      <g transform="translate(404 314)">
+        <circle r="23" fill="#ff8a4c" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#ff8a4c" stroke-width="2.4"/>
+        <path d="M0-8C4-3 5 0 3 4C1 7-3 7-4 4C-5 1-2 0-1-3C0-2 0-1 0-8Z" fill="#ffb37a"/>
+      </g>
+      <!-- frost -->
+      <g transform="translate(379 295)">
+        <circle r="23" fill="#7fdcff" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#7fdcff" stroke-width="2.4"/>
+        <path d="M0-8V8M-7-4L7 4M-7 4L7-4M-2.5-6L0-3.5L2.5-6M-2.5 6L0 3.5L2.5 6" fill="none" stroke="#d6f6ff" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <!-- lightning -->
+      <g transform="translate(352 282)">
+        <circle r="23" fill="#ffe066" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#ffe066" stroke-width="2.4"/>
+        <polygon points="1.5,-8.5 -4.5,1 -1,1 -2,8.5 4.5,-1 1,-1" fill="#fff3a8"/>
+      </g>
+      <!-- leaf -->
+      <g transform="translate(321 275)">
+        <circle r="23" fill="#7ef2a0" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#7ef2a0" stroke-width="2.4"/>
+        <path d="M-4 6C-8 1-6-5 4-7C5-2 3 3-4 6Z" fill="#b8ffd0"/>
+        <path d="M-6 8L2-4" stroke="#2a8a5a" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <!-- wind -->
+      <g transform="translate(291 275)">
+        <circle r="23" fill="#b6f3e3" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#b6f3e3" stroke-width="2.4"/>
+        <path d="M-7-3H3A3 3 0 1 0 0-6.5M-7 1.5H5A3 3 0 1 1 2 5M-5 5.5H0" fill="none" stroke="#e6fff8" stroke-width="1.9" stroke-linecap="round"/>
+      </g>
+      <!-- stone -->
+      <g transform="translate(261 282)">
+        <circle r="23" fill="#d6b48a" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#d6b48a" stroke-width="2.4"/>
+        <polygon points="0,-7.5 6.5,-2 4,6.5 -4,6.5 -6.5,-2" fill="#ecd3b4"/>
+        <path d="M0-7.5L2 0L-4 6.5M2 0L6.5-2" fill="none" stroke="#9a7a55" stroke-width="1.3"/>
+      </g>
+      <!-- light -->
+      <g transform="translate(233 295)">
+        <circle r="23" fill="#fff3c4" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#fff3c4" stroke-width="2.4"/>
+        <circle r="3.2" fill="#fffbe6"/>
+        <path d="M0-8V-5.5M0 5.5V8M-8 0H-5.5M5.5 0H8M-5.6-5.6L-3.8-3.8M3.8 3.8L5.6 5.6M-5.6 5.6L-3.8 3.8M3.8-3.8L5.6-5.6" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <!-- shadow -->
+      <g transform="translate(208 314)">
+        <circle r="23" fill="#c08cff" opacity="0.2"/><circle r="15" fill="#140f30" stroke="#c08cff" stroke-width="2.4"/>
+        <path d="M2.5-6.5A7 7 0 1 0 2.5 6.5A5.5 5.5 0 1 1 2.5-6.5Z" fill="#dcc2ff"/>
+      </g>
+    </g>
+
+    <!-- duel aura between the wizards -->
+    <ellipse cx="306" cy="388" rx="96" ry="40" fill="url(#clash)" opacity="0.55"/>
+    <path d="M262 388Q286 352 306 374" fill="none" stroke="#7fe6ff" stroke-width="4" stroke-linecap="round" opacity="0.85" filter="url(#glow)"/>
+    <path d="M350 388Q326 352 306 374" fill="none" stroke="#ff9ab0" stroke-width="4" stroke-linecap="round" opacity="0.85" filter="url(#glow)"/>
+    <g filter="url(#glow)">
+      <circle cx="306" cy="372" r="13" fill="url(#clash)"/>
+      <g stroke="#fff6d8" stroke-width="2.6" stroke-linecap="round">
+        <path d="M306 352V358M306 386V392M286 372H292M320 372H326M292 358L296 362M316 382L320 386M292 386L296 382M316 362L320 358"/>
+      </g>
+      <circle cx="306" cy="372" r="4" fill="#ffffff"/>
+    </g>
+    <!-- sparks -->
+    <g fill="#ffe98a">
+      <circle cx="282" cy="342" r="2.4"/><circle cx="330" cy="338" r="2"/><circle cx="346" cy="360" r="1.8" fill="#ffb0c0"/>
+      <circle cx="268" cy="362" r="1.8" fill="#9be7ff"/><circle cx="306" cy="330" r="1.6"/>
+    </g>
+
+    <!-- left wizard (cyan aura) -->
+    <g transform="translate(232 430)">
+      <ellipse cx="0" cy="24" rx="34" ry="9" fill="#02101a" opacity="0.55"/>
+      <ellipse cx="0" cy="6" rx="56" ry="44" fill="url(#auraCyan)" opacity="0.5"/>
+      <path d="M6-36C24-28 36-8 38 12" fill="none" stroke="#7fe6ff" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-20 24L0-10L20 24Z" fill="#3a8fe0" stroke="#1f5fa8" stroke-width="2"/>
+      <path d="M-6-2L0-10L6-2L0 2Z" fill="#bdf0ff"/>
+      <circle cx="0" cy="-13" r="9" fill="#ffe0bd" stroke="#c98f68" stroke-width="1.5"/>
+      <circle cx="-3.2" cy="-14" r="1.5" fill="#1c2a4a"/><circle cx="3.2" cy="-14" r="1.5" fill="#1c2a4a"/>
+      <polygon points="0,-42 15,-17 -15,-17" fill="#2a6fc0" stroke="#1a4a8a" stroke-width="2"/>
+      <ellipse cx="0" cy="-17" rx="18" ry="4.5" fill="#1f5fa8"/>
+      <path d="M0-36l2 4.4 4.6 1.6-4.6 1.6-2 4.4-2-4.4-4.6-1.6 4.6-1.6z" fill="#ffe066"/>
+      <path d="M-14 24L-22 2" stroke="#c99a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-22" cy="-2" r="12" fill="url(#auraCyan)"/>
+      <circle cx="-22" cy="-2" r="5.5" fill="#d6f6ff" stroke="#3fa8ff" stroke-width="1.8"/>
+    </g>
+
+    <!-- right wizard (rose aura) -->
+    <g transform="translate(382 430) scale(-1 1)">
+      <ellipse cx="0" cy="24" rx="34" ry="9" fill="#02101a" opacity="0.55"/>
+      <ellipse cx="0" cy="6" rx="56" ry="44" fill="url(#auraPink)" opacity="0.5"/>
+      <path d="M6-36C24-28 36-8 38 12" fill="none" stroke="#ffb0c0" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-20 24L0-10L20 24Z" fill="#c2477a" stroke="#8a2a55" stroke-width="2"/>
+      <path d="M-6-2L0-10L6-2L0 2Z" fill="#ffd6e0"/>
+      <circle cx="0" cy="-13" r="9" fill="#ffe0bd" stroke="#c98f68" stroke-width="1.5"/>
+      <circle cx="-3.2" cy="-14" r="1.5" fill="#3a1c2a"/><circle cx="3.2" cy="-14" r="1.5" fill="#3a1c2a"/>
+      <polygon points="0,-42 15,-17 -15,-17" fill="#a83468" stroke="#7a2450" stroke-width="2"/>
+      <ellipse cx="0" cy="-17" rx="18" ry="4.5" fill="#8a2a55"/>
+      <path d="M0-36l2 4.4 4.6 1.6-4.6 1.6-2 4.4-2-4.4-4.6-1.6 4.6-1.6z" fill="#ffe066"/>
+      <path d="M-14 24L-22 2" stroke="#c99a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-22" cy="-2" r="12" fill="url(#auraPink)"/>
+      <circle cx="-22" cy="-2" r="5.5" fill="#fff0f4" stroke="#ff4f8a" stroke-width="1.8"/>
+    </g>
+
+    <!-- fireflies hovering over the meadow -->
+    <g fill="#ffe98a" filter="url(#glow)">
+      <circle cx="158" cy="410" r="2.6"/><circle cx="196" cy="446" r="2"/><circle cx="430" cy="436" r="2.4"/>
+      <circle cx="474" cy="406" r="2"/><circle cx="350" cy="452" r="1.8"/><circle cx="266" cy="456" r="1.8"/>
+    </g>
+  </g>
+  <rect x="116" y="244" width="380" height="236" rx="24" fill="none" stroke="#9be7ff" stroke-opacity="0.38" stroke-width="2.5"/>
+
+  <!-- Right feature tiles -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <!-- 8 elemental spells -->
+    <rect x="516" y="244" width="160" height="106" rx="15" fill="#141a44" stroke="#9be7ff" stroke-opacity="0.36" stroke-width="2"/>
+    <g>
+      <circle cx="536" cy="270" r="7" fill="#ff8a4c"/><circle cx="558" cy="270" r="7" fill="#7fdcff"/>
+      <circle cx="580" cy="270" r="7" fill="#ffe066"/><circle cx="536" cy="294" r="7" fill="#7ef2a0"/>
+      <circle cx="558" cy="294" r="7" fill="#b6f3e3"/><circle cx="580" cy="294" r="7" fill="#d6b48a"/>
+      <circle cx="536" cy="318" r="7" fill="#fff3c4"/><circle cx="558" cy="318" r="7" fill="#c08cff"/>
+      <g fill="#140f30">
+        <circle cx="536" cy="270" r="2.2"/><circle cx="558" cy="270" r="2.2"/><circle cx="580" cy="270" r="2.2"/>
+        <circle cx="536" cy="294" r="2.2"/><circle cx="558" cy="294" r="2.2"/><circle cx="580" cy="294" r="2.2"/>
+        <circle cx="536" cy="318" r="2.2"/><circle cx="558" cy="318" r="2.2"/>
+      </g>
+    </g>
+    <text x="596" y="270" fill="#e9f2ff" font-size="10.5" font-weight="900">8 NGUYÊN TỐ</text>
+    <text x="596" y="286" fill="#a9b6d6" font-size="9">Hỏa · Băng · Sét</text>
+    <text x="596" y="299" fill="#a9b6d6" font-size="9">Mộc · Phong · Thổ</text>
+    <text x="596" y="312" fill="#a9b6d6" font-size="9">Quang · Ám</text>
+    <rect x="594" y="319" width="56" height="17" rx="8.5" fill="#7fe6ff" fill-opacity="0.16"/>
+    <text x="622" y="331.5" text-anchor="middle" fill="#c9f4ff" font-size="8.5" font-weight="800">8 SPELLS</text>
+
+    <!-- best-of-3 vs AI bot -->
+    <rect x="684" y="244" width="160" height="106" rx="15" fill="#141a44" stroke="#ffd166" stroke-opacity="0.36" stroke-width="2"/>
+    <circle cx="718" cy="288" r="21" fill="#ffd166" fill-opacity="0.14" stroke="#ffd166" stroke-opacity="0.7" stroke-width="2"/>
+    <path d="M718 274l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5-7.7-4-7.7 4 1.5-8.5-6.2-6 8.6-1.2z" fill="#ffe6ad"/>
+    <path d="M702 264l-8-8M734 264l8-8" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+    <text x="748" y="270" fill="#e9f2ff" font-size="10.5" font-weight="900">BO3 · AI BOT</text>
+    <text x="748" y="286" fill="#a9b6d6" font-size="9">Best-of-3</text>
+    <text x="748" y="299" fill="#a9b6d6" font-size="9">Phản đòn</text>
+    <text x="748" y="312" fill="#a9b6d6" font-size="9">nguyên tố</text>
+    <rect x="746" y="319" width="62" height="17" rx="8.5" fill="#ffd166" fill-opacity="0.16"/>
+    <text x="777" y="331.5" text-anchor="middle" fill="#ffe6ad" font-size="8.5" font-weight="800">WIZARD</text>
+
+    <!-- gameplay focus strip -->
+    <rect x="516" y="362" width="328" height="118" rx="15" fill="#12183c" stroke="#9fb4d6" stroke-opacity="0.24" stroke-width="2"/>
+    <g font-size="10.5" font-weight="800" fill="#dbe7f7">
+      <circle cx="538" cy="385" r="4.5" fill="#ff8a4c"/><text x="550" y="389">8 nguyên tố: lửa, băng, sét, gió, đất, sáng, bóng</text>
+      <circle cx="538" cy="409" r="4.5" fill="#7fdcff"/><text x="550" y="413">Đấu BO3 với AI bot · phản đòn nguyên tố</text>
+      <circle cx="538" cy="433" r="4.5" fill="#ffe066"/><text x="550" y="437">Hiệu ứng hội họa · ánh trăng · đom đóm</text>
+      <circle cx="538" cy="457" r="4.5" fill="#c08cff"/><text x="550" y="461">Điều khiển đơn giản · nhịp đấu nhanh</text>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <text x="118" y="506" fill="#8296b8" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600">Atmospheric spellcasting duel · Canvas 2D + Web Audio · no third-party art</text>
+  <g transform="translate(812 498)">
+    <rect x="-28" y="-13" width="56" height="24" rx="12" fill="#ffd166" fill-opacity="0.16" stroke="#ffe066" stroke-opacity="0.55"/>
+    <text x="0" y="3" text-anchor="middle" fill="#ffe6ad" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="900">BO3</text>
+  </g>
+</svg>

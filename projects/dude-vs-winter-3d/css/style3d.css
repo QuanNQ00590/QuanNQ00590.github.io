@@ -2236,3 +2236,78 @@ body:has(#touch-controls:not(.hidden)) .hud-bottom {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Mobile portrait UX polish (mini-game-factory inspired)
+   Dynamic viewport height, safe-area offsets, tactile buttons, spring modals
+   ========================================================================== */
+
+/* Dynamic viewport height with a 100vh fallback */
+html,
+body,
+#gameCanvas,
+#canvas3d {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Touch actions: 3D tactile press depth */
+.touch-btn,
+#btn-place-confirm,
+#btn-place-rotate,
+#btn-place-cancel,
+#btn-touch-repair,
+#btn-touch-dismantle {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.08s ease;
+}
+
+.touch-btn:active,
+#btn-place-confirm:active,
+#btn-place-rotate:active,
+#btn-place-cancel:active,
+#btn-touch-repair:active,
+#btn-touch-dismantle:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Safe-area offsets for the mobile HUD */
+.hud-top {
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+}
+
+.hud-bottom {
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Safe-area offsets for the touch buttons */
+.touch-actions {
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 700px) {
+  .hud-top {
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Spring-pop modal entrance */
+@keyframes modalSpringPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal:not(.hidden) .modal-card {
+  animation: modalSpringPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}

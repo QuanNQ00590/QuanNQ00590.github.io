@@ -2380,6 +2380,62 @@ body.dark-mode .unlock-thumb-img {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <!-- Mobile portrait ergonomics + 3D tactile feedback (append-only polish) -->
+  <style id="mobile-ux-polish">
+    @supports (height: 100dvh) {
+      html, body { height: 100dvh; }
+      .app-container { height: 100vh; height: 100dvh; }
+    }
+    .game-footer {
+      height: calc(94px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: max(20px, env(safe-area-inset-left, 0px));
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+    }
+    .viewport-controls {
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      right: calc(16px + env(safe-area-inset-right, 0px));
+    }
+    .floating-tip { top: calc(16px + env(safe-area-inset-top, 0px)); }
+    .modal-overlay {
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-right: calc(14px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(14px + env(safe-area-inset-left, 0px));
+    }
+    @media (max-width: 600px) {
+      .game-footer {
+        gap: 8px;
+        padding-left: max(10px, env(safe-area-inset-left, 0px));
+        padding-right: max(10px, env(safe-area-inset-right, 0px));
+      }
+      .viewport-controls {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: calc(10px + env(safe-area-inset-right, 0px));
+      }
+      .floating-tip { top: calc(10px + env(safe-area-inset-top, 0px)); }
+    }
+    /* 3D tactile press feedback on palette swatches + toolbar buttons */
+    .palette-btn,
+    .booster-btn,
+    .vp-btn,
+    .icon-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.1s ease, filter 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .palette-btn:active,
+    .booster-btn:active,
+    .vp-btn:active,
+    .icon-btn:active {
+      transform: translateY(2px) scale(0.97);
+      filter: brightness(0.96);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), inset 0 2px 5px rgba(0, 0, 0, 0.22);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .palette-btn:active, .booster-btn:active, .vp-btn:active, .icon-btn:active { transform: none; }
+    }
+  </style>
 </head>
 <body>
   <div class="app-container">

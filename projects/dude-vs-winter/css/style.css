@@ -4650,3 +4650,125 @@ body.touch-device .hud-bottom-center {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Mobile portrait UX polish (mini-game-factory inspired)
+   Dynamic viewport height, safe-area offsets, tactile buttons, spring modals
+   ========================================================================== */
+
+/* Dynamic viewport height with a 100vh fallback */
+html,
+body,
+#gameCanvas {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Touch actions: 3D tactile press depth */
+.touch-btn,
+#btn-place-confirm,
+#btn-place-rotate,
+#btn-place-cancel,
+#btn-touch-repair,
+#btn-touch-dismantle {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.08s ease;
+}
+
+.touch-btn:active,
+#btn-place-confirm:active,
+#btn-place-rotate:active,
+#btn-place-cancel:active,
+#btn-touch-repair:active,
+#btn-touch-dismantle:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Safe-area offsets for the touch pad */
+#touch-controls,
+.touch-controls {
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mobile HUD & touch pad safe-area offsets (same values as the existing
+   cascade, expressed directly with env() so notched phones stay clear) */
+@media (max-width: 720px) {
+  .hud-top-left {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(6px + env(safe-area-inset-left, 0px));
+  }
+
+  .hud-top-right {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(6px + env(safe-area-inset-right, 0px));
+  }
+
+  #touch-controls,
+  .touch-controls {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Kept out of the short-landscape rule that pulls the top-center HUD to 8px */
+@media (max-width: 720px) and (min-height: 561px) {
+  .hud-top-center {
+    top: calc(156px + env(safe-area-inset-top, 0px));
+    left: calc(6px + env(safe-area-inset-left, 0px));
+    right: calc(6px + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Bottom HUD: mirrors the existing cascade so the home-indicator offset is
+   applied without overriding touch or short-screen placement */
+@media (max-width: 720px) {
+  .hud-bottom-center {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 720px) and (hover: none), (max-width: 720px) and (pointer: coarse), (max-width: 720px) and (any-pointer: coarse) {
+  .hud-bottom-center {
+    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 560px) and (hover: none), (max-height: 560px) and (pointer: coarse), (max-height: 560px) and (any-pointer: coarse) {
+  .hud-bottom-center {
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+body.touch-device .hud-bottom-center {
+  bottom: calc(166px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 720px) {
+  body.touch-device .hud-bottom-center {
+    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 560px) {
+  body.touch-device .hud-bottom-center {
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Spring-pop modal entrance */
+@keyframes modalSpringPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal:not(.hidden) .modal-card,
+.overlay:not(.hidden) .overlay-card,
+.overlay:not(.hidden) .menu-panel {
+  animation: modalSpringPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}

@@ -1489,3 +1489,81 @@ button.wallet { cursor: pointer; }
   .st-callout, .callout-backdrop, .sheet, .sheet-backdrop, .window, .modal, .modal-backdrop, .toast,
   .fan-chip.q, .world-box.zone-slide-l, .world-box.zone-slide-r, .gflash, .confirm-modal { animation: none !important; }
 }
+
+/* =========================================================================
+   Mobile Portrait UX Polish (append-only, non-destructive)
+   ========================================================================= */
+@supports (height: 100dvh) {
+  html, body { height: 100dvh; min-height: 100dvh; }
+  #stageOuter, #app { min-height: 100dvh; }
+}
+@media (max-width: 520px) {
+  html, body { height: 100vh; height: 100dvh; overscroll-behavior: none; }
+  #stageOuter {
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+  }
+  #phoneSlot.full {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+  #phoneSlot.full #phone {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+  #phoneSlot.full #app {
+    height: 100vh;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  #phoneSlot.full #bottomNav {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    height: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+  #phoneSlot.full .sheet { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+}
+
+/* 3D tactile press feedback on bottom dock + action buttons */
+.btn,
+.nav-btn,
+.bonus-btn,
+.travel-btn,
+.pass-btn,
+.sheet-x,
+.modal-x {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.1s ease, filter 0.12s ease;
+  will-change: transform;
+}
+.btn:not(:disabled):active,
+.nav-btn:not(:disabled):active,
+.bonus-btn:not(:disabled):active,
+.travel-btn:not(:disabled):active,
+.pass-btn:not(:disabled):active {
+  transform: translateY(3px) scale(0.985);
+  filter: brightness(0.96);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.sheet-x:active,
+.modal-x:active { transform: translateY(2px) scale(0.94); }
+
+/* Spring-pop popup modals */
+@keyframes esModalSpringPop {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.84); }
+  62%  { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal {
+  transform-origin: center center;
+  animation: esModalSpringPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal { animation: none !important; }
+  .btn:active, .nav-btn:active, .bonus-btn:active, .travel-btn:active, .pass-btn:active,
+  .sheet-x:active, .modal-x:active { transform: none; }
+}

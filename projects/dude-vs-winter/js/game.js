@@ -268,14 +268,28 @@
     p.attackTimer = p.swingTimer || 0; p.attackDuration = p.swingDuration || 0.24;
   }
   function setBloodMoonClass(on) { document.body.classList.toggle('blood-moon-active', !!on); document.documentElement.classList.toggle('blood-moon-active', !!on); }
+  /* Confetti burst at dawn when the player outlasted a Blood Moon night. */
+  function spawnCelebrationConfetti() {
+    const p = Game.player; if (!p || !Array.isArray(Game.particles)) return;
+    const colors = ['#ff5d5d', '#ffb347', '#ffe066', '#6ee7a8', '#5ec8ff', '#c084fc', '#ff8fd0'];
+    for (let i = 0; i < 28; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3, speed = 150 + Math.random() * 190, life = 1.1 + Math.random() * 0.7;
+      Game.particles.push({
+        x: p.x + (Math.random() - 0.5) * 28, y: p.y - 20 + (Math.random() - 0.5) * 12,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life, maxLife: life, color: colors[i % colors.length], size: 2.5 + Math.random() * 2.5,
+        alpha: 1, gravity: 320, drag: 0.985, type: 'confetti'
+      });
+    }
+  }
   function updateClock(dt) {
-    const prev = Game.dayTime, wasNight = Game.isNight, inNight = prev >= NIGHT_START || prev < DAY_START;
+    const prev = Game.dayTime, wasNight = Game.isNight, wasBloodMoon = Game.isBloodMoon || Game.bloodMoon, inNight = prev >= NIGHT_START || prev < DAY_START;
     let t = prev + dt / (2 * (inNight ? NIGHT_SECONDS : DAY_SECONDS)); if (t >= 1) t -= 1;
     if (prev < DAY_START && t >= DAY_START) { Game.day += 1; showToast('Day ' + Game.day + ' dawns.'); saveGame(); }
     Game.dayTime = t;
     const night = t >= NIGHT_START || t < DAY_START, interval = Math.max(1, cfg().BLOOD_MOON_INTERVAL || 3), blood = night && Game.day % interval === 0;
     Game.isNight = night; Game.isBloodMoon = blood; Game.bloodMoon = blood; setBloodMoonClass(blood);
-    if (wasNight && !night) { showToast('Dawn breaks. The beasts retreat.'); Game.enemies = Game.enemies.filter((e) => !(e && e.hostile)); }
+    if (wasNight && !night) { showToast('Dawn breaks. The beasts retreat.'); Game.enemies = Game.enemies.filter((e) => !(e && e.hostile)); if (wasBloodMoon) spawnCelebrationConfetti(); }
     if (night && Game.nightHandled !== Game.day) startNightWave();
   }
   function spawnEnemy(type) {

@@ -7,7 +7,7 @@
 <style>
   :root { --ink:#f4ead7; --muted:#b9c8da; --panel:rgba(10,20,34,.74); --line:rgba(180,210,240,.24); --gold:#f3c56b; --red:#ef6a5a; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1628; color: var(--ink); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #0b1628; color: var(--ink); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
   #canvas3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
   .hidden { display: none !important; }
   .hud { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
@@ -25,9 +25,13 @@
   .campfire-row { display: flex; align-items: center; gap: 7px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 700; }
   .campfire-row .stat-label { color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-size: 11px; }
   #campfire-status { margin-left: auto; color: var(--gold); }
-  #hud-time { top: 12px; left: 50%; transform: translateX(-50%); max-width: min(460px, calc(100vw - 500px)); text-align: center; padding: 8px 16px; }
-  .time-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 15px; }
+  #hud-time { top: 12px; left: 50%; transform: translateX(-50%); max-width: min(580px, calc(100vw - 480px)); text-align: center; padding: 8px 16px; }
+  .time-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; font-weight: 900; font-size: 15px; }
   .phase-display { color: var(--gold); }
+  .zone-badge { display: inline-flex; align-items: center; gap: 2px; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; color: #dbe9f7; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
+  .zone-badge.zone-1 { color: #c3efcf; background: rgba(123,214,160,.14); border-color: rgba(123,214,160,.45); }
+  .zone-badge.zone-2 { color: #cde5fd; background: rgba(127,182,232,.18); border-color: rgba(127,182,232,.5); }
+  .zone-badge.zone-3 { color: #e8daff; background: rgba(190,150,255,.18); border-color: rgba(205,170,255,.55); }
   .objective-text { margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); font-weight: 600; }
   #hud-inventory { top: 12px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding: 8px 10px; }
   .resource-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; margin: 0; padding: 0; }
@@ -90,33 +94,42 @@
   #joystick-zone.active { border-color: var(--gold); background: rgba(12,24,40,.68); }
   #joystick-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe3a6, #e0a044); box-shadow: 0 4px 10px rgba(0,0,0,.4); transform: translate(-50%,-50%); pointer-events: none; }
   .touch-actions { position: absolute; right: 16px; bottom: 24px; display: flex; gap: 10px; align-items: flex-end; pointer-events: none; }
-  .touch-actions .touch-btn { pointer-events: auto; min-width: 64px; min-height: 54px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; background: rgba(12,24,40,.72); }
-  .touch-actions .touch-btn-primary { background: linear-gradient(180deg,#f7c66a,#e19a3e); color: #2a1a08; border-color: #ffe2a8; }
+  .touch-actions .touch-btn { pointer-events: auto; min-width: 64px; min-height: 54px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; background: rgba(12,24,40,.82); box-shadow: 0 4px 0 rgba(5,10,20,.65); }
+  .touch-actions .touch-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(5,10,20,.65); }
+  .touch-actions .touch-btn-primary { background: linear-gradient(180deg,#f7c66a,#e19a3e); color: #2a1a08; border-color: #ffe2a8; box-shadow: 0 4px 0 rgba(120,70,10,.6); }
   .touch-btn .touch-icon { font-size: 18px; line-height: 1; }
+  #minimap-wrap { position: fixed; z-index: 11; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 126px; height: 126px; border-radius: 50%; padding: 3px; background: rgba(8,18,32,.78); border: 2px solid rgba(160,210,255,.38); box-shadow: 0 8px 22px rgba(0,0,0,.38); pointer-events: none; backdrop-filter: blur(6px); }
+  #minimap-canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
   body.blood-moon-active #canvas3d { filter: saturate(1.22) contrast(1.05) hue-rotate(-14deg); }
   body.blood-moon-active #hud-stats { border-color: rgba(239,106,90,.55); box-shadow: 0 0 26px rgba(200,40,40,.28); }
   @media (max-width: 980px) {
-    #hud-time { top: 118px; max-width: calc(100vw - 24px); width: max-content; padding: 6px 12px; }
-    #hud-stats { width: 172px; padding: 8px; gap: 5px; }
+    #hud-time { top: calc(118px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 24px); width: max-content; padding: 6px 12px; }
+    #hud-stats { width: 172px; top: calc(10px + env(safe-area-inset-top, 0px)); left: calc(10px + env(safe-area-inset-left, 0px)); padding: 8px; gap: 5px; }
     .control-hints { display: none; }
-    #hud-bottom { bottom: 150px; }
-    #toast-container { top: 172px; }
+    #hud-bottom { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+    #toast-container { top: calc(174px + env(safe-area-inset-top, 0px)); }
+    #minimap-wrap { left: auto; bottom: auto; top: calc(122px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); width: 92px; height: 92px; }
   }
   @media (max-width: 560px) {
-    #hud-stats { width: 148px; top: 8px; left: 8px; padding: 7px 8px; }
+    #hud-stats { width: 146px; top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); padding: 7px 8px; }
     .stat-icon { width: 17px; font-size: 13px; }
     .stat-heading { font-size: 10px; }
     .campfire-row { font-size: 10px; }
-    #hud-inventory { top: 8px; right: 8px; padding: 6px 8px; max-width: 52vw; }
-    .resource-list { gap: 2px 7px; }
+    #hud-inventory { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); padding: 6px 8px; max-width: 54vw; }
+    .resource-list { gap: 2px 6px; }
     .resource-label { display: none; }
     .hud-btn > span:not([aria-hidden]) { display: none; }
     .btn-icon { width: 30px; height: 30px; }
-    #hud-time { top: 102px; }
+    #hud-time { top: calc(128px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 108px); left: 8px; transform: none; text-align: left; padding: 6px 10px; }
+    .time-row { justify-content: flex-start; font-size: 12px; flex-wrap: wrap; gap: 4px; }
+    .objective-text { font-size: 11px; }
     .controls-list { grid-template-columns: 1fr; }
-    #hud-bottom { bottom: 128px; }
-    #toast-container { top: 154px; }
-    .touch-actions .touch-btn { min-width: 52px; min-height: 48px; padding: 6px 8px; }
+    #hud-bottom { bottom: calc(134px + env(safe-area-inset-bottom, 0px)); }
+    #toast-container { top: calc(176px + env(safe-area-inset-top, 0px)); }
+    #minimap-wrap { top: calc(128px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); width: 84px; height: 84px; }
+    #joystick-zone { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 112px; height: 112px; }
+    .touch-actions { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+    .touch-actions .touch-btn { min-width: 54px; min-height: 50px; padding: 6px 8px; }
   }
 </style>
 </head>
@@ -131,7 +144,7 @@
 </section>
 
 <section id="hud-time" class="hud" aria-label="Day, time and objective">
-  <div class="time-row"><span id="time-icon">☀️</span><span id="day-display">Day 1</span><span>•</span><span id="phase-display">Morning</span></div>
+  <div class="time-row"><span id="time-icon">☀️</span><span id="day-display">Day 1</span><span>•</span><span id="phase-display">Morning</span><span id="zone-badge" class="zone-badge zone-1" title="Zone 1 — Camp Clearing (cold 1x)">🏕️ Camp Clearing · 1x</span></div>
   <p id="objective-text" class="objective-text">Keep the campfire alive.</p>
 </section>
 
@@ -141,15 +154,18 @@
     <li class="resource-item" title="Stone">⛰️<strong id="res-stone">0</strong></li>
     <li class="resource-item" title="Raw meat">🥩<strong id="res-meat">0</strong></li>
     <li class="resource-item" title="Cooked meat">🍖<strong id="res-cooked">0</strong></li>
+    <li class="resource-item" title="Iron">🔩<strong id="res-iron">0</strong></li>
+    <li class="resource-item" title="Frost crystal">💎<strong id="res-crystal">0</strong></li>
+    <li class="resource-item" title="Sun Shards">☀️<strong id="res-shards">0/3</strong></li>
     <li class="resource-item" title="Bait">🐛<strong id="res-bait">1</strong></li>
-    <li class="resource-item" title="Goldfish">🐟<strong id="res-goldfish">0</strong></li>
+    <li class="resource-item hidden" title="Goldfish">🐟<strong id="res-goldfish">0</strong></li>
   </ul>
   <div class="hud-actions">
     <button id="btn-camera-angle" class="btn btn-icon" type="button" title="Cycle camera zoom / orbit (Q)" aria-label="Cycle camera angle">🎥</button>
     <button id="btn-mute" class="btn btn-icon" type="button" title="Mute or unmute audio (M)" aria-label="Mute or unmute audio" aria-pressed="false"><span data-icon="soundOn">🔊</span></button>
     <button id="btn-pause" class="btn btn-icon" type="button" title="Pause / resume (Esc)" aria-label="Pause game">⏸️</button>
     <button id="btn-build-menu" class="btn" type="button" title="Open build menu (B)">🔨 <span>Build</span></button>
-    <button id="btn-touch-toggle" class="btn btn-icon" type="button" title="Toggle touch controls" aria-label="Toggle touch controls">📱</button>
+    <button id="btn-touch-toggle" class="btn btn-icon hidden" type="button" title="Toggle touch controls" aria-label="Toggle touch controls">📱</button>
   </div>
 </aside>
 
@@ -172,9 +188,9 @@
       <div><p class="eyebrow">Camp workshop</p><h2 id="build-modal-title">Build &amp; Upgrade</h2></div>
       <button id="btn-close-build" class="btn btn-icon" type="button" aria-label="Close build menu">✕</button>
     </div>
-    <div id="build-res-bar"><span>🌲 Wood <strong id="build-res-wood">0</strong></span><span>⛰️ Stone <strong id="build-res-stone">0</strong></span><span>🐟 Goldfish <strong id="build-res-goldfish">0</strong></span></div>
+    <div id="build-res-bar"><span>🌲 Wood <strong id="build-res-wood">0</strong></span><span>⛰️ Stone <strong id="build-res-stone">0</strong></span><span>🔩 Iron <strong id="build-res-iron">0</strong></span><span>💎 Crystal <strong id="build-res-crystal">0</strong></span><span>☀️ Sun Shards <strong id="build-res-shards">0/3</strong></span><span class="hidden">🐟 Goldfish <strong id="build-res-goldfish">0</strong></span></div>
     <div id="build-grid"></div>
-    <p class="overlay-help">Pick a blueprint to place it right in front of Dude, or use hotkeys <kbd>1</kbd>–<kbd>4</kbd> (fence, watchtower, brazier, cabin) and <kbd>5</kbd>/<kbd>6</kbd> (upgrades). <kbd>B</kbd> or <kbd>ESC</kbd> closes this menu.</p>
+    <p class="overlay-help">Pick a blueprint to place it right in front of Dude, or use hotkeys <kbd>1</kbd>–<kbd>4</kbd> (fence, watchtower, brazier, cabin) and <kbd>5</kbd>–<kbd>9</kbd> (iron/fur gear, frost gear &amp; forge shard). <kbd>B</kbd> or <kbd>ESC</kbd> closes this menu.</p>
   </div>
 </div>
 
@@ -187,6 +203,7 @@
     <div class="menu-actions">
       <button id="btn-start-game" class="btn btn-primary" type="button">Start Game</button>
       <button id="btn-continue-game" class="btn hidden" type="button">Continue</button>
+      <button id="btn-endless-game" class="btn btn-primary hidden" type="button">Continue Endless</button>
       <button id="btn-restart-game" class="btn" type="button">Restart Game</button>
     </div>
     <section class="controls-summary" aria-labelledby="controls-title">
@@ -213,9 +230,13 @@
   </div>
 </div>
 
+<div id="minimap-wrap" aria-label="Zone radar minimap"><canvas id="minimap-canvas" width="128" height="128"></canvas></div>
+
 <div id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <script defer src="vendor/three.min.js"></script>
+<script defer src="vendor/GLTFLoader.js"></script>
+<script defer src="vendor/SkeletonUtils.js"></script>
 <script defer src="js/game3d.js"></script>
 </body>
 </html>

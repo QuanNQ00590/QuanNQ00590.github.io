@@ -900,6 +900,21 @@
   /* Resource upkeep                                                     */
   /* ------------------------------------------------------------------ */
 
+  var SHAKE_TIMER_KEYS = ['shake', 'shakeTime', 'shakeTimer', 'hitTimer', 'hitTime'];
+  function decayShakeTimers(item, dt) {
+    if (!item || typeof item !== 'object') return;
+    for (var i = 0; i < SHAKE_TIMER_KEYS.length; i++) {
+      var key = SHAKE_TIMER_KEYS[i];
+      if (typeof item[key] === 'number' && isFinite(item[key]) && item[key] > 0) {
+        item[key] = Math.max(0, item[key] - dt);
+      }
+    }
+  }
+  function clearShakeTimers(item) {
+    if (!item || typeof item !== 'object') return;
+    for (var i = 0; i < SHAKE_TIMER_KEYS.length; i++) item[SHAKE_TIMER_KEYS[i]] = 0;
+  }
+
   function updateResources(world, dt) {
     if (!world || typeof dt !== 'number' || !isFinite(dt) || dt <= 0) return;
 
@@ -930,12 +945,12 @@
         const item = list[i];
         if (!item) continue;
 
-        // Decay shake timers.
-        if (typeof item.shake === 'number' && item.shake > 0) {
-          item.shake = Math.max(0, item.shake - dt);
-        }
+        // Decay all shake/hit timers every frame.
+        decayShakeTimers(item, dt);
 
         if (!item.alive) {
+          // Depleted resources never keep shaking while waiting to respawn.
+          clearShakeTimers(item);
           // Depleted resource: count down to respawn.
           item.respawnTimer = (typeof item.respawnTimer === 'number' ? item.respawnTimer : 0) + dt;
           if (item.respawnTimer >= RESOURCE_RESPAWN_TIME) {
@@ -943,11 +958,12 @@
               // Blocked by a building/campfire: keep depleted and retry in 15s.
               item.alive = false;
               item.respawnTimer = RESOURCE_RESPAWN_TIME - 15;
+              clearShakeTimers(item);
             } else {
               item.alive = true;
               item.hp = item.maxHp;
               item.respawnTimer = 0;
-              item.shake = 0;
+              clearShakeTimers(item);
             }
           }
         } else if (typeof item.hp === 'number' && item.hp <= 0) {
@@ -955,6 +971,7 @@
           item.hp = 0;
           item.alive = false;
           item.respawnTimer = 0;
+          clearShakeTimers(item);
         }
       }
     }
@@ -964,9 +981,8 @@
       for (let i = 0; i < world.buildings.length; i++) {
         const b = world.buildings[i];
         if (!b) continue;
-        if (typeof b.shake === 'number' && b.shake > 0) {
-          b.shake = Math.max(0, b.shake - dt);
-        }
+        decayShakeTimers(b, dt);
+        if (b.alive === false || b.destroyed === true || b.dead === true) clearShakeTimers(b);
         const typeId = b.typeId || b.type;
         if (typeId === 'brazier' && b.alive !== false && typeof b.fuel === 'number') {
           const def = getBuildingDef(typeId) || {};

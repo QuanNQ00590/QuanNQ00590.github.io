@@ -165,8 +165,8 @@
     const C = DVW.CONFIG || {};
     const W = DVW.World || {};
     const list = [
-      game && game.world, game && game.map, game, game && game.environment,
-      W, C, C.WORLD, C.world, W.WORLD, W.world
+      game && game.world, game && game.map, W, C, C.WORLD, C.world, W.WORLD, W.world,
+      game && game.worldBounds, game && game.environment, game
     ];
     const wk = ['worldWidth', 'WORLD_WIDTH', 'worldW', 'mapWidth', 'MAP_WIDTH', 'width', 'w', 'WIDTH', 'W'];
     const hk = ['worldHeight', 'WORLD_HEIGHT', 'worldH', 'mapHeight', 'MAP_HEIGHT', 'height', 'h', 'HEIGHT', 'H'];
@@ -174,7 +174,7 @@
 
     for (let i = 0; i < list.length; i++) {
       const src = list[i];
-      if (!src || typeof src !== 'object') continue;
+      if (!src || (typeof src !== 'object' && typeof src !== 'function')) continue;
       const b = src.bounds || src.worldBounds || src.size;
       if (b && typeof b === 'object') {
         if (bw === undefined) {
@@ -230,6 +230,16 @@
       DVW.World && DVW.World.CAMPFIRE];
     for (let i = 0; i < direct.length; i++) {
       if (isValidPoint(direct[i])) return direct[i];
+    }
+    // Flat campfire constants (e.g. CONFIG.CAMPFIRE_X / CAMPFIRE_Y) are also supported.
+    const flatSrc = [game, DVW.CONFIG || {}, DVW.World || {}];
+    for (let i = 0; i < flatSrc.length; i++) {
+      const src = flatSrc[i];
+      const fx = firstNum(src.CAMPFIRE_X, src.campfireX, src.CAMP_FIRE_X);
+      const fy = firstNum(src.CAMPFIRE_Y, src.campfireY, src.CAMP_FIRE_Y);
+      if (fx !== undefined && fy !== undefined) {
+        return { x: fx, y: fy, level: firstNum(src.CAMPFIRE_LEVEL, src.campfireLevel, game.campfireLevel, 1) };
+      }
     }
     const lists = [game.entities, game.objects, game.props, game.world && game.world.entities];
     for (let l = 0; l < lists.length; l++) {
@@ -396,13 +406,17 @@
       game.weather && (game.weather.bloodMoon === true || game.weather === 'bloodMoon' || game.weather === 'blood_moon')) return ATMO.bloodMoon;
 
     const phaseCandidates = [game.phase, game.timeOfDay, game.dayPhase, game.atmosphere, game.timePhase,
-      game.world && game.world.phase, game.environment && game.environment.phase];
+      game.world && game.world.phase, game.environment && game.environment.phase, game.weather && game.weather.phase];
     for (let i = 0; i < phaseCandidates.length; i++) {
       if (typeof phaseCandidates[i] === 'string' && phaseCandidates[i].trim()) {
         const a = atmoFromString(phaseCandidates[i]);
         if (a) return a;
       }
     }
+    if (game.isNight === true || game.night === true) return ATMO.night;
+    if (game.isDusk === true || game.evening === true) return ATMO.dusk;
+    if (game.isDawn === true || game.morning === true) return ATMO.dawn;
+    if (game.isDay === true || game.daylight === true) return ATMO.day;
 
     let cycle;
     const clocks = [game.clock, game.timeString, game.world && game.world.clock];
@@ -473,8 +487,9 @@
 
   function create(canvas) {
     const doc = (canvas && canvas.ownerDocument) || document;
-    const w = Math.max(1, Math.floor(num(canvas && canvas.width, 1280)));
-    const h = Math.max(1, Math.floor(num(canvas && canvas.height, 720)));
+    const cw = firstNum(canvas && canvas.width), ch = firstNum(canvas && canvas.height);
+    const w = Math.max(1, Math.floor(cw && cw > 0 ? cw : num(canvas && canvas.clientWidth, 1280)));
+    const h = Math.max(1, Math.floor(ch && ch > 0 ? ch : num(canvas && canvas.clientHeight, 720)));
     const lightCanvas = doc.createElement('canvas');
     lightCanvas.width = w;
     lightCanvas.height = h;
@@ -645,32 +660,21 @@
   }
 
   function computeShake(game, t) {
-    let s = game.screenShake !== undefined ? game.screenShake : game.shake;
-    if (s === undefined && game.camera) s = game.camera.shake;
-    if (!s) return { x: 0, y: 0 };
-    if (typeof s === 'number') {
-      const a = Math.max(0, s);
-      return { x: Math.sin(t * 93.1) * a, y: Math.cos(t * 81.7) * a * 0.8 };
+    if (!game || game.mode !== 'playing') return { x: 0, y: 0 };
+    // Screen shake is strictly timer-gated: once shakeTime is gone it can never shake again.
+    if (typeof game.shakeTime !== 'number' || !(game.shakeTime > 0)) return { x: 0, y: 0 };
+    let s = game.shake;
+    if (s && typeof s === 'object') {
+      s = firstNum(s.intensity, s.amount, s.magnitude, s.amplitude, s.power, s.trauma, 0);
     }
-    if (typeof s === 'object') {
-      const amp = firstNum(s.intensity, s.amount, s.magnitude, s.amplitude, s.power, s.trauma, 0);
-      const ox = firstNum(s.x, s.offsetX, 0), oy = firstNum(s.y, s.offsetY, 0);
-      if (amp > 0) {
-        const left = firstNum(s.time, s.timer, s.remaining, s.ttl);
-        if (left !== undefined && left <= 0) return { x: 0, y: 0 };
-        let decay = 1;
-        const dur = firstNum(s.duration, s.maxTime, s.durationLeft);
-        if (dur && dur > 0) decay = clamp((left !== undefined ? left : Math.max(0, dur - num(firstNum(s.elapsed, s.age, 0), 0))) / dur, 0, 1);
-        else if (left !== undefined) decay = clamp(left, 0, 1);
-        else if (s.elapsed !== undefined && dur) decay = clamp(1 - num(s.elapsed, 0) / Math.max(0.001, dur), 0, 1);
-        return {
-          x: clamp(ox + Math.sin(t * 97.3) * amp * decay, -90, 90),
-          y: clamp(oy + Math.cos(t * 83.1) * amp * decay * 0.8, -90, 90)
-        };
-      }
-      return { x: clamp(ox, -90, 90), y: clamp(oy, -90, 90) };
-    }
-    return { x: 0, y: 0 };
+    if (typeof s !== 'number' || !isFinite(s) || s <= 0) s = game.screenShake;
+    if ((typeof s !== 'number' || !isFinite(s) || s <= 0) && game.camera) s = game.camera.shake;
+    if (typeof s !== 'number' || !isFinite(s) || s <= 0) return { x: 0, y: 0 };
+    const dur = Math.max(0.01, Number(game.shakeDuration) || 0.2);
+    const ratio = clamp(game.shakeTime / dur, 0, 1);
+    const amp = Math.min(5, Math.max(0, s)) * ratio;
+    if (!(amp > 0)) return { x: 0, y: 0 };
+    return { x: Math.sin(t * 93.1) * amp, y: Math.cos(t * 81.7) * amp * 0.8 };
   }
 
   /* ------------------------------------------------------------------ */
@@ -2985,8 +2989,13 @@
   function isMittsFrozen(e) {
     if (typeof e.frozen === 'boolean') return e.frozen;
     if (typeof e.ice === 'boolean') return e.ice;
+    const state = norm(e.state !== undefined ? e.state : (e.status !== undefined ? e.status : e.condition));
+    if (state) {
+      if (/\bfrozen\b|trapped|encased|iced|imprisoned/.test(state)) return true;
+      if (/thawed|rescued|\bfreed\b|companion|following|working|carrying|\bidle\b|walk/.test(state)) return false;
+    }
     const raw = rawOf(e);
-    if (/frozen|trapped|encased/.test(raw)) return true;
+    if (/\bfrozen\b|trapped|encased/.test(raw)) return true;
     if (/thawed|rescued|companion/.test(raw)) return false;
     if (typeof e.thawed === 'boolean') return !e.thawed;
     const p = getThawProgress(e);
@@ -3013,6 +3022,9 @@
     const ct = norm(e.carryType !== undefined ? e.carryType : (e.carryingType !== undefined ? e.carryingType : (e.resource !== undefined ? e.resource : (e.loadType !== undefined ? e.loadType : e.carryKind))));
     if (/wood|log|lumber|timber/.test(ct)) return 'wood';
     if (/stone|rock|ore|boulder/.test(ct)) return 'stone';
+    const activity = norm(e.state !== undefined ? e.state : (e.task !== undefined ? e.task : e.job));
+    if (/wood|log|lumber|timber/.test(activity)) return 'wood';
+    if (/stone|rock|ore|quarry/.test(activity)) return 'stone';
     if (num(firstNum(e.wood, e.woodCount, 0), 0) > 0 && /wood|carry|lumber/.test(raw)) return 'wood';
     if (num(firstNum(e.stone, e.stoneCount, 0), 0) > 0 && /stone|carry|quarry/.test(raw)) return 'stone';
     return null;
@@ -3416,7 +3428,7 @@
     if (e.moving === true || e.isMoving === true || e.walking === true || e.state === 'walking' || e.state === 'moving') return true;
     const vx = firstNum(e.vx, e.velX, e.velocityX, e.dx, e.moveX, 0);
     const vy = firstNum(e.vy, e.velY, e.velocityY, e.dy, e.moveY, 0);
-    if (Math.hypot(vx, vy) > 3) return true;
+    if (Math.hypot(vx, vy) > 0.05) return true;
     if (e.moving === false || e.isMoving === false) return false;
     if (e.anim && e.anim.moving === true) return true;
     return false;
@@ -3610,8 +3622,8 @@
     const moving = isMoving(e);
     const walk = t * 10.6 + seed * 0.013;
     const swing = playerSwing(e, game, t);
-    const tier = clamp(Math.round(num(firstNum(e.weaponTier, e.axeTier, e.weaponLevel, e.axeLevel, e.upgradeTier, e.toolTier,
-      game.weaponTier, game.axeTier, game.weaponLevel, game.upgrades && game.upgrades.axe, game.upgrades && game.upgrades.weapon, 1), 1)), 1, 6);
+    const tier = clamp(Math.round(num(firstNum(e.weaponTier, e.axeTier, e.weaponLevel, e.axeLevel, e.upgradeTier, e.toolTier, e.weaponTierLevel, e.axeTierLevel, e.weapon, e.axe,
+      game.weaponTier, game.axeTier, game.weaponLevel, game.axeLevel, game.upgrades && game.upgrades.axe, game.upgrades && game.upgrades.weapon, 1), 1)), 1, 6);
     const hurt = firstNum(e.invulnTimer, e.invulnTime, e.iframeTimer, e.hurtTimer, 0);
     const blink = hurt > 0 ? (Math.sin(t * 38) > -0.3 ? 1 : 0.45) : 1;
 

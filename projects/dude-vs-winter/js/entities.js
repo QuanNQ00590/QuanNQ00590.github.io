@@ -146,22 +146,25 @@
 
   function triggerShake(game, amount, duration) {
     if (!game) return;
-    amount = Math.max(0, num(amount, 5));
-    duration = Math.max(0, num(duration, 0.18));
-    try {
-      if (typeof game.addShake === 'function') game.addShake(amount, duration);
-    } catch (err) { /* ignore optional hook */ }
-    if (game.shake && typeof game.shake === 'object') {
-      game.shake.intensity = Math.max(num(game.shake.intensity, num(game.shake.amount, 0)), amount);
-      if (typeof game.shake.amount === 'number') game.shake.amount = Math.max(game.shake.amount, amount);
-      game.shake.time = Math.max(num(game.shake.time, 0), duration);
+    amount = Math.min(4.5, Math.max(0, num(amount, 0)));
+    duration = Math.max(0, num(duration, 0.16));
+    if (amount <= 0 || duration <= 0) return;
+    if (typeof game.addShake === 'function') {
+      try { game.addShake(amount, duration); } catch (err) { /* ignore optional hook */ }
     } else {
-      game.shake = Math.max(num(game.shake, 0), amount);
+      if (game.shake && typeof game.shake === 'object') {
+        game.shake.intensity = Math.min(4.5, Math.max(num(game.shake.intensity, num(game.shake.amount, 0)), amount));
+        if (typeof game.shake.amount === 'number') game.shake.amount = Math.min(4.5, Math.max(game.shake.amount, amount));
+        game.shake.time = Math.max(num(game.shake.time, 0), duration);
+      } else {
+        game.shake = Math.min(4.5, Math.max(num(game.shake, 0), amount));
+      }
+      game.shakeTime = Math.max(num(game.shakeTime, 0), duration);
+      game.shakeDuration = Math.max(0.01, duration, game.shakeTime);
     }
-    game.shakeTime = Math.max(num(game.shakeTime, 0), duration);
     if (game.camera && typeof game.camera === 'object') {
       if (typeof game.camera.shake === 'number') {
-        game.camera.shake = Math.max(game.camera.shake, amount);
+        game.camera.shake = Math.min(4.5, Math.max(game.camera.shake, amount));
       } else if (game.camera.shake === undefined) {
         game.camera.shake = amount;
       }
@@ -786,6 +789,10 @@
     enemy.walkPhase = 0;
     enemy.hurtTimer = 0;
     enemy.hitFlash = 0;
+    enemy.hitTimer = 0;
+    enemy.hitTime = 0;
+    enemy.shakeTimer = 0;
+    enemy.shakeTime = 0;
     enemy.drops = rawDrops;
 
     return enemy;
@@ -945,7 +952,7 @@
     enemy.targetId = null;
     enemy.blockerId = null;
     spawnParticles(getFxList(game, 'particles', true), enemy.x, enemy.y, enemy.bloodColor || '#ef4444', 16, 180, 0.65);
-    triggerShake(game, 8, 0.22);
+    triggerShake(game, 4.2, 0.18);
     playAudio('enemyDeath', { type: enemy.typeId || enemy.type || enemy.kind || 'enemy' });
     grantEnemyDrops(game, enemy);
     if (typeof game.onEnemyKilled === 'function') {
@@ -1117,9 +1124,13 @@
       ? (node.particleColor || node.woodColor || '#a16207')
       : (node.particleColor || node.rockColor || '#9ca3af');
     spawnParticles(getFxList(game, 'particles', true), hitX, hitY, color, kind === 'tree' ? 10 : 8, 125, 0.5);
-    triggerShake(game, killed ? 8.5 : 4, 0.16);
-    node.shakeTime = Math.max(num(node.shakeTime, 0), killed ? 0.45 : 0.22);
-    node.shakeTimer = Math.max(num(node.shakeTimer, 0), killed ? 0.45 : 0.22);
+    // No screen shake for routine chops/mining; only the node itself shudders.
+    // A tiny screen nudge fires only when a tree falls or a rock breaks.
+    if (killed) triggerShake(game, 1.8, 0.10);
+    node.shake = Math.max(num(node.shake, 0), 1.2);
+    node.shakeTime = 0.16;
+    node.shakeTimer = 0.16;
+    node.hitTimer = 0.16;
     node.hitFlash = 0.16;
     playAudio(kind === 'tree' ? 'chop' : 'mine', { x: node.x, y: node.y, amount: damage });
     return true;
@@ -1194,7 +1205,7 @@
       '-' + damage,
       '#ffe08a'
     );
-    triggerShake(game, enemy.dead ? 9 : 4.5, 0.16);
+    triggerShake(game, enemy.dead ? 4.2 : 2.5, 0.16);
     playAudio('hit', { enemy: enemy.typeId || enemy.type || enemy.kind, damage: damage, source: 'player' });
 
     if (isAliveEntity(enemy)) {
@@ -1579,7 +1590,7 @@
       '-' + damage,
       '#fde68a'
     );
-    triggerShake(game, enemy.dead ? 7 : 3, 0.14);
+    triggerShake(game, enemy.dead ? 4.0 : 2.5, 0.14);
     playAudio('hit', { enemy: enemy.typeId || enemy.type || enemy.kind, damage: damage, source: 'mitts' });
 
     if (isAliveEntity(enemy)) {
@@ -1880,7 +1891,7 @@
       '-' + damage,
       '#ff6b6b'
     );
-    triggerShake(game, 7, 0.2);
+    triggerShake(game, 3.8, 0.18);
     playAudio('hurt', { damage: damage, enemy: enemy.typeId || enemy.type || enemy.kind });
     if (typeof game.onPlayerHurt === 'function') {
       try { game.onPlayerHurt(damage, enemy); } catch (err) { /* ignore optional hook */ }
@@ -1916,7 +1927,7 @@
     var radius = num(structure.radius, kind === 'campfire' ? 28 : 20);
     var color = kind === 'campfire' ? '#fb923c' : '#d6c2a1';
     spawnParticles(getFxList(game, 'particles', true), structure.x, structure.y, color, 22, 190, 0.8);
-    triggerShake(game, 10, 0.3);
+    triggerShake(game, 4.2, 0.18);
     playAudio(kind === 'campfire' ? 'campfireDestroyed' : 'structureDestroyed', {
       type: structure.type || structure.kind || kind
     });
@@ -1980,7 +1991,7 @@
       '-' + damage,
       '#fca5a5'
     );
-    triggerShake(game, 2.5, 0.1);
+    triggerShake(game, 2.5, 0.14);
     playAudio('hit', { structure: structure.type || structure.kind, damage: damage, source: 'enemy' });
 
     if (destroyed) destroyStructure(game, structure, 'structure');
@@ -2020,7 +2031,7 @@
       '-' + damage,
       '#fdba74'
     );
-    triggerShake(game, 3.5, 0.14);
+    triggerShake(game, 3.2, 0.14);
     playAudio('hit', { structure: 'campfire', damage: damage, source: 'enemy' });
 
     if (destroyed) destroyStructure(game, fire, 'campfire');
@@ -2235,24 +2246,24 @@
 
     for (var i = 0; i < enemies.length; i++) {
       var enemy = enemies[i];
-      if (!enemy || !isAliveEntity(enemy)) continue;
+      if (!enemy) continue;
+
+      // Decay all hit/shake timers every frame, even on dead or idle entities.
+      var timerKeys = ['attackTimer', 'hurtTimer', 'hitFlash', 'provokedTimer', 'hitTimer', 'hitTime', 'shakeTimer', 'shakeTime'];
+      for (var tk = 0; tk < timerKeys.length; tk++) {
+        var key = timerKeys[tk];
+        if (!isFiniteNumber(enemy[key])) enemy[key] = 0;
+        else if (enemy[key] > 0) enemy[key] = Math.max(0, enemy[key] - step);
+      }
+      if (!isAliveEntity(enemy)) continue;
       if (!isFiniteNumber(enemy.x) || !isFiniteNumber(enemy.y)) continue;
 
       if (!isFiniteNumber(enemy.vx)) enemy.vx = 0;
       if (!isFiniteNumber(enemy.vy)) enemy.vy = 0;
       if (!isFiniteNumber(enemy.radius)) enemy.radius = num(firstFinite(enemy.size, enemy.hitRadius), 14);
       if (!isFiniteNumber(enemy.speed)) enemy.speed = Math.max(0, num(firstFinite(enemy.moveSpeed, enemy.baseSpeed), 100));
-      if (!isFiniteNumber(enemy.attackTimer)) enemy.attackTimer = 0;
       if (!isFiniteNumber(enemy.walkPhase)) enemy.walkPhase = 0;
       if (!isFiniteNumber(enemy.facingAngle)) enemy.facingAngle = 0;
-      if (!isFiniteNumber(enemy.hurtTimer)) enemy.hurtTimer = 0;
-      if (!isFiniteNumber(enemy.hitFlash)) enemy.hitFlash = 0;
-      if (!isFiniteNumber(enemy.provokedTimer)) enemy.provokedTimer = 0;
-
-      if (enemy.attackTimer > 0) enemy.attackTimer = Math.max(0, enemy.attackTimer - step);
-      if (enemy.hurtTimer > 0) enemy.hurtTimer = Math.max(0, enemy.hurtTimer - step);
-      if (enemy.hitFlash > 0) enemy.hitFlash = Math.max(0, enemy.hitFlash - step);
-      if (enemy.provokedTimer > 0) enemy.provokedTimer = Math.max(0, enemy.provokedTimer - step);
 
       if (isHostileEnemy(enemy)) {
         updateHostileEnemy(game, enemy, step);
@@ -2546,7 +2557,7 @@
               '-' + damage,
               '#fde68a'
             );
-            triggerShake(game, enemy.dead ? 5 : 2.2, 0.12);
+            triggerShake(game, enemy.dead ? 3.6 : 2.5, 0.14);
             playAudio('hit', {
               enemy: enemy.typeId || enemy.type || enemy.kind,
               damage: damage,

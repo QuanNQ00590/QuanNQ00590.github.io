@@ -48,6 +48,7 @@ html, body {
 .wallet .wi .ui-ico { width: 18px; height: 18px; vertical-align: 0; }
 .sh-ico .ui-ico { width: 42px; height: 42px; vertical-align: 0; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 .gift-img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); margin-bottom: 2px; }
+.gift-emoji { width: 32px; height: 32px; display: grid; place-items: center; font-size: 24px; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); margin-bottom: 2px; }
 button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 b, strong { font-weight: 800; }
 s { opacity: .55; font-weight: 600; }
@@ -280,7 +281,7 @@ button.wallet { cursor: pointer; }
   position: absolute; left: 0; right: 0; top: 46%; z-index: 5; text-align: center; pointer-events: none;
   font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px #000; transition: opacity .35s;
 }
-.world-loading.hidden { opacity: 0; }
+.world-loading.hidden { opacity: 0; display: none; visibility: hidden; }
 
 /* round shortcut buttons sitting at the top of the corridor (42px thumb-safe targets) */
 .wb-round {
@@ -1392,11 +1393,17 @@ button.wallet { cursor: pointer; }
    ===================================================================== */
 #ftueLayer { position: absolute; inset: 0; z-index: 48; pointer-events: none; }
 .ftue-banner {
-  position: absolute; left: 12px; right: 12px; bottom: 192px; pointer-events: auto;
+  position: absolute; left: 12px; right: 12px; bottom: 104px; top: auto; pointer-events: auto;
   display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 16px;
   background: linear-gradient(180deg, rgba(44, 29, 128, .96) 0%, rgba(24, 15, 78, .96) 100%);
   border: 2.5px solid #ffe27a; box-shadow: 0 8px 24px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 226, 122, .35);
   animation: toastin .25s ease-out;
+}
+#ftueLayer.ftue-top .ftue-banner {
+  top: 118px; bottom: auto; padding: 6px 9px;
+}
+#ftueLayer.ftue-bot .ftue-banner {
+  bottom: 104px; top: auto;
 }
 .ftue-step {
   flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
@@ -1495,7 +1502,6 @@ button.wallet { cursor: pointer; }
    ========================================================================= */
 @supports (height: 100dvh) {
   html, body { height: 100dvh; min-height: 100dvh; }
-  #stageOuter, #app { min-height: 100dvh; }
 }
 @media (max-width: 520px) {
   html, body { height: 100vh; height: 100dvh; overscroll-behavior: none; }
@@ -1509,15 +1515,10 @@ button.wallet { cursor: pointer; }
     height: 100vh;
     height: 100dvh;
   }
-  #phoneSlot.full #phone {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-  }
+  /* #phone dimensions are driven by fitFrame() (logical 450xH + transform scale) — never override them here. */
   #phoneSlot.full #app {
-    height: 100vh;
-    height: 100dvh;
-    padding-top: env(safe-area-inset-top, 0px);
+    width: 100%;
+    height: 100%;
   }
   #phoneSlot.full #bottomNav {
     padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));

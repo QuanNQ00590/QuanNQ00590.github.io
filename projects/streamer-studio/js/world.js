@@ -1177,10 +1177,13 @@
     draw2dFrame(S, zone, zd, zs, lay, dt);
     drawGLFrame(S, zone, zd, zs, lay, dt);
     drawFxFrame(S, zone, zd, zs, lay, dt);
-    const hint = box.querySelector('.world-loading');
-    if (hint && (glOk || !glLoading)) hint.classList.add('hidden');
+    // First frame has rendered: the loading hint must never linger over the world.
+    hideLoading();
   }
-  function hideLoading() { if (box) { const h = box.querySelector('.world-loading'); if (h) h.classList.add('hidden'); } }
+  function hideLoading() {
+    if (!box) return;
+    box.querySelectorAll('.world-loading').forEach((h) => { h.classList.add('hidden'); h.style.display = 'none'; });
+  }
 
   /* ======================================================================
    * PUBLIC API
@@ -1265,7 +1268,7 @@
         topY: (br.top - pr.top) / scale + cell.y,
       };
     },
-    setZone(zid) { if (zone !== zid) { zone = zid; bgDirty = true; bgSig = ''; structSig = ''; } },
+    setZone(zid) { if (zone !== zid) { zone = zid; bgDirty = true; bgSig = ''; structSig = ''; } hideLoading(); },
     setCallbacks(c) { cbs = c || {}; },
     start() {
       if (started) return; started = true; preloadEnv();

@@ -1600,7 +1600,9 @@
       U.ftueSig = sig;
       if (hide) { layer.innerHTML = ''; return; }
       const st = FTUE_STEPS[S.ftue.step];
-      if (!st) { layer.innerHTML = ''; return; }
+      if (!st) { layer.innerHTML = ''; layer.classList.remove('ftue-top', 'ftue-bot'); return; }
+      layer.classList.toggle('ftue-top', S.ftue.step === 0);
+      layer.classList.toggle('ftue-bot', S.ftue.step === 1 || S.ftue.step === 2);
       if (U.lastFtueStep !== S.ftue.step) { U.lastFtueStep = S.ftue.step; track('ftue_step', { step: S.ftue.step + 1 }); }
       layer.innerHTML = `${U.callout ? '' : '<div class="ftue-hand">👆</div>'}
         <div class="ftue-banner">

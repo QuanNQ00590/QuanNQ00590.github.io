@@ -30,13 +30,15 @@
     z3s5: 'icon_VIP.png',
     z3s6: 'icon_cards.png',
   };
+  // Gift order in D.GIFTS: Trà sữa, Bánh ngọt, Bó hoa, Tai nghe, Tay cầm, Vương miện.
+  // Use a matching PNG when one exists; otherwise fall back to the gift's own crisp emoji.
   const GIFT_ICON_FILES = [
-    'GUI_gift_rose.png',
+    'icon_tea.png',
     'GUI_gift_cake.png',
-    'GUI_gift_cocktail.png',
-    'GUI_gift_teddybear.png',
     'GUI_gift_flowers.png',
-    'GUI_gift_perfume.png',
+    null,
+    null,
+    null,
   ];
 
   function stationIconUrl(sid) {
@@ -50,6 +52,7 @@
   }
   function giftIconHTML(idx, fallback) {
     const f = GIFT_ICON_FILES[idx % GIFT_ICON_FILES.length];
+    if (!f) return `<span class="gift-emoji" aria-hidden="true">${fallback || '🎁'}</span>`;
     return `<img class="gift-img" src="${UI_DIR + f}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${fallback || '🎁'}'))">`;
   }
   function coinIconHTML(cls) {

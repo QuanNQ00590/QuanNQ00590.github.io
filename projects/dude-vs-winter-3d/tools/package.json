@@ -1,0 +1,12 @@
+﻿{
+  "name": "dude-vs-winter-nature-assets",
+  "private": true,
+  "description": "Build scripts that convert the Poly Art packs in D:\\Game RPG\\assets into the compact GLBs under assets/nature/.",
+  "scripts": {
+    "build:animals": "node build_nature_animals.js",
+    "build:env": "node build_nature_env.js"
+  },
+  "dependencies": {
+    "meshoptimizer": "^0.21.0"
+  }
+}

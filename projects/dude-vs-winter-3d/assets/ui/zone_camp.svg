@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="zCampAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc65c" stop-opacity="0.42"/>
+      <stop offset="58%" stop-color="#49b07e" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0d3a4c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="zCampCoreBg" cx="50%" cy="58%" r="60%">
+      <stop offset="0%" stop-color="#ee9c3c"/>
+      <stop offset="38%" stop-color="#1e5e54"/>
+      <stop offset="100%" stop-color="#0d3a4c"/>
+    </radialGradient>
+    <linearGradient id="zCampWreathL" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#69cf9c"/>
+      <stop offset="48%" stop-color="#49b07e"/>
+      <stop offset="100%" stop-color="#1b5946"/>
+    </linearGradient>
+    <linearGradient id="zCampWreathR" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#49b07e"/>
+      <stop offset="55%" stop-color="#2b7d5d"/>
+      <stop offset="100%" stop-color="#144537"/>
+    </linearGradient>
+    <linearGradient id="zCampTentFront" x1="25%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#fff0ad"/>
+      <stop offset="36%" stop-color="#ffc65c"/>
+      <stop offset="82%" stop-color="#ee9c3c"/>
+      <stop offset="100%" stop-color="#c46824"/>
+    </linearGradient>
+    <linearGradient id="zCampTentSide" x1="0%" y1="15%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#ee9c3c"/>
+      <stop offset="60%" stop-color="#c46824"/>
+      <stop offset="100%" stop-color="#8c4215"/>
+    </linearGradient>
+    <linearGradient id="zCampDoorGlow" x1="50%" y1="15%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#5b2816"/>
+      <stop offset="50%" stop-color="#ef5a4c"/>
+      <stop offset="100%" stop-color="#ffe08a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft warm camp glow -->
+  <circle cx="32" cy="32" r="29" fill="url(#zCampAura)"/>
+
+  <!-- Inner forest-teal camp clearing medallion -->
+  <circle cx="32" cy="32.5" r="21.2" fill="url(#zCampCoreBg)" stroke="#08131f" stroke-width="2.8"/>
+
+  <!-- Stylized chunky teal-green pine wreath framing left & right of badge -->
+  <!-- Left pine wreath boughs -->
+  <path d="M26.8 54.4 C15.2 52.8 7.0 43.2 7.2 31.6 C7.3 26.8 9.0 22.4 11.8 18.8 L10.2 17.2 C13.2 12.8 18.2 9.6 24.0 8.4 C25.4 10.6 25.4 13.4 23.6 15.6 C19.6 17.2 16.6 20.6 15.6 24.8 L17.6 25.4 C15.4 28.8 15.0 33.2 16.4 37.2 L18.4 36.8 C18.0 41.2 21.0 45.6 26.6 48.0 Z" fill="url(#zCampWreathL)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Right pine wreath boughs -->
+  <path d="M37.2 54.4 C48.8 52.8 57.0 43.2 56.8 31.6 C56.7 26.8 55.0 22.4 52.2 18.8 L53.8 17.2 C50.8 12.8 45.8 9.6 40.0 8.4 C38.6 10.6 38.6 13.4 40.4 15.6 C44.4 17.2 47.4 20.6 48.4 24.8 L46.4 25.4 C48.6 28.8 49.0 33.2 47.6 37.2 L45.6 36.8 C46.0 41.2 43.0 45.6 37.4 48.0 Z" fill="url(#zCampWreathR)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Pine wreath cel highlights & snow puffs on top boughs -->
+  <path d="M10.4 33.2 C10.0 28.8 11.4 24.8 13.6 21.8" fill="none" stroke="#8ff0ba" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
+  <path d="M53.6 33.2 C54.0 28.8 52.6 24.8 50.4 21.8" fill="none" stroke="#49b07e" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Snow puffs crowning top of pine wreath -->
+  <path d="M13.8 14.8 C15.8 11.4 19.8 9.2 24.2 8.6 C25.2 10.8 24.0 13.0 21.4 13.6 C18.8 14.2 16.0 15.8 13.8 14.8 Z" fill="#f4faff" stroke="#08131f" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M50.2 14.8 C48.2 11.4 44.2 9.2 39.8 8.6 C38.8 10.8 40.0 13.0 42.6 13.6 C45.2 14.2 48.0 15.8 50.2 14.8 Z" fill="#bfe0f2" stroke="#08131f" stroke-width="2.3" stroke-linejoin="round"/>
+
+  <!-- Snowy clearing floor inside wreath -->
+  <path d="M15.8 43.2 C21.2 40.4 42.8 40.4 48.2 43.2 C45.8 48.8 39.6 52.2 32 52.2 C24.4 52.2 18.2 48.8 15.8 43.2 Z" fill="#f4faff" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M19.4 47.4 C25.2 50.2 38.8 50.2 44.6 47.4 C41.6 50.6 37.0 51.4 32 51.4 C27.0 51.4 22.4 50.6 19.4 47.4 Z" fill="#bfe0f2"/>
+
+  <!-- Crossed wooden ridgepole tips above tent -->
+  <path d="M27.4 15.2 L32.2 21.2 M33.0 15.2 L28.2 21.2" stroke="#08131f" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M27.4 15.2 L32.2 21.2 M33.0 15.2 L28.2 21.2" stroke="#b97a45" stroke-width="2.0" stroke-linecap="round"/>
+
+  <!-- Golden-orange A-frame Camp Tent -->
+  <!-- Shaded right side slope of tent -->
+  <path d="M30.2 18.2 L47.2 41.8 L36.4 44.6 L30.2 18.2 Z" fill="url(#zCampTentSide)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Bright golden front A-frame face of tent -->
+  <path d="M30.2 18.2 L16.8 42.6 L36.4 44.6 Z" fill="url(#zCampTentFront)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Crisp golden-cream highlight along tent roof edge -->
+  <path d="M29.4 21.8 L19.6 40.2 L23.4 40.6 Z" fill="#ffffff" opacity="0.55"/>
+
+  <!-- Warm glowing tent doorway with tiny hearth flame light inside -->
+  <path d="M27.6 28.4 L22.6 43.2 L32.4 44.2 Z" fill="url(#zCampDoorGlow)" stroke="#08131f" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Cozy mini campfire flame silhouette glowing inside tent entrance -->
+  <path d="M27.6 35.8 C29.4 37.8 29.8 40.4 28.2 42.2 C26.6 42.2 25.6 40.4 26.2 38.4 C26.6 37.2 27.2 36.4 27.6 35.8 Z" fill="#fff4bf"/>
+
+  <!-- Wooden clasp / crossed logs tie at bottom of pine wreath -->
+  <rect x="25.5" y="50.2" width="13" height="5.6" rx="2.8" fill="#b97a45" stroke="#08131f" stroke-width="2.6"/>
+  <path d="M27.5 52.0 L36.5 52.0" stroke="#ffe08a" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+  <!-- Warm glowing ember sparkles above tent -->
+  <circle cx="38.8" cy="19.6" r="1.4" fill="#ffe08a"/>
+  <circle cx="21.4" cy="23.2" r="1.15" fill="#ffc65c"/>
+</svg>

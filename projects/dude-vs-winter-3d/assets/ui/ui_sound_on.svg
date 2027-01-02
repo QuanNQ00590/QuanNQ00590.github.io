@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="soundBadge" x2=".8" y2="1"><stop stop-color="#4b919d"/><stop offset=".5" stop-color="#176078"/><stop offset="1" stop-color="#0d3a4c"/></linearGradient>
+ <linearGradient id="soundSpeaker" x2=".8" y2="1"><stop stop-color="#ffe08a"/><stop offset=".52" stop-color="#ffc65c"/><stop offset="1" stop-color="#ee9c3c"/></linearGradient>
+ <linearGradient id="soundWave" x2="0" y2="1"><stop stop-color="#b8f6ff"/><stop offset="1" stop-color="#3fb8cb"/></linearGradient>
+</defs>
+<path d="M32 4q5 0 8 4l4 2 5 1q4 2 5 6l1 4 4 4q2 3 1 7l-1 4 1 5q1 4-2 7l-4 3-2 5q-1 4-5 5l-5 1-4 3q-3 2-7 0l-4-3-5-1q-4-1-5-5l-1-4-4-4q-3-3-2-7l1-5-1-4q-1-4 2-7l4-4 2-5q1-4 5-5l5-1 4-3q2-2 5-2z" fill="url(#soundBadge)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="21" fill="none" stroke="#3f8794" stroke-width="1.4"/>
+<!-- speaker horn -->
+<path d="M12 27q0-3 3-3h6l10-8q4-3 4 2v28q0 5-4 2l-10-8h-6q-3 0-3-3z" fill="url(#soundSpeaker)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+<path d="M17 28h5l8-6v18l-8-6h-5z" fill="#fff0bb" opacity=".64"/>
+<path d="M17 28v9M24 28l5-4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+<!-- two icy sound waves -->
+<path d="M39 23q8 9 0 18M44 17q13 15 0 30" fill="none" stroke="#08131f" stroke-width="5.4" stroke-linecap="round"/>
+<path d="M39 23q8 9 0 18M44 17q13 15 0 30" fill="none" stroke="url(#soundWave)" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M8 16l1-3 1 3 3 1-3 1-1 3-1-3-3-1zM53 46l1-2.5 1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="49" cy="13" r="1.2" fill="#ffe08a"/>
+</svg>

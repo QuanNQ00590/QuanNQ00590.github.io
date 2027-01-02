@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="fgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc65c" stop-opacity="0.48"/>
+      <stop offset="55%" stop-color="#ee9c3c" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#c46824" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fgBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a3b3c6"/>
+      <stop offset="45%" stop-color="#6d8098"/>
+      <stop offset="100%" stop-color="#3a485e"/>
+    </linearGradient>
+    <linearGradient id="fgCap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e3edf6"/>
+      <stop offset="55%" stop-color="#a9bbd0"/>
+      <stop offset="100%" stop-color="#6d8098"/>
+    </linearGradient>
+    <radialGradient id="fgFire" cx="50%" cy="82%" r="78%">
+      <stop offset="0%" stop-color="#fffbe0"/>
+      <stop offset="28%" stop-color="#ffe08a"/>
+      <stop offset="55%" stop-color="#ffb648"/>
+      <stop offset="82%" stop-color="#e0702a"/>
+      <stop offset="100%" stop-color="#a8401c"/>
+    </radialGradient>
+    <linearGradient id="fgSnow" x1="0%" y1="0%" x2="20%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e4f2fb"/>
+      <stop offset="100%" stop-color="#b4d6ec"/>
+    </linearGradient>
+    <clipPath id="fgClip">
+      <path d="M9.4 56.2 V 31.4 Q 9.4 25 16 25 H48 Q 54.6 25 54.6 31.4 V 56.2 Q 54.6 58 52.6 58 H11.4 Q 9.4 58 9.4 56.2 Z"/>
+    </clipPath>
+  </defs>
+  <circle cx="32" cy="47" r="28" fill="url(#fgGlow)"/>
+  <!-- chimney -->
+  <rect x="20.6" y="12.4" width="10.2" height="16" rx="1.5" fill="url(#fgBody)" stroke="#08131f" stroke-width="2.8"/>
+  <path d="M21.4 16.6 H30 M21.4 20.4 H30 M25.6 12.8 V 16.6 M24 16.6 V 20.4 M27.4 20.4 V 23.6" fill="none" stroke="#26344a" stroke-width="1.3" opacity="0.65"/>
+  <rect x="17.8" y="10.2" width="15.8" height="4.6" rx="2" fill="url(#fgCap)" stroke="#08131f" stroke-width="2.7"/>
+  <ellipse cx="21.6" cy="10.1" rx="4" ry="1.9" fill="#ffffff" stroke="#08131f" stroke-width="2"/>
+  <!-- chimney embers -->
+  <circle cx="34.6" cy="10.4" r="1.8" fill="#ffc65c" stroke="#08131f" stroke-width="1.3"/>
+  <circle cx="38.2" cy="7" r="1.4" fill="#ffe08a" stroke="#08131f" stroke-width="1.2"/>
+  <circle cx="31.4" cy="6.2" r="1.3" fill="#ffe08a" stroke="#08131f" stroke-width="1.2"/>
+  <!-- stone furnace body -->
+  <path d="M9.4 56.2 V 31.4 Q 9.4 25 16 25 H48 Q 54.6 25 54.6 31.4 V 56.2 Q 54.6 58 52.6 58 H11.4 Q 9.4 58 9.4 56.2 Z" fill="url(#fgBody)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+  <g clip-path="url(#fgClip)">
+    <rect x="10.8" y="28" width="2.8" height="29" fill="#ffffff" fill-opacity="0.15"/>
+    <rect x="49.4" y="26" width="5.4" height="31" fill="#1c293c" fill-opacity="0.24"/>
+    <g fill="none" stroke="#243349" stroke-width="1.8" opacity="0.62">
+      <path d="M9 32.8 H55 M9 40.6 H55 M9 48.4 H55"/>
+      <path d="M19 25 V 32.8 M31 25 V 32.8 M43 25 V 32.8 M15.6 32.8 V 40.6 M25.4 32.8 V 40.6 M38.6 32.8 V 40.6 M48 32.8 V 40.6 M16.4 40.6 V 48.4 M47 40.6 V 48.4 M15 48.4 V 58 M48.4 48.4 V 58"/>
+    </g>
+    <circle cx="42" cy="54.6" r="5.6" fill="#7a4a28" fill-opacity="0.35"/>
+  </g>
+  <!-- glowing arched mouth -->
+  <path d="M21.6 58 V 46.6 Q 21.6 36.4 32 36.4 Q 42.4 36.4 42.4 46.6 V 58 Z" fill="url(#fgFire)" stroke="#08131f" stroke-width="2.9" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="52.4" rx="5.6" ry="3.8" fill="#fffbe0" fill-opacity="0.86"/>
+  <path d="M24.4 57.6 V 47.2 Q 24.4 39.8 32 39.8 Q 39.6 39.8 39.6 47.2 V 57.6" fill="none" stroke="#ffb648" stroke-width="1.5" opacity="0.6" stroke-linecap="round"/>
+  <!-- anvil silhouette in the fire -->
+  <path d="M24.6 55.2 H39.8 L38.6 52.2 H34 V 50.2 H37.4 L38.8 48 H25.6 L27 50.2 H30.6 V 52.2 H26 Z" fill="#42190d" fill-opacity="0.92"/>
+  <path d="M26.8 49.2 H37.2" fill="none" stroke="#ff9a4d" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+  <!-- shoulder snow -->
+  <ellipse cx="49.4" cy="25.2" rx="5.4" ry="2.3" fill="url(#fgSnow)" stroke="#08131f" stroke-width="2.2"/>
+  <ellipse cx="13.6" cy="25.6" rx="3.4" ry="1.9" fill="url(#fgSnow)" stroke="#08131f" stroke-width="2.1"/>
+  <!-- snow bank -->
+  <path d="M4.4 57.4 Q 8.6 54 15.6 55.4 Q 20.6 53.8 26.4 55.6 Q 32 53.8 37.8 55.6 Q 44 53.8 49.8 55.2 Q 56.4 54.2 59.6 57.2 Q 60.8 58.6 58.4 59.2 Q 48 59.6 32 59.6 Q 16 59.6 5.6 59.2 Q 3.2 58.6 4.4 57.4 Z" fill="url(#fgSnow)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M10 57.4 Q 13 56.2 16.4 57.2 M36 57.2 Q 39.6 56 43.4 57.2" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" opacity="0.9"/>
+  <!-- sparks -->
+  <circle cx="49" cy="19" r="1.8" fill="#ffc65c" stroke="#08131f" stroke-width="1.3"/>
+  <circle cx="12.4" cy="21.6" r="1.5" fill="#ffe08a" stroke="#08131f" stroke-width="1.2"/>
+  <circle cx="53.4" cy="11" r="1.5" fill="#ffe08a" stroke="#08131f" stroke-width="1.2"/>
+  <path d="M10 11.6 L10.9 13.9 L13.2 14.8 L10.9 15.7 L10 18 L9.1 15.7 L6.8 14.8 L9.1 13.9 Z" fill="#fff3c4" stroke="#08131f" stroke-width="1.1" stroke-linejoin="round"/>
+</svg>

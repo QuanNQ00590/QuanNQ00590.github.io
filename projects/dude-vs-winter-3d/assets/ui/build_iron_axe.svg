@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="iaHandle" x1="32" y1="57" x2="32" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#74492a"/>
+      <stop offset="35%" stop-color="#b97a45"/>
+      <stop offset="75%" stop-color="#d99a5c"/>
+      <stop offset="100%" stop-color="#b97a45"/>
+    </linearGradient>
+    <linearGradient id="iaHead" x1="28" y1="34" x2="57" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#52667f"/>
+      <stop offset="32%" stop-color="#879db6"/>
+      <stop offset="64%" stop-color="#c4d5e5"/>
+      <stop offset="100%" stop-color="#f6fbff"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(33 33) rotate(-32) scale(0.96) translate(-32 -32)">
+    <!-- wooden handle -->
+    <path d="M32 56.4 V 12" fill="none" stroke="#08131f" stroke-width="11.4" stroke-linecap="round"/>
+    <path d="M32 56.4 V 12" fill="none" stroke="url(#iaHandle)" stroke-width="6.8" stroke-linecap="round"/>
+    <path d="M30.4 52 V 18" fill="none" stroke="#ffe0b0" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    <!-- leather grip wrap + gold ring -->
+    <rect x="27.6" y="38.6" width="8.8" height="8.4" rx="1.9" fill="#6b4426" stroke="#08131f" stroke-width="2.5"/>
+    <path d="M28.8 41.6 H35.2 M28.8 44.2 H35.2" fill="none" stroke="#08131f" stroke-width="1.2" opacity="0.55"/>
+    <rect x="27.6" y="34.4" width="8.8" height="3.4" rx="1.5" fill="#ffc65c" stroke="#08131f" stroke-width="2.2"/>
+    <!-- steel axe head -->
+    <path d="M26.6 9.2 L34 8 L44.4 8.6 C 52 10.6 56.2 17.4 55.6 24.6 C 55 31.4 49.4 36.2 42.8 37.8 C 39.6 38.6 36 38 33.4 35.6 L 31.4 33.4 L 38.4 28.6 L 39.4 22.4 L 39.4 14.4 L 30 15.2 Z" fill="url(#iaHead)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- eye shadow block -->
+    <rect x="29.4" y="9.6" width="10.6" height="6" rx="2.2" fill="#3d4f68" fill-opacity="0.35"/>
+    <!-- edge bevel + shadow -->
+    <path d="M51.4 13.4 C 54 17.6 54.4 23.2 52 28 C 49.6 32.2 45.8 34.8 41.2 35.8" fill="none" stroke="#f4faff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+    <path d="M39.4 14.4 L39.4 22.4 L38.4 28.6 L31.4 33.4 L33.4 35.6 C 35 37.4 37 38.4 39.4 38.4 C 37.2 35.6 37.4 31.8 39.6 28 C 41.2 24.4 41.4 18.6 41.6 14.6 Z" fill="#2c3e58" fill-opacity="0.38"/>
+    <path d="M27 10.4 L33.6 9.4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+  </g>
+  <!-- steel glint -->
+  <path d="M46.6 5.8 L47.5 8.3 L50 9.2 L47.5 10.1 L46.6 12.6 L45.7 10.1 L43.2 9.2 L45.7 8.3 Z" fill="#ffffff" stroke="#08131f" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="52.4" cy="16.4" r="1.5" fill="#eaf6ff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="wdHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a75" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#ef5a4c" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#a52f31" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wdWood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0b877"/>
+      <stop offset="45%" stop-color="#c98a52"/>
+      <stop offset="100%" stop-color="#7a4a28"/>
+    </linearGradient>
+    <linearGradient id="wdScarf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9782"/>
+      <stop offset="40%" stop-color="#ef5a4c"/>
+      <stop offset="100%" stop-color="#a52f31"/>
+    </linearGradient>
+    <linearGradient id="wdScarfB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8d78"/>
+      <stop offset="45%" stop-color="#d6453f"/>
+      <stop offset="100%" stop-color="#8f2830"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="34" r="30" fill="url(#wdHalo)"/>
+  <!-- hook -->
+  <path d="M32 15.4 V 10.6 C 32 5.4 38.6 4.6 38.8 8.8 C 38.9 10.9 36.6 11.4 35.2 10.8" fill="none" stroke="#08131f" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M32 15.4 V 10.6 C 32 5.4 38.6 4.6 38.8 8.8 C 38.9 10.9 36.6 11.4 35.2 10.8" fill="none" stroke="#c9d7e6" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- wooden hanger -->
+  <path d="M32 13.6 L57 34 Q 60.4 37.6 55.6 38.8 L 8.4 38.8 Q 3.6 37.6 7 34 Z" fill="url(#wdWood)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <path d="M12.4 35.4 Q 20 30.4 28.4 24.4" fill="none" stroke="#ffe0b0" stroke-width="1.7" stroke-linecap="round" opacity="0.6"/>
+  <!-- scarf tails -->
+  <g transform="rotate(9 25.6 42)">
+    <rect x="21.2" y="36.4" width="9" height="21" rx="4.2" fill="url(#wdScarfB)" stroke="#08131f" stroke-width="2.8"/>
+    <path d="M22.6 50.8 H28.8" fill="none" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M23.4 55.2 H28" fill="none" stroke="#ffcf9a" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g transform="rotate(-8 37.6 42)">
+    <rect x="33.2" y="36.4" width="9" height="18.4" rx="4.2" fill="url(#wdScarf)" stroke="#08131f" stroke-width="2.8"/>
+    <path d="M34.6 48.4 H40.8" fill="none" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M35.4 52.2 H39.8" fill="none" stroke="#ffcf9a" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <!-- scarf wrap over the hanger -->
+  <path d="M20.8 32.2 Q 32 27.6 43.2 32.2 L 44 42 Q 32 38.4 20 42 Z" fill="url(#wdScarf)" stroke="#08131f" stroke-width="2.9" stroke-linejoin="round"/>
+  <path d="M24 33.4 Q 30 30.8 36 31.8" fill="none" stroke="#ffd7c2" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M24.4 38.4 Q 32 36.4 39.6 38.4" fill="none" stroke="#ffe08a" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+  <!-- sparkles -->
+  <path d="M52 8.6 L52.8 11 L55.2 11.8 L52.8 12.6 L52 15 L51.2 12.6 L48.8 11.8 L51.2 11 Z" fill="#fff7cf" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M10.6 17.6 L11.3 19.7 L13.4 20.4 L11.3 21.1 L10.6 23.2 L9.9 21.1 L7.8 20.4 L9.9 19.7 Z" fill="#fff7cf" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="14.4" cy="50.6" r="1.5" fill="#eaf6ff" stroke="#08131f" stroke-width="1.1"/>
+  <circle cx="52.4" cy="44.6" r="1.6" fill="#eaf6ff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

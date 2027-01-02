@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="useTeal" x2=".85" y2="1"><stop stop-color="#7fe9f0"/><stop offset=".5" stop-color="#3fb8cb"/><stop offset="1" stop-color="#176078"/></linearGradient>
+ <linearGradient id="useGold" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#ee9c3c"/></linearGradient>
+ <linearGradient id="useCuff" x2=".2" y2="1"><stop stop-color="#f4faff"/><stop offset="1" stop-color="#bfe0f2"/></linearGradient>
+</defs>
+<!-- warm interaction sparkle -->
+<path d="M47 6q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8z" fill="url(#useGold)" stroke="#08131f" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M55 23l1.4-3 1 3.2 3 1.1-3 1-1 3-1.1-3-3-1.1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.4" stroke-linejoin="round"/>
+<!-- padded winter glove, index reaching upward -->
+<path d="M22 43L21 23q0-4 3-4t4 4l1 7 1-18q0-4 4-4t4 4l-1 19 3-12q1-4 5-3t3 5l-3 14 4-6q2-3 5-1 3 2 1 5l-7 12q-3 4-4 9l-1 5-22 1q-4-7-3-14 0-4 4-6z" fill="url(#useTeal)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M27 29l1-17q0-3 3-3 3 0 3 3l-1 18" fill="none" stroke="#b8f6ff" stroke-width="2" stroke-linecap="round"/>
+<path d="M35 28l2-15q0-3 3-3t3 3l-2 16" fill="none" stroke="#7fe9f0" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M23 41q5 3 10 1l6-3q3-1 5 2l-5 7q-2 3-2 7l-17 1q-3-8 3-15z" fill="#176078" opacity=".76"/>
+<!-- quilted palm pad -->
+<path d="M23 35q4-3 8-1 4 2 6 0l4-3q3-2 5 1l-4 8q-5 6-12 5l-8-3z" fill="url(#useGold)" stroke="#08131f" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M26 37q4 2 8 1l5-3" fill="none" stroke="#fff0bb" stroke-width="1.8" stroke-linecap="round"/>
+<!-- cuff and stitching -->
+<path d="M18 48q8 4 18 1l3 9q-10 5-19 1-4-5-2-11z" fill="url(#useCuff)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M21 53q6 3 14 1M23 57q5 2 10 0" fill="none" stroke="#3fb8cb" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M12 27l1.2-2.6.9 2.7 2.7 1-2.7.9-1 2.7-.9-2.7-2.7-.9z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.1" stroke-linejoin="round"/>
+<circle cx="49" cy="48" r="1.4" fill="#fff"/>
+</svg>

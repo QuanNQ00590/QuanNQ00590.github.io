@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="iron_glow" cx="50%" cy="50%" r="46%">
+      <stop offset="0%" stop-color="#9fb3c9" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#566b85" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#08131f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iron_top_1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eef5fc"/>
+      <stop offset="48%" stop-color="#c8daeb"/>
+      <stop offset="100%" stop-color="#8fa6bf"/>
+    </linearGradient>
+    <linearGradient id="iron_side_long" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#8298b2"/>
+      <stop offset="55%" stop-color="#566b85"/>
+      <stop offset="100%" stop-color="#37485e"/>
+    </linearGradient>
+    <linearGradient id="iron_side_end" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9cb1c9"/>
+      <stop offset="60%" stop-color="#6a809b"/>
+      <stop offset="100%" stop-color="#465870"/>
+    </linearGradient>
+    <linearGradient id="iron_top_2" x1="0%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#d7e4f0"/>
+      <stop offset="100%" stop-color="#9fb3c9"/>
+    </linearGradient>
+    <radialGradient id="iron_rivet" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="45%" stop-color="#ffc65c"/>
+      <stop offset="100%" stop-color="#c46824"/>
+    </radialGradient>
+    <clipPath id="iron_upper_top_clip">
+      <polygon points="16.5,14.8 40.5,25.0 48.5,18.8 24.5,9.2"/>
+    </clipPath>
+    <clipPath id="iron_lower_side_clip">
+      <polygon points="23.0,54.8 55.2,40.4 51.8,30.0 24.5,42.8"/>
+    </clipPath>
+  </defs>
+  <g id="fitGroup" transform="translate(0.25 0) scale(1)">
+
+  <!-- Subtle steel aura & ground shadow -->
+  <circle cx="32" cy="34" r="28" fill="url(#iron_glow)"/>
+  <ellipse cx="32" cy="54.8" rx="23.5" ry="4.4" fill="#08131f" fill-opacity="0.28"/>
+
+  <!-- LOWER STEEL INGOT (ANGLED BOTTOM-LEFT TO MID-RIGHT) -->
+  <g>
+    <!-- Top flat deck -->
+    <polygon points="12.5,36.5 24.5,42.8 51.8,30.0 40.0,24.2" fill="url(#iron_top_1)"/>
+    <!-- Front-left trapezoidal end face -->
+    <polygon points="9.0,47.8 23.0,54.8 24.5,42.8 12.5,36.5" fill="url(#iron_side_end)"/>
+    <!-- Long front-right trapezoidal side face -->
+    <polygon points="23.0,54.8 55.2,40.4 51.8,30.0 24.5,42.8" fill="url(#iron_side_long)"/>
+
+    <!-- Metallic sheen bands & cast shadow on lower ingot -->
+    <g clip-path="url(#iron_lower_side_clip)">
+      <polygon points="31,38 36,36 31,52 26,54" fill="#d7e4f0" fill-opacity="0.28"/>
+      <polygon points="38,35 40.5,34 35.5,50 33,51" fill="#ffffff" fill-opacity="0.22"/>
+      <polygon points="22,52.2 56,37.2 56,42 22,56" fill="#233042" fill-opacity="0.45"/>
+    </g>
+    <!-- Cast shadow from upper ingot onto lower ingot -->
+    <polygon points="17.5,34.2 42.5,41.2 47.8,32.0 24.0,28.5" fill="#08131f" fill-opacity="0.28"/>
+
+    <!-- Bevel edge highlights -->
+    <polyline points="12.8,36.6 24.5,42.8 51.4,30.2" fill="none" stroke="#f4faff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+    <line x1="24.5" y1="42.8" x2="23.1" y2="54.0" stroke="#c8daeb" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.7"/>
+
+    <!-- Warm bronze/gold rivets on lower ingot side -->
+    <circle cx="31.2" cy="45.6" r="2.2" fill="url(#iron_rivet)" stroke="#08131f" stroke-width="1.5"/>
+    <circle cx="46.4" cy="38.8" r="2.1" fill="url(#iron_rivet)" stroke="#08131f" stroke-width="1.5"/>
+
+    <!-- Bold ink outer contour of lower ingot -->
+    <polygon points="12.5,36.5 40.0,24.2 51.8,30.0 55.2,40.4 23.0,54.8 9.0,47.8" fill="none" stroke="#08131f" stroke-width="3.0" stroke-linejoin="round"/>
+  </g>
+
+  <!-- UPPER STEEL INGOT (CROSS-STACKED ON TOP) -->
+  <g>
+    <!-- Top flat deck -->
+    <polygon points="16.5,14.8 40.5,25.0 48.5,18.8 24.5,9.2" fill="url(#iron_top_2)"/>
+    <!-- Diagonal metallic specular sheen clipped to top deck -->
+    <g clip-path="url(#iron_upper_top_clip)">
+      <polygon points="24,8 29.5,8 21,23 15.5,23" fill="#ffffff" fill-opacity="0.65"/>
+      <polygon points="32,8 34.5,8 26,24 23.5,24" fill="#ffffff" fill-opacity="0.45"/>
+    </g>
+    <!-- Recessed stamped top panel -->
+    <polygon points="20.6,14.8 39.4,22.8 44.0,19.1 25.2,11.5" fill="none" stroke="#6d839e" stroke-width="1.3" stroke-linejoin="round"/>
+
+    <!-- Long front-left trapezoidal side face -->
+    <polygon points="12.5,25.8 38.8,37.0 40.5,25.0 16.5,14.8" fill="url(#iron_side_end)"/>
+    <!-- Side face sheen & bottom cel shade -->
+    <polygon points="21.5,17.0 25.5,18.7 22.0,29.8 18.0,28.1" fill="#eef5fc" fill-opacity="0.35"/>
+    <polygon points="12.8,23.6 39.1,34.8 38.8,37.0 12.5,25.8" fill="#2c3a4f" fill-opacity="0.42"/>
+
+    <!-- Front-right trapezoidal end face -->
+    <polygon points="38.8,37.0 51.5,29.2 48.5,18.8 40.5,25.0" fill="url(#iron_side_long)"/>
+
+    <!-- Crisp bevel edge highlights -->
+    <polyline points="16.8,14.9 40.5,25.0 48.2,19.0" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="40.5" y1="25.0" x2="38.9" y2="36.2" stroke="#dce9f5" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.8"/>
+
+    <!-- Warm bronze/gold rivets on upper ingot -->
+    <circle cx="24.2" cy="14.4" r="2.0" fill="url(#iron_rivet)" stroke="#08131f" stroke-width="1.4"/>
+    <circle cx="39.8" cy="20.8" r="2.0" fill="url(#iron_rivet)" stroke="#08131f" stroke-width="1.4"/>
+
+    <!-- Bold ink outer contour of upper ingot -->
+    <polygon points="24.5,9.2 48.5,18.8 51.5,29.2 38.8,37.0 12.5,25.8 16.5,14.8" fill="none" stroke="#08131f" stroke-width="3.0" stroke-linejoin="round"/>
+  </g>
+
+  <!-- SMALL SNOW DRIFT ACCENT AT BASE & METALLIC GLINT STAR -->
+  <path d="M7.8 50.4 C7.6 48.2 10.4 47.0 12.8 47.6 C14.8 46.8 17.8 47.8 18.4 49.8 C19.0 51.6 17.2 53.4 14.8 53.2 C12.5 53.0 8.1 52.6 7.8 50.4 Z" fill="#f4faff" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M40.5 19.6 L41.8 23.7 L45.9 25.0 L41.8 26.3 L40.5 30.4 L39.2 26.3 L35.1 25.0 L39.2 23.7 Z" fill="#ffffff" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M53.0 12.5 L53.9 15.0 L56.4 15.9 L53.9 16.8 L53.0 19.3 L52.1 16.8 L49.6 15.9 L52.1 15.0 Z" fill="#ffe08a" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+
+  </g>
+</svg>

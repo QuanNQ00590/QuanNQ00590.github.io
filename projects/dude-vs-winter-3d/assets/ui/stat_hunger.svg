@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="hgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc65c" stop-opacity="0.4"/>
+      <stop offset="58%" stop-color="#ee9c3c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#c46824" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hgBone" x1="20%" y1="10%" x2="80%" y2="95%">
+      <stop offset="0%" stop-color="#fffaf0"/>
+      <stop offset="55%" stop-color="#f0dcb8"/>
+      <stop offset="100%" stop-color="#c9aa7e"/>
+    </linearGradient>
+    <radialGradient id="hgMeat" cx="36%" cy="26%" r="76%">
+      <stop offset="0%" stop-color="#ffe0a3"/>
+      <stop offset="24%" stop-color="#f6aa5a"/>
+      <stop offset="58%" stop-color="#d67a34"/>
+      <stop offset="86%" stop-color="#a8571f"/>
+      <stop offset="100%" stop-color="#8a451f"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#hgGlow)"/>
+  <!-- steam wisps -->
+  <path d="M20.6 14.4 C 18.8 11.6 22 9.8 20.4 6.4" fill="none" stroke="#eaf6ff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+  <path d="M27 10.6 C 25.4 8.2 28 6.6 26.6 4.4" fill="none" stroke="#eaf6ff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <!-- bone shaft -->
+  <path d="M33 39.5 L16 50" stroke="#08131f" stroke-width="12.4" stroke-linecap="round"/>
+  <path d="M33 39.5 L16 50" stroke="url(#hgBone)" stroke-width="6.8" stroke-linecap="round"/>
+  <!-- bone knobs -->
+  <circle cx="13.4" cy="46.7" r="4.7" fill="url(#hgBone)" stroke="#08131f" stroke-width="2.8"/>
+  <circle cx="18.6" cy="53.3" r="4.7" fill="url(#hgBone)" stroke="#08131f" stroke-width="2.8"/>
+  <!-- roasted drumstick -->
+  <path d="M52 8 C 58 12.6 58.8 23 52.6 32.2 C 47.2 40 38.2 45.8 30.4 44.6 C 24.2 43.6 19.8 38 21.4 31.4 C 22.6 26.6 26.8 22.6 31.6 18.6 C 37.2 14 46 3.8 52 8 Z" fill="url(#hgMeat)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <!-- lower-right roast shade -->
+  <path d="M52.6 32.2 C 47.2 40 38.2 45.8 30.4 44.6 C 27.8 44.2 25.6 42.8 24 40.8 C 28.6 41.8 34 40.8 39 37.8 C 44.4 34.6 48.8 29.4 51 24.2 Z" fill="#6f3416" fill-opacity="0.4"/>
+  <!-- glaze highlight -->
+  <ellipse cx="46.4" cy="15.8" rx="7.4" ry="4.1" transform="rotate(30 46.4 15.8)" fill="#ffe4a8" fill-opacity="0.6"/>
+  <ellipse cx="44.4" cy="13.2" rx="2.9" ry="1.5" transform="rotate(30 44.4 13.2)" fill="#ffffff" fill-opacity="0.8"/>
+  <!-- char marks -->
+  <path d="M31.4 31.6 C 34.6 35.4 39 38 44 39.2" fill="none" stroke="#7a3a18" stroke-width="1.9" stroke-linecap="round" opacity="0.55"/>
+  <path d="M30 24.8 C 34.4 26.6 38.6 25.2 42.6 21.6" fill="none" stroke="#fff3d0" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+  <!-- herb leaf -->
+  <path d="M51.6 9.4 C 53.4 6.8 56 5.8 57.6 6.2 C 57.2 8.4 55.8 10.2 53.4 10.8 C 52.4 10.6 51.6 10.2 51.6 9.4 Z" fill="#49b07e" stroke="#08131f" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

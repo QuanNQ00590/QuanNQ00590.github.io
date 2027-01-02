@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="fsHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.62"/>
+      <stop offset="42%" stop-color="#ffc65c" stop-opacity="0.3"/>
+      <stop offset="72%" stop-color="#b58cff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#b58cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fsCore" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="22%" stop-color="#fff7cf"/>
+      <stop offset="50%" stop-color="#ffd166"/>
+      <stop offset="76%" stop-color="#f0a13c"/>
+      <stop offset="100%" stop-color="#c46824"/>
+    </radialGradient>
+    <linearGradient id="fsSteelL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4f8fc"/>
+      <stop offset="50%" stop-color="#b7c9dc"/>
+      <stop offset="100%" stop-color="#6d829c"/>
+    </linearGradient>
+    <linearGradient id="fsSteelR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c9d7e6"/>
+      <stop offset="50%" stop-color="#8ea3ba"/>
+      <stop offset="100%" stop-color="#4c5f79"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#fsHalo)"/>
+  <!-- forged sun shard body -->
+  <path d="M32 5.4 L43.2 16.4 L45.6 32 L39.2 46.6 L32 58.6 L24.8 46.6 L18.4 32 L20.8 16.4 Z" fill="url(#fsCore)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <!-- facets: left light, right deep -->
+  <polygon points="32,5.4 20.8,16.4 26.2,20.4 32,13.4" fill="#ffffff" fill-opacity="0.55"/>
+  <polygon points="20.8,16.4 18.4,32 25,36 26.2,20.4" fill="#fff3b0" fill-opacity="0.45"/>
+  <polygon points="18.4,32 24.8,46.6 32,53.8 25,36" fill="#ffe08a" fill-opacity="0.4"/>
+  <polygon points="32,5.4 43.2,16.4 37.8,20.4 32,13.4" fill="#f0a13c" fill-opacity="0.5"/>
+  <polygon points="43.2,16.4 45.6,32 39,36 37.8,20.4" fill="#d67a2a" fill-opacity="0.55"/>
+  <polygon points="45.6,32 39.2,46.6 32,53.8 39,36" fill="#a8551c" fill-opacity="0.6"/>
+  <!-- raised glowing table facet -->
+  <polygon points="32,13.4 37.8,20.4 39,36 32,53.8 25,36 26.2,20.4" fill="#fff7cf" fill-opacity="0.42"/>
+  <polygon points="32,13.4 37.8,20.4 39,36 32,53.8 25,36 26.2,20.4" fill="none" stroke="#fffbe0" stroke-width="1.5" stroke-linejoin="round" opacity="0.85"/>
+  <g fill="none" stroke="#fffbe0" stroke-width="1.3" stroke-linecap="round" opacity="0.7">
+    <path d="M32 5.4 V 13.4 M20.8 16.4 L26.2 20.4 M43.2 16.4 L37.8 20.4 M18.4 32 L25 36 M45.6 32 L39 36 M24.8 46.6 L32 53.8 M39.2 46.6 L32 53.8"/>
+  </g>
+  <!-- inner sun-diamond emblem -->
+  <polygon points="32,22.4 35.6,30.4 32,41 28.4,30.4" fill="#ffffff" fill-opacity="0.85"/>
+  <circle cx="32" cy="30.4" r="1.9" fill="#ffffff"/>
+  <!-- forged steel clamps gripping the shard -->
+  <polygon points="15.8,26.8 21,24.8 22.4,36.4 17.2,39.4" fill="url(#fsSteelL)" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="48.2,26.8 43,24.8 41.6,36.4 46.8,39.4" fill="url(#fsSteelR)" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="19.1" cy="31.8" r="1.5" fill="#ffc65c" stroke="#08131f" stroke-width="1.1"/>
+  <circle cx="44.9" cy="31.8" r="1.5" fill="#ffc65c" stroke="#08131f" stroke-width="1.1"/>
+  <path d="M17.6 28.4 L19.6 27.6 M46.4 28.4 L44.4 27.6" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+  <!-- ember sparks -->
+  <path d="M13.2 10.4 L14.1 12.9 L16.6 13.8 L14.1 14.7 L13.2 17.2 L12.3 14.7 L9.8 13.8 L12.3 12.9 Z" fill="#fff7cf" stroke="#08131f" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M49.6 7.4 L50.4 9.6 L52.6 10.4 L50.4 11.2 L49.6 13.4 L48.8 11.2 L46.6 10.4 L48.8 9.6 Z" fill="#ffe08a" stroke="#08131f" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="52.8" cy="44" r="1.8" fill="#ffc65c" stroke="#08131f" stroke-width="1.3"/>
+  <circle cx="10.6" cy="45.6" r="1.6" fill="#ffe08a" stroke="#08131f" stroke-width="1.2"/>
+  <circle cx="54.4" cy="22" r="1.4" fill="#b58cff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

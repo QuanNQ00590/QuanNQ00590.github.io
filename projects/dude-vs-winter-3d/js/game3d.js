@@ -1,4 +1,4 @@
-/* Dude vs Winter 3D — complete playable storybook survival game. Classic IIFE, expects global THREE (r128). */
+/* Winter Survival 3D — Frostwilds. Complete playable storybook survival game. Classic IIFE, expects global THREE. */
 (function () {
   'use strict';
   var THREE = window.THREE, doc = document; if (!THREE) { console.error('game3d.js needs global THREE (r128)'); return; } var $ = function (id) { return doc.getElementById(id); }; var TAU = Math.PI * 2, rand = function (a, b) { return a + Math.random() * (b - a); }; var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; }, lerp = function (a, b, t) { return a + (b - a) * t; }; var dist2 = function (ax, az, bx, bz) { var dx = ax - bx, dz = az - bz; return dx * dx + dz * dz; }, deg = function (d) { return d * Math.PI / 180; }; function rng(seed) { return function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -8,12 +8,12 @@
   function sph(r, m, ws, hs) { return mk(new THREE.SphereGeometry(r, ws || 10, hs || 8), m); } function cone(r, h, m, s) { return mk(new THREE.ConeGeometry(r, h, s || 8), m); } function at(o, x, y, z) { o.position.set(x, y, z); return o; }
 
   /* ---------------------------------------------------------------- Renderer, scene, lights, camera */
-  var canvas = $('gameCanvas') || doc.querySelector('canvas'); if (!canvas) { canvas = doc.createElement('canvas'); canvas.id = 'gameCanvas'; doc.body.appendChild(canvas); } var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; var BASE_EXPOSURE = 1.08; if (THREE.SRGBColorSpace && 'outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace; else if (renderer.outputEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
-  if ('useLegacyLights' in renderer) renderer.useLegacyLights = true; // keep r128-style light intensities if a newer Three.js is loaded
-  var scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fb8dd); scene.fog = new THREE.Fog(0x8fb8dd, 38, 118); var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 230); var hemi = new THREE.HemisphereLight(0xd6e7ff, 0x5a6982, 0.52); scene.add(hemi); var sun = new THREE.DirectionalLight(0xfff0d8, 1.05); sun.castShadow = true; sun.shadow.mapSize.set(window.innerWidth < 800 ? 1024 : 2048, window.innerWidth < 800 ? 1024 : 2048); sun.shadow.camera.left = -28; sun.shadow.camera.right = 28; sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28; sun.shadow.camera.near = 1; sun.shadow.camera.far = 110; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun); scene.add(sun.target);
+  var canvas = $('gameCanvas') || doc.querySelector('canvas'); if (!canvas) { canvas = doc.createElement('canvas'); canvas.id = 'gameCanvas'; doc.body.appendChild(canvas); } var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); var PR_CAP = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1.5 : 2; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR_CAP)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; var BASE_EXPOSURE = 1.0; if (THREE.SRGBColorSpace && 'outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace; else if (renderer.outputEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+  if ('useLegacyLights' in renderer) renderer.useLegacyLights = false; // physically-based light units (three r155+); intensities below are tuned for this mode
+  var scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fb8dd); scene.fog = new THREE.Fog(0x8fb8dd, 58, 330); var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1200); var hemi = new THREE.HemisphereLight(0xd6e7ff, 0x5a6982, 0.62); scene.add(hemi); var sun = new THREE.DirectionalLight(0xfff0d8, 1.35); sun.castShadow = true; sun.shadow.mapSize.set(window.innerWidth < 800 ? 1024 : 2048, window.innerWidth < 800 ? 1024 : 2048); sun.shadow.camera.left = -44; sun.shadow.camera.right = 44; sun.shadow.camera.top = 44; sun.shadow.camera.bottom = -44; sun.shadow.camera.near = 1; sun.shadow.camera.far = 190; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; scene.add(sun); scene.add(sun.target);
   // Clash-of-Clans style rim: a subtle cool rim light from behind-left plus a faint warm bounce so chunky silhouettes pop.
-  var rim = new THREE.DirectionalLight(0xbfd8ff, 0.44); rim.castShadow = false; rim.position.set(-14, 11, 18); scene.add(rim); scene.add(rim.target);
-  var rimWarm = new THREE.DirectionalLight(0xffbf88, 0.17); rimWarm.castShadow = false; rimWarm.position.set(13, 5, -12); scene.add(rimWarm); scene.add(rimWarm.target);
+  var rim = new THREE.DirectionalLight(0xbfd8ff, 0.42); rim.castShadow = false; rim.position.set(-14, 11, 18); scene.add(rim); scene.add(rim.target);
+  var rimWarm = new THREE.DirectionalLight(0xffbf88, 0.2); rimWarm.castShadow = false; rimWarm.position.set(13, 5, -12); scene.add(rimWarm); scene.add(rimWarm.target);
   function glowTex(rgb) { var c = doc.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(' + rgb + ',0.95)'); gr.addColorStop(0.35, 'rgba(' + rgb + ',0.5)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); } var fireGlowTex = glowTex('255,140,50'); function glowSprite(tex, size, op) { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op == null ? 0.8 : op })); s.scale.set(size, size, 1); return s; }
   // Soft dark contact-shadow discs that ground characters, creatures and buildings against the snow.
   var contactTex = (function () { var c = doc.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(8,15,28,0.66)'); gr.addColorStop(0.5, 'rgba(8,15,28,0.4)'); gr.addColorStop(0.82, 'rgba(8,15,28,0.12)'); gr.addColorStop(1, 'rgba(8,15,28,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -22,36 +22,82 @@
   function contactShadow(radius, y) { var m = new THREE.Mesh(contactGeo, contactMat); m.scale.set(radius * 2, 1, radius * 2); m.position.y = y == null ? 0.085 : y; m.renderOrder = 1; m.castShadow = false; m.receiveShadow = false; return m; }
 
   /* ---------------------------------------------------------------- World: terrain, zones, pond, clearing, campfire */
-  var WORLD_R = 58, ZONE_PINES = 22, ZONE_RUINS = 40, POND = { x: 12.5, z: 9.5, r: 6.2 };
+  var WORLD_R = 460, ZONE_PINES = 148, ZONE_RUINS = 304, POND = { x: 12.5, z: 9.5, r: 6.2 }; // 920 m across (~3x the old 530 m Frostwilds)
   var ZONES = [
     { id: 1, name: 'Camp Clearing', icon: '🏕️', cold: 1, maxR: ZONE_PINES },
     { id: 2, name: 'Frozen Pines', icon: '🌲', cold: 1.55, maxR: ZONE_RUINS },
     { id: 3, name: 'Frostpeak Ruins', icon: '🏔️', cold: 2.2, maxR: WORLD_R }
   ];
   function zoneAt(x, z) { var r = Math.sqrt(x * x + z * z); return r < ZONE_PINES ? ZONES[0] : r < ZONE_RUINS ? ZONES[1] : ZONES[2]; }
-  function updateZoneBadge() { var z = zoneAt(player.x, player.z), el = $('zone-badge'); if (!el) return; var txt = z.icon + ' ' + z.name + ' · ' + z.cold + 'x'; if (el.textContent !== txt) el.textContent = txt; var cls = 'zone-badge zone-' + z.id; if (el.className !== cls) el.className = cls; el.title = 'Zone ' + z.id + ' — ' + z.name + ' (cold ' + z.cold + 'x)'; }
-  var snowM = mat(0xeef5ff, { roughness: 0.92 }), trunkM = mat(0x52341d); var gGeo = new THREE.PlaneGeometry(156, 156, 156, 156); gGeo.rotateX(-Math.PI / 2); var gPos = gGeo.attributes.position, gCol = [], cSnow = linColor(new THREE.Color(0xdbe9fa)), cHi = linColor(new THREE.Color(0xf6faff)), cLow = linColor(new THREE.Color(0xb8d1ef)), cZone2 = linColor(new THREE.Color(0xa9c7ee)), cZone3 = linColor(new THREE.Color(0xc0c2f2)), cPeak = linColor(new THREE.Color(0xffffff)), tmpC = new THREE.Color();
+  function updateZoneBadge() {
+    var z = zoneAt(player.x, player.z), el = $('zone-badge'); if (!el) return;
+    setText('zone-text', z.name + ' · ' + z.cold + 'x');
+    var zi = $('zone-icon'); if (zi) { var zsrc = 'assets/ui/zone_' + (z.id === 1 ? 'camp' : z.id === 2 ? 'pines' : 'ruins') + '.svg'; if (zi.getAttribute('src') !== zsrc) zi.setAttribute('src', zsrc); }
+    var cls = 'zone-badge zone-' + z.id; if (el.className !== cls) el.className = cls;
+    el.title = 'Zone ' + z.id + ' — ' + z.name + ' (cold ' + z.cold + 'x)';
+  }
+  /* ---------------- Huge Frostwilds: shared analytic terrain height field (visuals, actors, props & colliders all use it) ---------------- */
+  var BRAN_SPOT = { x: -205, z: 80 }, LYRA_SPOT = { x: 167, z: -205 }, SHRINE_SPOT = { x: 323, z: -142 };
+  var FESTIVALS = [{ x: 111, z: 97 }, { x: -260, z: -115 }, { x: -170, z: 300 }]; // 3 holiday groves across the Frostwilds
+  // Hand-placed camp dressing footprints (nearPOI keeps trees, rocks, hills & snow decor out of them).
+  var CAMP_DECOR = [
+    { x: 0, z: 0, r: 9.5 }, // campfire & spawn clearing
+    { x: 21.5, z: 16.8, r: 3.4 }, { x: 17.6, z: 18.6, r: 2.0 }, { x: -10.2, z: 8.4, r: 2.8 },
+    { x: 19.6, z: 14.2, r: 1.6 }, { x: 23.8, z: 18.4, r: 2.2 }, { x: 19.2, z: 18.4, r: 1.2 }
+  ];
+  var FLATS = [
+    { x: POND.x, z: POND.z, r0: 8.6, r1: 15 },
+    { x: BRAN_SPOT.x, z: BRAN_SPOT.z, r0: 6, r1: 16 }, { x: LYRA_SPOT.x, z: LYRA_SPOT.z, r0: 6, r1: 16 },
+    { x: SHRINE_SPOT.x, z: SHRINE_SPOT.z, r0: 12, r1: 26 }
+  ];
+  FESTIVALS.forEach(function (f, i) { FLATS.push({ x: f.x, z: f.z, r0: 15 + (i % 2), r1: 27 + (i % 2) }); });
+  function smooth01(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+  function terrainH(x, z) {
+    var r = Math.sqrt(x * x + z * z);
+    var h = Math.sin(x * 0.024 + 1.7 * Math.sin(z * 0.019)) * Math.cos(z * 0.028 + 0.6 * Math.sin(x * 0.015)) * 2.9;
+    h += Math.sin(x * 0.061 - 0.5) * Math.cos(z * 0.053 + 1.2) * 0.85 + Math.sin(x * 0.013 + z * 0.017 + 1.1) * 1.35;
+    var z3 = smooth01((r - (ZONE_RUINS - 30)) / 48);
+    h += z3 * (1.8 + Math.sin(x * 0.052 + z * 0.031) * 1.7 + Math.sin(z * 0.094 - x * 0.043 + 0.7) * 0.95);
+    h *= smooth01((r - 8) / 15);
+    for (var i = 0; i < FLATS.length; i++) { var f = FLATS[i], dx = x - f.x, dz = z - f.z, d = Math.sqrt(dx * dx + dz * dz); if (d < f.r1) h *= smooth01((d - f.r0) / (f.r1 - f.r0)); }
+    var rimK = (r - (WORLD_R + 4)) / 76; if (rimK > 0) { rimK = rimK > 1 ? 1 : rimK; h += Math.pow(rimK, 1.85) * 48 * (0.8 + 0.2 * Math.sin(Math.atan2(z, x) * 6 + r * 0.045)); }
+    return h;
+  }
+  function terrainRing(r, color, opacity) {
+    var segs = 360, pos = new Float32Array(segs * 4 * 3), idx = [], w = 0.2;
+    for (var i = 0; i < segs; i++) {
+      var a0 = i / segs * TAU, a1 = (i + 1) / segs * TAU, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      var p = [[c0 * (r - w), s0 * (r - w)], [c0 * (r + w), s0 * (r + w)], [c1 * (r - w), s1 * (r - w)], [c1 * (r + w), s1 * (r + w)]];
+      for (var k = 0; k < 4; k++) { var o = (i * 4 + k) * 3; pos[o] = p[k][0]; pos[o + 1] = terrainH(p[k][0], p[k][1]) + 0.18; pos[o + 2] = p[k][1]; }
+      var b = i * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+    }
+    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+    var mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    scene.add(mesh); return mesh;
+  }
+  var snowM = mat(0xeef5ff, { roughness: 0.92 }), trunkM = mat(0x52341d);
+  var gGeo = new THREE.PlaneGeometry(1500, 1500, 300, 300); gGeo.rotateX(-Math.PI / 2); var gPos = gGeo.attributes.position, gCol = [], cSnow = linColor(new THREE.Color(0xc4d9f0)), cHi = linColor(new THREE.Color(0xedf4fe)), cLow = linColor(new THREE.Color(0x8db1dd)), cZone2 = linColor(new THREE.Color(0x8cb2e6)), cZone3 = linColor(new THREE.Color(0xaeaff0)), cPeak = linColor(new THREE.Color(0xffffff)), tmpC = new THREE.Color();
   for (var gi = 0; gi < gPos.count; gi++) {
-    var gx = gPos.getX(gi), gz = gPos.getZ(gi), gr = Math.sqrt(gx * gx + gz * gz), gdp = Math.sqrt(dist2(gx, gz, POND.x, POND.z));
-    var gn = Math.sin(gx * 0.42 + Math.cos(gz * 0.3) * 2.1) * Math.cos(gz * 0.37 + gx * 0.11) + Math.sin(gx * 0.17 - gz * 0.23) * 0.8;
-    // Playable 0-58m snowfield stays nearly flat (so characters, buildings and contact shadows sit cleanly); a snowy mountain rim rises beyond WORLD_R to frame the valley.
-    var rimK = clamp((gr - (WORLD_R + 2)) / 13, 0, 1);
-    var gh = Math.pow(rimK, 1.7) * (7.2 + gn * 1.5) + gn * 0.035 * clamp((gr - 10) / 9, 0.15, 1) * (1 - rimK);
-    if (gr < 10.2) gh = lerp(gh, -0.03, clamp((10.2 - gr) / 3, 0, 1));
-    if (gdp < 8.2) gh = lerp(gh, -0.09, clamp((8.2 - gdp) / 2.5, 0, 1));
+    var gx = gPos.getX(gi), gz = gPos.getZ(gi), gr = Math.sqrt(gx * gx + gz * gz), gh = terrainH(gx, gz);
     gPos.setY(gi, gh);
-    var gt = clamp(0.5 + gn * 0.28 + (gr > 26 ? 0.2 : 0), 0, 1);
+    var gn = Math.sin(gx * 0.05 + Math.cos(gz * 0.04) * 2.1) * Math.cos(gz * 0.045 + gx * 0.02) + Math.sin(gx * 0.11 - gz * 0.07) * 0.6;
+    var gt = clamp(0.5 + gn * 0.3 + (gr > 60 ? 0.12 : 0), 0, 1);
     tmpC.copy(cLow).lerp(cSnow, clamp(gt * 1.5, 0, 1)).lerp(cHi, clamp((gt - 0.55) * 1.6, 0, 1));
-    var z2k = clamp((gr - 19) / 6, 0, 1) * (1 - clamp((gr - 37) / 6, 0, 1)), z3k = clamp((gr - 37) / 6, 0, 1);
-    if (z2k > 0) tmpC.lerp(cZone2, z2k * 0.5);
-    if (z3k > 0) tmpC.lerp(cZone3, z3k * 0.62);
-    if (rimK > 0) tmpC.lerp(cPeak, clamp(rimK * 1.25, 0, 1));
+    var z2k = clamp((gr - (ZONE_PINES - 12)) / 24, 0, 1) * (1 - clamp((gr - (ZONE_RUINS - 12)) / 24, 0, 1)), z3k = clamp((gr - (ZONE_RUINS - 12)) / 24, 0, 1);
+    if (z2k > 0) tmpC.lerp(cZone2, z2k * 0.45);
+    if (z3k > 0) tmpC.lerp(cZone3, z3k * 0.55);
+    var rimC = clamp((gr - (WORLD_R + 2)) / 30, 0, 1); if (rimC > 0) tmpC.lerp(cPeak, rimC * 0.85);
     gCol.push(tmpC.r, tmpC.g, tmpC.b);
   }
-  gGeo.setAttribute('color', new THREE.Float32BufferAttribute(gCol, 3)); gGeo.computeVertexNormals(); var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 })); ground.receiveShadow = true; scene.add(ground); var farSnow = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), mat(0xcce0f5, { roughness: 0.96 })); farSnow.rotation.x = -Math.PI / 2; farSnow.position.y = -0.3; farSnow.receiveShadow = true; scene.add(farSnow);
-  [{ r: ZONE_PINES, c: 0x8fc8ff }, { r: ZONE_RUINS, c: 0xb7a2ff }].forEach(function (zr) { var ring = new THREE.Mesh(new THREE.RingGeometry(zr.r - 0.1, zr.r + 0.1, 128), new THREE.MeshBasicMaterial({ color: zr.c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.075; scene.add(ring); });
-  for (var di = 0; di < 46; di++) { // organic snowdrifts across all three zones
-    var da = sr() * TAU, dr = 9 + sr() * 49, dx = Math.cos(da) * dr, dz = Math.sin(da) * dr; if (Math.sqrt(dist2(dx, dz, POND.x, POND.z)) < POND.r + 2.4) continue; if (dist2(dx, dz, 44, -18) < 64 || dist2(dx, dz, -26, 10) < 9 || dist2(dx, dz, 28, 18) < 9) continue; var drift = sph(1, 0xc2d3e4, 12, 8); drift.castShadow = false; drift.scale.set(1.3 + sr() * 2.6, 0.22 + sr() * 0.32, 1.0 + sr() * 2.0); at(drift, dx, 0.0, dz); drift.rotation.y = sr() * TAU; scene.add(drift);
+  gGeo.setAttribute('color', new THREE.Float32BufferAttribute(gCol, 3)); gGeo.computeVertexNormals(); var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 })); ground.receiveShadow = true; scene.add(ground);
+  var farSnow = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600), mat(0xc6dcf5, { roughness: 0.96 })); farSnow.rotation.x = -Math.PI / 2; farSnow.position.y = -0.85; farSnow.receiveShadow = true; scene.add(farSnow);
+  terrainRing(ZONE_PINES, 0x8fc8ff, 0.3); // glowing borders of the Frozen Pines and Frostpeak Ruins
+  terrainRing(ZONE_RUINS, 0xb7a2ff, 0.28);
+  for (var di = 0; di < 120; di++) { // gentle organic snow ripples across the Frostwilds (kept low so they never swallow actors)
+    var da = sr() * TAU, dr = 16 + sr() * (WORLD_R - 18), dx = Math.cos(da) * dr, dz = Math.sin(da) * dr, dd = Math.sqrt(dx * dx + dz * dz);
+    if (dd < 15 || nearPOI(dx, dz, 0)) continue;
+    var dh = terrainH(dx, dz); if (dh > 13) continue;
+    var drift = sph(1, 0xcbdcec, 12, 7); drift.castShadow = false; var dy = 0.08 + sr() * 0.15; drift.scale.set(1.2 + sr() * 2.2, dy, 0.9 + sr() * 1.5); at(drift, dx, dh - dy * 0.2, dz); drift.rotation.y = sr() * TAU; scene.add(drift);
   }
   var pond = new THREE.Group(); pond.position.set(POND.x, 0, POND.z); scene.add(pond); function slab(geo, m, y, receive) { var x = new THREE.Mesh(geo, m); x.rotation.x = -Math.PI / 2; x.position.y = y; x.receiveShadow = receive !== false; return x; } pond.add(slab(new THREE.CircleGeometry(POND.r, 44), mat(0x64b0d6, { roughness: 0.16, metalness: 0.2, emissive: 0x12455e, emissiveIntensity: 0.55 }), 0.0)); pond.add(slab(new THREE.RingGeometry(POND.r - 0.12, POND.r + 0.6, 44), mat(0xcbdbe9, { roughness: 0.95 }), 0.03)); pond.add(slab(new THREE.CircleGeometry(1.0, 24), mat(0x04121f, { roughness: 0.12, metalness: 0.3, emissive: 0x0a2c40, emissiveIntensity: 0.7 }), 0.04)); pond.add(slab(new THREE.RingGeometry(1.0, 1.24, 24), mat(0xcfe5f2, { roughness: 0.6 }), 0.05));
   var ripple = slab(new THREE.RingGeometry(0.35, 0.48, 22), new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }), 0.06, false); pond.add(ripple); for (var ci = 0; ci < 5; ci++) { var crack = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 1.1 + sr()), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 })); at(crack, Math.cos(ci * 1.7) * 2.9, 0.025, Math.sin(ci * 1.7) * 2.8); crack.rotation.y = ci * 1.13; pond.add(crack); } var snowPile = sph(0.9, snowM, 10, 7); snowPile.scale.set(1.4, 0.35, 1); at(snowPile, -4.6, 0.02, -3.4); pond.add(snowPile);
@@ -89,21 +135,110 @@
   fireBase.add(slab(new THREE.CircleGeometry(0.86, 20), mat(0x2b2320, { roughness: 1 }), 0.055)); for (var li = 0; li < 4; li++) { var log = cyl(0.11, 0.13, 1.35, 0x5a3a22, 7); log.rotation.z = Math.PI / 2 - 0.25; log.rotation.y = li / 4 * TAU + 0.4; at(log, Math.cos(li * 1.57 + 0.4) * 0.22, 0.22 + (li % 2) * 0.13, Math.sin(li * 1.57 + 0.4) * 0.22); fireBase.add(log); } var flames = new THREE.Group(); flames.position.y = 0.34; fireGroup.add(flames); var flameMeshes = [];
   [[0.58, 1.6, 0, 0, 0xff531a], [0.4, 1.22, 0.18, 0.08, 0xff9a26], [0.26, 0.86, -0.13, -0.06, 0xffe27a]].forEach(function (f) { var fm = new THREE.Mesh(new THREE.ConeGeometry(f[0], f[1], 7), basic(f[4], { transparent: true, opacity: 0.93, depthWrite: false })); at(fm, f[2], f[1] / 2, f[3]); flames.add(fm); flameMeshes.push(fm); }); var fireGlow = glowSprite(fireGlowTex, 7.5, 0.5); fireGlow.position.y = 0.95; fireGroup.add(fireGlow); var fireLight = new THREE.PointLight(0xff8a3c, 2.6, 22, 1.7); fireLight.position.set(0, 1.6, 0); fireGroup.add(fireLight);
 
-  /* ---------------------------------------------------------------- Trees (54) & boulders (26) */
-  var trees = [], rocks = [];
+  /* ---------------------------------------------------------------- Trees, snow boulders & poly-art nature kit registries */
+  var trees = [], rocks = [], solidProps = [], envMat = null, envReady = false;
+  var PINE_KEYS = ['pine_1', 'pine_2', 'pine_3', 'pine_4', 'pine_5', 'pine_6', 'pine_7', 'pine_8'];
+  var SNOWTREE_KEYS = ['snowtree_1', 'snowtree_2', 'snowtree_3'];
+  var DEADTREE_KEYS = ['deadtree_1', 'deadtree_2'];
+  var YULE_KEYS = ['yule_1', 'yule_2', 'yule_3', 'yule_4', 'yule_5', 'yule_6'];
+  var ROCK_KEYS = ['rock_1', 'rock_2', 'rock_3', 'rock_4', 'rock_5', 'rock_6', 'rock_7', 'rock_8', 'rock_9', 'rock_10', 'rock_11', 'rock_12', 'rock_s1', 'rock_s2', 'rock_s3', 'rock_s4', 'rock_s5', 'rock_s6'];
+  var PEAK_KEYS = ['peak_1', 'peak_2', 'peak_3', 'peak_4', 'peak_5', 'peak_6', 'peak_7', 'peak_8'];
+  var CRATER_KEYS = ['crater_1', 'crater_2', 'crater_3', 'crater_4', 'crater_5'];
+  var ICICLE_KEYS = ['icicle_1', 'icicle_2', 'icicle_3', 'icicle_4', 'icicle_5', 'icicle_6'];
+  var ICE_KEYS = ['ice_1', 'ice_2', 'ice_3'];
+  var SLAB_KEYS = ['slab_1', 'slab_2', 'slab_3', 'slab_4'];
+  var GIFT_KEYS = ['gift_1', 'gift_2', 'gift_3', 'gift_4', 'gift_5', 'gift_6'];
+  // world-space footprint [width, height, depth] of each extracted prop at scale 1 (for collision, bars & placement)
+  var ENV_SIZE = {
+    rock_1: [16.4, 3.8, 10.8], rock_2: [15.1, 4.8, 13.0], rock_3: [13.9, 4.2, 11.2], rock_4: [12.5, 4.4, 10.2], rock_5: [10.5, 4.3, 9.2], rock_6: [10.4, 2.9, 8.6],
+    rock_7: [10.0, 2.0, 5.1], rock_8: [10.0, 3.1, 8.8], rock_9: [10.0, 3.1, 8.8], rock_10: [9.9, 2.8, 5.7], rock_11: [9.8, 3.5, 6.0], rock_12: [9.3, 4.4, 7.0],
+    rock_s1: [9.1, 3.0, 8.4], rock_s2: [8.9, 3.2, 9.0], rock_s3: [8.8, 4.0, 7.5], rock_s4: [8.4, 3.3, 7.8], rock_s5: [6.3, 3.0, 6.3], rock_s6: [6.5, 1.2, 6.4],
+    crater_1: [17.7, 5.1, 16.8], crater_2: [16.0, 4.8, 15.8], crater_3: [12.7, 4.3, 12.7], crater_4: [14.0, 6.1, 13.1], crater_5: [8.5, 4.0, 9.0],
+    pine_1: [4.2, 3.7, 3.6], pine_2: [2.8, 2.9, 2.6], pine_3: [2.7, 3.7, 2.6], pine_4: [2.4, 4.1, 2.3], pine_5: [2.35, 4.2, 2.3], pine_6: [2.33, 4.2, 2.25], pine_7: [2.04, 3.6, 2.0], pine_8: [2.03, 3.6, 2.3],
+    snowtree_1: [3.3, 4.0, 3.6], snowtree_2: [2.7, 3.7, 2.6], snowtree_3: [2.6, 3.7, 2.9], deadtree_1: [2.0, 3.6, 2.25], deadtree_2: [1.8, 3.2, 2.4],
+    yule_1: [1.7, 2.9, 1.85], yule_2: [2.0, 3.3, 1.66], yule_3: [1.7, 3.2, 1.85], yule_4: [1.7, 2.9, 1.85], yule_5: [1.7, 2.9, 1.86], yule_6: [1.7, 3.4, 1.86],
+    igloo: [4.0, 2.6, 4.55], sled: [4.0, 2.5, 4.5], sleigh_1: [2.76, 1.25, 1.0], sleigh_2: [0.91, 1.21, 0.61],
+    icicle_1: [2.6, 0.58, 0.59], icicle_2: [2.52, 0.55, 0.69], icicle_3: [2.52, 0.49, 0.64], icicle_4: [2.61, 0.7, 0.73], icicle_5: [2.49, 0.53, 0.6], icicle_6: [2.44, 0.82, 0.7],
+    ice_1: [2.27, 1.6, 1.44], ice_2: [1.8, 1.28, 1.22], ice_3: [1.35, 1.2, 1.52], spike_1: [7.23, 6.06, 4.4], spike_2: [6.1, 4.17, 4.79],
+    slab_1: [6.8, 2.59, 7.05], slab_2: [7.39, 1.7, 6.98], slab_3: [6.79, 1.6, 6.89], slab_4: [5.5, 1.6, 4.55],
+    snowman_1: [2.72, 1.66, 1.23], snowman_2: [0.91, 0.96, 0.61], santa_1: [0.94, 0.93, 0.57], santa_2: [0.8, 0.89, 0.54], candycane: [0.44, 0.47, 0.44]
+  };
+  // True ground-level radial footprint (scale 1) of snow decor, measured from the GLB vertices, for accurate collision.
+  var DECOR_R = { slab_1: 3.85, slab_2: 4.0, slab_3: 3.8, slab_4: 2.85, spike_1: 3.85, spike_2: 3.25, ice_1: 1.18, ice_2: 0.96, ice_3: 0.9, icicle_1: 1.32 };
   function makeTree() {
     var g = new THREE.Group(), tr = cyl(0.22, 0.36, 1.35, trunkM, 7); tr.position.y = 0.67; g.add(tr); var R = [1.62, 1.26, 0.9], H = [1.75, 1.55, 1.35], Y = [2.15, 2.95, 3.72], GC = [0x1c453e, 0x224f46, 0x2a6053]; for (var i = 0; i < 3; i++) { var c = cone(R[i], H[i], GC[i], 9); at(c, 0, Y[i], 0); c.rotation.y = i * 0.4; g.add(c); var s = cone(R[i] * 0.74, H[i] * 0.42, snowM, 9); at(s, 0, Y[i] + H[i] * 0.3, 0); s.rotation.y = i * 0.4 + 0.2; g.add(s); } return g;
   }
   function makeRock(s, variant) {
     var g = new THREE.Group(), geo = new THREE.DodecahedronGeometry(1, 0), m = mat([0x5b6b82, 0x4f5f76, 0x64758c, 0x44546a][variant % 4], { flatShading: true, roughness: 0.92, metalness: 0.04 }); var r1 = mk(geo, m); r1.scale.set(s, s * (0.75 + sr() * 0.45), s * (0.85 + sr() * 0.3)); r1.position.y = s * 0.55; r1.rotation.set(sr() * 0.5, sr() * TAU, sr() * 0.4); g.add(r1); var r2 = mk(geo, m); r2.scale.setScalar(s * 0.45); at(r2, s * 0.8, s * 0.25, s * 0.25); r2.rotation.set(sr() * 3, sr() * 3, sr() * 3); g.add(r2); var cap = sph(1, snowM, 9, 6); cap.scale.set(s * 0.82, s * 0.3, s * 0.78); cap.position.y = r1.position.y + r1.scale.y * 0.62; cap.rotation.y = r1.rotation.y; g.add(cap); return g;
   }
+  function nearPOI(x, z, pad) {
+    pad = pad || 0;
+    if (dist2(x, z, POND.x, POND.z) < Math.pow(POND.r + 2.4 + pad, 2)) return true;
+    if (dist2(x, z, BRAN_SPOT.x, BRAN_SPOT.z) < Math.pow(5.5 + pad, 2) || dist2(x, z, LYRA_SPOT.x, LYRA_SPOT.z) < Math.pow(5.5 + pad, 2)) return true;
+    if (dist2(x, z, SHRINE_SPOT.x, SHRINE_SPOT.z) < Math.pow(13.5 + pad, 2)) return true;
+    for (var i = 0; i < FESTIVALS.length; i++) if (dist2(x, z, FESTIVALS[i].x, FESTIVALS[i].z) < Math.pow(14.5 + pad, 2)) return true;
+    for (var j = 0; j < CAMP_DECOR.length; j++) if (dist2(x, z, CAMP_DECOR[j].x, CAMP_DECOR[j].z) < Math.pow(CAMP_DECOR[j].r + pad, 2)) return true;
+    return false;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickTreeKey(r) {
+    var t = Math.random();
+    if (t < 0.06 && r > 36) return pick(YULE_KEYS);
+    if (t < 0.2) return pick(SNOWTREE_KEYS);
+    if (t < 0.32) return pick(DEADTREE_KEYS);
+    return pick(PINE_KEYS);
+  }
+  function treeColRadius(key, baseS) { return (key.indexOf('snowtree') === 0 ? 0.86 : 0.66) * baseS; }
+  function addTreeRecord(x, z, key, baseS, yule) {
+    var g = makeTree(), y = terrainH(x, z), big = key.indexOf('yule') === 0 || key.indexOf('snowtree') === 0;
+    at(g, x, y, z); g.rotation.y = sr() * TAU; g.scale.setScalar(baseS); scene.add(g);
+    var t = { group: g, x: x, z: z, y: y, baseS: baseS, key: key, yule: !!yule, colR: treeColRadius(key, baseS), hp: 3, maxHp: 3, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0, glb: null, topH: (big ? 4.4 : 4.0) * baseS };
+    trees.push(t); return t;
+  }
+  function addRockRecord(x, z, key, baseS) {
+    var g = makeRock(baseS * 2.2, rocks.length), y = terrainH(x, z);
+    at(g, x, y, z); g.rotation.y = sr() * TAU; g.scale.setScalar(baseS); scene.add(g);
+    var sz = ENV_SIZE[key] || [8, 3, 8], r = { group: g, x: x, z: z, y: y, baseS: baseS, key: key, colR: Math.max(0.8, Math.max(sz[0], sz[2]) * 0.44 * baseS), barH: sz[1] * baseS, hp: 4, maxHp: 4, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0, glb: null };
+    rocks.push(r); return r;
+  }
   (function placeNature() {
-    var tries, x, z, a, r, i, ok, j;
-    for (i = 0; i < 54; i++) { // dense Frozen Pines belt out to the Zone 2 rim (~39m)
-      for (tries = 0; tries < 300; tries++) { a = sr() * TAU; r = 11.4 + sr() * 27.4; x = Math.cos(a) * r; z = Math.sin(a) * r; ok = Math.sqrt(dist2(x, z, POND.x, POND.z)) > POND.r + 2.2; for (j = 0; ok && j < trees.length; j++) if (dist2(x, z, trees[j].x, trees[j].z) < 8.5) ok = false; if (ok) break; } var g = makeTree(), baseS = 0.82 + sr() * 0.42; at(g, x, 0, z); g.rotation.y = sr() * TAU; g.scale.setScalar(baseS); scene.add(g); trees.push({ group: g, x: x, z: z, baseS: baseS, hp: 3, maxHp: 3, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0 });
+    var i, tries, a, r, x, z, ok, j, rr, k, total = 0;
+    function canPlaceTree(tx, tz, gap2) {
+      if (Math.sqrt(tx * tx + tz * tz) < 10.5) return false;
+      if (nearPOI(tx, tz, 0.5)) return false;
+      for (j = 0; j < trees.length; j++) if (dist2(tx, tz, trees[j].x, trees[j].z) < gap2) return false;
+      return true;
     }
-    for (i = 0; i < 26; i++) {
-      for (tries = 0; tries < 300; tries++) { a = sr() * TAU; r = 8 + sr() * 30.4; x = Math.cos(a) * r; z = Math.sin(a) * r; ok = Math.sqrt(dist2(x, z, POND.x, POND.z)) > POND.r + 1.6 && r > 7; for (j = 0; ok && j < trees.length; j++) if (dist2(x, z, trees[j].x, trees[j].z) < 5.5) ok = false; for (j = 0; ok && j < rocks.length; j++) if (dist2(x, z, rocks[j].x, rocks[j].z) < 7) ok = false; if (ok) break; } var rsz = 0.75 + sr() * 0.6, rg = makeRock(rsz, i), rs = 0.75 + sr() * 0.3; at(rg, x, 0, z); rg.rotation.y = sr() * TAU; rg.scale.setScalar(rs); scene.add(rg); rocks.push({ group: rg, x: x, z: z, baseS: rs, barH: rsz * 1.55 * rs, hp: 4, maxHp: 4, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0 });
+    function plantTree(tx, tz) {
+      var r2 = Math.sqrt(tx * tx + tz * tz), key = pickTreeKey(r2), sc = key.indexOf('yule') === 0 ? 1.15 + sr() * 0.5 : key.indexOf('deadtree') === 0 ? 0.9 + sr() * 0.4 : 0.98 + sr() * 0.55;
+      addTreeRecord(tx, tz, key, sc, false); total++;
+    }
+    // hand-placed pine copses framing the starting camp (kept clear of the pond, crystal & igloo)
+    [[-25, 14, 6.5, 7], [-15, -24, 5.5, 7], [26, -16, 6.5, 6], [9, 33, 6, 6], [-31, -8, 7, 6]].forEach(function (g) { for (var k2 = 0; k2 < g[3]; k2++) { for (var tr = 0; tr < 14; tr++) { var ga = sr() * TAU, gr = 1 + sr() * g[2], gx = g[0] + Math.cos(ga) * gr, gz = g[1] + Math.sin(ga) * gr; if (canPlaceTree(gx, gz, 20)) { plantTree(gx, gz); break; } } } });
+    for (var c = 0; c < 64; c++) { // forest groves: clustered pines with open snowfields between them
+      for (tries = 0; tries < 60; tries++) { a = sr() * TAU; r = 24 + Math.sqrt(sr()) * (WORLD_R - 34); x = Math.cos(a) * r; z = Math.sin(a) * r; if (!nearPOI(x, z, 3.5) && Math.sqrt(x * x + z * z) > 24) break; }
+      var groveN = 7 + Math.floor(sr() * 7), groveR = 11 + sr() * 9;
+      for (k = 0; k < groveN; k++) {
+        for (tries = 0; tries < 14; tries++) { var ga = sr() * TAU, gr = Math.sqrt(sr()) * groveR, gx = x + Math.cos(ga) * gr, gz = z + Math.sin(ga) * gr; if (canPlaceTree(gx, gz, 22)) { plantTree(gx, gz); break; } }
+      }
+    }
+    for (i = 0; i < 240 && total < 760; i++) { // lone pines scattered across the open Frostwilds
+      for (tries = 0; tries < 60; tries++) { a = sr() * TAU; r = 12 + Math.sqrt(sr()) * (WORLD_R - 15); x = Math.cos(a) * r; z = Math.sin(a) * r; if (canPlaceTree(x, z, 30)) { plantTree(x, z); break; } }
+    }
+    // festival yule groves: extra golden-lit ornament trees around each holiday camp
+    for (i = 0; i < FESTIVALS.length; i++) {
+      for (j = 0; j < 9; j++) { var fa = j / 9 * TAU + sr() * 0.3, fr = (j % 2 ? 9.5 : 12.2) + sr() * 1.2, fx = FESTIVALS[i].x + Math.cos(fa) * fr, fz = FESTIVALS[i].z + Math.sin(fa) * fr; addTreeRecord(fx, fz, YULE_KEYS[(i * 3 + j) % YULE_KEYS.length], 1.35 + sr() * 0.45, true); }
+    }
+    for (i = 0; i < 196; i++) { // snow-covered boulders scattered everywhere
+      for (tries = 0; tries < 120; tries++) {
+        a = sr() * TAU; r = 9 + Math.sqrt(sr()) * (WORLD_R - 11); x = Math.cos(a) * r; z = Math.sin(a) * r; ok = !nearPOI(x, z, 0.5) && r > 8.5 && dist2(x, z, 0, 0) > 30;
+        for (j = 0; ok && j < rocks.length; j++) if (dist2(x, z, rocks[j].x, rocks[j].z) < 46) ok = false;
+        for (j = 0; ok && j < trees.length; j++) if (trees[j].alive && dist2(x, z, trees[j].x, trees[j].z) < 12) ok = false;
+        if (ok) break;
+      }
+      if (!ok) continue;
+      var rkey = ROCK_KEYS[Math.floor(sr() * ROCK_KEYS.length)], rsc = rkey.indexOf('rock_s') === 0 ? 0.24 + sr() * 0.16 : 0.15 + sr() * 0.11;
+      addRockRecord(x, z, rkey, rsc);
     }
   })();
 
@@ -135,11 +270,12 @@
     for (var i = 0; i < 4; i++) { var lx = i % 2 ? 0.42 : -0.42, lz = i < 2 ? 0.55 : -0.55; rig.add(at(cyl(0.22, 0.2, 0.85, c1, 8), lx, 0.42, lz)); var paw = sph(0.25, c2, 8, 6); paw.scale.set(1, 0.6, 1.3); rig.add(at(paw, lx, 0.1, lz + 0.1)); } rig.add(at(sph(0.16, c1, 7, 5), 0, 1.05, -0.98)); return { root: g, rig: rig };
   }
 
-  /* ---------------------------------------------------------------- Bob GLB models: registry, loader, cloning, animation & upgrades */
-  var BOB_PATH = 'assets/models/', BOB_FLASH = new THREE.Color(0xff5a3a), BOB_BOX = new THREE.Box3();
+  /* ---------------------------------------------------------------- GLB models: registry, loader, cloning, animation & upgrades */
+  var BOB_PATH = 'assets/', BOB_FLASH = new THREE.Color(0xff5a3a), BOB_BOX = new THREE.Box3();
+  var ANIMS_FULL = { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', howl: 'howl', growl: 'growl', fear: 'fear', eat: 'eat' };
+  var ANIMS_PRED = { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack' };
+  // Characters & camp structures keep using the original Frost Land GLBs (assets/models/)
   var BOB_MODELS = {
-    pine_tree: { scale: 0.78 },
-    boulder: { scale: 0.9 },
     campfire: { scale: 1.04 },
     cabin: { scale: 1.14 },
     watchtower: { scale: 1.0 },
@@ -147,31 +283,39 @@
     fence: { scale: 1.1 },
     dude: { scale: 1.1, anims: { idle: 'idle', walk: 'walk', attack: 'attack' }, oneShot: ['attack'] },
     mitts: { scale: 1.04, anims: { idle: 'idle', walk: 'walk' } },
-    wolf: { scale: 1.32, anims: { idle: 'idle', walk: 'walk', run: 'run' } },
-    bear: { scale: 1.5, anims: { idle: 'idle', walk: 'walk', run: 'walk' } },
-    blood_alpha: { scale: 1.5, anims: { idle: 'idle', walk: 'walk', run: 'run' } },
-    rabbit: { scale: 1.22, anims: { idle: 'idle', walk: 'hop', run: 'hop' } },
-    // Part 1 expansion models (23 total)
     bran: { scale: 1.08, anims: { idle: 'idle', walk: 'walk' } },
     lyra: { scale: 1.05, anims: { idle: 'idle', walk: 'walk' } },
     frost_golem: { scale: 1.3, anims: { idle: 'idle', walk: 'walk', run: 'walk' } },
     frost_monarch: { scale: 1.4, anims: { idle: 'idle', walk: 'walk', attack: 'attack' }, oneShot: ['attack'] },
-    iron_vein: { scale: 0.95 },
-    frost_crystal: { scale: 0.92 },
     stone_wall: { scale: 0.95 },
     flame_tower: { scale: 1.0 },
     forge: { scale: 1.0 },
-    sun_beacon: { scale: 0.88 },
-    // Frost Land environmental storytelling props (27 total)
-    workbench: { scale: 1.05 },
-    log_pile: { scale: 1.05 },
-    berry_tree: { scale: 0.95 },
-    cliff_rock: { scale: 1.15 }
+    sun_beacon: { scale: 0.88 }
   };
-  Object.keys(BOB_MODELS).forEach(function (k) { BOB_MODELS[k].url = BOB_PATH + k + '.glb'; });
-  var BOB_ENEMY_KEY = { rabbit: 'rabbit', wolf: 'wolf', bear: 'bear', alpha: 'blood_alpha', golem: 'frost_golem', monarch: 'frost_monarch' };
-  var bobTemplates = {}, bobLoadPromise = null;
+  // Poly Art snow-biome kit (assets/nature/): mountains, hills, rocks, snowy trees, icicles & holiday props
+  var NATURE_ENV = ['peak_1', 'peak_2', 'peak_3', 'peak_4', 'peak_5', 'peak_6', 'peak_7', 'peak_8', 'crater_1', 'crater_2', 'crater_3', 'crater_4', 'crater_5',
+    'rock_1', 'rock_2', 'rock_3', 'rock_4', 'rock_5', 'rock_6', 'rock_7', 'rock_8', 'rock_9', 'rock_10', 'rock_11', 'rock_12', 'rock_s1', 'rock_s2', 'rock_s3', 'rock_s4', 'rock_s5', 'rock_s6',
+    'pine_1', 'pine_2', 'pine_3', 'pine_4', 'pine_5', 'pine_6', 'pine_7', 'pine_8', 'snowtree_1', 'snowtree_2', 'snowtree_3', 'deadtree_1', 'deadtree_2',
+    'yule_1', 'yule_2', 'yule_3', 'yule_4', 'yule_5', 'yule_6', 'icicle_1', 'icicle_2', 'icicle_3', 'icicle_4', 'icicle_5', 'icicle_6', 'ice_1', 'ice_2', 'ice_3', 'spike_1', 'spike_2',
+    'slab_1', 'slab_2', 'slab_3', 'slab_4', 'igloo', 'sled', 'sleigh_1', 'sleigh_2', 'snowman_1', 'snowman_2', 'santa_1', 'santa_2', 'gift_1', 'gift_2', 'gift_3', 'gift_4', 'gift_5', 'gift_6', 'candycane'];
+  NATURE_ENV.forEach(function (k) { BOB_MODELS[k] = { nature: true, env: true, scale: 1 }; });
+  // Poly Art animal packs (assets/nature/): skinned, animated wildlife
+  var NATURE_ANIMALS = {
+    wolf: { scale: 1.5, anims: ANIMS_FULL }, wolf_white: { scale: 1.5, anims: ANIMS_FULL }, wolf_black: { scale: 1.62, anims: ANIMS_FULL },
+    bear: { scale: 1.65, anims: ANIMS_PRED }, bear_dark: { scale: 1.65, anims: ANIMS_PRED }, bear_hero: { scale: 1.5, anims: ANIMS_PRED },
+    boar: { scale: 1.0, anims: ANIMS_FULL }, boar_red: { scale: 1.0, anims: ANIMS_FULL },
+    deer_stag: { scale: 1.12, anims: ANIMS_FULL }, deer_stag_alt: { scale: 1.12, anims: ANIMS_FULL }, deer_frost: { scale: 1.25, anims: ANIMS_FULL }, deer_doe: { scale: 1.22, anims: ANIMS_FULL }, deer_calf: { scale: 1.22, anims: ANIMS_FULL },
+    fox: { scale: 1.25, anims: ANIMS_FULL }, fox_arctic: { scale: 1.25, anims: ANIMS_FULL }, fox_ember: { scale: 1.25, anims: ANIMS_FULL },
+    rabbit: { scale: 1.55, anims: ANIMS_FULL }, rabbit_arctic: { scale: 1.6, anims: ANIMS_FULL }, rabbit_brown: { scale: 1.6, anims: ANIMS_FULL }
+  };
+  Object.keys(NATURE_ANIMALS).forEach(function (k) { BOB_MODELS[k] = Object.assign({ nature: true, animal: true }, NATURE_ANIMALS[k]); });
+  Object.keys(BOB_MODELS).forEach(function (k) { BOB_MODELS[k].url = BOB_PATH + (BOB_MODELS[k].nature ? 'nature/' : 'models/') + k + '.glb'; });
+  var bobTemplates = {}, bobLoadPromise = null, envMat = null;
 
+  function getEnvMat() { // one shared flat-shaded vertex-colour material for every Poly Art snow prop
+    if (!envMat) envMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.84, metalness: 0.02 });
+    return envMat;
+  }
   function bobSkipReason() {
     if (!THREE.GLTFLoader) return 'THREE.GLTFLoader is missing';
     if (window.location && window.location.protocol === 'file:') return 'file: protocol';
@@ -180,19 +324,22 @@
   function loadBobModels() {
     if (bobLoadPromise) return bobLoadPromise;
     var skip = bobSkipReason();
-    if (skip) { console.info('Bob GLB models skipped (' + skip + ') — keeping procedural models for instant startup.'); bobLoadPromise = Promise.resolve(false); return bobLoadPromise; }
+    if (skip) { console.info('GLB models skipped (' + skip + ') — keeping procedural models for instant startup.'); bobLoadPromise = Promise.resolve(false); return bobLoadPromise; }
     var loader = new THREE.GLTFLoader(), keys = Object.keys(BOB_MODELS), pending = [];
     keys.forEach(function (key) {
       pending.push(new Promise(function (resolve) {
         loader.load(BOB_MODELS[key].url, function (gltf) {
           if (!gltf || !gltf.scene) { resolve(false); return; }
+          var def = BOB_MODELS[key];
+          if (def.env) gltf.scene.traverse(function (o) { if (o.isMesh) { o.material = getEnvMat(); o.castShadow = true; o.receiveShadow = true; } });
+          if (def.animal) gltf.scene.traverse(function (o) { if (o.isMesh) o.frustumCulled = false; });
           bobTemplates[key] = { scene: gltf.scene, animations: gltf.animations || [] };
-          try { upgradeBobCategory(key); } catch (err) { console.warn('Bob model upgrade failed for ' + key, err); }
+          try { if (def.env) upgradeEnvPiece(key); else upgradeBobCategory(key); } catch (err) { console.warn('GLB upgrade failed for ' + key, err); }
           resolve(true);
-        }, undefined, function (err) { console.warn('Bob GLB unavailable (' + key + '), keeping procedural fallback.', err); resolve(false); });
+        }, undefined, function (err) { console.warn('GLB unavailable (' + key + '), keeping procedural fallback.', err); resolve(false); });
       }));
     });
-    bobLoadPromise = Promise.all(pending).then(function (res) { spawnFrostLandProps(); console.info('Bob GLB models ready: ' + res.filter(Boolean).length + '/' + res.length); return res; });
+    bobLoadPromise = Promise.all(pending).then(function (res) { try { setupNatureWorld(); } catch (err) { console.warn('Nature world setup failed', err); } console.info('GLB models ready: ' + res.filter(Boolean).length + '/' + res.length); return res; });
     return bobLoadPromise;
   }
 
@@ -241,6 +388,7 @@
       if (!m) return m;
       if (matMap.has(m)) return matMap.get(m);
       var c = softenBobMaterial(m.clone());
+      if (def.animal) { c.color.multiplyScalar(1.28); if (c.emissive) { c.emissive.setRGB(0.05, 0.05, 0.055); c.emissiveIntensity = 1; } } // lift the dark Poly Art palette so fur reads under snow light
       flashMats.push({ mat: c, emissive: c.emissive ? c.emissive.clone() : null, ei: c.emissiveIntensity != null ? c.emissiveIntensity : 1, color: !c.emissive && c.color ? c.color.clone() : null });
       materials.push(c); matMap.set(m, c);
       return c;
@@ -253,7 +401,7 @@
       if (Array.isArray(o.material)) o.material = o.material.map(cloneMat); else if (o.material) o.material = cloneMat(o.material);
     });
 
-    if (opts.normalize !== false) { // normalize the model's bottom to y=0 in holder space (before holder scale)
+    if (opts.normalize !== false && !def.animal) { // normalize the model's bottom to y=0 in holder space (before holder scale); animals are already origin-normalised
       holder.updateMatrixWorld(true);
       BOB_BOX.setFromObject(visual);
       if (isFinite(BOB_BOX.min.y)) visual.position.y -= BOB_BOX.min.y;
@@ -314,60 +462,201 @@
     for (var i = group.children.length - 1; i >= 0; i--) { var c = group.children[i]; if (keep && keep.indexOf(c) >= 0) continue; group.remove(c); disposeOldGeoms(c); }
     group.add(holder);
   }
+  function cloneEnvVisual(key) { // cheap static clone sharing geometry + the single vertex-colour material
+    var src = bobTemplates[key]; if (!src) return null;
+    var g = new THREE.Group(), vis = src.scene.clone(true), em = getEnvMat();
+    vis.traverse(function (o) { if (o.isMesh) { o.material = em; o.castShadow = true; o.receiveShadow = true; } });
+    g.add(vis); g.userData.envKey = key; return g;
+  }
   function upgradeTrees() {
-    if (!bobTemplates.pine_tree) return;
     for (var i = 0; i < trees.length; i++) {
-      var t = trees[i]; if (t.glb) continue;
-      var glb = cloneBobModel('pine_tree'); if (!glb) continue;
-      bobReplaceChildren(t.group, glb.root); t.glb = glb; t.group.userData.bobModel = glb.root;
+      var t = trees[i]; if (t.glb || !bobTemplates[t.key]) continue;
+      var vis = cloneEnvVisual(t.key); if (!vis) continue;
+      for (var c = t.group.children.length - 1; c >= 0; c--) { var ch = t.group.children[c]; t.group.remove(ch); disposeOldGeoms(ch); }
+      t.group.add(vis); t.glb = vis;
+      t.topH = (ENV_SIZE[t.key] ? ENV_SIZE[t.key][1] : 4.2) * t.baseS;
     }
   }
   function upgradeRocks() {
-    if (!bobTemplates.boulder) return;
     for (var i = 0; i < rocks.length; i++) {
-      var r = rocks[i]; if (r.glb) continue;
-      var glb = cloneBobModel('boulder'); if (!glb) continue;
-      bobReplaceChildren(r.group, glb.root); r.glb = glb; r.group.userData.bobModel = glb.root;
+      var r = rocks[i]; if (r.glb || !bobTemplates[r.key]) continue;
+      var vis = cloneEnvVisual(r.key); if (!vis) continue;
+      for (var c = r.group.children.length - 1; c >= 0; c--) { var ch = r.group.children[c]; r.group.remove(ch); disposeOldGeoms(ch); }
+      r.group.add(vis); r.glb = vis;
+      var sz = ENV_SIZE[r.key]; if (sz) { r.barH = sz[1] * r.baseS; r.colR = Math.max(0.8, Math.max(sz[0], sz[2]) * 0.44 * r.baseS); }
     }
   }
-  var frostPropsSpawned = false;
-  function spawnFrostLandProps() {
-    if (frostPropsSpawned) return;
-    frostPropsSpawned = true;
-    // Camp workbench (with red toolbox) and stacked firewood rack near central furnace
-    if (bobTemplates.workbench) {
-      var wb = cloneBobModel('workbench');
-      if (wb) { wb.root.position.set(-5.8, 0, -3.2); wb.root.rotation.y = 0.42; wb.root.add(contactShadow(1.35)); scene.add(wb.root); }
+  function upgradeNodes() { // mining nodes: hide the procedural rock base, keep the glowing crystals, add a poly-art snow boulder
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i]; if (n.glb) continue;
+      var vis = cloneEnvVisual(n.rockKey); if (!vis) continue;
+      if (n.group.userData.base) n.group.userData.base.visible = false;
+      vis.scale.setScalar(0.34); vis.position.y = -0.08; // compact snow-boulder base that matches the node collider
+      n.group.add(vis); n.glb = vis;
     }
-    if (bobTemplates.log_pile) {
-      var lp = cloneBobModel('log_pile');
-      if (lp) { lp.root.position.set(5.4, 0, -3.0); lp.root.rotation.y = -0.35; lp.root.add(contactShadow(1.35)); scene.add(lp.root); }
+  }
+  function upgradeEnvPiece(key) { // called as each Poly Art nature GLB arrives
+    if (/^rock/.test(key)) { upgradeRocks(); upgradeNodes(); }
+    else if (/^(pine_|snowtree_|deadtree_|yule_)/.test(key)) upgradeTrees();
+    else if (/^(igloo|sled|sleigh_|santa_|snowman_|gift_|candycane)/.test(key)) spawnFestivalProps();
+  }
+
+  /* ---------------------------------------------------------------- Poly Art nature world dressing (mountains, hills, icicles, festival groves) */
+  function addInstanced(key, list, shadow) {
+    var src = bobTemplates[key]; if (!src || !list.length) return null;
+    src.scene.updateMatrixWorld(true);
+    var meshes = []; src.scene.traverse(function (o) { if (o.isMesh) meshes.push(o); });
+    if (!meshes.length) return null;
+    var grp = new THREE.Group(), em = getEnvMat(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    meshes.forEach(function (m) {
+      var inst = new THREE.InstancedMesh(m.geometry, em, list.length);
+      for (var i = 0; i < list.length; i++) { var t = list[i]; pos.set(t.x, t.y || 0, t.z); q.setFromAxisAngle(Y, t.ry || 0); var s = t.s || 1; scl.set(s, t.sy || s, s); m4.compose(pos, q, scl); m4.multiply(m.matrixWorld); inst.setMatrixAt(i, m4); }
+      inst.instanceMatrix.needsUpdate = true; inst.castShadow = shadow !== false; inst.receiveShadow = true; inst.frustumCulled = false; grp.add(inst);
+    });
+    scene.add(grp); return grp;
+  }
+  function addStaticProp(key, x, z, ry, s, opts) {
+    opts = opts || {};
+    var vis = cloneEnvVisual(key); if (!vis) return null;
+    var y = opts.y != null ? opts.y : terrainH(x, z) - (opts.sink || 0);
+    vis.position.set(x, y, z); vis.rotation.y = ry || 0; vis.scale.setScalar(s || 1);
+    vis.traverse(function (o) { if (o.isMesh) o.castShadow = opts.shadow !== false; });
+    scene.add(vis); return vis;
+  }
+  function buildMountainRing() {
+    // towering Poly Art mountain wall ringing the 920 m Frostwilds: near foothills + 3 staggered peak rows (instanced per variant)
+    var SIMPLE_PEAKS = ['peak_2', 'peak_4', 'peak_8', 'peak_1']; // low-poly silhouettes for the fogged far ranges
+    var rows = [{ n: 78, r0: 7, r1: 30, s0: 1.8, s1: 3.3, sink: 1.4, sy: 0.25, keys: PEAK_KEYS }, { n: 94, r0: 22, r1: 74, s0: 3.5, s1: 6.0, sink: 6, sy: 0.4, keys: PEAK_KEYS }, { n: 100, r0: 68, r1: 138, s0: 5.6, s1: 9.0, sink: 12, sy: 0.5, keys: SIMPLE_PEAKS }, { n: 72, r0: 125, r1: 195, s0: 8.5, s1: 13, sink: 16, sy: 0.55, keys: SIMPLE_PEAKS }];
+    rows.forEach(function (row, ri) {
+      var lists = {};
+      for (var i = 0; i < row.n; i++) {
+        var a = i / row.n * TAU + sr() * 0.08, r = WORLD_R + row.r0 + sr() * (row.r1 - row.r0), key = row.keys[(i + ri * 3) % row.keys.length], s = row.s0 + sr() * (row.s1 - row.s0), sy = s * (0.86 + sr() * row.sy);
+        var x = Math.cos(a) * r, z = Math.sin(a) * r, y = terrainH(x, z) - row.sink - s * 0.25;
+        (lists[key] = lists[key] || []).push({ x: x, z: z, y: y, ry: sr() * TAU, s: s, sy: sy });
+      }
+      Object.keys(lists).forEach(function (k) { addInstanced(k, lists[k], ri === 0); });
+    });
+  }
+  function buildSnowHills() {
+    // big Poly Art caldera hills / glacier mounds as snow landmarks & obstacles.
+    // Colliders use the real ground footprint (≈0.56 × width) so nothing can ever walk into a hill or its snow skirt.
+    var placed = 0, tries = 0, lists = {}, groups = [];
+    while (placed < 76 && tries < 5200) {
+      tries++;
+      var a = sr() * TAU, r = 40 + Math.sqrt(sr()) * (WORLD_R - 50), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.sqrt(dist2(x, z, 0, 0)) < 30) continue;
+      var key = CRATER_KEYS[placed % CRATER_KEYS.length], sz = ENV_SIZE[key], s = 0.6 + sr() * 0.5, rad = Math.max(sz[0], sz[2]) * 0.56 * s;
+      if (nearPOI(x, z, 3.5 + rad)) continue; // keep clearings, camps, festivals & the shrine free of hills
+      var ok = true, i, j;
+      for (i = 0; i < groups.length && ok; i++) { var gd = Math.hypot(x - groups[i][0], z - groups[i][1]); if (gd < rad + groups[i][2] + 5) ok = false; }
+      if (!ok) continue;
+      for (j = 0; j < trees.length && ok; j++) if (trees[j].alive && dist2(x, z, trees[j].x, trees[j].z) < Math.pow(rad + 2.0, 2)) ok = false;
+      for (j = 0; j < rocks.length && ok; j++) if (rocks[j].alive && dist2(x, z, rocks[j].x, rocks[j].z) < Math.pow(rad + 1.8, 2)) ok = false;
+      for (j = 0; j < nodes.length && ok; j++) if (dist2(x, z, nodes[j].x, nodes[j].z) < Math.pow(rad + 2.4, 2)) ok = false;
+      if (!ok) continue;
+      var y = terrainH(x, z); for (var q = 0; q < 8; q++) { var qa = q / 8 * TAU; y = Math.min(y, terrainH(x + Math.cos(qa) * rad * 0.72, z + Math.sin(qa) * rad * 0.72)); }
+      (lists[key] = lists[key] || []).push({ x: x, z: z, y: y - 0.3, ry: sr() * TAU, s: s, sy: s * (0.76 + sr() * 0.24) });
+      solidProps.push({ x: x, z: z, r: rad * 0.94, kind: 'hill' }); groups.push([x, z, rad]); placed++;
+      // permanently carve any tree / rock that would end up inside the hill footprint (also stays gone after Restart)
+      for (j = 0; j < trees.length; j++) if (trees[j].alive && dist2(x, z, trees[j].x, trees[j].z) < Math.pow(rad + 1.5, 2)) { trees[j].alive = false; trees[j].blocked = true; trees[j].group.visible = false; trees[j].regrow = 9999; }
+      for (j = 0; j < rocks.length; j++) if (rocks[j].alive && dist2(x, z, rocks[j].x, rocks[j].z) < Math.pow(rad + 1.1, 2)) { rocks[j].alive = false; rocks[j].blocked = true; rocks[j].group.visible = false; rocks[j].regrow = 9999; }
     }
-    // Snow-crowned winter berry trees around Zone 1 & Zone 2
-    if (bobTemplates.berry_tree) {
-      var bSpots = [[-9.5, -6.5], [10.8, -5.2], [-14.2, 8.5], [13.5, 11.4], [-18.5, -13.0], [18.0, -14.5], [-24.5, -4.0]];
-      for (var bi = 0; bi < bSpots.length; bi++) {
-        var bt = cloneBobModel('berry_tree');
-        if (!bt) continue;
-        bt.root.position.set(bSpots[bi][0], 0, bSpots[bi][1]);
-        bt.root.rotation.y = bi * 1.15;
-        bt.root.scale.multiplyScalar(0.88 + (bi % 3) * 0.14);
-        bt.root.add(contactShadow(1.45));
-        scene.add(bt.root);
+    Object.keys(lists).forEach(function (k) { addInstanced(k, lists[k], true); });
+  }
+  // True when a snow-decor piece of footprint radius `rad` fits at (x,z) without touching POIs, trees, rocks, nodes or other solids.
+  function decorClear(x, z, rad, pad) {
+    pad = pad || 0;
+    if (nearPOI(x, z, rad + pad)) return false;
+    var i, dx, dz, m;
+    for (i = 0; i < trees.length; i++) { if (!trees[i].alive) continue; dx = x - trees[i].x; dz = z - trees[i].z; m = rad + (trees[i].colR || 0.9) + 1.0 + pad; if (dx * dx + dz * dz < m * m) return false; }
+    for (i = 0; i < rocks.length; i++) { if (!rocks[i].alive) continue; dx = x - rocks[i].x; dz = z - rocks[i].z; m = rad + (rocks[i].colR || 1.6) + 0.9 + pad; if (dx * dx + dz * dz < m * m) return false; }
+    for (i = 0; i < nodes.length; i++) { dx = x - nodes[i].x; dz = z - nodes[i].z; m = rad + 2.4 + pad; if (dx * dx + dz * dz < m * m) return false; }
+    for (i = 0; i < solidProps.length; i++) { var sp = solidProps[i]; dx = x - sp.x; dz = z - sp.z; m = rad + sp.r + 0.6 + pad; if (dx * dx + dz * dz < m * m) return false; }
+    return true;
+  }
+  function buildSnowDecor() {
+    var ic = {}, ice = {}, slab = {}, spike = {}, j, k, a, r, x, z, sz, s, rad, hVis, tries;
+    // 1) Low, wide snow mounds: readable soft drifts (0.35–0.6 m tall) that block movement with a real collider, never burying anyone.
+    for (j = 0; j < 84; j++) {
+      k = SLAB_KEYS[j % SLAB_KEYS.length]; sz = ENV_SIZE[k];
+      for (tries = 0; tries < 50; tries++) {
+        a = sr() * TAU; r = 52 + Math.sqrt(sr()) * (WORLD_R - 60); x = Math.cos(a) * r; z = Math.sin(a) * r;
+        s = 0.6 + sr() * 0.42; rad = DECOR_R[k] * s; hVis = 0.6 + sr() * 0.42;
+        if (!decorClear(x, z, rad, 0.8)) continue;
+        var y0 = terrainH(x, z); for (var q = 0; q < 6; q++) { var qa = q / 6 * TAU; y0 = Math.min(y0, terrainH(x + Math.cos(qa) * rad * 0.72, z + Math.sin(qa) * rad * 0.72)); }
+        (slab[k] = slab[k] || []).push({ x: x, z: z, y: y0 - hVis * 0.44, ry: sr() * TAU, s: s, sy: hVis / sz[1] });
+        solidProps.push({ x: x, z: z, r: rad * 0.90, kind: 'mound' }); break;
       }
     }
-    // Stepped flat-faceted arctic cliff outcrops framing the valley perimeter
-    if (bobTemplates.cliff_rock) {
-      for (var ci = 0; ci < 16; ci++) {
-        var ca = ci / 16 * TAU + 0.18, cr = WORLD_R - 1.5;
-        var cl = cloneBobModel('cliff_rock');
-        if (!cl) continue;
-        cl.root.position.set(Math.cos(ca) * cr, 0, Math.sin(ca) * cr);
-        cl.root.rotation.y = -ca + Math.PI * 0.5 + ((ci % 3) - 1) * 0.35;
-        cl.root.scale.multiplyScalar(1.0 + (ci % 3) * 0.25);
-        scene.add(cl.root);
+    // 2) Ice crystal clusters: solid glints in the Frozen Pines & Frostpeak Ruins.
+    for (j = 0; j < 142; j++) {
+      k = ICE_KEYS[j % ICE_KEYS.length]; sz = ENV_SIZE[k];
+      for (tries = 0; tries < 40; tries++) {
+        a = sr() * TAU; r = 158 + Math.sqrt(sr()) * (WORLD_R - 162); x = Math.cos(a) * r; z = Math.sin(a) * r;
+        s = 0.6 + sr() * 0.85; rad = DECOR_R[k] * s;
+        if (!decorClear(x, z, rad, 0.5)) continue;
+        (ice[k] = ice[k] || []).push({ x: x, z: z, y: terrainH(x, z) - 0.12, ry: sr() * TAU, s: s });
+        solidProps.push({ x: x, z: z, r: rad * 0.95, kind: 'ice' }); break;
       }
     }
+    // 3) Towering glacier spikes: landmark hazards deep in Frostpeak Ruins, with colliders that cover the whole base.
+    for (j = 0; j < 58; j++) {
+      k = j % 2 ? 'spike_2' : 'spike_1'; sz = ENV_SIZE[k];
+      for (tries = 0; tries < 50; tries++) {
+        a = sr() * TAU; r = 252 + Math.sqrt(sr()) * (WORLD_R - 258); x = Math.cos(a) * r; z = Math.sin(a) * r;
+        s = 0.4 + sr() * 0.46; rad = DECOR_R[k] * s;
+        if (!decorClear(x, z, rad, 1.2)) continue;
+        (spike[k] = spike[k] || []).push({ x: x, z: z, y: terrainH(x, z) - 0.45 - s * 0.3, ry: sr() * TAU, s: s, sy: s * (0.8 + sr() * 0.32) });
+        solidProps.push({ x: x, z: z, r: rad * 0.92, kind: 'spike' }); break;
+      }
+    }
+    // 4) Flat ground icicles: tiny frost accents with no collider, kept away from trunks and boulders.
+    for (j = 0; j < 224; j++) {
+      k = ICICLE_KEYS[j % ICICLE_KEYS.length]; sz = ENV_SIZE[k];
+      for (tries = 0; tries < 20; tries++) {
+        a = sr() * TAU; r = 16 + Math.sqrt(sr()) * (WORLD_R - 17); x = Math.cos(a) * r; z = Math.sin(a) * r;
+        s = 0.7 + sr() * 0.7;
+        if (!decorClear(x, z, DECOR_R[k] * s, 0.2)) continue;
+        (ic[k] = ic[k] || []).push({ x: x, z: z, y: terrainH(x, z) - 0.06, ry: sr() * TAU, s: s, sy: 0.5 + sr() * 0.35 }); break;
+      }
+    }
+    Object.keys(ic).forEach(function (k2) { addInstanced(k2, ic[k2], true); });
+    Object.keys(slab).forEach(function (k2) { addInstanced(k2, slab[k2], true); });
+    Object.keys(ice).forEach(function (k2) { addInstanced(k2, ice[k2], true); });
+    Object.keys(spike).forEach(function (k2) { addInstanced(k2, spike[k2], true); });
+  }
+  var natureWorldBuilt = false, festivalBuilt = false, campDressBuilt = false;
+  function spawnFestivalProps() { // holiday groves (igloo, santa, snowmen, sleighs, gifts & candy canes)
+    if (festivalBuilt || !bobTemplates.igloo || !bobTemplates.sleigh_1 || !bobTemplates.santa_1 || !bobTemplates.candycane || !bobTemplates.gift_1) return;
+    festivalBuilt = true;
+    for (var f = 0; f < FESTIVALS.length; f++) {
+      var fx = FESTIVALS[f].x, fz = FESTIVALS[f].z, fy = terrainH(fx, fz);
+      addStaticProp('igloo', fx, fz, f * 1.3 + 0.4, 1.25, { y: fy - 0.14 }); solidProps.push({ x: fx, z: fz, r: 2.9, kind: 'igloo' });
+      addStaticProp('santa_1', fx + 3.6, fz + 1.2, -0.7, 1.5); addStaticProp('santa_2', fx - 3.2, fz + 2.1, 0.9, 1.5);
+      addStaticProp('snowman_1', fx + 1.6, fz + 4.6, 0.15, 1.15); solidProps.push({ x: fx + 1.6, z: fz + 4.6, r: 1.25, kind: 'snowman' });
+      addStaticProp('snowman_2', fx - 4.6, fz - 1.6, 0.8, 1.7); solidProps.push({ x: fx - 4.6, z: fz - 1.6, r: 1.1, kind: 'snowman' });
+      addStaticProp('sleigh_1', fx + 5.4, fz - 2.4, 1.9, 1.35); addStaticProp('sleigh_2', fx - 2.0, fz - 4.6, -0.6, 2.2);
+      addStaticProp('sled', fx - 5.8, fz + 4.4, 0.6, 0.72); solidProps.push({ x: fx - 5.8, z: fz + 4.4, r: 1.5, kind: 'sled' });
+      solidProps.push({ x: fx + 5.4, z: fz - 2.4, r: 1.5, kind: 'sleigh' }); solidProps.push({ x: fx - 2.0, z: fz - 4.6, r: 1.1, kind: 'sleigh' });
+      for (var g = 0; g < 10; g++) { var ga = g * 2.4 + f, gr = 4.4 + (g % 3) * 1.5; addStaticProp(GIFT_KEYS[(g + f) % GIFT_KEYS.length], fx + Math.cos(ga) * gr, fz + Math.sin(ga) * gr * 0.85, ga, 1.15 + (g % 3) * 0.3); }
+      for (var c = 0; c < 6; c++) { var ca = c / 6 * TAU + 0.4, cr = 8.2 + (c % 2) * 1.3; addStaticProp('candycane', fx + Math.cos(ca) * cr, fz + Math.sin(ca) * cr, c * 0.8, 1.7); }
+      var fl = new THREE.PointLight(0xffc46a, 1.5, 24, 1.8); fl.position.set(fx, fy + 2.6, fz); scene.add(fl);
+    }
+  }
+  function spawnCampDressing() { // cozy details around the starting camp
+    if (campDressBuilt || !bobTemplates.igloo) return;
+    campDressBuilt = true;
+    addStaticProp('igloo', 21.5, 16.8, -0.7, 0.95); solidProps.push({ x: 21.5, z: 16.8, r: 2.3, kind: 'igloo' });
+    addStaticProp('snowman_1', 17.6, 18.6, 2.6, 1.05); solidProps.push({ x: 17.6, z: 18.6, r: 1.2, kind: 'snowman' });
+    addStaticProp('sled', -10.2, 8.4, 0.5, 0.62); solidProps.push({ x: -10.2, z: 8.4, r: 1.35, kind: 'sled' });
+    addStaticProp('gift_1', 19.6, 14.2, 0.6, 1.25); addStaticProp('sleigh_1', 23.8, 18.4, 2.1, 1.1); solidProps.push({ x: 23.8, z: 18.4, r: 1.25, kind: 'sleigh' }); addStaticProp('candycane', 19.2, 18.4, 0.2, 1.6);
+  }
+  function setupNatureWorld() {
+    if (natureWorldBuilt || !bobTemplates.rock_1) return; // wait for the nature kit
+    natureWorldBuilt = true; envReady = true;
+    upgradeTrees(); upgradeRocks(); upgradeNodes(); spawnFestivalProps(); spawnCampDressing();
+    buildMountainRing(); buildSnowHills(); buildSnowDecor();
+    for (var i = 0; i < entities.length; i++) attachEnemyBob(entities[i]);
   }
   function upgradeCampfire() {
     if (!bobTemplates.campfire || fireGroup.userData.bobModel) return;
@@ -413,14 +702,6 @@
       if (mg) { releaseRig(miniMitts.rig, miniMitts.root); miniMitts.root.add(mg.root); miniMitts.rig = mg.root; miniMitts.glb = mg; }
     }
   }
-  function upgradeNodes(kind) {
-    var key = kind === 'iron' ? 'iron_vein' : 'frost_crystal'; if (!bobTemplates[key]) return;
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i]; if (n.kind !== kind || n.glb) continue;
-      var glb = cloneBobModel(key); if (!glb) continue;
-      bobReplaceChildren(n.group, glb.root, n.keep); n.glb = glb; n.group.userData.bobModel = glb.root;
-    }
-  }
   function upgradeCompanion(comp, mini, key) {
     if (!bobTemplates[key]) return;
     if (comp && !comp.glb) { var glb = cloneBobModel(key); if (glb) { releaseRig(comp.rig, comp.root); comp.root.add(glb.root); comp.rig = glb.root; comp.glb = glb; } }
@@ -439,33 +720,30 @@
     }
   }
   function attachEnemyBob(e) {
-    var key = BOB_ENEMY_KEY[e.kind]; if (!key || !bobTemplates[key] || e.model.glb) return false;
-    var glb = cloneBobModel(key); if (!glb) return false;
+    var key = e.modelKey || e.kind; if (e.model.glb || !bobTemplates[key]) return false;
+    var glb = cloneBobModel(key, { scale: e.modelScale || (BOB_MODELS[key] && BOB_MODELS[key].scale) || 1 }); if (!glb) return false;
     releaseRig(e.model.rig, e.model.root); // alpha keeps its aura light & glow sprite (attached to root, not the rig)
-    e.model.root.add(glb.root); e.model.root.position.y = 0;
+    e.model.root.add(glb.root); e.model.root.position.y = terrainH(e.x, e.z);
     e.model.rig = glb.root; e.model.glb = glb; e.anim = 0;
     glb.playClip('idle', 1, 0); setBobFlash(glb, e.flash || 0);
     return true;
   }
   function upgradeEnemies(key) {
     if (!bobTemplates[key]) return;
-    for (var i = 0; i < entities.length; i++) if (BOB_ENEMY_KEY[entities[i].kind] === key) attachEnemyBob(entities[i]);
+    for (var i = 0; i < entities.length; i++) if ((entities[i].modelKey || entities[i].kind) === key) attachEnemyBob(entities[i]);
   }
   function upgradeBobCategory(key) {
     switch (key) {
-      case 'pine_tree': upgradeTrees(); break;
-      case 'boulder': upgradeRocks(); break;
       case 'campfire': upgradeCampfire(); break;
       case 'cabin': case 'watchtower': case 'brazier': case 'fence': case 'flame_tower': case 'forge': upgradeBuildings(key); break;
       case 'dude': upgradeDude(); break;
       case 'mitts': upgradeMitts(); break;
-      case 'wolf': case 'bear': case 'blood_alpha': case 'rabbit': case 'frost_golem': case 'frost_monarch': upgradeEnemies(key); break;
-      case 'iron_vein': upgradeNodes('iron'); break;
-      case 'frost_crystal': upgradeNodes('crystal'); break;
+      case 'frost_golem': case 'frost_monarch': upgradeEnemies(key); break;
       case 'bran': upgradeCompanion(bran, miniBran, 'bran'); break;
       case 'lyra': upgradeCompanion(lyra, miniLyra, 'lyra'); break;
       case 'sun_beacon': upgradeShrine(); upgradeBuildings('sun_beacon'); break; // Ancient Shrine + player-built Sun Beacons
       case 'stone_wall': upgradeRuins(); upgradeBuildings('stone_wall'); break; // Frostpeak ruins + player-built Stone Walls
+      default: if (BOB_MODELS[key] && BOB_MODELS[key].animal) upgradeEnemies(key);
     }
   }
   function updateBobMixers(dt) {
@@ -477,17 +755,127 @@
     if (miniBran.glb && miniBran.glb.mixer) miniBran.glb.mixer.update(dt);
     if (lyra.glb && lyra.glb.mixer) lyra.glb.mixer.update(dt);
     if (miniLyra.glb && miniLyra.glb.mixer) miniLyra.glb.mixer.update(dt);
-    for (i = 0; i < entities.length; i++) { m = entities[i].model.glb; if (m && m.mixer) m.mixer.update(dt); }
+    var px = player.x, pz = player.z;
+    for (i = 0; i < entities.length; i++) { var e = entities[i]; m = e.model.glb; if (m && m.mixer) { var dx = e.x - px, dz = e.z - pz; if (dx * dx + dz * dz < 180 * 180) m.mixer.update(dt); } } // skip animating far-away wildlife
   }
 
   /* ---------------------------------------------------------------- Game state & DOM helpers */
-  var state = { started: false, over: false, paused: false, t: 0, clock: 8, tod: 8, day: 1, isNight: false, wasNight: false, bloodMoon: false, bloodClass: false, blizzard: false, aurora: false, weather: 'clear', hp: 100, warmth: 100, hunger: 100, wood: 0, stone: 0, meat: 0, cooked: 0, bait: 1, goldfish: 0, iron: 0, crystal: 0, shards: 0, ironAxe: false, furCoat: false, frostAxe: false, frostArmor: false, forgeShard: false, shardAlpha: false, fireLevel: 1, fuel: 62, fireLit: true, thawed: false, branThawed: false, lyraThawed: false, iframe: 0, target: null, targetKind: '', victory: false, endless: false, siege: false, siegeStarted: false }; var FIRE_MAX = [0, 100, 160, 230, 320, 420], FIRE_WARM = [0, 6.2, 8.2, 10.2, 12.5, 15], FIRE_DRAIN = [0, 0.5, 0.62, 0.74, 0.9, 0.82], FIRE_NAMES = ['', 'Ember', 'Campfire', 'Bonfire', 'Beacon', 'Sunfire'], UP_COST = [null, { wood: 6, stone: 3 }, { wood: 12, stone: 8 }, { wood: 18, stone: 14 }, { wood: 24, stone: 18 }, null]; var DAY_LEN = 95, NIGHT_LEN = 65, CYCLE = DAY_LEN + NIGHT_LEN; var clearRadius = function () { return 5.8 + (state.fireLevel - 1) * 1.32; }, maxWarmth = function () { return state.furCoat ? 125 : 100; };
-  function setText(id, v) { var e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; } function setBar(id, v) { var e = $(id); if (e) e.style.width = clamp(v, 0, 100) + '%'; } function toast(msg, type) { var c = $('toast-container'); if (!c) return; var d = doc.createElement('div'); d.className = 'toast ' + (type || ''); d.textContent = msg; c.appendChild(d); while (c.children.length > 4) c.removeChild(c.firstChild); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3000); } function canAfford(c) { c = c || {}; return state.wood >= (c.wood || 0) && state.stone >= (c.stone || 0) && state.iron >= (c.iron || 0) && state.crystal >= (c.crystal || 0) && state.shards >= (c.shards || 0); } function pay(c) { c = c || {}; state.wood -= (c.wood || 0); state.stone -= (c.stone || 0); state.iron -= (c.iron || 0); state.crystal -= (c.crystal || 0); state.shards = Math.max(0, state.shards - (c.shards || 0)); }
-  function costText(c) { var a = []; if (c.wood) a.push(c.wood + ' wood'); if (c.stone) a.push(c.stone + ' stone'); if (c.iron) a.push(c.iron + ' iron'); if (c.crystal) a.push(c.crystal + ' crystal'); if (c.shards) a.push(c.shards + ' Sun Shards'); return a.join(', '); }
-  function ownGear(k) { return k === 'iron_axe' ? state.ironAxe : k === 'fur_coat' ? state.furCoat : k === 'frost_axe' ? state.frostAxe : k === 'frost_armor' ? state.frostArmor : k === 'flamethrower' ? state.flamethrower : k === 'forge_shard' ? state.forgeShard : false; }
+  var state = { started: false, over: false, paused: false, t: 0, clock: 8, tod: 8, day: 1, isNight: false, wasNight: false, bloodMoon: false, bloodClass: false, blizzard: false, aurora: false, weather: 'clear', hp: 100, warmth: 100, hunger: 100, wood: 0, stone: 0, meat: 0, cooked: 0, bait: 1, goldfish: 0, iron: 0, crystal: 0, shards: 0, ironAxe: false, furCoat: false, frostAxe: false, frostArmor: false, forgeShard: false, shardAlpha: false, fireLevel: 1, fuel: 62, fireLit: true, thawed: false, branThawed: false, lyraThawed: false, iframe: 0, target: null, targetKind: '', victory: false, endless: false, siege: false, siegeStarted: false, diff: 'standard', goldfishCharm: false, reviveUsed: false, duskDay: 0, mode: 'full', siegeDay: 30, weatherShift: 0, dailyDate: '' }; var FIRE_MAX = [0, 100, 160, 230, 320, 420], FIRE_WARM = [0, 6.2, 8.2, 10.2, 12.5, 15], FIRE_DRAIN = [0, 0.5, 0.62, 0.74, 0.9, 0.82], FIRE_NAMES = ['', 'Ember', 'Campfire', 'Bonfire', 'Beacon', 'Sunfire'], UP_COST = [null, { wood: 6, stone: 3 }, { wood: 12, stone: 8 }, { wood: 18, stone: 14 }, { wood: 24, stone: 18 }, null]; var DAY_LEN = 95, NIGHT_LEN = 65, CYCLE = DAY_LEN + NIGHT_LEN; var clearRadius = function () { return 5.8 + (state.fireLevel - 1) * 1.32; }, maxWarmth = function () { return (state.furCoat ? 125 : 100) + (state.goldfishCharm ? 20 : 0); };
+  function setText(id, v) { var e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; } function setBar(id, v) { var e = $(id); if (e) e.style.width = clamp(v, 0, 100) + '%'; } function toast(msg, type) { var c = $('toast-container'); if (!c) return; var d = doc.createElement('div'); d.className = 'toast ' + (type || ''); d.textContent = msg; c.appendChild(d); while (c.children.length > 4) c.removeChild(c.firstChild); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3000); } function canAfford(c) { c = c || {}; return state.wood >= (c.wood || 0) && state.stone >= (c.stone || 0) && state.iron >= (c.iron || 0) && state.crystal >= (c.crystal || 0) && state.shards >= (c.shards || 0) && state.goldfish >= (c.goldfish || 0); } function pay(c) { c = c || {}; state.wood -= (c.wood || 0); state.stone -= (c.stone || 0); state.iron -= (c.iron || 0); state.crystal -= (c.crystal || 0); state.goldfish = Math.max(0, state.goldfish - (c.goldfish || 0)); state.shards = Math.max(0, state.shards - (c.shards || 0)); }
+  function costText(c) { var a = []; if (c.wood) a.push(c.wood + ' wood'); if (c.stone) a.push(c.stone + ' stone'); if (c.iron) a.push(c.iron + ' iron'); if (c.crystal) a.push(c.crystal + ' crystal'); if (c.shards) a.push(c.shards + ' Sun Shards'); if (c.goldfish) a.push(c.goldfish + ' goldfish'); return a.join(', '); }
+  function ownGear(k) { return k === 'iron_axe' ? state.ironAxe : k === 'fur_coat' ? state.furCoat : k === 'frost_axe' ? state.frostAxe : k === 'frost_armor' ? state.frostArmor : k === 'flamethrower' ? state.flamethrower : k === 'forge_shard' ? state.forgeShard : k === 'goldfish_charm' ? state.goldfishCharm : false; }
   function hasForge() { for (var i = 0; i < buildings.length; i++) if (buildings[i].type === 'forge') return true; return false; }
   function countBuildings(type) { var n = 0; for (var i = 0; i < buildings.length; i++) if (buildings[i].type === type) n++; return n; }
   function combatDmg() { return state.frostAxe ? 34 : state.ironAxe ? 22 : 12; }
+
+  /* ---------------------------------------------------------------- Difficulty modes, profile (trophies / records / bestiary) & graphics quality */
+  var DIFFS = {
+    cozy: { id: 'cozy', name: 'Cozy', cold: 0.75, dmg: 0.75, hp: 0.85, hunger: 0.85 },
+    standard: { id: 'standard', name: 'Standard', cold: 1, dmg: 1, hp: 1, hunger: 1 },
+    frostbound: { id: 'frostbound', name: 'Frostbound', cold: 1.25, dmg: 1.25, hp: 1.2, hunger: 1.1 }
+  };
+  function diff() { return DIFFS[state.diff] || DIFFS.standard; }
+  var PROFILE_KEY = 'dvw_3d_profile_v1', profile = null;
+  function defaultProfile() { return { v: 1, ach: {}, kills: {}, records: { runs: 0, wins: 0, deaths: 0, bestWinDay: 0, fastestWinClock: 0, endlessBestDay: 0, expWins: 0, daily: {} }, stats: { goldfish: 0, trades: 0 }, skin: 'classic', skins: { classic: true } }; }
+  function loadProfile() {
+    profile = defaultProfile();
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(PROFILE_KEY) : null; if (!raw) return;
+      var d = JSON.parse(raw); if (!d || typeof d !== 'object') return;
+      if (d.ach && typeof d.ach === 'object') profile.ach = d.ach;
+      if (d.kills && typeof d.kills === 'object') profile.kills = d.kills;
+      if (d.records && typeof d.records === 'object') for (var k in profile.records) if (typeof d.records[k] === 'number' && isFinite(d.records[k])) profile.records[k] = d.records[k];
+      if (d.records && d.records.daily && typeof d.records.daily === 'object') { profile.records.daily = {}; for (var dk in d.records.daily) { var dv = d.records.daily[dk]; if (dv && typeof dv.day === 'number' && typeof dv.clock === 'number' && /^\d{4}-\d{2}-\d{2}$/.test(dk)) profile.records.daily[dk] = { day: dv.day, clock: dv.clock }; } }
+      if (d.stats && typeof d.stats === 'object') for (var k2 in profile.stats) if (typeof d.stats[k2] === 'number' && isFinite(d.stats[k2])) profile.stats[k2] = d.stats[k2];
+      if (d.skins && typeof d.skins === 'object') { for (var sk in d.skins) if (d.skins[sk]) profile.skins[sk] = true; }
+      profile.skins.classic = true;
+      if (typeof d.skin === 'string' && profile.skins[d.skin]) profile.skin = d.skin;
+    } catch (e) { }
+  }
+  function saveProfile() { try { if (profile && window.localStorage) window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) { } }
+  var ACHIEVEMENTS = [
+    { id: 'first_flame', name: 'First Flame', desc: 'Thaw Mitts from the glowing ice near camp.', icon: 'stat_warmth' },
+    { id: 'not_alone', name: 'Not Alone', desc: 'Thaw all three friends: Mitts, Bran and Lyra.', icon: 'ui_crown' },
+    { id: 'first_camp', name: 'Homesteader', desc: 'Have 6 buildings standing at once.', icon: 'build_cabin' },
+    { id: 'master_builder', name: 'Master Builder', desc: 'Have 10 buildings standing at once.', icon: 'build_watchtower' },
+    { id: 'firekeeper', name: 'Firekeeper', desc: 'Upgrade the campfire to Lv 5 (Sunfire).', icon: 'stat_campfire' },
+    { id: 'first_blood', name: 'First Blood', desc: 'Defeat the Blood Alpha on a Blood Moon night.', icon: 'ui_skull' },
+    { id: 'golem_slayer', name: 'Golem Breaker', desc: 'Defeat a Frost Golem in Frostpeak Ruins.', icon: 'build_frost_armor' },
+    { id: 'shard_collector', name: 'Shard Collector', desc: 'Hold all 3 Sun Shards at once.', icon: 'res_shard' },
+    { id: 'forged', name: 'Forged in Frost', desc: 'Craft the Forge Sun Shard at your Forge.', icon: 'build_forge_shard' },
+    { id: 'angler', name: 'Golden Angler', desc: 'Catch 3 goldfish across your journeys.', icon: 'res_goldfish' },
+    { id: 'fair_trade', name: 'Fair Trade', desc: 'Trade with the Wandering Trader.', icon: 'res_iron' },
+    { id: 'tier3', name: 'Frostbound Arsenal', desc: 'Own the Frost Axe, Frost Armor and Flamethrower.', icon: 'build_frost_axe' },
+    { id: 'winter_breaker', name: 'Winter Is Broken', desc: 'Defeat the Frost Monarch.', icon: 'wx_victory' },
+    { id: 'speedrunner', name: 'Early Thaw', desc: 'Defeat the Frost Monarch on or before Day 10.', icon: 'ui_restart' },
+    { id: 'cozy_win', name: 'Fireside Story', desc: 'Break the endless winter on Cozy difficulty.', icon: 'ui_book' },
+    { id: 'frostbound_win', name: 'Frostbound Legend', desc: 'Break the endless winter on Frostbound difficulty.', icon: 'build_frost_armor' },
+    { id: 'endless_legend', name: 'Evergreen', desc: 'Reach Day 40 in Endless mode.', icon: 'ui_snowflake' },
+    { id: 'expedition_leader', name: 'Expedition Leader', desc: 'Break the endless winter in a 10-day Expedition.', icon: 'ui_restart' },
+    { id: 'daily_dare', name: 'Daily Dare', desc: 'Win a Daily Sprint.', icon: 'wx_day' },
+    { id: 'stylish', name: 'Camp Fashionista', desc: 'Equip a wardrobe cape & banner bought with goldfish.', icon: 'ui_wardrobe' }
+  ];
+  var BESTIARY = [
+    { kind: 'rabbit', name: 'Snow Rabbit', icon: 'ui_snowflake', desc: 'Frisky snowshoe hare. Yields 1 raw meat and often bait.' },
+    { kind: 'fox', name: 'Red Fox', icon: 'act_sprint', desc: 'Skittish scavenger. Drops bait and sometimes a goldfish.' },
+    { kind: 'deer', name: 'Deer', icon: 'res_meat', desc: 'Gentle grazer of the clearings. A fine source of 3 raw meat.' },
+    { kind: 'boar', name: 'Wild Boar', icon: 'act_strike', desc: 'Territorial tusker. Charges anyone who steps too close — 3 meat.' },
+    { kind: 'wolf', name: 'Frost Wolf', icon: 'zone_pines', desc: 'Night hunter that packs up as the days grow colder.' },
+    { kind: 'bear', name: 'Snow Bear', icon: 'build_fur_coat', desc: 'Heavy bruiser — slow, but its paws hit like an avalanche.' },
+    { kind: 'golem', name: 'Frost Golem', icon: 'zone_ruins', desc: 'Ice-clad brute patrolling Frostpeak Ruins from Day 13. Telegraphed slam.' },
+    { kind: 'alpha', name: 'Blood Alpha', icon: 'wx_blood', desc: 'Frenzied pack leader of the Blood Moon. Drops Sun Shard #1.' },
+    { kind: 'monarch', name: 'Frost Monarch', icon: 'ui_crown', desc: 'The ice king behind the endless winter. Three phases — mind the frost nova.' }
+  ];
+  function achCount() { var c = 0; if (profile) for (var k in profile.ach) if (profile.ach[k]) c++; return c; }
+  function unlockAch(id) {
+    if (!profile || profile.ach[id]) return false;
+    profile.ach[id] = Date.now(); saveProfile();
+    var a = null; for (var i = 0; i < ACHIEVEMENTS.length; i++) if (ACHIEVEMENTS[i].id === id) a = ACHIEVEMENTS[i];
+    if (a && ((state.started && !state.over) || state.victory)) { toast('Trophy unlocked: ' + a.name, 'ach'); sfx.shard(); }
+    if (albumOpen()) renderAlbum();
+    return true;
+  }
+  function checkAchievements() {
+    if (!profile) return;
+    if (state.thawed) unlockAch('first_flame');
+    if (state.thawed && state.branThawed && state.lyraThawed) unlockAch('not_alone');
+    if (buildings.length >= 6) unlockAch('first_camp');
+    if (buildings.length >= 10) unlockAch('master_builder');
+    if (state.fireLit && state.fireLevel >= 5) unlockAch('firekeeper');
+    if (state.shards >= 3) unlockAch('shard_collector');
+    if (state.frostAxe && state.frostArmor && state.flamethrower) unlockAch('tier3');
+    if (state.forgeShard) unlockAch('forged');
+    if (profile.kills.alpha) unlockAch('first_blood');
+    if (profile.kills.golem) unlockAch('golem_slayer');
+    if (profile.stats.goldfish >= 3) unlockAch('angler');
+    if (profile.stats.trades >= 1) unlockAch('fair_trade');
+    if (profile.skin && profile.skin !== 'classic' && profile.skins && profile.skins[profile.skin]) unlockAch('stylish');
+    if (state.victory) { unlockAch('winter_breaker'); if (state.day <= 10) unlockAch('speedrunner'); if (state.diff === 'cozy') unlockAch('cozy_win'); if (state.diff === 'frostbound') unlockAch('frostbound_win'); if (state.mode === 'expedition' && !state.endless) unlockAch('expedition_leader'); if (state.mode === 'daily' && !state.endless) unlockAch('daily_dare'); }
+    if (state.endless && state.day >= 40) unlockAch('endless_legend');
+    if (state.endless && state.day > profile.records.endlessBestDay) { profile.records.endlessBestDay = state.day; saveProfile(); }
+  }
+  var QUALITY_KEY = 'dvw_3d_quality_v1', QUALITY_SET = {
+    high: { pr: 2, prCoarse: 1.5, shadow: 2048, shadowSmall: 1024, snow: 420, far: 1200, fog: 1 },
+    medium: { pr: 1.25, prCoarse: 1.15, shadow: 1024, shadowSmall: 1024, snow: 300, far: 1020, fog: 0.92 },
+    low: { pr: 1, prCoarse: 0.85, shadow: 512, shadowSmall: 512, snow: 170, far: 820, fog: 0.8 }
+  };
+  var quality = 'high', snowActive = 420;
+  function qFog() { return (QUALITY_SET[quality] || QUALITY_SET.high).fog; }
+  function qualityPR() { var q = QUALITY_SET[quality] || QUALITY_SET.high; var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); return Math.min(window.devicePixelRatio || 1, coarse ? q.prCoarse : q.pr); }
+  function applyQuality(q, persist) {
+    if (!QUALITY_SET[q]) q = 'high'; quality = q;
+    var set = QUALITY_SET[q], coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    try { renderer.setPixelRatio(qualityPR()); } catch (e) { }
+    var sh = (window.innerWidth < 800 || coarse) ? set.shadowSmall : set.shadow;
+    if (sun && sun.shadow) { sun.shadow.mapSize.set(sh, sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    if (typeof snowGeo !== 'undefined' && snowGeo) snowGeo.setDrawRange(0, Math.min(SNOW_N, set.snow));
+    snowActive = Math.min(SNOW_N, set.snow);
+    if (camera) { camera.far = set.far; camera.updateProjectionMatrix(); }
+    if (persist !== false) { try { if (window.localStorage) window.localStorage.setItem(QUALITY_KEY, q); } catch (e) { } }
+    var seg = $('quality-seg'); if (seg) for (var i = 0; i < seg.children.length; i++) { var b = seg.children[i]; b.setAttribute('aria-checked', b.getAttribute('data-q') === q ? 'true' : 'false'); }
+    if (typeof onResize === 'function') onResize();
+  }
+  function initQuality() { var q = null; try { q = window.localStorage ? window.localStorage.getItem(QUALITY_KEY) : null; } catch (e) { } if (!QUALITY_SET[q]) q = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'medium' : 'high'; applyQuality(q, false); }
 
   /* ---------------------------------------------------------------- Procedural Web Audio SFX */
   var actx = null, master = null, muted = false, noiseBuf = null;
@@ -516,16 +904,18 @@
     golem: function () { noise(0.4, 0.26, 160, 0, 0.6); tone(70, 0.45, 'sawtooth', 0.18, 42); }
   };
   function toggleMute() {
-    muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; var b = $('btn-mute'); if (b) { b.setAttribute('aria-pressed', muted ? 'true' : 'false'); b.classList.toggle('muted', muted); var sp = b.querySelector('[data-icon]') || b.querySelector('span'); if (sp) sp.textContent = muted ? '🔇' : '🔊'; } toast(muted ? 'Sound muted' : 'Sound on');
+    muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55;
+    ['btn-mute', 'btn-title-sound'].forEach(function (id) { var b = $(id); if (!b) return; b.setAttribute('aria-pressed', muted ? 'true' : 'false'); b.classList.toggle('muted', muted); });
+    toast(muted ? 'Sound muted' : 'Sound on');
   }
 
   /* ---------------------------------------------------------------- Build system & 3D buildings */
   var ITEMS = {
-    fence: { name: 'Fence', icon: '🌲', cost: { wood: 4 }, desc: 'Snow-capped wooden barricade that slows predators.' },
-    watchtower: { name: 'Watchtower', icon: '🗼', cost: { wood: 10, stone: 6 }, desc: 'Automatically fires glowing arrows at nearby hostiles.' },
-    brazier: { name: 'Brazier', icon: '🔥', cost: { wood: 6, stone: 4 }, desc: 'Warm flickering firelight. Stoke it with wood.' },
+    fence: { name: 'Fence', icon: '🌲', cost: { wood: 4 }, desc: 'Sturdy snow-capped barricade (90 HP). Slows nearby predators to 58% speed, blocks them and soaks their attacks.' },
+    watchtower: { name: 'Watchtower', icon: '🗼', cost: { wood: 10, stone: 6 }, desc: 'Automatically fires glowing arrows (14 + 2×day dmg, 13.5 m) at nearby hostiles.' },
+    brazier: { name: 'Brazier', icon: '🔥', cost: { wood: 6, stone: 4 }, desc: 'Warm firelight (5.5 m warmth aura). Burns for 100 s per 42 fuel — stoke it with wood.' },
     cabin: { name: 'Cabin', icon: '🏠', cost: { wood: 18, stone: 10 }, desc: 'Cozy log cabin: restores warmth and health nearby.' },
-    stone_wall: { name: 'Stone Wall', icon: '🧱', cost: { stone: 8, iron: 2 }, desc: '3x Fence HP (270). Reflects 8 thorns damage to melee attackers.' },
+    stone_wall: { name: 'Stone Wall', icon: '🧱', cost: { stone: 8, iron: 2 }, desc: 'Reinforced barricade (270 HP). Blocks & slows predators and reflects 8 thorns damage whenever you are struck beside it.' },
     flame_tower: { name: 'Flame Tower', icon: '🔥', cost: { stone: 10, iron: 4, crystal: 2 }, desc: 'Fires glowing fireballs (42 dmg, 17m range). Radiates warmth within 6.5m.' },
     forge: { name: 'Forge', icon: '⚒️', cost: { wood: 14, stone: 12, iron: 6 }, max: 1, desc: 'Max 1. Radiates warmth within 5.5m. Unlocks tier-3 gear and forging Sun Shard #3.' },
     sun_beacon: { name: 'Sun Beacon', icon: '🌞', cost: { iron: 8, crystal: 6, shards: 3 }, max: 1, desc: 'Max 1. Needs 3 Sun Shards. Press SPACE at it to trigger the Final Siege on demand.' },
@@ -534,7 +924,8 @@
     frost_axe: { name: 'Frost Axe', icon: '❄️', cost: { iron: 6, crystal: 3 }, desc: 'Tier-3 axe: 34 combat damage and much faster node mining. Requires a Forge.', up: true, req: 'forge' },
     frost_armor: { name: 'Frost Armor', icon: '🛡️', cost: { iron: 8, crystal: 4 }, desc: 'Tier-3 armor: 65% cold reduction and 40% damage reduction. Requires a Forge.', up: true, req: 'forge' },
     flamethrower: { name: 'Flamethrower', icon: '🔥', cost: { iron: 8, crystal: 4 }, desc: 'Sprays a blazing AoE fire cone at enemies and warms Dude in combat. Requires a Forge.', up: true, req: 'forge' },
-    forge_shard: { name: 'Forge Sun Shard', icon: '☀️', cost: { iron: 10, crystal: 6 }, desc: 'One-time craft at a Forge: awards Sun Shard #3. Requires a Forge.', up: true, req: 'forge', shard: true }
+    forge_shard: { name: 'Forge Sun Shard', icon: '☀️', cost: { iron: 10, crystal: 6 }, desc: 'One-time craft at a Forge: awards Sun Shard #3. Requires a Forge.', up: true, req: 'forge', shard: true },
+    goldfish_charm: { name: 'Goldfish Charm', icon: '🐟', cost: { goldfish: 4 }, desc: 'Lucky talisman: +20 max warmth, +10% move speed and a 50% chance to recover bait when fishing. One per survivor.', up: true, req: 'charm' }
   };
   var buildings = [], arrows = [], buildModal = $('build-modal');
   function makeFence() {
@@ -612,10 +1003,11 @@
     else if (type === 'forge') { mesh = makeForge(); def.hp = def.maxHp = 420; def.radius = 2.6; def.light = mesh.userData.light; }
     else if (type === 'sun_beacon') { mesh = makeBeacon(); def.hp = def.maxHp = 500; def.radius = 2.3; def.light = mesh.userData.light; }
     else { mesh = makeCabin(); def.hp = def.maxHp = 320; def.radius = 2.9; }
-    mesh.add(contactShadow(def.radius * ((type === 'fence' || type === 'stone_wall') ? 1.4 : 1.12))); mesh.position.set(x, 0, z); mesh.rotation.y = def.rot; scene.add(mesh); def.mesh = mesh; def.ud = mesh.userData; def.baseRot = def.rot; attachBuildingBob(def, mesh); buildings.push(def); return def;
+    mesh.add(contactShadow(def.radius * ((type === 'fence' || type === 'stone_wall') ? 1.4 : 1.12))); def.y = terrainH(x, z); mesh.position.set(x, def.y - 0.06, z); mesh.rotation.y = def.rot; scene.add(mesh); def.mesh = mesh; def.ud = mesh.userData; def.baseRot = def.rot; attachBuildingBob(def, mesh); buildings.push(def); return def;
   }
   function spotFree(x, z, type) {
     if (Math.sqrt(x * x + z * z) > WORLD_R - 4) return false; if (Math.sqrt(dist2(x, z, POND.x, POND.z)) < POND.r + 1.4) return false; if (Math.sqrt(x * x + z * z) < 2.8) return false; var i, gap = type === 'cabin' ? 6.6 : type === 'forge' ? 7.4 : type === 'sun_beacon' ? 7.8 : type === 'flame_tower' ? 6.4 : 5.4; for (i = 0; i < buildings.length; i++) if (dist2(x, z, buildings[i].x, buildings[i].z) < gap * gap * 0.55) return false; for (i = 0; i < trees.length; i++) if (trees[i].alive && dist2(x, z, trees[i].x, trees[i].z) < 4.2) return false; for (i = 0; i < rocks.length; i++) if (rocks[i].alive && dist2(x, z, rocks[i].x, rocks[i].z) < 3.4) return false;
+    for (i = 0; i < solidProps.length; i++) { var sp = solidProps[i]; if (dist2(x, z, sp.x, sp.z) < Math.pow(sp.r + 1.8, 2)) return false; }
     for (i = 0; i < nodes.length; i++) if (dist2(x, z, nodes[i].x, nodes[i].z) < 4.2 * 4.2) return false;
     if (dist2(x, z, SHRINE_SPOT.x, SHRINE_SPOT.z) < 10.5 * 10.5) return false;
     if (dist2(x, z, BRAN_SPOT.x, BRAN_SPOT.z) < 4.2 * 4.2 || dist2(x, z, LYRA_SPOT.x, LYRA_SPOT.z) < 4.2 * 4.2) return false;
@@ -625,10 +1017,34 @@
   function findSpot(type) {
     var d0 = (type === 'cabin' || type === 'forge' || type === 'sun_beacon') ? 5.6 : type === 'flame_tower' ? 4.2 : 3.5, offs = [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, Math.PI]; for (var ring = 0; ring < 4; ring++) for (var j = 0; j < offs.length; j++) { var a = player.yaw + offs[j], x = player.x + Math.sin(a) * (d0 + ring * 1.7), z = player.z + Math.cos(a) * (d0 + ring * 1.7); if (spotFree(x, z, type)) return { x: x, z: z }; } return null;
   }
+  var BUILD_KEYS = { fence: '1', watchtower: '2', brazier: '3', cabin: '4', iron_axe: '5', fur_coat: '6', frost_axe: '7', frost_armor: '8', forge_shard: '9' };
+  var BUILD_ICON = { fence: 'build_fence', watchtower: 'build_watchtower', brazier: 'build_brazier', cabin: 'build_cabin', stone_wall: 'build_stone_wall', flame_tower: 'build_flame_tower', forge: 'build_forge', sun_beacon: 'build_sun_beacon', iron_axe: 'build_iron_axe', fur_coat: 'build_fur_coat', frost_axe: 'build_frost_axe', frost_armor: 'build_frost_armor', flamethrower: 'build_flamethrower', forge_shard: 'build_forge_shard', goldfish_charm: 'build_goldfish_charm' };
   function renderBuild() {
-    var g = $('build-grid'); if (g) { g.innerHTML = ''; Object.keys(ITEMS).forEach(function (k) { var it = ITEMS[k], owned = !!it.up && ownGear(k), builtMax = !!(it.max && countBuildings(k) >= it.max), locked = !!(it.req === 'forge' && !hasForge()), afford = canAfford(it.cost), dis = owned || builtMax || locked || !afford; var em = owned ? (k === 'forge_shard' ? 'Forged' : 'Owned') : builtMax ? 'Built' : (locked ? '🔒 Requires Forge' : costText(it.cost)); var b = doc.createElement('button'); b.type = 'button'; b.className = 'build-item' + (owned || builtMax ? ' owned' : ''); b.disabled = dis; b.innerHTML = '<strong>' + it.icon + ' ' + it.name + '</strong><small>' + it.desc + '</small><em>' + em + '</em>'; b.addEventListener('click', function () { closeBuild(); tryBuild(k); }); g.appendChild(b); }); } setText('build-res-wood', state.wood); setText('build-res-stone', state.stone); setText('build-res-iron', state.iron); setText('build-res-crystal', state.crystal); setText('build-res-shards', state.shards + '/3'); setText('build-res-goldfish', state.goldfish);
+    var g = $('build-grid');
+    if (g) {
+      g.innerHTML = '';
+      var sections = [{ title: 'Structures', sub: 'Placed in front of Dude', keys: ['fence', 'watchtower', 'brazier', 'cabin', 'stone_wall', 'flame_tower', 'forge', 'sun_beacon'] }, { title: 'Gear & Upgrades', sub: 'Crafted on the spot', keys: ['iron_axe', 'fur_coat', 'frost_axe', 'frost_armor', 'flamethrower', 'forge_shard', 'goldfish_charm'] }];
+      sections.forEach(function (sec) {
+        var head = doc.createElement('div'); head.className = 'build-sec'; head.innerHTML = '<span>' + sec.title + '</span><small>' + sec.sub + '</small>'; g.appendChild(head);
+        sec.keys.forEach(function (k) {
+          var it = ITEMS[k]; if (!it) return;
+          var owned = !!it.up && ownGear(k), builtMax = !!(it.max && countBuildings(k) >= it.max), locked = !!(it.req === 'forge' && !hasForge()), afford = canAfford(it.cost), dis = owned || builtMax || locked || !afford;
+          var em = owned ? (k === 'forge_shard' ? 'Forged' : 'Owned') : builtMax ? 'Built · max 1' : (locked ? 'Requires Forge' : costText(it.cost));
+          var b = doc.createElement('button'); b.type = 'button'; b.dataset.item = k;
+          b.className = 'build-item' + (owned || builtMax ? ' owned' : '') + (locked ? ' locked' : '') + (!owned && !builtMax && !locked && !afford ? ' lack' : '');
+          b.disabled = dis;
+          b.innerHTML = '<span class="bi-top"><span class="bi-ico"><img src="assets/ui/' + (BUILD_ICON[k] || 'act_build') + '.svg" alt="" loading="lazy"></span><span class="bi-name">' + it.name + '</span></span><span class="bi-desc">' + it.desc + '</span><span class="bi-foot"><em class="bi-cost">' + em + '</em>' + (BUILD_KEYS[k] ? '<span class="bi-key">' + BUILD_KEYS[k] + '</span>' : '') + '</span>';
+          b.addEventListener('click', function () { closeBuild(); tryBuild(k); });
+          g.appendChild(b);
+        });
+      });
+    }
+    setText('build-res-wood', state.wood); setText('build-res-stone', state.stone); setText('build-res-iron', state.iron); setText('build-res-crystal', state.crystal); setText('build-res-shards', state.shards + '/3'); setText('build-res-goldfish', state.goldfish);
   }
-  function openBuild() { if (state.over) return; if (buildModal) { renderBuild(); buildModal.classList.remove('hidden'); } } function closeBuild() { if (buildModal) buildModal.classList.add('hidden'); } function toggleBuild() { if (!buildModal) return; if (buildModal.classList.contains('hidden')) openBuild(); else closeBuild(); }
+  function openBuild() {
+    if (state.over) return; if (buildModal) { renderBuild(); buildModal.classList.remove('hidden'); keys = {}; joyEnd(); }
+  }
+  function closeBuild() { if (buildModal) buildModal.classList.add('hidden'); } function toggleBuild() { if (!buildModal) return; if (buildModal.classList.contains('hidden')) openBuild(); else closeBuild(); }
   function tryBuild(k) {
     var it = ITEMS[k]; if (!it || state.over || state.paused || !state.started) return;
     if (it.req === 'forge' && !hasForge()) { toast(it.name + ' requires a built Forge.', 'warn'); sfx.deny(); return; }
@@ -641,6 +1057,7 @@
       else if (k === 'frost_axe') state.frostAxe = true;
       else if (k === 'frost_armor') state.frostArmor = true;
       else if (k === 'flamethrower') state.flamethrower = true;
+      else if (k === 'goldfish_charm') { state.goldfishCharm = true; state.warmth = Math.min(maxWarmth(), state.warmth + 20); }
       else if (k === 'forge_shard') { state.forgeShard = true; state.shards = Math.min(3, state.shards + 1); spawnFloatText(player.x, 2.7, player.z, '+Sun Shard', 'dmg-shard'); }
       sfx.build();
       if (k === 'forge_shard') { sfx.shard(); toast('Sun Shard #3 forged at the Forge! (' + state.shards + '/3)', 'success'); }
@@ -660,7 +1077,7 @@
   var miniMitts = makeMitts(); miniMitts.root.scale.setScalar(0.62); miniMitts.root.position.y = 0.12; crystal.add(miniMitts.root); var crysGlow = glowSprite(glowTex('110,220,255'), 4.6, 0.5); crysGlow.position.y = 1.3; crystal.add(crysGlow); var crysLight = new THREE.PointLight(0x63d8ff, 1.6, 9, 1.8); crysLight.position.y = 1.4; crystal.add(crysLight);
 
   /* ---------------------------------------------------------------- Part 1 expansion: Frozen Pines / Frostpeak Ruins, mining nodes, frozen Bran & Lyra, Ancient Sun Shrine */
-  var BRAN_SPOT = { x: -26, z: 10 }, LYRA_SPOT = { x: 28, z: 18 }, SHRINE_SPOT = { x: 44, z: -18 };
+  // BRAN_SPOT / LYRA_SPOT / SHRINE_SPOT / FESTIVALS live in the terrain helpers at the top of the world section.
   var iceCages = [], nodes = [], ruins = [];
 
   function makeBran(noShadow) {
@@ -705,24 +1122,25 @@
   }
 
   function makeIronNode() {
-    var g = new THREE.Group(), rockM = mat(0x4c5668, { flatShading: true, roughness: 0.9, metalness: 0.08 }), oreM = mat(0xb8743c, { flatShading: true, roughness: 0.45, metalness: 0.55 }), oreM2 = mat(0x8d9bb0, { flatShading: true, roughness: 0.4, metalness: 0.6 });
-    [[0, 0.62, 0, 0.95, 1.0], [0.62, 0.42, 0.3, 0.52, 0.9], [-0.55, 0.38, -0.25, 0.5, 0.85], [0.15, 0.36, -0.62, 0.45, 0.9]].forEach(function (c, i) { var r = mk(new THREE.DodecahedronGeometry(1, 0), rockM); r.position.set(c[0], c[1], c[2]); r.scale.set(c[3], c[3] * c[4], c[3] * 0.95); r.rotation.set(i * 0.7, i * 1.3, i * 0.4); g.add(r); });
-    [[-0.25, 1.0, 0.45, 0.26, oreM], [0.4, 0.86, 0.5, 0.22, oreM2], [0.05, 1.32, 0.05, 0.24, oreM], [-0.55, 0.72, 0.42, 0.2, oreM2], [0.68, 0.6, 0.4, 0.19, oreM], [-0.1, 0.68, 0.8, 0.2, oreM2]].forEach(function (c, i) { var o = mk(i % 2 ? new THREE.OctahedronGeometry(c[3], 0) : new THREE.DodecahedronGeometry(c[3], 0), c[4]); o.position.set(c[0], c[1], c[2]); o.rotation.set(i, i * 2.1, i * 0.6); g.add(o); });
-    var cap = sph(1, snowM, 9, 6); cap.scale.set(0.55, 0.16, 0.5); at(cap, -0.15, 1.3, -0.22); g.add(cap);
-    var sh = contactShadow(1.1); g.userData.shadow = sh; g.userData.keep = [sh]; g.add(sh); return g;
+    var g = new THREE.Group(), base = new THREE.Group(), oreM = mat(0xb8743c, { flatShading: true, roughness: 0.45, metalness: 0.55 }), oreM2 = mat(0x8d9bb0, { flatShading: true, roughness: 0.4, metalness: 0.6 });
+    g.add(base); var rockM = mat(0x4c5668, { flatShading: true, roughness: 0.9, metalness: 0.08 });
+    [[0, 0.62, 0, 0.95, 1.0], [0.62, 0.42, 0.3, 0.52, 0.9], [-0.55, 0.38, -0.25, 0.5, 0.85], [0.15, 0.36, -0.62, 0.45, 0.9]].forEach(function (c, i) { var r = mk(new THREE.DodecahedronGeometry(1, 0), rockM); r.position.set(c[0], c[1], c[2]); r.scale.set(c[3], c[3] * c[4], c[3] * 0.95); r.rotation.set(i * 0.7, i * 1.3, i * 0.4); base.add(r); });
+    var cap = sph(1, snowM, 9, 6); cap.scale.set(0.55, 0.16, 0.5); at(cap, -0.15, 1.3, -0.22); base.add(cap);
+    [[-0.25, 1.3, 0.45, 0.26, oreM], [0.4, 1.16, 0.5, 0.22, oreM2], [0.05, 1.66, 0.05, 0.24, oreM], [-0.55, 1.02, 0.42, 0.2, oreM2], [0.68, 0.9, 0.4, 0.19, oreM], [-0.1, 0.98, 0.8, 0.2, oreM2]].forEach(function (c, i) { var o = mk(i % 2 ? new THREE.OctahedronGeometry(c[3], 0) : new THREE.DodecahedronGeometry(c[3], 0), c[4]); o.position.set(c[0], c[1], c[2]); o.rotation.set(i, i * 2.1, i * 0.6); g.add(o); });
+    var sh = contactShadow(1.1); g.userData.shadow = sh; g.userData.base = base; g.add(sh); return g;
   }
   function makeCrystalNode() {
-    var g = new THREE.Group(), rockM = mat(0x55627a, { flatShading: true, roughness: 0.92 });
+    var g = new THREE.Group(), base = new THREE.Group(), rockM = mat(0x55627a, { flatShading: true, roughness: 0.92 });
     var cm = lin(new THREE.MeshStandardMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.84, roughness: 0.12, metalness: 0.25, emissive: 0x2bb7e8, emissiveIntensity: 1.1, depthWrite: false })), cm2 = lin(new THREE.MeshStandardMaterial({ color: 0xcdf5ff, transparent: true, opacity: 0.72, roughness: 0.1, metalness: 0.2, emissive: 0x7fe3ff, emissiveIntensity: 0.9, depthWrite: false }));
-    var base = mk(new THREE.DodecahedronGeometry(1, 0), rockM); base.scale.set(0.95, 0.42, 0.9); base.position.y = 0.26; g.add(base);
-    [[0, 1.35, 0, 0.42, 2.1, 0, 0, cm], [0.44, 0.92, 0.25, 0.3, 1.5, 0, -0.4, cm2], [-0.42, 0.88, -0.22, 0.28, 1.45, 0, 0.42, cm2], [0.2, 0.8, -0.44, 0.24, 1.25, 0.36, 0, cm], [-0.24, 0.78, 0.44, 0.23, 1.15, -0.42, 0, cm2]].forEach(function (c) { var cr = new THREE.Mesh(new THREE.ConeGeometry(c[3], c[4], 5), c[7]); cr.position.set(c[0], c[1], c[2]); cr.rotation.set(c[5], 0, c[6]); cr.castShadow = false; g.add(cr); });
-    var glow = glowSprite(glowTex('120,225,255'), 4.2, 0.42); glow.position.y = 1.5; g.add(glow);
-    var cap = sph(1, snowM, 8, 5); cap.scale.set(0.42, 0.14, 0.4); at(cap, 0.1, 0.66, 0.38); g.add(cap);
-    var sh = contactShadow(1.15); g.userData.shadow = sh; g.userData.glow = glow; g.userData.keep = [sh, glow]; g.add(sh); return g;
+    var b0 = mk(new THREE.DodecahedronGeometry(1, 0), rockM); b0.scale.set(0.95, 0.42, 0.9); b0.position.y = 0.26; base.add(b0);
+    var cap = sph(1, snowM, 8, 5); cap.scale.set(0.42, 0.14, 0.4); at(cap, 0.1, 0.66, 0.38); base.add(cap);
+    [[0, 1.55, 0, 0.42, 2.1, 0, 0, cm], [0.44, 1.1, 0.25, 0.3, 1.5, 0, -0.4, cm2], [-0.42, 1.05, -0.22, 0.28, 1.45, 0, 0.42, cm2], [0.2, 0.95, -0.44, 0.24, 1.25, 0.36, 0, cm], [-0.24, 0.92, 0.44, 0.23, 1.15, -0.42, 0, cm2]].forEach(function (c) { var cr = new THREE.Mesh(new THREE.ConeGeometry(c[3], c[4], 5), c[7]); cr.position.set(c[0], c[1], c[2]); cr.rotation.set(c[5], 0, c[6]); cr.castShadow = false; g.add(cr); });
+    var glow = glowSprite(glowTex('120,225,255'), 4.2, 0.42); glow.position.y = 1.6; g.add(glow);
+    var sh = contactShadow(1.15); g.userData.shadow = sh; g.userData.glow = glow; g.userData.base = base; g.userData.keep = [sh, glow]; g.add(base); g.add(sh); return g;
   }
 
   function makeIceCage(x, z) {
-    var g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    var g = new THREE.Group(); g.position.set(x, terrainH(x, z), z); scene.add(g);
     var core = new THREE.Mesh(new THREE.OctahedronGeometry(1.25, 0), iceMat); core.scale.set(0.85, 1.45, 0.85); core.position.y = 1.35; g.add(core);
     var sh2 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.9, 5), iceMat2); sh2.position.set(0.55, 1.0, 0.35); sh2.rotation.z = -0.35; g.add(sh2);
     var sh3 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.5, 5), iceMat2); sh3.position.set(-0.5, 0.8, -0.3); sh3.rotation.z = 0.4; g.add(sh3);
@@ -774,30 +1192,32 @@
   }
 
   var shrine = { x: SHRINE_SPOT.x, z: SHRINE_SPOT.z, claimed: false, orbY: 3.25 };
-  shrine.mesh = makeShrine(); shrine.mesh.position.set(shrine.x, 0, shrine.z); shrine.mesh.rotation.y = Math.atan2(-shrine.x, -shrine.z); scene.add(shrine.mesh);
+  shrine.mesh = makeShrine(); shrine.mesh.position.set(shrine.x, terrainH(shrine.x, shrine.z), shrine.z); shrine.mesh.rotation.y = Math.atan2(-shrine.x, -shrine.z); scene.add(shrine.mesh);
   (function placeRuins() {
     var gap = Math.atan2(-shrine.z, -shrine.x); // leave the overgrown entrance facing camp
-    for (var i = 0; i < 6; i++) { var a = gap + 0.72 + i * (TAU - 1.44) / 5, R = 8.6, x = shrine.x + Math.cos(a) * R, z = shrine.z + Math.sin(a) * R; var g = makeRuinWall(2.4, 1.65 + (i % 3) * 0.08); g.position.set(x, 0, z); g.rotation.y = a - Math.PI / 2; scene.add(g); ruins.push({ group: g, x: x, z: z, rot: g.rotation.y, glb: null, keep: [g.userData.shadow] }); }
+    for (var i = 0; i < 6; i++) { var a = gap + 0.72 + i * (TAU - 1.44) / 5, R = 8.6, x = shrine.x + Math.cos(a) * R, z = shrine.z + Math.sin(a) * R; var g = makeRuinWall(2.4, 1.65 + (i % 3) * 0.08); g.position.set(x, terrainH(x, z), z); g.rotation.y = a - Math.PI / 2; scene.add(g); ruins.push({ group: g, x: x, z: z, rot: g.rotation.y, glb: null, keep: [g.userData.shadow] }); }
   })();
 
   (function placeNodes() {
-    var i, tries, a, rad, x, z, ok, j, kind, g, bs, rotY;
-    for (i = 0; i < 24; i++) {
-      kind = i < 14 ? 'iron' : 'crystal';
-      for (tries = 0; tries < 400; tries++) {
-        a = sr() * TAU; rad = kind === 'iron' ? 24.5 + sr() * 13.5 : 42 + sr() * 14; // 14 Iron Veins in Zone 2 (22-40m), 10 Frost Crystals in Zone 3 (40-58m)
+    var i, tries, a, rad, x, z, ok, j, kind, g, bs, rotY, rk, y;
+    var IRON_COUNT = 64, CRYSTAL_COUNT = 62, TOTAL = IRON_COUNT + CRYSTAL_COUNT;
+    for (i = 0; i < TOTAL; i++) {
+      kind = i < IRON_COUNT ? 'iron' : 'crystal'; ok = false;
+      for (tries = 0; tries < 500; tries++) {
+        a = sr() * TAU; rad = kind === 'iron' ? 160 + sr() * 138 : 318 + sr() * 130; // Iron Veins across the Frozen Pines (160-298m), Frost Crystals across Frostpeak Ruins (318-448m)
         x = Math.cos(a) * rad; z = Math.sin(a) * rad; ok = true;
-        if (Math.sqrt(dist2(x, z, POND.x, POND.z)) < POND.r + 2.6) ok = false;
-        if (ok && dist2(x, z, shrine.x, shrine.z) < 11.5 * 11.5) ok = false;
-        if (ok && (dist2(x, z, BRAN_SPOT.x, BRAN_SPOT.z) < 4.2 * 4.2 || dist2(x, z, LYRA_SPOT.x, LYRA_SPOT.z) < 4.2 * 4.2)) ok = false;
+        if (nearPOI(x, z, 0.5)) ok = false;
+        if (ok && (dist2(x, z, BRAN_SPOT.x, BRAN_SPOT.z) < 5.5 * 5.5 || dist2(x, z, LYRA_SPOT.x, LYRA_SPOT.z) < 5.5 * 5.5)) ok = false;
         for (j = 0; ok && j < trees.length; j++) if (trees[j].alive && dist2(x, z, trees[j].x, trees[j].z) < 3.4 * 3.4) ok = false;
         for (j = 0; ok && j < rocks.length; j++) if (rocks[j].alive && dist2(x, z, rocks[j].x, rocks[j].z) < 3.4 * 3.4) ok = false;
         for (j = 0; ok && j < ruins.length; j++) if (dist2(x, z, ruins[j].x, ruins[j].z) < 3.0 * 3.0) ok = false;
-        for (j = 0; ok && j < nodes.length; j++) if (dist2(x, z, nodes[j].x, nodes[j].z) < 6.0 * 6.0) ok = false;
+        for (j = 0; ok && j < nodes.length; j++) if (dist2(x, z, nodes[j].x, nodes[j].z) < 12.0 * 12.0) ok = false;
         if (ok) break;
       }
-      g = kind === 'iron' ? makeIronNode() : makeCrystalNode(); bs = 0.92 + sr() * 0.16; rotY = sr() * TAU; at(g, x, 0, z); g.rotation.y = rotY; g.scale.setScalar(bs); scene.add(g);
-      nodes.push({ kind: kind, group: g, x: x, z: z, baseS: bs, baseRot: rotY, barH: kind === 'iron' ? 2.15 : 2.7, hp: kind === 'iron' ? 5 : 4, maxHp: kind === 'iron' ? 5 : 4, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0, glb: null, keep: g.userData.keep, shadow: g.userData.shadow });
+      if (!ok) continue;
+      g = kind === 'iron' ? makeIronNode() : makeCrystalNode(); bs = 0.92 + sr() * 0.16; rotY = sr() * TAU; y = terrainH(x, z); at(g, x, y, z); g.rotation.y = rotY; g.scale.setScalar(bs); scene.add(g);
+      rk = kind === 'iron' ? (sr() < 0.5 ? 'rock_s5' : 'rock_s6') : (sr() < 0.5 ? 'rock_s3' : 'rock_s2');
+      nodes.push({ kind: kind, group: g, x: x, z: z, y: y, baseS: bs, baseRot: rotY, rockKey: rk, barH: kind === 'iron' ? 2.45 : 2.95, hp: kind === 'iron' ? 5 : 4, maxHp: kind === 'iron' ? 5 : 4, alive: true, regrow: 0, shake: 0, grow: 1, barTimer: 0, glb: null, keep: g.userData.keep, shadow: g.userData.shadow });
     }
   })();
 
@@ -845,57 +1265,142 @@
   }
 
   var entities = [], spawnT = 1.5, warnT = 5, bmSpawned = 0, arrowsFired = 0;
-  function randomSpawn() {
-    for (var k = 0; k < 40; k++) { var a = rand(0, TAU), r = rand(21, 31), x = player.x + Math.cos(a) * r, z = player.z + Math.sin(a) * r; if (Math.sqrt(x * x + z * z) > WORLD_R - 3) continue; if (Math.sqrt(dist2(x, z, POND.x, POND.z)) < POND.r + 2.2) continue; if (Math.sqrt(dist2(x, z, shrine.x, shrine.z)) < 7) continue; if (dist2(x, z, player.x, player.z) < 190) continue; return { x: x, z: z }; } return { x: -24, z: -24 };
+  /* Wildlife & predator catalogue (Poly Art animal packs: wolves, bears, boars, deer, foxes, rabbits — rooted at y = terrain height). */
+  var KIND_INFO = {
+    rabbit: { hostile: false, hp: 12, speed: 4.6, radius: 0.5, dmg: 0, meat: 1, baitCh: 0.62, models: ['rabbit', 'rabbit', 'rabbit_arctic', 'rabbit_brown'], label: 'Snow Rabbit', barY: 1.25, floatY: 0.85, wander: 2.3, fleeAt: 8.5, fleeSpd: 5.9, habitat: [18, 448], ambient: 15 },
+    fox: { hostile: false, hp: 26, speed: 5.2, radius: 0.62, dmg: 0, meat: 1, baitCh: 0.5, gold: 0.14, models: ['fox', 'fox', 'fox_arctic', 'fox_ember'], label: 'Red Fox', barY: 1.45, floatY: 1.0, wander: 2.4, fleeAt: 10.5, fleeSpd: 7.4, habitat: [64, 450], ambient: 9 },
+    deer: { hostile: false, hp: 54, speed: 5.4, radius: 0.95, dmg: 0, meat: 3, baitCh: 0.3, models: ['deer_stag', 'deer_stag_alt', 'deer_doe', 'deer_doe', 'deer_calf', 'deer_frost'], label: 'Deer', barY: 2.75, floatY: 2.0, wander: 2.1, fleeAt: 13.5, fleeSpd: 7.8, habitat: [76, 450], ambient: 11 },
+    boar: { hostile: false, hp: 88, speed: 4.8, radius: 1.05, dmg: 12, meat: 3, models: ['boar', 'boar', 'boar_red'], label: 'Wild Boar', barY: 1.95, floatY: 1.35, territorial: 7.5, habitat: [84, 450], ambient: 6 },
+    wolf: { hostile: true, hp: 46, radius: 0.95, dmg: 7, meat: 1, models: ['wolf', 'wolf', 'wolf_white', 'wolf_black'], label: 'Frost Wolf', barY: 2.15, floatY: 1.55 },
+    bear: { hostile: true, hp: 115, radius: 1.35, dmg: 15, meat: 3, models: ['bear', 'bear', 'bear_dark'], label: 'Snow Bear', barY: 3.2, floatY: 2.4, habitat: [140, 450], ambient: 3 },
+    golem: { hostile: true, hp: 220, radius: 1.55, dmg: 22, meat: 4, label: 'Frost Golem', model: 'frost_golem', barY: 3.85, floatY: 2.95 },
+    monarch: { hostile: true, hp: 950, radius: 2.1, dmg: 32, meat: 6, gold: 2, boss: true, final: true, label: 'Frost Monarch', model: 'frost_monarch', barY: 5.55, floatY: 4.6 },
+    alpha: { hostile: true, hp: 320, radius: 1.7, dmg: 20, meat: 4, gold: 1, boss: true, label: 'Blood Alpha', barY: 3.95, floatY: 2.95, model: 'wolf_black', modelScale: 2.15 }
+  };
+  var MONARCH_PHASES = {
+    1: { speed: 3.5, atk: 1.45, novaEvery: 7.0, novaR: 4.2, novaDmg: 18 },
+    2: { speed: 3.95, atk: 1.26, novaEvery: 6.0, novaR: 5.0, novaDmg: 22 },
+    3: { speed: 4.35, atk: 1.08, novaEvery: 4.8, novaR: 5.6, novaDmg: 26 }
+  };
+  function pickModel(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function blockedSpot(x, z, pad) { // camp, pond, POIs & big props never receive spawns
+    pad = pad || 0;
+    if (x * x + z * z < (20 + pad) * (20 + pad)) return true;
+    if (dist2(x, z, POND.x, POND.z) < Math.pow(POND.r + 2.4 + pad, 2)) return true;
+    if (nearPOI(x, z, pad)) return true;
+    for (var i = 0; i < solidProps.length; i++) { var s = solidProps[i]; if (dist2(x, z, s.x, s.z) < Math.pow(s.r + 1.2 + pad, 2)) return true; }
+    return false;
   }
-  function spawnEntity(kind, x, z) {
-    if (x == null) { var p = randomSpawn(); x = p.x; z = p.z; } var model, def; if (kind === 'rabbit') { model = makeRabbit(); def = { kind: kind, hostile: false, hp: 12, speed: 4.5, radius: 0.5, dmg: 0, meat: 1, baitCh: 0.6 }; }
-    else if (kind === 'wolf') { model = makeCanine({}); def = { kind: kind, hostile: true, hp: 40 + state.day * 4, speed: 4.55 + Math.min(state.day, 6) * 0.12, radius: 0.95, dmg: 7 + Math.min(state.day - 1, 5), meat: 1 }; }
-    else if (kind === 'bear') { model = makeBear(); def = { kind: kind, hostile: true, hp: 108 + state.day * 10, speed: 3.05, radius: 1.35, dmg: 15 + Math.min(state.day - 1, 6), meat: 3 }; }
-    else if (kind === 'golem') { model = makeGolem(); def = { kind: kind, hostile: true, hp: 220 + state.day * 12, speed: 2.3, radius: 1.55, dmg: 22, meat: 4 }; }
-    else if (kind === 'monarch') { model = makeMonarch(); def = { kind: kind, hostile: true, boss: true, final: true, hp: 950, speed: 3.45, radius: 2.1, dmg: 32, meat: 6, gold: 2 }; }
-    else { model = makeCanine({ color: 0x2a1d24, belly: 0x5a222b, eye: 0xff2a2a, scale: 1.7, spikes: true, spike: 0x3a0d14 }); def = { kind: 'alpha', hostile: true, boss: true, hp: 320 + state.day * 14, speed: 4.25, radius: 1.7, dmg: 20 + Math.min(state.day, 8), meat: 4, gold: 1 }; }
-    def.model = model; def.x = x; def.z = z; def.yaw = rand(0, TAU); def.wt = rand(1, 3); def.wx = Math.cos(rand(0, TAU)); def.wz = Math.sin(rand(0, TAU)); def.anim = rand(0, TAU); def.flash = 0; def.atkCd = 0; def.lunge = 0; def.alert = 0; def.dead = false; def.barTimer = 0; def.maxHp = def.hp; model.root.add(contactShadow(def.radius * (kind === 'alpha' ? 1.25 : kind === 'monarch' ? 1.2 : kind === 'golem' ? 1.3 : 1.5))); model.root.position.set(x, 0, z); model.root.rotation.y = def.yaw; attachEnemyBob(def); scene.add(model.root); entities.push(def); return def;
+  function randomSpawn() { // night predators materialise in a ring around the player
+    for (var k = 0; k < 40; k++) { var a = rand(0, TAU), r = rand(22, 33), x = player.x + Math.cos(a) * r, z = player.z + Math.sin(a) * r, rr = Math.sqrt(x * x + z * z); if (rr > WORLD_R - 3) continue; if (blockedSpot(x, z, 0)) continue; if (dist2(x, z, player.x, player.z) < 190) continue; return { x: x, z: z }; }
+    return { x: clamp(player.x - 22, -(WORLD_R - 6), WORLD_R - 6), z: clamp(player.z + 18, -(WORLD_R - 6), WORLD_R - 6) };
   }
-  function randomSpawnZone3() { // Frostpeak Ruins ring (r >= 42) for roaming Frost Golems
-    for (var k = 0; k < 60; k++) { var a = rand(0, TAU), r = rand(ZONE_RUINS + 2.6, WORLD_R - 3), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.sqrt(dist2(x, z, POND.x, POND.z)) < POND.r + 2.2) continue; if (Math.sqrt(dist2(x, z, shrine.x, shrine.z)) < 9.5) continue; if (dist2(x, z, player.x, player.z) < 150) continue; return { x: x, z: z }; } return { x: -43, z: 22 };
+  function ambientSpawn(hab, minP, maxP) { // habitat ring anywhere on the huge map, out of sight of the player
+    for (var k = 0; k < 70; k++) { var a = rand(0, TAU), r = rand(hab[0], hab[1]), x = Math.cos(a) * r, z = Math.sin(a) * r, d2 = dist2(x, z, player.x, player.z); if (d2 < minP * minP || d2 > maxP * maxP) continue; if (blockedSpot(x, z, 1.2)) continue; var ok = true; for (var j = 0; j < entities.length; j++) if (!entities[j].dead && dist2(x, z, entities[j].x, entities[j].z) < 5 * 5) { ok = false; break; } if (ok) return { x: x, z: z }; }
+    return null;
+  }
+  function randomSpawnZone3() { // Frostpeak Ruins ring (r >= 180m): roaming Frost Golems
+    for (var k = 0; k < 90; k++) { var a = rand(0, TAU), r = rand(ZONE_RUINS + 5, WORLD_R - 4), x = Math.cos(a) * r, z = Math.sin(a) * r; if (blockedSpot(x, z, 1)) continue; if (dist2(x, z, player.x, player.z) < 65 * 65) continue; return { x: x, z: z }; }
+    return { x: -330, z: 210 };
   }
   function findBossSpawn() {
-    for (var k = 0; k < 60; k++) { var a = rand(0, TAU), r = rand(15, 19.5), x = player.x + Math.cos(a) * r, z = player.z + Math.sin(a) * r, rr = Math.hypot(x, z); if (rr > WORLD_R - 5) continue; if (Math.sqrt(dist2(x, z, POND.x, POND.z)) < POND.r + 3) continue; if (Math.sqrt(dist2(x, z, shrine.x, shrine.z)) < 9) continue; if (dist2(x, z, player.x, player.z) < 180) continue; return { x: x, z: z }; }
+    for (var k = 0; k < 60; k++) { var a = rand(0, TAU), r = rand(15, 20.5), x = player.x + Math.cos(a) * r, z = player.z + Math.sin(a) * r, rr = Math.hypot(x, z); if (rr > WORLD_R - 5) continue; if (blockedSpot(x, z, 0)) continue; if (dist2(x, z, player.x, player.z) < 180) continue; return { x: x, z: z }; }
     return { x: clamp(player.x - 14, -(WORLD_R - 8), WORLD_R - 8), z: clamp(player.z + 10, -(WORLD_R - 8), WORLD_R - 8) };
   }
   function countKind(k) { var n = 0; for (var i = 0; i < entities.length; i++) if (!entities[i].dead && entities[i].kind === k) n++; return n; }
+  function spawnEntity(kind, x, z, opts) {
+    opts = opts || {};
+    var info = KIND_INFO[kind] || KIND_INFO.wolf, def, model, day = state.day;
+    if (kind === 'rabbit' || kind === 'fox' || kind === 'deer' || kind === 'boar') {
+      // procedural fallbacks when the animal GLBs are unavailable (e.g. opened via file://): simple recoloured critters
+      if (kind === 'rabbit') model = makeRabbit();
+      else if (kind === 'fox') model = makeCanine({ color: 0xd9722e, belly: 0xf2e6d0, eye: 0x1c1c1c, scale: 0.68 });
+      else if (kind === 'deer') model = makeCanine({ color: 0x9a6a48, belly: 0xe8d6bc, eye: 0x1c1c1c, scale: 1.15 });
+      else model = makeBear();
+      def = { kind: kind, hostile: false, hp: info.hp, speed: info.speed, radius: info.radius, dmg: info.dmg, meat: info.meat, baitCh: info.baitCh || 0, gold: Math.random() < (info.gold || 0) ? 1 : 0, ambient: true };
+      def.maxHp = def.hp;
+    } else if (kind === 'wolf') {
+      model = makeCanine({}); def = { kind: kind, hostile: true, hp: 42 + day * 4, speed: 4.55 + Math.min(day, 6) * 0.12, radius: 0.95, dmg: 7 + Math.min(day - 1, 5), meat: 1 };
+    } else if (kind === 'bear') {
+      model = makeBear(); def = { kind: kind, hostile: true, hp: 108 + day * 10, speed: 3.15, radius: 1.35, dmg: 15 + Math.min(day - 1, 6), meat: 3 };
+    } else if (kind === 'golem') {
+      model = makeGolem(); def = { kind: kind, hostile: true, hp: 220 + day * 12, speed: 2.5, radius: 1.55, dmg: 22, meat: 4 };
+    } else if (kind === 'monarch') {
+      model = makeMonarch(); def = { kind: kind, hostile: true, boss: true, final: true, hp: 950, speed: 3.5, radius: 2.1, dmg: 32, meat: 6, gold: 2 };
+    } else { // alpha
+      model = makeCanine({ color: 0x2a1d24, belly: 0x5a222b, eye: 0xff2a2a, scale: 1.7, spikes: true, spike: 0x3a0d14 });
+      def = { kind: 'alpha', hostile: true, boss: true, hp: 320 + day * 14, speed: 4.3, radius: 1.7, dmg: 20 + Math.min(day, 8), meat: 4, gold: 1 };
+    }
+    var dmul = diff(); def.hp = Math.round(def.hp * dmul.hp); def.dmg = Math.round((def.dmg || 0) * dmul.dmg * 10) / 10;
+    if (kind === 'monarch') { def.novaCd = 5; def.novaT = 0; def.novaR = 0; def.novaX = 0; def.novaZ = 0; def.phase = 1; }
+    if (x == null) { var p = randomSpawn(); x = p.x; z = p.z; }
+    def.x = x; def.z = z; def.yaw = rand(0, TAU); def.wt = rand(1, 3); var wa = rand(0, TAU); def.wx = Math.cos(wa); def.wz = Math.sin(wa); def.anim = rand(0, TAU); def.flash = 0; def.atkCd = rand(0.2, 1.1); def.lunge = 0; def.alert = 0; def.dead = false; def.barTimer = 0; def.angry = 0; def.calmT = 0; def.howlT = 0; def.atkAnimT = 0;
+    def.maxHp = def.hp; def.ambient = !!def.ambient;
+    def.modelKey = opts.modelKey || info.model || (info.models ? pickModel(info.models) : kind);
+    def.modelScale = opts.modelScale || info.modelScale || (BOB_MODELS[def.modelKey] && BOB_MODELS[def.modelKey].scale) || 1;
+    def.model = model; model.root.add(contactShadow(def.radius * (kind === 'alpha' ? 1.25 : kind === 'monarch' ? 1.2 : kind === 'golem' ? 1.3 : (kind === 'deer' ? 1.5 : 1.5))));
+    model.root.position.set(x, terrainH(x, z), z); model.root.rotation.y = def.yaw; attachEnemyBob(def); scene.add(model.root); entities.push(def); return def;
+  }
+  function populateWildlife() { // spread initial ambient animals over the huge map when a run starts
+    var n, p, seed = [['deer', 8], ['fox', 6], ['boar', 5], ['rabbit', 10], ['bear', 2]];
+    for (var s = 0; s < seed.length; s++) for (n = 0; n < seed[s][1]; n++) { var hab = KIND_INFO[seed[s][0]].habitat || [24, 440]; p = ambientSpawn(hab, 20, 300); if (p) spawnEntity(seed[s][0], p.x, p.z); }
+  }
   function manageSpawns(dt) {
-    spawnT -= dt; if (spawnT > 0) return; spawnT = 2.3;
+    spawnT -= dt; if (spawnT > 0) return; spawnT = 2.4;
     var night = state.isNight, bm = state.bloodMoon, day = state.day, i, e, n3 = 0, nWave = 0, nAll = 0;
-    for (i = 0; i < entities.length; i++) { e = entities[i]; if (e.dead || e.kind !== 'golem') continue; nAll++; if (e.zone === 3) n3++; if (e.wave) nWave++; }
-    if (countKind('rabbit') < 5) spawnEntity('rabbit');
-    var wantW = night ? (bm ? 4 : Math.min(2 + Math.floor(day / 2), 4)) : 0; if (countKind('wolf') < wantW) spawnEntity('wolf');
-    if (countKind('bear') < (night ? 2 : 1)) spawnEntity('bear');
-    if (bm && !bmSpawned) { bmSpawned = 1; if (countKind('alpha') < 1) spawnEntity('alpha'); }
-    if (day >= 13) { // Frost Golems: roam Zone 3 and join night waves from Day 13 onward
+    for (i = entities.length - 1; i >= 0; i--) { // cull far-away ambient wildlife so the population stays bounded
+      e = entities[i]; if (e.dead) continue;
+      var dd = Math.sqrt(dist2(e.x, e.z, player.x, player.z));
+      if (e.ambient && !e.wave && !e.boss) { if (e.kind === 'golem') { if (dd > 200 && e.zone === 3) e.dead = true; } else if (dd > 155) e.dead = true; }
+    }
+    for (i = 0; i < entities.length; i++) { e = entities[i]; if (e.dead) continue; if (e.kind === 'golem') { if (e.zone === 3) n3++; if (e.wave) nWave++; } if (e.hostile) nAll++; }
+    // ambient wildlife across the whole 920 m Frostwilds (always spawned out of sight, then culled when left far behind)
+    var amb = ['rabbit', 'fox', 'deer', 'boar'];
+    for (i = 0; i < amb.length; i++) {
+      var k = amb[i], info = KIND_INFO[k]; if (countKind(k) >= info.ambient) continue;
+      var pos = ambientSpawn(info.habitat, 32, 120); if (pos) spawnEntity(k, pos.x, pos.z);
+    }
+    if (countKind('bear') < (night ? 3 : KIND_INFO.bear.ambient)) {
+      var bp = ambientSpawn(KIND_INFO.bear.habitat, night ? 30 : 50, 135);
+      if (bp) { var ab = spawnEntity('bear', bp.x, bp.z); ab.ambient = !(night && dist2(bp.x, bp.z, player.x, player.z) < 52 * 52); }
+    }
+    // night packs: frost wolves (more on a Blood Moon) + snow bears closing in on the camp
+    var wantW = night ? (bm ? 4 : Math.min(2 + Math.floor(day / 2), 4)) : 0;
+    if (countKind('wolf') < wantW) { var wf = spawnEntity('wolf'); if (Math.random() < 0.35) wf.howlT = 2.2; }
+    if (night && countKind('bear') < 2) { var nb = spawnEntity('bear'); nb.ambient = false; var nd = Math.sqrt(dist2(nb.x, nb.z, player.x, player.z)); if (nd > 46) { nb.dead = true; } }
+    if (bm && !bmSpawned) { bmSpawned = 1; if (countKind('alpha') < 1) { var al = spawnEntity('alpha'); al.howlT = 2.4; } }
+    if (day >= 13) { // Frost Golems roam Frostpeak Ruins (Zone 3) and join night waves from Day 13 onward
       var wantZ3 = 2 + (day >= 19 ? 1 : 0) + (day >= 25 ? 1 : 0);
-      if (n3 < wantZ3) { var zp = randomSpawnZone3(), ge = spawnEntity('golem', zp.x, zp.z); ge.zone = 3; }
+      if (n3 < wantZ3) { var zp = randomSpawnZone3(), ge = spawnEntity('golem', zp.x, zp.z); ge.zone = 3; ge.ambient = true; }
       var wantNightG = night ? Math.min(1 + Math.floor((day - 13) / 6), 3) : 0;
-      if (nWave < wantNightG) { var we = spawnEntity('golem'); we.wave = true; }
+      if (nWave < wantNightG) { var we = spawnEntity('golem'); we.wave = true; we.ambient = false; }
     }
     if (state.siege && !state.victory && countKind('monarch') > 0) { // Final Siege adds
       if (countKind('wolf') < wantW + 2) spawnEntity('wolf');
-      if (countKind('bear') < 3) spawnEntity('bear');
-      if (nAll < 6) { var sg = spawnEntity('golem'); sg.wave = true; }
+      if (countKind('bear') < 3) { var sb2 = spawnEntity('bear'); sb2.ambient = false; }
+      if (nAll < 8) { var sg = spawnEntity('golem'); sg.wave = true; sg.ambient = false; }
     }
   }
   function forwardDot(tx, tz) { var dx = tx - player.x, dz = tz - player.z, d = Math.hypot(dx, dz) || 1; return (Math.sin(player.yaw) * dx + Math.cos(player.yaw) * dz) / d; }
   function moveEnt(e, ax, az, sp, dt, turn) {
-    var m = Math.hypot(ax, az) || 1, nx = e.x + ax / m * sp * dt, nz = e.z + az / m * sp * dt, nr = Math.sqrt(nx * nx + nz * nz), nlim = WORLD_R - 0.8; if (nr > nlim) { nx *= nlim / nr; nz *= nlim / nr; } e.model.vx = nx - e.x; e.model.vz = nz - e.z; e.x = nx; e.z = nz; if (Math.abs(e.model.vx) + Math.abs(e.model.vz) > 1e-5) { var ty = Math.atan2(e.model.vx, e.model.vz), dy = ty - e.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; e.yaw += dy * Math.min(1, turn * dt * 10); } e.model.root.position.set(e.x, 0, e.z); e.model.root.rotation.y = e.yaw;
+    var slowF = 1;
+    for (var fi = 0; fi < buildings.length; fi++) { var fbb = buildings[fi]; if (fbb.type !== 'fence' && fbb.type !== 'stone_wall') continue; if (dist2(e.x, e.z, fbb.x, fbb.z) < 2.9 * 2.9) { slowF = 0.58; break; } }
+    var m = Math.hypot(ax, az) || 1, nx = e.x + ax / m * sp * slowF * dt, nz = e.z + az / m * sp * slowF * dt, nr = Math.sqrt(nx * nx + nz * nz), nlim = WORLD_R - 0.8; if (nr > nlim) { nx *= nlim / nr; nz *= nlim / nr; }
+    for (var i = 0; i < solidProps.length; i++) { var s = solidProps[i], dx = nx - s.x, dz = nz - s.z, d2 = dx * dx + dz * dz, rr = s.r + 0.45; if (d2 < rr * rr && d2 > 1e-4) { var d = Math.sqrt(d2), push = (rr - d) / d; nx += dx * push; nz += dz * push; } }
+    for (var bi2 = 0; bi2 < buildings.length; bi2++) { var bb2 = buildings[bi2], bx2 = nx - bb2.x, bz2 = nz - bb2.z, bd2 = bx2 * bx2 + bz2 * bz2, br2 = bb2.radius * 0.82 + (e.radius || 0.6) * 0.78; if (bd2 < br2 * br2 && bd2 > 1e-4) { var bd = Math.sqrt(bd2), pushB = (br2 - bd) / bd; nx += bx2 * pushB; nz += bz2 * pushB; } }
+    e.model.vx = nx - e.x; e.model.vz = nz - e.z; e.x = nx; e.z = nz; if (Math.abs(e.model.vx) + Math.abs(e.model.vz) > 1e-5) { var ty = Math.atan2(e.model.vx, e.model.vz), dy = ty - e.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; e.yaw += dy * Math.min(1, turn * dt * 10); }
+    e.model.root.position.set(e.x, terrainH(e.x, e.z), e.z); e.model.root.rotation.y = e.yaw;
   }
   function animateBeast(e, dt, moving) {
     var lmax = e.lungeMax || 0.28;
-    if (e.model.glb) { // Bob skinned model: skeletal idle / walk / run clips + short lunge shift (Frost Monarch also plays its attack clip)
+    e.atkAnimT = Math.max(0, (e.atkAnimT || 0) - dt); e.howlT = Math.max(0, (e.howlT || 0) - dt);
+    if (e.model.glb) { // skinned Poly Art model: idle / walk / run / attack / howl / growl clips
       var glb = e.model.glb, fast = false;
       if (moving) { var sp = Math.hypot(e.model.vx || 0, e.model.vz || 0) / Math.max(dt, 1e-4); fast = sp > (e.speed || 3) * 0.55; }
-      if (e.kind === 'monarch' && e.lunge > 0 && glb.actions.attack) glb.playClip('attack', 1.9, 0.06);
-      else glb.playClip(moving ? (fast ? 'run' : 'walk') : 'idle', moving ? (fast ? (e.kind === 'bear' ? 1.65 : e.kind === 'golem' ? 1.25 : 1.55) : 1.15) : 1);
+      if (e.howlT > 0 && glb.actions.howl) glb.playClip('howl', 1.15, 0.12);
+      else if (e.atkAnimT > 0 && glb.actions.attack) glb.playClip('attack', e.kind === 'monarch' ? 1.9 : 2.3, 0.08);
+      else if (!moving) glb.playClip(e.angry && glb.actions.growl ? 'growl' : 'idle', 1);
+      else glb.playClip(fast ? 'run' : 'walk', e.kind === 'rabbit' ? (fast ? 2.1 : 1.5) : e.kind === 'fox' ? (fast ? 1.7 : 1.25) : e.kind === 'deer' ? (fast ? 1.5 : 1.1) : e.kind === 'boar' ? (fast ? 1.45 : 1.1) : e.kind === 'bear' ? (fast ? 1.35 : 1.0) : (fast ? 1.5 : 1.15), 0.14);
       if (e.lunge > 0) { e.lunge = Math.max(0, e.lunge - dt); glb.root.position.z = Math.sin((1 - e.lunge / lmax) * Math.PI) * (e.boss ? 0.55 : 0.28); } else glb.root.position.z = 0;
       if (e.boss && e.model.root.userData.aura) e.model.root.userData.aura.intensity = 1.7 + Math.sin(state.t * 6) * 0.5;
       return;
@@ -903,9 +1408,14 @@
     e.anim += dt * (moving ? (e.kind === 'bear' ? 7 : e.kind === 'golem' ? 5 : e.kind === 'monarch' ? 6 : 11) : 2.2); var rig = e.model.rig, base = (e.kind === 'alpha' || e.kind === 'monarch') ? 1.7 : 1; rig.position.y = moving ? Math.abs(Math.sin(e.anim)) * (e.kind === 'bear' || e.kind === 'golem' ? 0.07 : e.kind === 'monarch' ? 0.06 : 0.12) * base : 0; rig.rotation.x = moving ? Math.sin(e.anim) * 0.03 : Math.sin(e.anim * 0.7) * 0.012; if (e.lunge > 0) { e.lunge = Math.max(0, e.lunge - dt); rig.position.z = Math.sin((1 - e.lunge / lmax) * Math.PI) * 0.5 * base; if (e.kind === 'monarch') rig.rotation.x = -Math.sin((1 - e.lunge / lmax) * Math.PI) * 0.5; } else rig.position.z = 0; if (e.boss && e.model.root.userData.aura) e.model.root.userData.aura.intensity = 1.7 + Math.sin(state.t * 6) * 0.5;
   }
   function hitEnemy(e, dmg, source) {
-    if (e.dead) return; e.hp -= dmg; e.flash = 1; e.alert = 3; if (e.hostile) e.barTimer = BAR_TIME; var lethal = e.hp <= 0, cls = source === 'arrow' ? 'dmg-arrow' : source === 'fireball' ? 'dmg-fire' : source === 'thorns' ? 'dmg-thorns' : (state.ironAxe || state.frostAxe || lethal) ? 'dmg-crit' : 'dmg-player'; spawnFloatText(e.x, enemyFloatY(e), e.z, '-' + Math.round(dmg), cls); var dx = e.x - player.x, dz = e.z - player.z, dd = Math.hypot(dx, dz) || 1, kb = (e.kind === 'monarch' ? 0.12 : 0.4) * Math.min(1, dmg / 12); e.x += dx / dd * kb; e.z += dz / dd * kb; var kn = Math.sqrt(e.x * e.x + e.z * e.z), klim = WORLD_R - 0.8; if (kn > klim) { e.x *= klim / kn; e.z *= klim / kn; } e.model.root.position.set(e.x, 0, e.z); sfx.hit(e.boss ? 1 : e.kind === 'rabbit' ? 0.5 : 0.8);
+    if (e.dead) return; e.hp -= dmg; e.flash = 1; e.alert = 4; if (e.hostile) e.barTimer = BAR_TIME; var lethal = e.hp <= 0, cls = source === 'arrow' ? 'dmg-arrow' : source === 'fireball' ? 'dmg-fire' : source === 'thorns' ? 'dmg-thorns' : (state.ironAxe || state.frostAxe || lethal) ? 'dmg-crit' : 'dmg-player'; spawnFloatText(e.x, enemyFloatY(e), e.z, '-' + Math.round(dmg), cls); var dx = e.x - player.x, dz = e.z - player.z, dd = Math.hypot(dx, dz) || 1, kb = (e.kind === 'monarch' ? 0.12 : e.ambient ? 0.55 : 0.4) * Math.min(1, dmg / 12); e.x += dx / dd * kb; e.z += dz / dd * kb; var kn = Math.sqrt(e.x * e.x + e.z * e.z), klim = WORLD_R - 0.8; if (kn > klim) { e.x *= klim / kn; e.z *= klim / kn; } e.model.root.position.set(e.x, terrainH(e.x, e.z), e.z); sfx.hit(e.boss ? 1 : (e.kind === 'rabbit' || e.kind === 'fox') ? 0.5 : 0.8);
+    if (e.kind === 'boar' && !e.dead && !e.angry) { e.angry = 1; e.hostile = true; e.calmT = 16; e.atkAnimT = 0.4; if (state.started && !state.over) toast('The boar is enraged!', 'warn'); }
     if (e.hp <= 0) {
-      e.dead = true; state.meat += e.meat || 1; spawnLootDrop(e.x, e.z, 'meat', Math.min(3, e.meat || 1)); var msg = e.kind === 'rabbit' ? 'Rabbit down: +1 raw meat' : e.kind === 'wolf' ? 'Wolf defeated: +1 raw meat' : e.kind === 'bear' ? 'Bear defeated: +3 raw meat' : e.kind === 'golem' ? 'Frost Golem shattered! +4 raw meat' : e.kind === 'monarch' ? 'Frost Monarch defeated! +6 raw meat, +2 goldfish' : 'Blood Alpha slain! +4 meat, +1 goldfish'; if (e.kind === 'rabbit') spawnFloatText(e.x, enemyFloatY(e) + 0.45, e.z, '+1 Meat', 'dmg-meat'); if (e.kind === 'rabbit' && Math.random() < e.baitCh) { state.bait += 1; msg += ' +1 bait'; } if (e.gold) state.goldfish += e.gold; toast(msg, 'success'); sfx.eat(0.45); if (e.boss) sfx.howl(0.5);
+      e.dead = true; state.meat += e.meat || 1; spawnLootDrop(e.x, e.z, 'meat', Math.min(3, e.meat || 1)); if (profile) { profile.kills[e.kind] = (profile.kills[e.kind] || 0) + 1; if (e.gold) profile.stats.goldfish += e.gold; saveProfile(); } var lbl = enemyLabel(e), msg = lbl + ' down: +' + (e.meat || 1) + ' raw meat';
+      if (e.kind === 'rabbit') spawnFloatText(e.x, enemyFloatY(e) + 0.45, e.z, '+1 Meat', 'dmg-meat');
+      if ((e.kind === 'rabbit' || e.kind === 'fox' || e.kind === 'deer') && Math.random() < (e.baitCh || 0)) { state.bait += 1; msg += ' +1 bait'; }
+      if (e.gold) { state.goldfish += e.gold; msg += ' +' + e.gold + ' goldfish'; }
+      toast(msg, 'success'); sfx.eat(0.45); if (e.boss) sfx.howl(0.5);
       if (e.kind === 'alpha' && !state.shardAlpha) { // first Blood Alpha kill awards Sun Shard #1
         state.shardAlpha = true; state.shards = Math.min(3, state.shards + 1);
         spawnFloatText(e.x, enemyFloatY(e) + 0.8, e.z, '+Sun Shard', 'dmg-shard');
@@ -914,61 +1424,140 @@
       if (e.kind === 'monarch') triggerVictory();
     }
   }
-  function damagePlayer(dmg, dx, dz) {
+  function damagePlayer(dmg, dx, dz, src) {
     if (state.over || state.iframe > 0) return; if (state.frostArmor) dmg *= 0.6; // Frost Armor: 40% damage reduction
-    state.iframe = 0.45; state.hp -= dmg; spawnFloatText(player.x, 2.85, player.z, '-' + Math.round(dmg), 'dmg-hurt'); shake = Math.min(0.85, shake + 0.45); sfx.hit(0.9); player.x += dx * 0.7; player.z += dz * 0.7; var pr = Math.sqrt(player.x * player.x + player.z * player.z), plim = WORLD_R - 1; if (pr > plim) { player.x *= plim / pr; player.z *= plim / pr; } if (state.hp <= 0) { state.hp = 0; gameOver(); }
+    state.iframe = 0.45; state.hp -= dmg; spawnFloatText(player.x, (player.y || 0) + 2.85, player.z, '-' + Math.round(dmg), 'dmg-hurt'); shake = Math.min(0.85, shake + 0.45); sfx.hit(0.9); player.x += dx * 0.7; player.z += dz * 0.7; var pr = Math.sqrt(player.x * player.x + player.z * player.z), plim = WORLD_R - 1; if (pr > plim) { player.x *= plim / pr; player.z *= plim / pr; } collidePlayer(); if (src && src.hostile && !src.dead) { for (var wi = 0; wi < buildings.length; wi++) { var wb = buildings[wi]; if (wb.thorns && Math.hypot(player.x - dx * 0.7 - wb.x, player.z - dz * 0.7 - wb.z) <= 3.0) { hitEnemy(src, wb.thorns, 'thorns'); break; } } } if (state.hp <= 0) { state.hp = 0; gameOver(); }
   }
   function updateEntities(dt) {
     for (var i = entities.length - 1; i >= 0; i--) {
-      var e = entities[i]; if (e.dead) { scene.remove(e.model.root); entities.splice(i, 1); continue; } var g = e.model.root, fl = Math.max(0, e.flash - dt * 4.5); e.flash = fl; g.scale.setScalar(1 + fl * 0.14); if (e.model.glb) setBobFlash(e.model.glb, fl); var dx = player.x - e.x, dz = player.z - e.z, d = Math.hypot(dx, dz) || 1, mv = false;
-      if (e.kind === 'rabbit') {
-        e.model.vx = 0; e.model.vz = 0; var sp = e.speed, ax = 0, az = 0; if (state.started && !state.over && d < 8.5) { ax = -dx / d; az = -dz / d; sp = 5.6; }
-        else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(1.5, 4.5); var wa = rand(0, TAU); e.wx = Math.cos(wa); e.wz = Math.sin(wa); } ax = e.wx; az = e.wz; if (state.started && d < 4.5) { ax = 0; az = 0; } }
-        if (ax || az) { moveEnt(e, ax, az, sp, dt, 0.9); mv = true; }
-        if (e.model.glb) { e.model.glb.playClip(mv ? 'hop' : 'idle', mv ? (sp > 5 ? 2.0 : 1.6) : 0.8); g.position.y = 0; }
-        else { e.anim += dt * (mv ? 11 : 3); g.position.y = mv ? Math.abs(Math.sin(e.anim)) * 0.18 : 0; e.model.rig.rotation.z = mv ? Math.sin(e.anim) * 0.06 : 0; }
-      } else {
-        var tx = player.x, tz = player.z, tb = null, kindP = true; var hunting = state.started && !state.over && (e.boss || state.bloodMoon || d < (e.kind === 'bear' ? 11 : e.kind === 'golem' ? 11.5 : 13));
-        if (!hunting) {
-          var bd = 1e9; for (var j = 0; j < buildings.length; j++) { var b = buildings[j], db = Math.sqrt(dist2(e.x, e.z, b.x, b.z)); if (db < bd && db < 24) { bd = db; tb = b; } } if (tb) { tx = tb.x; tz = tb.z; kindP = false; }
-          else if (state.over || !state.started) { animateBeast(e, dt, false); continue; }
-          else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(2, 5); var qa = rand(0, TAU); if (e.zone === 3 && Math.hypot(e.x, e.z) < ZONE_RUINS + 3) qa = Math.atan2(e.z, e.x) + rand(-0.5, 0.5); e.wx = Math.cos(qa); e.wz = Math.sin(qa); } moveEnt(e, e.wx, e.wz, e.speed * 0.32, dt, 0.45); animateBeast(e, dt, Math.hypot(e.model.vx, e.model.vz) > 0.001); continue; }
-        }
-        var ax2 = tx - e.x, az2 = tz - e.z, ad = Math.hypot(ax2, az2) || 1, reach = kindP ? e.radius + 0.85 : e.radius * 0.6 + tb.radius + 0.4;
-        var isHeavy = e.kind === 'golem' || e.kind === 'monarch';
-        if (ad > reach) {
-          if (e.teleRing) e.teleRing.visible = false;
-          moveEnt(e, ax2 / ad, az2 / ad, e.speed, dt, 0.5);
-        } else {
-          e.yaw = Math.atan2(ax2, az2); g.rotation.y = e.yaw; e.model.vx = 0; e.model.vz = 0; e.atkCd -= dt;
-          if (isHeavy) {
-            if (!e.teleRing) {
-              var tr = new THREE.Mesh(new THREE.RingGeometry(0.35, 1.0, 28), new THREE.MeshBasicMaterial({ color: 0xff2b3a, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false }));
-              tr.rotation.x = -Math.PI / 2; tr.position.y = 0.095; tr.visible = false; g.add(tr); e.teleRing = tr;
-            }
-            if (e.atkCd > 0 && e.atkCd < 0.78) {
-              var tk = 1 - e.atkCd / 0.78, rad = e.radius + 1.55;
-              e.teleRing.visible = true; e.teleRing.scale.setScalar(rad * (0.45 + 0.55 * tk));
-              e.teleRing.material.opacity = 0.25 + 0.55 * tk;
-            } else e.teleRing.visible = false;
-          }
-          if (e.atkCd <= 0) {
-            if (e.teleRing) e.teleRing.visible = false;
-            e.atkCd = e.kind === 'bear' ? 1.55 : e.kind === 'golem' ? 2.05 : e.kind === 'monarch' ? 1.45 : e.kind === 'alpha' ? 1.05 : 1.15;
-            e.lungeMax = e.kind === 'monarch' ? 0.62 : 0.28; e.lunge = e.lungeMax;
-            if (kindP) {
-              if (!isHeavy || Math.hypot(player.x - e.x, player.z - e.z) <= reach + 0.9) damagePlayer(e.dmg, ax2 / ad, az2 / ad);
-            } else { tb.hp -= e.dmg; sfx.hit(0.3); if (tb.thorns > 0) hitEnemy(e, tb.thorns, 'thorns'); if (tb.hp <= 0) destroyBuilding(tb); }
-          }
-        }
-        animateBeast(e, dt, Math.hypot(e.model.vx || 0, e.model.vz || 0) > 0.001);
+      var e = entities[i]; if (e.dead) { if (e.novaRing) { scene.remove(e.novaRing); if (e.novaRing.geometry) e.novaRing.geometry.dispose(); if (e.novaRing.material) e.novaRing.material.dispose(); e.novaRing = null; } scene.remove(e.model.root); entities.splice(i, 1); continue; }
+      var g = e.model.root, fl = Math.max(0, e.flash - dt * 4.5); e.flash = fl; g.scale.setScalar(1 + fl * 0.14); if (e.model.glb) setBobFlash(e.model.glb, fl);
+      var dx = player.x - e.x, dz = player.z - e.z, d = Math.hypot(dx, dz) || 1;
+      e.alert = Math.max(0, (e.alert || 0) - dt);
+      var info = KIND_INFO[e.kind] || {}, alive = state.started && !state.over;
+      if (e.kind === 'rabbit') { // hops around; bolts when approached
+        e.model.vx = 0; e.model.vz = 0; var sp = info.speed, ax = 0, az = 0, mode = 0;
+        if (alive && d < info.fleeAt) { ax = -dx / d; az = -dz / d; sp = info.fleeSpd; mode = 1; }
+        else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(1.6, 4.6); var wa = rand(0, TAU); e.wx = Math.cos(wa); e.wz = Math.sin(wa); } ax = e.wx; az = e.wz; if (alive && d < info.fleeAt - 4) { ax = 0; az = 0; } if (e.x * e.wx + e.z * e.wz > (WORLD_R - 16)) { e.wx = -e.wx; e.wz = -e.wz; ax = e.wx; az = e.wz; } }
+        var mvR = false; if (ax || az) { moveEnt(e, ax, az, sp, dt, 0.9); mvR = true; }
+        if (e.model.glb) { if (mode === 1) e.model.glb.playClip('run', 2.15, 0.1); else if (mvR) e.model.glb.playClip('walk', 1.2, 0.18); else e.model.glb.playClip('idle', 1, 0.2); }
+        else { e.anim += dt * (mvR ? 11 : 3); g.position.y = terrainH(e.x, e.z) + (mvR ? Math.abs(Math.sin(e.anim)) * 0.16 : 0); e.model.rig.rotation.z = mvR ? Math.sin(e.anim) * 0.06 : 0; }
+        continue;
       }
+      if (e.kind === 'fox' || e.kind === 'deer') { // skittish grazers: roam slowly, bolt when the hunter gets close
+        e.model.vx = 0; e.model.vz = 0; var sp2 = info.wander || 2.2, axF = 0, azF = 0, fleeing = false;
+        if (alive && d < info.fleeAt) { axF = -dx / d; azF = -dz / d; sp2 = info.fleeSpd; fleeing = true; }
+        else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(2.6, 6.5); var wf = rand(0, TAU); e.wx = Math.cos(wf); e.wz = Math.sin(wf); } axF = e.wx; azF = e.wz; if (alive && d < info.fleeAt - 3.5) { axF = 0; azF = 0; } if (e.x * e.wx + e.z * e.wz > (WORLD_R - 16)) { e.wx = -e.x / Math.max(1, Math.hypot(e.x, e.z)); e.wz = -e.z / Math.max(1, Math.hypot(e.x, e.z)); axF = e.wx; azF = e.wz; } }
+        var mvS = false; if (axF || azF) { moveEnt(e, axF, azF, sp2, dt, fleeing ? 1.1 : 0.5); mvS = true; }
+        animateBeast(e, dt, mvS);
+        continue;
+      }
+      if (e.kind === 'boar' && !e.angry) { // boars graze until the player enters their territory or attacks them
+        if (alive && d < (info.territorial || 7.5)) { e.angry = 1; e.hostile = true; e.calmT = 13; e.atkAnimT = 0.4; if (state.started && !state.over) toast('A wild boar charges!', 'warn'); }
+        else { e.wt -= dt; if (e.wt <= 0) { e.wt = rand(2.5, 5.5); var wb = rand(0, TAU); e.wx = Math.cos(wb); e.wz = Math.sin(wb); } if (e.x * e.wx + e.z * e.wz > (WORLD_R - 16)) { e.wx = -e.x / Math.max(1, Math.hypot(e.x, e.z)); e.wz = -e.z / Math.max(1, Math.hypot(e.x, e.z)); } moveEnt(e, e.wx, e.wz, 1.9, dt, 0.45); animateBeast(e, dt, true); continue; }
+      }
+      if (e.kind === 'boar' && e.angry) { // calms down when left alone
+        e.calmT -= dt; if (e.calmT <= 0 || d > 34) { e.angry = 0; e.hostile = false; e.alert = 0; e.calmT = 0; continue; } else if (d < 20) e.calmT = Math.max(e.calmT, 5);
+      }
+      // --- predators (frost wolves, snow bears, boars, blood alpha, frost golems & the Frost Monarch)
+      var hunting = false;
+      if (alive) {
+        if (e.boss) hunting = true;
+        else if (e.kind === 'wolf') hunting = state.isNight || d < 15 || e.alert > 0;
+        else if (e.kind === 'bear') hunting = d < 13.5 || state.bloodMoon || e.alert > 0 || (!e.ambient && state.isNight);
+        else if (e.kind === 'golem') hunting = d < 13 || e.wave === true || e.alert > 0;
+        else if (e.kind === 'boar') hunting = !!e.angry;
+      }
+      var tx = player.x, tz = player.z, tb = null, kindP = true;
+      if (!hunting) {
+        if (state.over || !state.started) { animateBeast(e, dt, false); continue; }
+        // stay in their home biome; golems patrol the Frostpeak Ruins ring
+        e.wt -= dt; if (e.wt <= 0) { e.wt = rand(2.5, 6); var qa = rand(0, TAU); if (e.zone === 3) qa = Math.atan2(e.z, e.x) + rand(-0.5, 0.5); e.wx = Math.cos(qa); e.wz = Math.sin(qa); }
+        var rr0 = Math.hypot(e.x, e.z), rrN = Math.hypot(e.x + e.wx * 2, e.z + e.wz * 2);
+        if (e.zone === 3 && rrN < ZONE_RUINS + 4) { e.wx = e.x / rr0; e.wz = e.z / rr0; }
+        if (rrN > WORLD_R - 8) { e.wx = -e.x / rr0; e.wz = -e.z / rr0; }
+        moveEnt(e, e.wx, e.wz, e.speed * 0.34, dt, 0.45); animateBeast(e, dt, Math.hypot(e.model.vx || 0, e.model.vz || 0) > 0.001);
+        continue;
+      }
+      var ax2 = tx - e.x, az2 = tz - e.z, ad = Math.hypot(ax2, az2) || 1, reach = e.radius + 0.85;
+      var isHeavy = e.kind === 'golem' || e.kind === 'monarch';
+      if (e.kind === 'monarch') {
+        var MPS = MONARCH_PHASES, mph = MPS[e.phase || 1] || MPS[1];
+        var frac = e.hp / e.maxHp, np = frac <= 0.32 ? 3 : frac <= 0.65 ? 2 : 1;
+        if (np > (e.phase || 1)) {
+          e.phase = np; mph = MPS[np]; e.novaCd = Math.min(e.novaCd == null ? 1.6 : e.novaCd, 1.6);
+          sfx.howl(0.75); tone(92, 0.7, 'sawtooth', 0.14, 58); shake = Math.min(0.85, shake + 0.35);
+          if (np === 2) { toast('The Frost Monarch enters Glacial Wrath — watch for the blue frost nova!', 'warn'); showBanner('Frost Monarch', 'Glacial Wrath', 'Faster strikes and a freezing nova — step out of the blue ring!', 'boss'); }
+          else { toast('The Frost Monarch is ENRAGED — the endless winter fights back!', 'error'); showBanner('Frost Monarch', 'Endless Winter Enraged', 'Frost novas come fast — strike between them and keep moving!', 'boss'); }
+        }
+        e.speed = mph.speed * (state.diff === 'frostbound' ? 1.05 : 1);
+        if (e.novaT > 0) {
+          e.novaT -= dt; var nrg0 = e.novaRing;
+          if (nrg0) { var prg = 1 - Math.max(0, e.novaT) / e.novaMax; nrg0.material.opacity = 0.26 + 0.52 * prg; nrg0.scale.setScalar(e.novaR * (0.35 + 0.65 * prg)); }
+          e.model.vx = 0; e.model.vz = 0;
+          if (e.novaT <= 0) {
+            if (nrg0) nrg0.visible = false;
+            var pdx = player.x - e.novaX, pdz = player.z - e.novaZ, pdd = Math.hypot(pdx, pdz) || 1;
+            if (pdd <= e.novaR + 0.3) damagePlayer(e.novaDmg, pdx / pdd, pdz / pdd, null);
+            for (var bj = buildings.length - 1; bj >= 0; bj--) { var nb2 = buildings[bj]; if (Math.hypot(nb2.x - e.novaX, nb2.z - e.novaZ) <= e.novaR + nb2.radius * 0.5) { nb2.hp -= 18; if (nb2.hp <= 0) destroyBuilding(nb2); } }
+            for (var kp = 0; kp < 18; kp++) { var ka = kp / 18 * TAU; spawnPuff(e.novaX + Math.cos(ka) * e.novaR * 0.82, (terrainH(e.novaX, e.novaZ) || 0) + 0.5, e.novaZ + Math.sin(ka) * e.novaR * 0.82, kp % 2 ? 0xb8f6ff : 0xffffff, 0.9, 0.2, 1.8, 0.6, 0.9, Math.cos(ka) * 2.2, Math.sin(ka) * 2.2); }
+            sfx.hit(1.1); shake = Math.min(0.85, shake + 0.25);
+          }
+          animateBeast(e, dt, false); continue;
+        }
+        if (ad < 17) {
+          e.novaCd = (e.novaCd == null ? mph.novaEvery : e.novaCd) - dt;
+          if (e.novaCd <= 0) {
+            e.novaCd = mph.novaEvery; e.novaT = 1.05; e.novaMax = 1.05; e.novaR = mph.novaR; e.novaDmg = mph.novaDmg * diff().dmg; e.novaX = e.x; e.novaZ = e.z;
+            if (!e.novaRing) { var nrg1 = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.0, 44), new THREE.MeshBasicMaterial({ color: 0x7fe9f0, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false })); nrg1.rotation.x = -Math.PI / 2; nrg1.renderOrder = 2; nrg1.visible = false; scene.add(nrg1); e.novaRing = nrg1; }
+            e.novaRing.position.set(e.novaX, (terrainH(e.novaX, e.novaZ) || 0) + 0.11, e.novaZ); e.novaRing.scale.setScalar(e.novaR * 0.35); e.novaRing.material.opacity = 0.28; e.novaRing.visible = true;
+            tone(150, 0.4, 'sine', 0.12, 82);
+            animateBeast(e, dt, false); continue;
+          }
+        }
+      }
+      var atkB = null;
+      if (ad > reach + 0.9) {
+        for (var bi2 = 0; bi2 < buildings.length; bi2++) { var bb2 = buildings[bi2]; if (Math.hypot(e.x - bb2.x, e.z - bb2.z) <= bb2.radius + e.radius + 0.72) { atkB = bb2; break; } }
+      }
+      if (atkB) {
+        if (e.teleRing) e.teleRing.visible = false;
+        e.yaw = Math.atan2(atkB.x - e.x, atkB.z - e.z); g.rotation.y = e.yaw; e.model.vx = 0; e.model.vz = 0; e.atkCd -= dt;
+        if (e.atkCd <= 0) {
+          e.atkCd = e.kind === 'bear' ? 1.6 : e.kind === 'golem' ? 2.05 : e.kind === 'alpha' ? 1.05 : e.kind === 'boar' ? 1.25 : e.kind === 'monarch' ? 1.2 : 1.12;
+          e.atkAnimT = 0.5; var bdmg = e.dmg * 0.8; atkB.hp -= bdmg; spawnFloatText(atkB.x, (atkB.y || 0) + 2.1, atkB.z, '-' + Math.round(bdmg), 'dmg-hurt'); sfx.hit(0.5);
+          for (var bp = 0; bp < 4; bp++) spawnPuff(atkB.x + rand(-0.5, 0.5), (atkB.y || 0) + 1.1, atkB.z + rand(-0.5, 0.5), 0xdfe9f5, 0.5, 0.1, 1.4, 0.45, 0.8, rand(-1, 1), rand(-1, 1));
+          if (atkB.hp <= 0) destroyBuilding(atkB);
+        }
+        animateBeast(e, dt, false); continue;
+      }
+      if (ad > reach) {
+        if (e.teleRing) e.teleRing.visible = false;
+        moveEnt(e, ax2 / ad, az2 / ad, e.speed, dt, 0.5);
+      } else {
+        e.yaw = Math.atan2(ax2, az2); g.rotation.y = e.yaw; e.model.vx = 0; e.model.vz = 0; e.atkCd -= dt;
+        if (isHeavy) {
+          if (!e.teleRing) {
+            var tr = new THREE.Mesh(new THREE.RingGeometry(0.35, 1.0, 28), new THREE.MeshBasicMaterial({ color: 0xff2b3a, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false }));
+            tr.rotation.x = -Math.PI / 2; tr.position.y = 0.095; tr.visible = false; g.add(tr); e.teleRing = tr;
+          }
+          if (e.atkCd > 0 && e.atkCd < 0.78) { var tk = 1 - e.atkCd / 0.78, rad = e.radius + 1.55; e.teleRing.visible = true; e.teleRing.scale.setScalar(rad * (0.45 + 0.55 * tk)); e.teleRing.material.opacity = 0.25 + 0.55 * tk; } else e.teleRing.visible = false;
+        }
+        if (e.atkCd <= 0) {
+          if (e.teleRing) e.teleRing.visible = false;
+          e.atkCd = e.kind === 'bear' ? 1.6 : e.kind === 'golem' ? 2.05 : e.kind === 'monarch' ? (e.phase >= 3 ? 1.08 : e.phase === 2 ? 1.26 : 1.45) : e.kind === 'alpha' ? 1.05 : e.kind === 'boar' ? 1.25 : 1.12;
+          e.lungeMax = e.kind === 'monarch' ? 0.62 : 0.3; e.lunge = e.lungeMax; e.atkAnimT = 0.5;
+          if (kindP) { if (!isHeavy || Math.hypot(player.x - e.x, player.z - e.z) <= reach + 0.9) damagePlayer(e.dmg, ax2 / ad, az2 / ad, e); }
+        }
+      }
+      animateBeast(e, dt, Math.hypot(e.model.vx || 0, e.model.vz || 0) > 0.001);
     }
   }
-  function destroyBuilding(b) { var idx = buildings.indexOf(b); if (idx < 0) return; scene.remove(b.mesh); buildings.splice(idx, 1); toast((ITEMS[b.type] ? ITEMS[b.type].name : 'Building') + ' was destroyed!', 'error'); sfx.hit(1); renderBuild(); updateHUD(); saveGame(); } function removeHostilesAtDawn() { var alpha = false; for (var i = 0; i < entities.length; i++) { var e = entities[i]; if (e.kind === 'wolf') e.dead = true; else if (e.kind === 'alpha') { e.dead = true; alpha = true; } } if (alpha) toast('The Blood Alpha retreats into the pines...', 'warn'); }
+
+  function destroyBuilding(b) { var idx = buildings.indexOf(b); if (idx < 0) return; scene.remove(b.mesh); buildings.splice(idx, 1); toast((ITEMS[b.type] ? ITEMS[b.type].name : 'Building') + ' was destroyed!', 'error'); sfx.hit(1); renderBuild(); updateHUD(); saveGame(); } function removeHostilesAtDawn() { var alpha = false; for (var i = 0; i < entities.length; i++) { var e = entities[i]; if (e.kind === 'wolf') e.dead = true; else if (e.kind === 'alpha') { e.dead = true; alpha = true; } else if (e.kind === 'bear' && !e.ambient) e.dead = true; else if (e.kind === 'golem' && e.wave) e.dead = true; else if (e.kind === 'boar' && e.angry) { e.angry = 0; e.hostile = false; e.calmT = 0; } } if (alpha) toast('The Blood Alpha retreats into the pines...', 'warn'); }
   function weatherFor(day, night) { // 6-day cycle: Day 3/9/15/21/27 Blood Moon, Day 6/12/18/24/30 Blizzard, Night 5/11/17/23 Aurora
     if (state.victory) return 'clear';
-    var d = day % 6;
+    var d = (day + (state.weatherShift || 0)) % 6;
     if (d === 0) return 'blizzard';
     if (night && d === 3) return 'blood';
     if (night && d === 5) return 'aurora';
@@ -978,7 +1567,7 @@
     saveGame(); // auto-save on every new day
     if (!state.started || state.over) return;
     if (state.day === 13) toast('Day 13 — Frost Golems now roam Frostpeak Ruins and join the night waves!', 'warn');
-    else if (state.day === 30 && !state.victory && !state.siegeStarted) toast('Day 30 — the Final Siege arrives tonight! Build a Sun Beacon or prepare for the Frost Monarch.', 'warn');
+    else if (state.day >= state.siegeDay && !state.victory && !state.siegeStarted) toast('Day ' + state.siegeDay + ' — the Final Siege arrives tonight! Build a Sun Beacon or prepare for the Frost Monarch.', 'warn');
     if (state.day >= 2 && state.day % 2 === 0) spawnSupplyDrop();
     updateTraderVisibility();
   }
@@ -1001,19 +1590,21 @@
     if (night !== state.wasNight) {
       state.wasNight = night;
       if (night) {
-        if (w === 'blood') { bmSpawned = 0; spawnT = 0.6; toast('BLOOD MOON! Day ' + state.day + ' night — the Blood Alpha hunts!', 'error'); sfx.howl(0.9); }
-        else if (w === 'aurora') sfx.howl(0.3);
-        else { toast('Night falls... wolves are prowling.', 'warn'); sfx.howl(0.42); }
-        if (state.day === 30 && !state.victory && !state.siegeStarted) startFinalSiege('night');
-      } else { removeHostilesAtDawn(); toast('Dawn breaks on Day ' + state.day + '.', 'success'); }
+        if (w === 'blood') { bmSpawned = 0; spawnT = 0.6; toast('BLOOD MOON! Day ' + state.day + ' night — the Blood Alpha hunts!', 'error'); sfx.howl(0.9); showBanner('Blood Moon · Night ' + state.day, 'The Blood Alpha Hunts', 'Stay in the firelight — the pack is frenzied.', 'boss'); }
+        else if (w === 'aurora') { sfx.howl(0.3); showBanner('Aurora Night', 'Emerald Skies', 'The cold eases tonight (0.65× chill) — stay warm.', 'quest'); }
+        else { toast('Night falls... wolves are prowling.', 'warn'); sfx.howl(0.42); showBanner('Night ' + state.day, 'Night Falls', 'Wolves prowl the Frostwilds after dark.', 'boss'); }
+        if (state.day >= state.siegeDay && !state.victory && !state.siegeStarted) startFinalSiege('night');
+      } else { removeHostilesAtDawn(); toast('Dawn breaks on Day ' + state.day + '.', 'success'); showBanner('Day ' + state.day, 'Dawn Breaks', 'A fresh day in the Frostwilds — restock and rebuild.', 'quest'); }
     }
+    if (state.started && !state.over && !night && state.tod > DAY_LEN - 16 && state.duskDay !== state.day) { state.duskDay = state.day; toast('Dusk is falling — head for a lit fire before night!', 'warn'); }
   }
   function startFinalSiege(source, silent) {
     if (state.victory || state.siegeStarted) return null;
     state.siegeStarted = true; state.siege = true;
     var p = findBossSpawn(), boss = spawnEntity('monarch', p.x, p.z);
     if (!silent) {
-      toast(source === 'beacon' ? 'The Sun Beacon flares — FINAL SIEGE! The Frost Monarch awakens!' : 'FINAL SIEGE! The Frost Monarch descends on Night 30!', 'error');
+      toast(source === 'beacon' ? 'The Sun Beacon flares — FINAL SIEGE! The Frost Monarch awakens!' : 'FINAL SIEGE! The Frost Monarch descends on Night ' + state.siegeDay + '!', 'error');
+      showBanner('Final Siege', 'The Frost Monarch Awakens', 'Defend the camp and break the endless winter!', 'boss');
       sfx.howl(0.95); tone(110, 0.9, 'sawtooth', 0.16, 55); noise(0.9, 0.22, 320, 0, 0.7); shake = Math.min(0.85, shake + 0.5);
     }
     saveGame();
@@ -1024,8 +1615,10 @@
     if (state.victory) return;
     state.victory = true; state.endless = false; state.siege = false; state.siegeStarted = true; state.bloodMoon = false; state.blizzard = false; state.aurora = false; state.weather = 'clear';
     state.over = true; state.started = false; state.paused = false; state.hp = Math.max(1, state.hp);
+    if (profile) { var rec = profile.records; rec.wins = (rec.wins || 0) + 1; var newBest = !rec.bestWinDay || state.day < rec.bestWinDay; if (newBest) rec.bestWinDay = state.day; if (!rec.fastestWinClock || state.clock < rec.fastestWinClock) rec.fastestWinClock = Math.round(state.clock); if (state.mode === 'expedition') rec.expWins = (rec.expWins || 0) + 1; if (state.mode === 'daily' && state.dailyDate) { if (!rec.daily || typeof rec.daily !== 'object') rec.daily = {}; var dcur = rec.daily[state.dailyDate]; if (!dcur || state.clock < dcur.clock) { rec.daily[state.dailyDate] = { day: state.day, clock: Math.round(state.clock) }; newBest = true; } else newBest = false; var dks = Object.keys(rec.daily).sort(); while (dks.length > 21) delete rec.daily[dks.shift()]; } saveProfile(); if (newBest) toast('New record — earliest victory: Day ' + state.day + '!', 'success'); }
+    try { if (typeof window.DVW_LEADERBOARD_URL === 'string' && window.DVW_LEADERBOARD_URL) fetch(window.DVW_LEADERBOARD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'winter-survival-3d', day: state.day, clock: Math.round(state.clock), difficulty: state.diff, mode: state.mode, date: state.dailyDate || null }) }).catch(function () { }); } catch (e) { }
     doc.body.classList.remove('blood-moon-active'); state.bloodClass = false; snow.visible = false; // snow stops immediately
-    clearHostiles(); closeBuild(); clearWorldFx(); showVictory(); sfx.victory(); saveGame(true);
+    clearHostiles(); closeBuild(); clearWorldFx(); checkAchievements(); showVictory(); sfx.victory(); saveGame(true);
   }
   function updateMitts(dt) {
     if (!state.thawed || !state.started || state.over) return; var moved = false, sp = 4.4;
@@ -1044,10 +1637,10 @@
       mitts.idleT -= dt; if (mitts.idleT <= 0) { mitts.idleT = rand(2, 4); mitts.ix = rand(-3, 3); mitts.iz = rand(-3, 3); } if (Math.sqrt(dist2(mitts.x, mitts.z, mitts.ix, mitts.iz)) > 0.6) { stepMitts(mitts.ix, mitts.iz, 2.5, dt); moved = true; } if (!mitts.target || !mitts.target.alive) { mitts.target = nearestTree(mitts.x, mitts.z); if (mitts.target) mitts.state = 'seek'; }
     }
     if (mitts.glb) {
-      mitts.root.position.set(mitts.x, 0, mitts.z); mitts.root.rotation.y = mitts.face;
+      mitts.root.position.set(mitts.x, terrainH(mitts.x, mitts.z), mitts.z); mitts.root.rotation.y = mitts.face;
       mitts.glb.playClip(moved ? 'walk' : 'idle', moved ? 1.75 : 1);
     } else {
-      mitts.anim += dt * (moved ? 9 : 2.5); mitts.rig.rotation.x = lerp(mitts.rig.rotation.x, 0, 1 - Math.exp(-dt * 10)); mitts.root.position.set(mitts.x, moved ? Math.abs(Math.sin(mitts.anim)) * 0.12 : 0, mitts.z); mitts.root.rotation.y = mitts.face; mitts.rig.rotation.z = moved ? Math.sin(mitts.anim) * 0.08 : Math.sin(state.t * 2.2) * 0.02;
+      mitts.anim += dt * (moved ? 9 : 2.5); mitts.rig.rotation.x = lerp(mitts.rig.rotation.x, 0, 1 - Math.exp(-dt * 10)); mitts.root.position.set(mitts.x, terrainH(mitts.x, mitts.z) + (moved ? Math.abs(Math.sin(mitts.anim)) * 0.12 : 0), mitts.z); mitts.root.rotation.y = mitts.face; mitts.rig.rotation.z = moved ? Math.sin(mitts.anim) * 0.08 : Math.sin(state.t * 2.2) * 0.02;
     }
   }
   function nearestTree(x, z) {
@@ -1068,7 +1661,7 @@
   }
   function nearestNode(x, z, maxD) { var best = null, bd = maxD ? maxD * maxD : 1e12; for (var i = 0; i < nodes.length; i++) { var n = nodes[i]; if (!n.alive) continue; var d = dist2(x, z, n.x, n.z); if (d < bd) { bd = d; best = n; } } return best; }
   function stepCompanion(c, tx, tz, sp, dt) { var dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz) || 1, nx = c.x + dx / d * sp * dt, nz = c.z + dz / d * sp * dt, r = Math.sqrt(nx * nx + nz * nz), lim = WORLD_R - 1.4; if (r > lim) { nx *= lim / r; nz *= lim / r; } c.face = Math.atan2(dx, dz); c.x = nx; c.z = nz; }
-  function thawCompanion(c, spot) { c.x = spot.x; c.z = spot.z; c.face = 0; c.root.visible = true; c.root.position.set(c.x, 0, c.z); c.root.rotation.y = 0; }
+  function thawCompanion(c, spot) { c.x = spot.x; c.z = spot.z; c.face = 0; c.root.visible = true; c.root.position.set(c.x, terrainH(c.x, c.z), c.z); c.root.rotation.y = 0; }
   function updateBran(dt) {
     if (!state.branThawed || !state.started || state.over) return; var moved = false, sp = 4.2, mining = false;
     if (!bran.target || !bran.target.alive) bran.target = nearestNode(bran.x, bran.z, 70);
@@ -1079,13 +1672,13 @@
     } else {
       var dp = Math.sqrt(dist2(bran.x, bran.z, player.x, player.z)); if (dp > 4.8) { stepCompanion(bran, player.x, player.z, sp, dt); moved = true; } else bran.face = Math.atan2(player.x - bran.x, player.z - bran.z);
     }
-    bran.root.position.set(bran.x, 0, bran.z); bran.root.rotation.y = bran.face;
+    bran.root.position.set(bran.x, terrainH(bran.x, bran.z), bran.z); bran.root.rotation.y = bran.face;
     if (bran.glb) bran.glb.playClip(moved ? 'walk' : 'idle', moved ? 1.7 : 1);
     else { bran.anim += dt * (moved ? 9 : 2.4); bran.rig.position.y = moved ? Math.abs(Math.sin(bran.anim)) * 0.09 : Math.sin(state.t * 2.1) * 0.015; bran.rig.rotation.x = lerp(bran.rig.rotation.x, mining ? -0.08 + Math.sin(state.t * 10) * 0.24 : 0, 1 - Math.exp(-dt * 12)); bran.rig.rotation.z = moved ? Math.sin(bran.anim) * 0.05 : 0; }
   }
   function lyraShoot(e) {
     var g = new THREE.Group(), shaft = cyl(0.035, 0.035, 0.95, mat(0x7a5230), 5); shaft.rotation.x = Math.PI / 2; g.add(shaft); var tip = cone(0.085, 0.24, basic(0xbfe9ff), 6); tip.rotation.x = Math.PI / 2; tip.position.z = 0.58; tip.castShadow = false; g.add(tip); g.add(glowSprite(glowTex('150,220,255'), 1.4, 0.6));
-    g.position.set(lyra.x + Math.sin(lyra.face) * 0.5, 1.55, lyra.z + Math.cos(lyra.face) * 0.5); scene.add(g);
+    g.position.set(lyra.x + Math.sin(lyra.face) * 0.5, terrainH(lyra.x, lyra.z) + 1.55, lyra.z + Math.cos(lyra.face) * 0.5); scene.add(g);
     arrows.push({ g: g, target: e, life: 2.2, dmg: 15 + state.day * 1.6, speed: 23 }); sfx.arrow(0.5); lyra.shooting = 0.25;
   }
   function updateLyra(dt) {
@@ -1100,7 +1693,7 @@
       var dp = Math.sqrt(dist2(lyra.x, lyra.z, player.x, player.z));
       if (dp > 4.4) { stepCompanion(lyra, player.x, player.z, sp, dt); moved = true; } else lyra.face = Math.atan2(player.x - lyra.x, player.z - lyra.z);
     }
-    lyra.root.position.set(lyra.x, 0, lyra.z); lyra.root.rotation.y = lyra.face;
+    lyra.root.position.set(lyra.x, terrainH(lyra.x, lyra.z), lyra.z); lyra.root.rotation.y = lyra.face;
     if (lyra.glb) lyra.glb.playClip(moved ? 'walk' : 'idle', moved ? 1.75 : 1);
     else { lyra.anim += dt * (moved ? 9.5 : 2.4); lyra.rig.position.y = moved ? Math.abs(Math.sin(lyra.anim)) * 0.1 : Math.sin(state.t * 2.2) * 0.02; lyra.rig.rotation.z = moved ? Math.sin(lyra.anim) * 0.05 : 0; lyra.rig.rotation.x = lerp(lyra.rig.rotation.x, lyra.shooting > 0 ? -0.18 : 0, 1 - Math.exp(-dt * 12)); }
   }
@@ -1122,7 +1715,7 @@
     state.target = null; state.targetKind = ''; if (!state.started || state.over) return null;
     var i, o, d, best = null, kind = '', bd = 1e9;
     for (i = 0; i < entities.length; i++) { o = entities[i]; if (o.dead || !o.hostile) continue; d = Math.sqrt(dist2(player.x, player.z, o.x, o.z)); if (d < 2.2 + o.radius * 0.9 && forwardDot(o.x, o.z) > 0.2 && d < bd) { bd = d; best = o; kind = 'enemy'; } }
-    if (!best) for (i = 0; i < entities.length; i++) { o = entities[i]; if (o.dead || o.hostile) continue; d = Math.sqrt(dist2(player.x, player.z, o.x, o.z)); if (d < 2.2 + o.radius && forwardDot(o.x, o.z) > 0.3 && d < bd) { bd = d; best = o; kind = 'rabbit'; } }
+    if (!best) for (i = 0; i < entities.length; i++) { o = entities[i]; if (o.dead || o.hostile || !KIND_INFO[o.kind]) continue; d = Math.sqrt(dist2(player.x, player.z, o.x, o.z)); if (d < 2.2 + o.radius && forwardDot(o.x, o.z) > 0.3 && d < bd) { bd = d; best = o; kind = 'wild'; } }
     if (!best) {
       var res = null, td = 1e9, resKind = '';
       for (i = 0; i < trees.length; i++) { o = trees[i]; if (!o.alive) continue; d = Math.sqrt(dist2(player.x, player.z, o.x, o.z)); if (d < 2.95 && forwardDot(o.x, o.z) > 0.2 && d < td) { td = d; res = o; resKind = 'tree'; } }
@@ -1135,11 +1728,11 @@
   function autoAction() {
     if (player.swing > 0 || player.chopCd > 0 || !state.started || state.over) return;
     var t = state.target, kind = state.targetKind; if (!t) return; var dmg = combatDmg();
-    if (kind === 'enemy' || kind === 'rabbit') { if (t.dead) return; player.swing = 0.34; player.chopCd = kind === 'enemy' ? (state.frostAxe ? 0.3 : state.ironAxe ? 0.36 : 0.48) : 0.5; hitEnemy(t, dmg, 'player'); return; }
+    if (kind === 'enemy' || kind === 'wild') { if (t.dead) return; player.swing = 0.34; player.chopCd = kind === 'enemy' ? (state.frostAxe ? 0.3 : state.ironAxe ? 0.36 : 0.48) : 0.5; hitEnemy(t, dmg, 'player'); return; }
     if (kind === 'tree' && t.alive) {
       player.swing = 0.34; player.chopCd = state.frostAxe ? 0.3 : state.ironAxe ? 0.36 : 0.52; t.hp -= 1; t.shake = 0.35; t.barTimer = BAR_TIME; sfx.chop();
       spawnLootDrop(t.x, t.z, 'wood', 1);
-      if (t.hp <= 0) { t.alive = false; t.falling = 0.001; t.fallDir = Math.atan2(t.x - player.x, t.z - player.z); t.regrow = rand(42, 75); var w = (state.ironAxe || state.frostAxe) ? 3 : 2; state.wood += w; spawnLootDrop(t.x, t.z, 'wood', w); spawnFloatText(t.x, treeFloatY(t), t.z, '+' + w + ' Wood', 'dmg-wood'); toast('+' + w + ' wood', 'success'); sfx.chop(1.2); }
+      if (t.hp <= 0) { t.alive = false; t.falling = 0.001; t.fallDir = Math.atan2(t.x - player.x, t.z - player.z); t.regrow = rand(42, 75); var w = ((state.ironAxe || state.frostAxe) ? 3 : 2) + (t.yule ? 2 : 0); state.wood += w; spawnLootDrop(t.x, t.z, 'wood', w); spawnFloatText(t.x, treeFloatY(t), t.z, '+' + w + ' Wood', 'dmg-wood'); toast(t.yule ? 'Festive Yule tree felled: +' + w + ' wood!' : '+' + w + ' wood', 'success'); sfx.chop(1.2); }
     } else if (kind === 'rock' && t.alive) {
       player.swing = 0.34; player.chopCd = state.frostAxe ? 0.32 : state.ironAxe ? 0.4 : 0.58; t.hp -= 1; t.shake = 0.3; t.barTimer = BAR_TIME; sfx.mine(); var sg = 1;
       if (t.hp <= 0) { t.alive = false; t.regrow = rand(70, 110); t.group.visible = false; sg += 1; toast('Boulder shattered: +1 bonus stone', 'success'); }
@@ -1185,7 +1778,7 @@
     if (it.type === 'thaw') {
       var who = it.npc || 'mitts', nm = who === 'bran' ? 'Bran' : who === 'lyra' ? 'Lyra' : 'Mitts';
       if (!state.fireLit) { toast('Light the campfire first to thaw ' + nm + '.', 'warn'); sfx.deny(); return; }
-      if (who === 'mitts') { state.thawed = true; crystal.visible = false; mitts.root.visible = true; mitts.x = crystal.position.x; mitts.z = crystal.position.z; mitts.root.position.set(mitts.x, 0, mitts.z); mitts.state = 'seek'; mitts.target = null; mitts.idleT = 2; sfx.fire(); toast('Mitts is thawed! They will chop trees and haul wood back to camp.', 'success'); }
+      if (who === 'mitts') { state.thawed = true; crystal.visible = false; mitts.root.visible = true; mitts.x = crystal.position.x; mitts.z = crystal.position.z; mitts.root.position.set(mitts.x, terrainH(mitts.x, mitts.z), mitts.z); mitts.state = 'seek'; mitts.target = null; mitts.idleT = 2; sfx.fire(); toast('Mitts is thawed! They will chop trees and haul wood back to camp.', 'success'); }
       else if (who === 'bran') { state.branThawed = true; branCrystal.group.visible = false; thawCompanion(bran, BRAN_SPOT); bran.state = 'mine'; bran.target = null; bran.swingT = 0; sfx.fire(); toast('Bran the miner is thawed! He will mine Iron Veins and Frost Crystals for you.', 'success'); }
       else { state.lyraThawed = true; lyraCrystal.group.visible = false; thawCompanion(lyra, LYRA_SPOT); lyra.shootCd = 0.8; lyra.shooting = 0; sfx.fire(); toast('Lyra the ranger is thawed! She will follow you and loose arrows at hostiles.', 'success'); }
       saveGame(); // auto-save on companion unlock
@@ -1199,11 +1792,14 @@
       var b = it.b; if (state.wood >= 1 && b.fuel < 99) { var relit = b.fuel <= 0; state.wood -= 1; b.fuel = Math.min(100, b.fuel + 30); sfx.fire(); toast(relit ? 'Brazier relit (+30 fuel)' : 'Brazier stoked (+30 fuel)', 'success'); }
       else if (b.fuel >= 99) toast('Brazier is already roaring.', 'warn'); else { toast('Need 1 wood to stoke the brazier.', 'error'); sfx.deny(); }
     } else if (it.type === 'pond') {
-      if (state.bait < 1) { toast('No bait! Hunt snow rabbits for bait.', 'warn'); sfx.deny(); return; } state.bait -= 1; var r = Math.random(); rippleAnim = 0.001; sfx.fish(); if (r < 0.42) { state.meat += 1; toast('Caught a trout! +1 raw meat', 'success'); }
-      else if (r < 0.62) { state.meat += 2; toast('Caught a salmon! +2 raw meat', 'success'); }
-      else if (r < 0.72) { state.goldfish += 1; toast('A golden fish! +1 goldfish', 'success'); }
-      else if (r < 0.88) { state.meat += 1; state.bait += 1; toast('Caught a trout and some bait! +1 meat, +1 bait', 'success'); }
-      else { state.bait += 1; toast('An old boot... at least there is bait inside. +1 bait', 'warn'); }
+      if (state.bait < 1) { toast('No bait! Hunt snow rabbits for bait.', 'warn'); sfx.deny(); return; } state.bait -= 1; var r = Math.random(); rippleAnim = 0.001; sfx.fish(); var fmsg, ftype = 'success';
+      if (r < 0.42) { state.meat += 1; fmsg = 'Caught a trout! +1 raw meat'; }
+      else if (r < 0.62) { state.meat += 2; fmsg = 'Caught a salmon! +2 raw meat'; }
+      else if (r < 0.72) { state.goldfish += 1; if (profile) { profile.stats.goldfish += 1; saveProfile(); } fmsg = 'A golden fish! +1 goldfish'; }
+      else if (r < 0.88) { state.meat += 1; state.bait += 1; fmsg = 'Caught a trout and some bait! +1 meat, +1 bait'; }
+      else { state.bait += 1; fmsg = 'An old boot... at least there is bait inside. +1 bait'; ftype = 'warn'; }
+      if (state.goldfishCharm && Math.random() < 0.5) { state.bait += 1; fmsg += ' · Goldfish Charm recovers bait'; }
+      toast(fmsg, ftype);
     } else if (it.type === 'shrine') { claimShrine(); }
     else if (it.type === 'beacon') {
       if (state.victory) toast('The winter is already broken — the Sun Beacon shines on.', 'success');
@@ -1223,6 +1819,7 @@
       if (state.cooked >= 2) { state.cooked -= 2; }
       else if (state.meat >= 3) { state.meat -= 3; }
       else { toast('Bring 2 cooked meat or 3 raw meat to trade.', 'warn'); sfx.deny(); return; }
+      if (profile) { profile.stats.trades += 1; saveProfile(); }
       state.iron += 3; state.crystal += 2;
       spawnLootDrop(trader.x, trader.z, 'iron', 2); spawnLootDrop(trader.x, trader.z, 'crystal', 2);
       spawnFloatText(trader.x, 2.5, trader.z, '+3 Iron +2 Crystal', 'dmg-shard');
@@ -1235,7 +1832,8 @@
   function updatePlayer(dt) {
     state.iframe = Math.max(0, state.iframe - dt); var ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x; var iz = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y; var mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; mag = 1; } var az = CAMS[camI].az, gx = ix * Math.cos(az) - iz * Math.sin(az), gz = -ix * Math.sin(az) - iz * Math.cos(az), moving = mag > 0.12;
     if (moving) {
-      player.x += gx * 6.4 * dt; player.z += gz * 6.4 * dt; var ty = Math.atan2(gx, gz), dy = ty - player.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; player.yaw += dy * Math.min(1, dt * 15);
+      var sprint = !!(keys.shift || keys.shiftleft || keys.shiftright || sprintToggle); var spd = 6.4 * (sprint ? 1.55 : 1) * (state.frostArmor ? 1.06 : 1) * (state.goldfishCharm ? 1.1 : 1);
+      player.x += gx * spd * dt; player.z += gz * spd * dt; var ty = Math.atan2(gx, gz), dy = ty - player.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; player.yaw += dy * Math.min(1, dt * 15);
     }
     collidePlayer(); player.zoneCd = Math.max(0, player.zoneCd - dt); var zn = zoneAt(player.x, player.z); if (zn.id !== player.zone) { var zUp = zn.id > player.zone; player.zone = zn.id; updateZoneBadge(); if (state.started && !state.over && player.zoneCd <= 0) { player.zoneCd = 2.5; toast((zUp ? 'Entering ' : 'Back to ') + zn.name + ' — cold ' + zn.cold + 'x', zn.id === 3 ? 'warn' : ''); } } player.anim += dt * (moving ? 9.5 : 3);
     var swinging = player.swing > 0; if (swinging) player.swing = Math.max(0, player.swing - dt);
@@ -1248,11 +1846,12 @@
         var p = 1 - player.swing / 0.34; dude.armR.rotation.x = p < 0.28 ? lerp(-0.15, -0.85, p / 0.28) : lerp(-0.85, 1.95, Math.pow((p - 0.28) / 0.72, 0.65));
       } else dude.armR.rotation.x = lerp(dude.armR.rotation.x, -0.15 - walkA * 0.55, ease);
     }
-    dude.root.position.set(player.x, 0, player.z); dude.root.rotation.y = player.yaw; player.chopCd = Math.max(0, player.chopCd - dt); findAutoTarget(); autoAction();
+    player.y = terrainH(player.x, player.z); dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw; player.chopCd = Math.max(0, player.chopCd - dt); findAutoTarget(); autoAction();
   }
   function collidePlayer() {
-    var pr = 0.55; function push(ox, oz, orad) { var dx = player.x - ox, dz = player.z - oz, d = Math.hypot(dx, dz), m = orad + pr; if (d < m) { if (d < 0.001) { dx = 1; dz = 0; d = 1; } player.x = ox + dx / d * m; player.z = oz + dz / d * m; } } push(0, 0, 1.7); if (!state.thawed) push(crystal.position.x, crystal.position.z, 0.9); var i, o; for (i = 0; i < buildings.length; i++) { o = buildings[i]; push(o.x, o.z, o.type === 'fence' ? 0.75 : o.type === 'stone_wall' ? 0.85 : o.radius * 0.82); } for (i = 0; i < trees.length; i++) { o = trees[i]; if (o.alive) push(o.x, o.z, 0.6 * o.group.scale.x + 0.12); } for (i = 0; i < rocks.length; i++) { o = rocks[i]; if (o.alive) push(o.x, o.z, 0.7 * o.group.scale.x); }
-    for (i = 0; i < nodes.length; i++) { o = nodes[i]; if (o.alive) push(o.x, o.z, 0.95); }
+    var pr = 0.55; function push(ox, oz, orad) { var dx = player.x - ox, dz = player.z - oz, d = Math.hypot(dx, dz), m = orad + pr; if (d < m) { if (d < 0.001) { dx = 1; dz = 0; d = 1; } player.x = ox + dx / d * m; player.z = oz + dz / d * m; } } push(0, 0, 1.7); if (!state.thawed) push(crystal.position.x, crystal.position.z, 0.9); var i, o; for (i = 0; i < buildings.length; i++) { o = buildings[i]; push(o.x, o.z, o.type === 'fence' ? 0.75 : o.type === 'stone_wall' ? 0.85 : o.radius * 0.82); } for (i = 0; i < trees.length; i++) { o = trees[i]; if (o.alive) push(o.x, o.z, o.colR || (0.6 * o.group.scale.x + 0.12)); } for (i = 0; i < rocks.length; i++) { o = rocks[i]; if (o.alive) push(o.x, o.z, o.colR || (0.7 * o.group.scale.x)); }
+    for (i = 0; i < solidProps.length; i++) { o = solidProps[i]; push(o.x, o.z, o.r); }
+    for (i = 0; i < nodes.length; i++) { o = nodes[i]; if (o.alive) push(o.x, o.z, 1.4); }
     if (!state.branThawed) push(BRAN_SPOT.x, BRAN_SPOT.z, 0.95);
     if (!state.lyraThawed) push(LYRA_SPOT.x, LYRA_SPOT.z, 0.95);
     push(shrine.x, shrine.z, 2.2);
@@ -1260,23 +1859,23 @@
   }
   function updateSurvival(dt) {
     var mx = maxWarmth(), nearFire = false, nearCabin = false, i, b, d; if (state.fireLit) { state.fuel -= dt * FIRE_DRAIN[state.fireLevel]; if (state.fuel <= 0) { state.fuel = 0; state.fireLit = false; toast('The campfire has gone out! Press SPACE near it to relight it.', 'error'); sfx.howl(0.3); } } if (state.fireLit && Math.sqrt(dist2(player.x, player.z, 0, 0)) < FIRE_WARM[state.fireLevel]) nearFire = true; for (i = 0; i < buildings.length; i++) { b = buildings[i]; d = Math.sqrt(dist2(player.x, player.z, b.x, b.z)); if (b.type === 'brazier' && b.fuel > 0 && d < 5.5) nearFire = true; if (b.type === 'cabin' && d < 7.6) { nearCabin = true; nearFire = true; } if (b.type === 'flame_tower' && d < 6.5) nearFire = true; if (b.type === 'forge' && d < 5.5) nearFire = true; } // warm auras: brazier 5.5m, cabin 7.6m, Flame Tower 6.5m, Forge 5.5m
-    var drain = state.isNight ? (state.bloodMoon ? 2.2 : 1.45) : 0.8; if (state.blizzard) drain *= 1.45; // Blizzard days: 1.45x cold drain
+    var drain = state.isNight ? (state.bloodMoon ? 1.7 : 1.15) : 0.66; if (state.blizzard) drain *= 1.45; // Blizzard days: 1.45x cold drain (tuned for the huge 920 m map so long expeditions stay fair)
     if (state.aurora) drain *= 0.65; // Aurora Night: 0.65x cold drain
-    drain *= zoneAt(player.x, player.z).cold; if (state.frostArmor) drain *= 0.35; else if (state.furCoat) drain *= 0.62; // Zone 1 Camp Clearing 1x, Zone 2 Frozen Pines 1.55x, Zone 3 Frostpeak Ruins 2.2x; Frost Armor 65% cold reduction, Fur Coat 38%
-    state.warmth = nearFire ? Math.min(mx, state.warmth + dt * (state.isNight ? 9 : 7)) : Math.max(0, state.warmth - dt * drain); state.hunger = Math.max(0, state.hunger - dt * 0.62); var dmg = (state.warmth <= 0 ? 2.6 : 0) + (state.hunger <= 0 ? 1.3 : 0); if (dmg > 0) { state.hp -= dt * dmg; if (state.hp <= 0) { state.hp = 0; gameOver(); return; } }
+    drain *= zoneAt(player.x, player.z).cold; drain *= diff().cold; if (state.frostArmor) drain *= 0.35; else if (state.furCoat) drain *= 0.62; // Zone 1 Camp Clearing 1x, Zone 2 Frozen Pines 1.55x, Zone 3 Frostpeak Ruins 2.2x; Frost Armor 65% cold reduction, Fur Coat 38%
+    state.warmth = nearFire ? Math.min(mx, state.warmth + dt * (state.isNight ? 9 : 7)) : Math.max(0, state.warmth - dt * drain); state.hunger = Math.max(0, state.hunger - dt * 0.62 * diff().hunger); var dmg = (state.warmth <= 0 ? 2.6 : 0) + (state.hunger <= 0 ? 1.3 : 0); if (dmg > 0) { state.hp -= dt * dmg; if (state.hp <= 0) { state.hp = 0; gameOver(); return; } }
     else if (state.hunger > 35 && state.warmth > 20) state.hp = Math.min(100, state.hp + dt * (nearCabin ? 2.3 : 1.1));
     warnT -= dt; if (warnT <= 0) { warnT = 6; if (state.warmth > 0 && state.warmth < 25) toast(state.blizzard ? 'Freezing! Blizzard winds cut through — find warmth fast.' : 'Freezing! Warm up by a lit fire.', 'warn'); else if (state.hunger < 20 && state.hunger > 0) toast('Starving! Eat cooked meat (E).', 'warn'); else if (state.hp < 30) toast('Health low! Eat, warm up and fight back.', 'warn'); }
   }
 
   /* ---------------------------------------------------------------- Buildings, arrows, nature & fire animation */
   function fireArrow(b, target) {
-    var g = new THREE.Group(), shaft = cyl(0.035, 0.035, 0.95, mat(0x7a5230), 5); shaft.rotation.x = Math.PI / 2; g.add(shaft); var tip = cone(0.09, 0.26, basic(0xffe27a), 6); tip.rotation.x = Math.PI / 2; tip.position.z = 0.58; tip.castShadow = false; g.add(tip); var gl = glowSprite(fireGlowTex, 1.6, 0.7); g.add(gl); g.position.set(b.x, 4.55, b.z); scene.add(g); arrows.push({ g: g, target: target, life: 2.2, dmg: 14 + state.day * 2 }); if (state.t - arrowsFired > 0.3) { arrowsFired = state.t; sfx.arrow(0.6); }
+    var g = new THREE.Group(), shaft = cyl(0.035, 0.035, 0.95, mat(0x7a5230), 5); shaft.rotation.x = Math.PI / 2; g.add(shaft); var tip = cone(0.09, 0.26, basic(0xffe27a), 6); tip.rotation.x = Math.PI / 2; tip.position.z = 0.58; tip.castShadow = false; g.add(tip); var gl = glowSprite(fireGlowTex, 1.6, 0.7); g.add(gl); g.position.set(b.x, (b.y || 0) + 4.55, b.z); scene.add(g); arrows.push({ g: g, target: target, life: 2.2, dmg: 14 + state.day * 2 }); if (state.t - arrowsFired > 0.3) { arrowsFired = state.t; sfx.arrow(0.6); }
   }
   function fireFireball(b, target) { // Flame Tower projectile: glowing fireball, 42 dmg, 17m range
     var g = new THREE.Group(), core = sph(0.36, basic(0xffd35a), 10, 8); core.castShadow = false; g.add(core);
     g.add(glowSprite(glowTex('255,150,50'), 3.2, 0.95)); g.add(glowSprite(fireGlowTex, 2.0, 0.7));
     g.add(new THREE.PointLight(0xff8a3a, 1.5, 9, 1.8));
-    g.position.set(b.x, b.muzzleY || 5.4, b.z); scene.add(g);
+    g.position.set(b.x, (b.y || 0) + (b.muzzleY || 5.4), b.z); scene.add(g);
     arrows.push({ g: g, target: target, life: 2.2, dmg: b.dmg || 42, speed: 21, fire: true });
     if (state.t - arrowsFired > 0.25) { arrowsFired = state.t; sfx.fireball(); }
   }
@@ -1319,7 +1918,7 @@
     for (var i = arrows.length - 1; i >= 0; i--) {
       var a = arrows[i], e = a.target; a.life -= dt; if (a.life <= 0 || !e || e.dead) { scene.remove(a.g); arrows.splice(i, 1); continue; }
       if (a.fire) { a.g.rotation.y += dt * 9; if (a.g.children[0]) a.g.children[0].scale.setScalar(1 + Math.sin(state.t * 30 + i) * 0.16); }
-      var ty = e.kind === 'alpha' ? 1.9 : e.kind === 'monarch' ? 2.8 : e.kind === 'bear' ? 1.4 : e.kind === 'golem' ? 1.7 : 0.9, dx = e.x - a.g.position.x, dy = ty - a.g.position.y, dz = e.z - a.g.position.z, spd = a.speed || 19, d = Math.hypot(dx, dy, dz) || 1; if (d < 0.8 || d < spd * dt) { hitEnemy(e, a.dmg, a.fire ? 'fireball' : 'arrow'); scene.remove(a.g); arrows.splice(i, 1); continue; } a.g.position.x += dx / d * spd * dt; a.g.position.y += dy / d * spd * dt; a.g.position.z += dz / d * spd * dt; a.g.lookAt(e.x, ty, e.z);
+      var ty = 0.9; if (e.kind === 'alpha') ty = 2.2; else if (e.kind === 'monarch') ty = 2.8; else if (e.kind === 'bear') ty = 1.8; else if (e.kind === 'golem') ty = 1.8; else if (e.kind === 'deer') ty = 1.7; else if (e.kind === 'boar') ty = 1.1; else if (e.kind === 'wolf') ty = 0.95; else if (e.kind === 'fox') ty = 0.6; ty += terrainH(e.x, e.z); var dx = e.x - a.g.position.x, dy = ty - a.g.position.y, dz = e.z - a.g.position.z, spd = a.speed || 19, d = Math.hypot(dx, dy, dz) || 1; if (d < 0.8 || d < spd * dt) { hitEnemy(e, a.dmg, a.fire ? 'fireball' : 'arrow'); scene.remove(a.g); arrows.splice(i, 1); continue; } a.g.position.x += dx / d * spd * dt; a.g.position.y += dy / d * spd * dt; a.g.position.z += dz / d * spd * dt; a.g.lookAt(e.x, ty, e.z);
     }
   }
   function updateNature(dt) {
@@ -1390,7 +1989,7 @@
           var b = buildings[bi];
           if ((b.type === 'brazier' && b.fuel > 0) || b.type === 'flame_tower') {
             if (Math.random() < 0.38) {
-              var by = b.type === 'flame_tower' ? 5.35 : 1.55;
+              var by = (b.y || 0) + (b.type === 'flame_tower' ? 5.35 : 1.55);
               spawnPuff(b.x + (Math.random() - 0.5) * 0.25, by, b.z + (Math.random() - 0.5) * 0.25, 0xff8c24, 0.65, 0.16, 1.8, 0.45, 0.82, 0, 0);
             }
           }
@@ -1423,9 +2022,14 @@
   }
 
   /* ---------------------------------------------------------------- Camera, snow particles, sky & HUD */
-  var CAMS = [{ n: 'Classic', d: 21, az: deg(45), el: deg(36) }, { n: 'Close', d: 15.5, az: deg(36), el: deg(32) }, { n: 'Wide', d: 28, az: deg(53), el: deg(42) }, { n: 'West Orbit', d: 21, az: deg(-40), el: deg(35) }, { n: 'North Orbit', d: 23, az: deg(135), el: deg(39) }]; var camI = 0, camPos = new THREE.Vector3(), camLook = new THREE.Vector3(player.x, 1.1, player.z), camSnap = true, shake = 0; function cycleCamera() { camI = (camI + 1) % CAMS.length; toast('Camera: ' + CAMS[camI].n + ' (' + (camI + 1) + '/' + CAMS.length + ')'); }
+  var CAMS = [{ n: 'Classic', d: 21, az: deg(45), el: deg(36) }, { n: 'Close', d: 15.5, az: deg(36), el: deg(32) }, { n: 'Wide', d: 31, az: deg(53), el: deg(42) }, { n: 'Vista', d: 34, az: deg(48), el: deg(22) }, { n: 'West Orbit', d: 28, az: deg(-40), el: deg(24) }, { n: 'North Orbit', d: 24, az: deg(135), el: deg(30) }]; var camI = 0, camPos = new THREE.Vector3(), camLook = new THREE.Vector3(player.x, 1.1, player.z), camSnap = true, shake = 0; function cycleCamera() { camI = (camI + 1) % CAMS.length; toast('Camera: ' + CAMS[camI].n + ' (' + (camI + 1) + '/' + CAMS.length + ')'); }
   function updateCamera(dt) {
-    var m = CAMS[camI], k = 1 - Math.exp(-dt * 6); camLook.x = lerp(camLook.x, player.x, k); camLook.y = lerp(camLook.y, 1.1, k); camLook.z = lerp(camLook.z, player.z, k); var ce = Math.cos(m.el) * m.d, dx = camLook.x + Math.sin(m.az) * ce, dy = Math.sin(m.el) * m.d, dz = camLook.z + Math.cos(m.az) * ce; if (camSnap) { camPos.set(dx, dy, dz); camSnap = false; } else { camPos.x = lerp(camPos.x, dx, 1 - Math.exp(-dt * 4.2)); camPos.y = lerp(camPos.y, dy, 1 - Math.exp(-dt * 4.2)); camPos.z = lerp(camPos.z, dz, 1 - Math.exp(-dt * 4.2)); } shake = Math.max(0, shake - dt * 3.5); camera.position.set(camPos.x + (shake ? Math.sin(state.t * 70) * shake * 0.25 : 0), camPos.y + (shake ? Math.cos(state.t * 63) * shake * 0.2 : 0), camPos.z); camera.lookAt(camLook);
+    var m = CAMS[camI], k = 1 - Math.exp(-dt * 6); camLook.x = lerp(camLook.x, player.x, k); camLook.y = lerp(camLook.y, (player.y || 0) + 1.15, k); camLook.z = lerp(camLook.z, player.z, k);
+    var ce = Math.cos(m.el) * m.d, dx = camLook.x + Math.sin(m.az) * ce, dy = camLook.y + Math.sin(m.el) * m.d, dz = camLook.z + Math.cos(m.az) * ce;
+    if (camSnap) { camPos.set(dx, dy, dz); camSnap = false; } else { var kc = 1 - Math.exp(-dt * 4.2); camPos.x = lerp(camPos.x, dx, kc); camPos.y = lerp(camPos.y, dy, kc); camPos.z = lerp(camPos.z, dz, kc); }
+    shake = Math.max(0, shake - dt * 3.5);
+    var cy = Math.max(camPos.y, terrainH(camPos.x, camPos.z) + 1.9); // never sink the camera under the snow dunes
+    camera.position.set(camPos.x + (shake ? Math.sin(state.t * 70) * shake * 0.25 : 0), cy + (shake ? Math.cos(state.t * 63) * shake * 0.2 : 0), camPos.z); camera.lookAt(camLook);
   }
   /* ---------------------------------------------------------------- World-space FX: target-only health bars & floating numbers */
   var BAR_TIME = 3.2, FLOAT_LIFE = 0.8, FX_V = new THREE.Vector3(), FX_S = { x: 0, y: 0 };
@@ -1481,13 +2085,13 @@
     if (floatTexts.length > 48) { var old = floatTexts.shift(); releaseFloatEl(old.el); }
   }
   function isBuildOpen() { return !!(buildModal && !buildModal.classList.contains('hidden')); }
-  function enemyBarY(e) { return (e.model.root.position.y || 0) + (e.kind === 'monarch' ? 5.55 : e.boss ? 4.05 : e.kind === 'bear' ? 3.2 : e.kind === 'golem' ? 3.85 : e.kind === 'rabbit' ? 1.6 : 2.45); }
-  function enemyFloatY(e) { return (e.model.root.position.y || 0) + (e.kind === 'monarch' ? 4.6 : e.boss ? 3.0 : e.kind === 'bear' ? 2.4 : e.kind === 'golem' ? 2.95 : e.kind === 'rabbit' ? 1.05 : 1.75); }
-  function enemyLabel(e) { return e.kind === 'monarch' ? 'Frost Monarch' : e.boss ? 'Blood Alpha' : e.kind === 'bear' ? 'Bear' : e.kind === 'wolf' ? 'Wolf' : e.kind === 'golem' ? 'Frost Golem' : e.kind === 'rabbit' ? 'Rabbit' : (e.kind || 'Enemy'); }
-  function treeBarY(t) { var sc = (t.group && t.group.scale.x) || t.baseS || 1; return 4.75 * sc + 0.45; }
-  function treeFloatY(t) { var sc = (t.group && t.group.scale.x) || t.baseS || 1; return 3.75 * sc; }
-  function rockBarY(t) { var k = t.baseS ? (t.group.scale.x / t.baseS) : 1; return ((t.barH || 1.4) + 0.38) * k; }
-  function rockFloatY(t) { var k = t.baseS ? (t.group.scale.x / t.baseS) : 1; return (t.barH || 1.4) * 0.82 * k; }
+  function enemyBarY(e) { var i = KIND_INFO[e.kind] || {}; return (terrainH(e.x, e.z) || 0) + (e.kind === 'alpha' ? 3.95 : i.barY || 2.45); }
+  function enemyFloatY(e) { var i = KIND_INFO[e.kind] || {}; return (terrainH(e.x, e.z) || 0) + (e.kind === 'alpha' ? 2.95 : i.floatY || 1.75); }
+  function enemyLabel(e) { var i = KIND_INFO[e.kind] || {}; return e.kind === 'alpha' ? (e.boss ? 'Blood Alpha' : 'Wolf') : (i.label || e.kind || 'Enemy'); }
+  function treeBarY(t) { var k = t.baseS ? ((t.group && t.group.scale.x) || t.baseS) / t.baseS : 1; return (t.topH || 4.2) * k + 0.45; }
+  function treeFloatY(t) { var k = t.baseS ? ((t.group && t.group.scale.x) || t.baseS) / t.baseS : 1; return (t.topH || 4.2) * 0.76 * k; }
+  function rockBarY(t) { var k = t.baseS ? (t.group.scale.x / t.baseS) : 1; return ((t.barH || 1.4) + 0.4) * k; }
+  function rockFloatY(t) { var k = t.baseS ? (t.group.scale.x / t.baseS) : 1; return (t.barH || 1.4) * 0.85 * k; }
   function nodeBarY(n) { var k = n.baseS ? (n.group.scale.x / n.baseS) : 1; return (n.barH || 2.2) * k + 0.35; }
   function nodeFloatY(n) { var k = n.baseS ? (n.group.scale.x / n.baseS) : 1; return (n.barH || 2.2) * 0.74 * k; }
   function decayBarTimers(dt) {
@@ -1539,13 +2143,13 @@
     if (state.paused || isBuildOpen()) { hideAllBars(); return; }
     var bi = 0, tg = state.target, kind = state.targetKind;
     if (tg && kind) {
-      if ((kind === 'enemy' || kind === 'rabbit') && !tg.dead) { if (projectFx(tg.x, enemyBarY(tg), tg.z, w, h)) drawBar(bi++, kind === 'rabbit' ? 'rabbit' : (tg.boss ? 'boss' : 'enemy'), enemyLabel(tg), tg.hp, tg.maxHp); }
+      if ((kind === 'enemy' || kind === 'wild') && !tg.dead) { if (projectFx(tg.x, enemyBarY(tg), tg.z, w, h)) drawBar(bi++, tg.boss ? 'boss' : tg.kind === 'rabbit' || tg.kind === 'fox' ? 'rabbit' : 'enemy', enemyLabel(tg), tg.hp, tg.maxHp); }
       else if (kind === 'tree' && tg.alive) { if (projectFx(tg.x, treeBarY(tg), tg.z, w, h)) drawBar(bi++, 'tree', 'Tree', tg.hp, tg.maxHp || 3); }
       else if (kind === 'rock' && tg.alive) { if (projectFx(tg.x, rockBarY(tg), tg.z, w, h)) drawBar(bi++, 'rock', 'Rock', tg.hp, tg.maxHp || 4); }
       else if ((kind === 'iron' || kind === 'crystal') && tg.alive) { if (projectFx(tg.x, nodeBarY(tg), tg.z, w, h)) drawBar(bi++, kind, kind === 'iron' ? 'Iron Vein' : 'Frost Crystal', tg.hp, tg.maxHp); }
     }
     for (i = 0; i < entities.length; i++) {
-      var e = entities[i]; if (e.dead || e === tg || e.kind === 'rabbit' || !(e.barTimer > 0)) continue;
+      var e = entities[i]; if (e.dead || e === tg || (e.ambient && !e.hostile) || !(e.barTimer > 0)) continue;
       if (projectFx(e.x, enemyBarY(e), e.z, w, h)) drawBar(bi++, e.boss ? 'boss' : 'enemy', enemyLabel(e), e.hp, e.maxHp);
     }
     for (i = 0; i < trees.length; i++) {
@@ -1562,13 +2166,13 @@
     }
     for (i = bi; i < barPool.length; i++) if (barPool[i].shown) hideBar(barPool[i]);
   }
-  var SNOW_N = 300, snowPos = new Float32Array(SNOW_N * 3), snowVel = new Float32Array(SNOW_N); for (var ni = 0; ni < SNOW_N; ni++) { snowPos[ni * 3] = rand(-24, 24); snowPos[ni * 3 + 1] = rand(0, 22); snowPos[ni * 3 + 2] = rand(-24, 24); snowVel[ni] = rand(1.4, 3.4); } var snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3)); var flakeTex = (function () { var c = doc.createElement('canvas'); c.width = c.height = 32; var g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  var SNOW_N = 420, snowPos = new Float32Array(SNOW_N * 3), snowVel = new Float32Array(SNOW_N); for (var ni = 0; ni < SNOW_N; ni++) { snowPos[ni * 3] = rand(-28, 28); snowPos[ni * 3 + 1] = rand(0, 24); snowPos[ni * 3 + 2] = rand(-28, 28); snowVel[ni] = rand(1.4, 3.4); } var snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3)); var flakeTex = (function () { var c = doc.createElement('canvas'); c.width = c.height = 32; var g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
   var snowMat = new THREE.PointsMaterial({ size: 0.17, map: flakeTex, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true, alphaTest: 0.02 }); var snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; scene.add(snow);
   function updateSnow(dt) {
     var stopped = state.victory; snow.visible = !stopped; if (stopped) return; // Victory stops the snow
     var bliz = state.blizzard && !state.victory, fall = bliz ? 2.5 : 1, wind = bliz ? (Math.sin(state.t * 1.7) * 1.2 + 3.2) : 0.22, sway = bliz ? 1.1 : 0.35;
     snowMat.size = bliz ? 0.23 : 0.17; snowMat.opacity = bliz ? 0.96 : (state.isNight ? 0.62 : 0.9);
-    snow.position.set(player.x, 0, player.z); for (var i = 0; i < SNOW_N; i++) { var j = i * 3; snowPos[j + 1] -= snowVel[i] * fall * dt; snowPos[j] += (Math.sin(state.t * 0.7 + i) * sway + wind) * dt; snowPos[j + 2] += Math.cos(state.t * 0.6 + i * 1.7) * (bliz ? 0.9 : 0.2) * dt; if (snowPos[j + 1] < -0.2) { snowPos[j + 1] = rand(18, 24); snowPos[j] = rand(-24, 24); snowPos[j + 2] = rand(-24, 24); } if (snowPos[j] > 25) snowPos[j] -= 50; if (snowPos[j] < -25) snowPos[j] += 50; if (snowPos[j + 2] > 25) snowPos[j + 2] -= 50; if (snowPos[j + 2] < -25) snowPos[j + 2] += 50; } snowGeo.attributes.position.needsUpdate = true;
+    snow.position.set(player.x, (player.y || 0) - 2.5, player.z); for (var i = 0; i < snowActive; i++) { var j = i * 3; snowPos[j + 1] -= snowVel[i] * fall * dt; snowPos[j] += (Math.sin(state.t * 0.7 + i) * sway + wind) * dt; snowPos[j + 2] += Math.cos(state.t * 0.6 + i * 1.7) * (bliz ? 0.9 : 0.2) * dt; if (snowPos[j + 1] < -2.2) { snowPos[j + 1] = rand(20, 26); snowPos[j] = rand(-28, 28); snowPos[j + 2] = rand(-28, 28); } if (snowPos[j] > 29) snowPos[j] -= 58; if (snowPos[j] < -29) snowPos[j] += 58; if (snowPos[j + 2] > 29) snowPos[j + 2] -= 58; if (snowPos[j + 2] < -29) snowPos[j + 2] += 58; } snowGeo.attributes.position.needsUpdate = true;
   }
   var ENV = { skyDay: new THREE.Color(0xaad4f5), skyDusk: new THREE.Color(0xee9c68), skyNight: new THREE.Color(0x0c1930), skyBlood: new THREE.Color(0x3a0c16), skyAurora: new THREE.Color(0x062e2c), skyAuroraGlow: new THREE.Color(0x22c8a8), skyBlizzard: new THREE.Color(0x9fb4cc), skyVictory: new THREE.Color(0xffb862), skyVictoryGlow: new THREE.Color(0xfff0bc), sunDay: new THREE.Color(0xfff8eb), sunNight: new THREE.Color(0xa4bcff), sunBlood: new THREE.Color(0xff6a6a), sunAurora: new THREE.Color(0x8affd8), sunBlizzard: new THREE.Color(0xd0deee), sunVictory: new THREE.Color(0xffd680), hSkyDay: linColor(new THREE.Color(0xf0f7ff)), hSkyNight: linColor(new THREE.Color(0x324672)), hSkyBlood: linColor(new THREE.Color(0x6c2838)), hSkyAurora: linColor(new THREE.Color(0x42deb8)), hSkyBlizzard: linColor(new THREE.Color(0xb4c8de)), hGndDay: linColor(new THREE.Color(0x86a8d6)), hGndNight: linColor(new THREE.Color(0x1a243c)), hGndAurora: linColor(new THREE.Color(0x10544e)), hGndVictory: linColor(new THREE.Color(0x9a724a)), hGndBlizzard: linColor(new THREE.Color(0x3a4d66)) }; ['sunDay', 'sunNight', 'sunBlood', 'sunAurora', 'sunBlizzard', 'sunVictory'].forEach(function (k) { linColor(ENV[k]); });
   function updateSky() {
@@ -1577,23 +2181,23 @@
     if (state.victory) { // Victory: golden sunrise over the valley
       var vp = 0.5 + 0.5 * Math.sin(state.t * 0.22);
       bg.copy(ENV.skyDay).lerp(ENV.skyVictory, 0.78).lerp(ENV.skyVictoryGlow, 0.16 + vp * 0.1);
-      scene.fog.color.copy(bg); scene.fog.near = 50; scene.fog.far = 160;
-      sun.color.copy(ENV.sunVictory); sun.intensity = 1.35; sun.position.set(player.x - 18, 12, player.z - 17);
+      scene.fog.color.copy(bg); scene.fog.near = 70; scene.fog.far = 390 * qFog();
+      sun.color.copy(ENV.sunVictory); sun.intensity = 1.35; sun.position.set(player.x - 46, 36, player.z - 42);
       hemi.color.copy(ENV.hSkyDay).lerp(ENV.skyVictoryGlow, 0.5); hemi.groundColor.copy(ENV.hGndVictory); hemi.intensity = 0.66;
       rim.color.setHex(0xffd6a0); rim.intensity = 0.5; rimWarm.color.setHex(0xffb060); rimWarm.intensity = 0.34; exposure = BASE_EXPOSURE * 1.08;
     } else if (night) {
       if (auroraOn) { // Aurora Night: emerald-teal sky glow
         var ap = 0.5 + 0.5 * Math.sin(state.t * 0.9);
         bg.copy(ENV.skyAurora).lerp(ENV.skyAuroraGlow, 0.4 + ap * 0.28);
-        scene.fog.color.copy(bg); scene.fog.near = 28; scene.fog.far = 92;
-        sun.color.copy(ENV.sunAurora); sun.intensity = 0.62; sun.position.set(player.x - 15, 25, player.z - 9);
+        scene.fog.color.copy(bg); scene.fog.near = 44; scene.fog.far = 215 * qFog();
+        sun.color.copy(ENV.sunAurora); sun.intensity = 0.62; sun.position.set(player.x - 38, 50, player.z - 22);
         hemi.color.copy(ENV.hSkyAurora); hemi.groundColor.copy(ENV.hGndAurora); hemi.intensity = 0.56;
         rim.color.setHex(0x5affd6); rim.intensity = 0.62; rimWarm.color.setHex(0x4fd6c4); rimWarm.intensity = 0.18; exposure = BASE_EXPOSURE * 1.1;
       } else {
         bg.copy(ENV.skyNight).lerp(ENV.skyBlood, bloodK * 0.9); if (blizOn) bg.lerp(ENV.skyBlizzard, 0.42);
-        scene.fog.color.copy(bg); scene.fog.near = blizOn ? 17 : 24; scene.fog.far = blizOn ? 58 : (bloodK ? 62 : 78);
+        scene.fog.color.copy(bg); scene.fog.near = blizOn ? 26 : 38; scene.fog.far = (blizOn ? 105 : (bloodK ? 170 : 200)) * qFog();
         sun.color.copy(ENV.sunNight).lerp(ENV.sunBlood, bloodK); if (blizOn) sun.color.lerp(ENV.sunBlizzard, 0.5);
-        sun.intensity = blizOn ? 0.36 : (bloodK ? 0.62 : 0.42); sun.position.set(player.x - 15, 25, player.z - 9);
+        sun.intensity = blizOn ? 0.36 : (bloodK ? 0.62 : 0.42); sun.position.set(player.x - 38, 50, player.z - 22);
         hemi.color.copy(ENV.hSkyNight).lerp(ENV.hSkyBlood, bloodK); if (blizOn) hemi.color.lerp(ENV.hSkyBlizzard, 0.5);
         hemi.groundColor.copy(ENV.hGndNight); hemi.intensity = blizOn ? 0.42 : (bloodK ? 0.42 : 0.36);
         rim.color.setHex(0xbfd8ff); rim.intensity = 0.34; rimWarm.color.setHex(0xffbf88); rimWarm.intensity = 0.1; exposure = BASE_EXPOSURE * 1.1;
@@ -1602,55 +2206,333 @@
       bg.copy(ENV.skyNight).lerp(ENV.skyDay, dayF);
       var dusk = clamp(1 - Math.min(k, 1 - k) / 0.16, 0, 1); if (dusk > 0) bg.lerp(ENV.skyDusk, dusk * 0.55 * Math.max(dayF, 0.35));
       if (blizOn) bg.lerp(ENV.skyBlizzard, 0.62); // Blizzard: overcast grey-blue sky, closer fog
-      scene.fog.color.copy(bg); scene.fog.near = blizOn ? 18 : 58; scene.fog.far = blizOn ? 72 : 165;
-      sun.color.copy(ENV.sunDay); if (blizOn) sun.color.lerp(ENV.sunBlizzard, 0.55); sun.intensity = (0.35 + 0.92 * dayF) * (blizOn ? 0.65 : 1);
-      var ang = k * Math.PI; sun.position.set(player.x + Math.cos(ang) * 22, Math.max(9, 7 + Math.sin(ang) * 30), player.z + 13);
+      scene.fog.color.copy(bg); scene.fog.near = blizOn ? 26 : 62; scene.fog.far = (blizOn ? 128 : 340) * qFog();
+      sun.color.copy(ENV.sunDay); if (blizOn) sun.color.lerp(ENV.sunBlizzard, 0.55); sun.intensity = (0.45 + 1.0 * dayF) * (blizOn ? 0.6 : 1);
+      var ang = k * Math.PI; sun.position.set(player.x + Math.cos(ang) * 42, Math.max(20, 16 + Math.sin(ang) * 48), player.z + 24);
       hemi.color.copy(ENV.hSkyNight).lerp(ENV.hSkyDay, dayF); if (blizOn) hemi.color.lerp(ENV.hSkyBlizzard, 0.55);
-      hemi.groundColor.copy(ENV.hGndNight).lerp(ENV.hGndDay, dayF); if (blizOn) hemi.groundColor.lerp(ENV.hGndBlizzard, 0.5); hemi.intensity = 0.36 + 0.42 * dayF;
-      rim.color.setHex(blizOn ? 0xcbd8e6 : 0xbfd8ff); rim.intensity = blizOn ? 0.26 : 0.44; rimWarm.color.setHex(0xffbf88); rimWarm.intensity = blizOn ? 0.06 : 0.17; exposure = BASE_EXPOSURE;
+      hemi.groundColor.copy(ENV.hGndNight).lerp(ENV.hGndDay, dayF); if (blizOn) hemi.groundColor.lerp(ENV.hGndBlizzard, 0.5); hemi.intensity = 0.34 + 0.34 * dayF;
+      rim.color.setHex(blizOn ? 0xcbd8e6 : 0xbfd8ff); rim.intensity = blizOn ? 0.26 : 0.42; rimWarm.color.setHex(0xffbf88); rimWarm.intensity = blizOn ? 0.06 : 0.2; exposure = BASE_EXPOSURE;
     }
     renderer.toneMappingExposure = exposure;
-    sun.target.position.set(player.x, 0, player.z); sun.target.updateMatrixWorld();
-    rim.position.set(player.x - 14, 11, player.z + 18); rim.target.position.set(player.x, 1.2, player.z); rim.target.updateMatrixWorld();
-    rimWarm.position.set(player.x + 13, 5, player.z - 12); rimWarm.target.position.set(player.x, 1, player.z); rimWarm.target.updateMatrixWorld();
+    var py0 = player.y || 0;
+    sun.target.position.set(player.x, py0, player.z); sun.target.updateMatrixWorld();
+    rim.position.set(player.x - 14, py0 + 11, player.z + 18); rim.target.position.set(player.x, py0 + 1.2, player.z); rim.target.updateMatrixWorld();
+    rimWarm.position.set(player.x + 13, py0 + 5, player.z - 12); rimWarm.target.position.set(player.x, py0 + 1, player.z); rimWarm.target.updateMatrixWorld();
     if (state.bloodClass !== state.bloodMoon) { state.bloodClass = state.bloodMoon; doc.body.classList.toggle('blood-moon-active', !!state.bloodMoon); }
   }
   function updateHUD() {
-    setText('val-hp', Math.ceil(state.hp)); setBar('bar-hp', state.hp); setText('val-warmth', Math.ceil(state.warmth)); setBar('bar-warmth', state.warmth / maxWarmth() * 100); setText('val-hunger', Math.ceil(state.hunger)); setBar('bar-hunger', state.hunger); setText('campfire-status', state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel' : 'Out — relight it!'); setText('res-wood', state.wood); setText('res-stone', state.stone); setText('res-meat', state.meat); setText('res-cooked', state.cooked); setText('res-bait', state.bait); setText('res-goldfish', state.goldfish); setText('res-iron', state.iron); setText('res-crystal', state.crystal); setText('res-shards', state.shards + '/3'); updateZoneBadge();
-    setText('day-display', 'Day ' + state.day + (state.endless ? ' · Endless' : '')); var tod = state.tod, w = state.weather;
+    setBar('bar-hp', state.hp); setText('val-hp', Math.ceil(state.hp) + ' / 100');
+    setBar('bar-warmth', state.warmth / maxWarmth() * 100); setText('val-warmth', Math.ceil(state.warmth) + ' / ' + Math.round(maxWarmth()));
+    setBar('bar-hunger', state.hunger); setText('val-hunger', Math.ceil(state.hunger) + ' / 100');
+    var sw = $('stat-warmth'), sh = $('stat-hunger'); if (sw) sw.classList.toggle('low', state.warmth <= 25); if (sh) sh.classList.toggle('low', state.hunger <= 20);
+    setText('campfire-status', state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel' : 'Out — relight it!');
+    setText('res-wood', state.wood); setText('res-stone', state.stone); setText('res-meat', state.meat); setText('res-cooked', state.cooked); setText('res-bait', state.bait); setText('res-goldfish', state.goldfish); setText('res-iron', state.iron); setText('res-crystal', state.crystal); setText('res-shards', state.shards + '/3');
+    setText('lvlBadge', 'Lv ' + state.fireLevel);
+    setText('charTitle', state.victory ? 'Winterbreaker' : state.siege ? 'Monarch Slayer' : state.furCoat ? 'Tundra Ranger' : 'Frostwilds Survivor');
+    setText('eat-count', state.cooked); var eatBtn = $('btn-touch-eat'); if (eatBtn) eatBtn.classList.toggle('empty', state.cooked < 1);
+    updateZoneBadge();
+    var zn = zoneAt(player.x, player.z), distCamp = Math.round(Math.sqrt(player.x * player.x + player.z * player.z));
+    setText('miniRegion', zn.name); setText('miniLevel-text', distCamp + ' m');
+    setText('day-display', 'Day ' + state.day + (state.endless ? ' · Endless' : (state.mode === 'expedition' ? ' / ' + state.siegeDay : ''))); var tod = state.tod, w = state.weather;
     var phase = state.victory ? 'Golden Sunrise' : w === 'blood' ? 'Blood Moon' : w === 'aurora' ? 'Aurora Night' : w === 'blizzard' ? (state.isNight ? 'Blizzard Night' : 'Blizzard') : state.isNight ? 'Night' : tod < DAY_LEN * 0.32 ? 'Morning' : tod < DAY_LEN * 0.72 ? 'Afternoon' : 'Dusk'; setText('phase-display', phase);
-    var ticon = state.victory ? '🌅' : w === 'blood' ? '🌕' : w === 'aurora' ? '🌌' : w === 'blizzard' ? '❄️' : state.isNight ? '🌙' : tod < DAY_LEN * 0.32 ? '🌅' : tod < DAY_LEN * 0.72 ? '☀️' : '🌇'; setText('time-icon', ticon);
-    var obj; if (!state.fireLit) obj = 'The campfire is out! Gather wood and relight it with SPACE.';
-    else if (!state.thawed) obj = 'Thaw Mitts from the glowing ice crystal near camp with SPACE.';
-    else if (state.fuel < FIRE_MAX[state.fireLevel] * 0.3) obj = 'Campfire fuel is low — gather wood and stoke it with SPACE.';
-    else if (state.meat > 0 && state.hunger < 60) obj = 'Cook raw meat at the campfire (SPACE), then eat it (E).';
-    else if (state.siege) obj = 'FINAL SIEGE — defeat the Frost Monarch! Sun Shards: ' + state.shards + '/3.';
-    else if (state.victory) obj = state.endless ? 'Endless mode — winter is broken. Build, explore and survive as long as you like.' : 'Victory! The Frost Monarch is defeated and the winter is broken.';
-    else if (state.isNight) obj = w === 'blood' ? 'Survive the Blood Moon! Watchtowers, walls and brazier light help.' : w === 'aurora' ? 'Aurora Night: emerald-teal skies ease the cold (0.65x drain). Stay warm and survive.' : 'Night is here. Stay warm, defend camp and outlast the cold.';
-    else if (state.day >= 30) obj = 'Day 30 — the Final Siege arrives tonight! Build a Sun Beacon with 3 Sun Shards (B), then press SPACE at it to face the Frost Monarch.';
-    else if (buildings.length < 1) obj = 'Gather wood and stone, then build defenses (B or hotkeys 1-4).';
-    else if (!shrine.claimed) obj = 'Head past 22m: mine Iron & Crystal nodes, thaw Bran and Lyra, and claim Sun Shard #2 at the Ancient Sun Shrine.';
-    else if (state.shards >= 3 && countBuildings('sun_beacon') < 1) obj = 'You hold 3 Sun Shards! Build the Sun Beacon (B), then press SPACE at it to summon the Frost Monarch.';
-    else if (hasForge() && !state.forgeShard) obj = 'Your Forge is lit: craft tier-3 gear or forge Sun Shard #3 (B).';
-    else if (w === 'blizzard') obj = 'Blizzard today: faster snow and 1.45x cold drain. Stay near fire and brave the storm.';
-    else obj = 'Keep the fire alive, mine iron & crystal, and prepare for the Final Siege on Night 30 (Q changes camera).';
-    setText('objective-text', obj);
+    var tkey = state.victory ? 'wx_victory' : w === 'blood' ? 'wx_blood' : w === 'aurora' ? 'wx_aurora' : w === 'blizzard' ? 'wx_blizzard' : state.isNight ? 'wx_night' : tod < DAY_LEN * 0.72 ? 'wx_day' : 'wx_dusk';
+    var ti = $('time-icon'); if (ti && ti.getAttribute('data-k') !== tkey) { ti.setAttribute('data-k', tkey); ti.setAttribute('src', 'assets/ui/' + tkey + '.svg'); }
+    setText('camp-dist-text', distCamp + ' m');
+    // quest tracker progress rows
+    var comps = (state.thawed ? 1 : 0) + (state.branThawed ? 1 : 0) + (state.lyraThawed ? 1 : 0);
+    setText('qt-day', (state.endless ? 'ENDLESS · ' : (state.mode === 'daily' ? 'DAILY · ' : '')) + 'DAY ' + state.day); setText('qt-shards', state.shards + ' / 3'); setText('qt-comps', comps + ' / 3');
+    setText('qt-fire', state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '%' : 'OUT');
+    var oS = $('qt-obj-shards'), oC = $('qt-obj-comps'), oF = $('qt-obj-fire');
+    if (oS) oS.classList.toggle('done', state.shards >= 3); if (oC) oC.classList.toggle('done', comps >= 3); if (oF) oF.classList.toggle('done', state.fireLevel >= 5 && state.fireLit);
+    var title, obj; if (state.victory) { title = state.endless ? 'Endless Frostwilds' : 'Winter Is Broken'; obj = state.endless ? 'Endless mode — winter is broken. Build, explore and survive as long as you like.' : 'Victory! The Frost Monarch is defeated and the winter is broken.'; }
+    else if (!state.fireLit) { title = 'Relight the Campfire'; obj = 'The campfire is out! Gather wood and relight it with SPACE.'; }
+    else if (!state.thawed) { title = 'Thaw Mitts From the Ice'; obj = 'Thaw Mitts from the glowing ice crystal near camp with SPACE.'; }
+    else if (state.fuel < FIRE_MAX[state.fireLevel] * 0.3) { title = 'Feed the Campfire'; obj = 'Campfire fuel is low — gather wood and stoke it with SPACE.'; }
+    else if (state.meat > 0 && state.hunger < 60) { title = 'Cook a Warm Meal'; obj = 'Cook raw meat at the campfire (SPACE), then eat it (E).'; }
+    else if (state.siege) { title = 'The Final Siege'; obj = 'FINAL SIEGE — defeat the Frost Monarch! Sun Shards: ' + state.shards + '/3.'; }
+    else if (state.isNight) { title = w === 'blood' ? 'Survive the Blood Moon' : w === 'aurora' ? 'Aurora Night' : 'Survive the Night'; obj = w === 'blood' ? 'Survive the Blood Moon! Watchtowers, walls and brazier light help.' : w === 'aurora' ? 'Aurora Night: emerald-teal skies ease the cold (0.65x drain). Stay warm and survive.' : 'Night is here. Stay warm, defend camp and outlast the cold.'; }
+    else if (state.day >= state.siegeDay) { title = 'Prepare for the Final Siege'; obj = 'Day ' + state.siegeDay + ' — the Final Siege arrives tonight! Build a Sun Beacon with 3 Sun Shards (B), then press SPACE at it to face the Frost Monarch.'; }
+    else if (buildings.length < 1) { title = 'Build Your First Camp'; obj = 'Gather wood and stone, then build defenses (B or hotkeys 1-4). Hold SHIFT to sprint across the Frostwilds.'; }
+    else if (!shrine.claimed) { title = 'Explore the Frostwilds'; obj = 'Gather 3 Sun Shards: #1 from the Blood Alpha (Blood Moon), #2 at the Sun Shrine (353 m NE), #3 forged at a Forge. Mine Iron in the Frozen Pines (148 m+) and thaw Bran & Lyra.'; }
+    else if (state.shards >= 3 && countBuildings('sun_beacon') < 1) { title = 'Raise the Sun Beacon'; obj = 'You hold 3 Sun Shards! Build the Sun Beacon (B), then press SPACE at it to summon the Frost Monarch.'; }
+    else if (hasForge() && !state.forgeShard) { title = 'Forge a Sun Shard'; obj = 'Your Forge is lit: craft tier-3 gear or forge Sun Shard #3 (B).'; }
+    else if (w === 'blizzard') { title = 'Brave the Blizzard'; obj = 'Blizzard today: faster snow and 1.45x cold drain. Stay near fire and brave the storm.'; }
+    else { title = 'Break the Endless Winter'; obj = 'Keep the fire alive, gather Frost Crystals in Frostpeak Ruins (304m+), and prepare for the Final Siege on Night ' + state.siegeDay + ' (Q changes camera).'; }
+    setText('qt-title', title); setText('objective-text', obj);
+    // Boss bar: shows for the nearby Blood Alpha or the Frost Monarch during the Final Siege
+    var boss = null, bb = $('bossBar');
+    if (bb) {
+      for (var bi = 0; bi < entities.length; bi++) { var be = entities[bi]; if (be.dead || !be.boss) continue; var bd = Math.hypot(be.x - player.x, be.z - player.z); if (be.kind === 'monarch' || (state.bloodMoon && bd < 70)) { boss = be; if (be.kind === 'monarch') break; } }
+      if (boss && state.started && !state.over) {
+        var bdef = KIND_INFO[boss.kind] || {};
+        bb.classList.remove('hidden'); setText('bossName', bdef.label || (boss.kind === 'monarch' ? 'Frost Monarch' : 'Blood Alpha'));
+        setText('bossPhase', boss.kind === 'monarch' ? (boss.phase >= 3 ? 'Final Siege · Enraged' : boss.phase === 2 ? 'Final Siege · Glacial Wrath' : 'Final Siege') : 'Blood Moon'); setBar('bossFill', boss.hp / boss.maxHp * 100);
+      } else bb.classList.add('hidden');
+    }
+    checkAchievements();
   }
 
-  /* ---------------------------------------------------------------- Input, touch joystick, menus */
-  var keys = {}, joy = { x: 0, y: 0, active: false, id: null }, zone = $('joystick-zone'), knob = $('joystick-knob'), jbase = null; function joyStart(ev) { if (!zone) return; joy.active = true; joy.id = ev.pointerId; var r = zone.getBoundingClientRect(); jbase = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(28, r.width * 0.34) }; zone.classList.add('active'); joyMove(ev); try { zone.setPointerCapture(ev.pointerId); } catch (e) { } ev.preventDefault(); }
-  function joyMove(ev) { if (!joy.active || ev.pointerId !== joy.id) return; var dx = ev.clientX - jbase.x, dy = ev.clientY - jbase.y, m = Math.hypot(dx, dy) || 1, cl = Math.min(1, m / jbase.r); joy.x = dx / m * cl; joy.y = dy / m * cl; if (knob) knob.style.transform = 'translate(calc(-50% + ' + (dx / m * cl * jbase.r) + 'px), calc(-50% + ' + (dy / m * cl * jbase.r) + 'px))'; ev.preventDefault(); } function joyEnd(ev) { if (ev && joy.id != null && ev.pointerId !== joy.id) return; joy.active = false; joy.id = null; joy.x = 0; joy.y = 0; if (zone) zone.classList.remove('active'); if (knob) knob.style.transform = 'translate(-50%, -50%)'; }
-  if (zone) { zone.addEventListener('pointerdown', joyStart); zone.addEventListener('pointermove', joyMove); zone.addEventListener('pointerup', joyEnd); zone.addEventListener('pointercancel', joyEnd); zone.addEventListener('lostpointercapture', joyEnd); } function bindClick(id, fn) { var b = $(id); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); audioResume(); fn(ev); if (b.blur) b.blur(); }); } var camBtn = $('btn-camera-angle');
-  if (!camBtn) { camBtn = doc.createElement('button'); camBtn.id = 'btn-camera-angle'; camBtn.type = 'button'; camBtn.className = 'btn btn-icon hud-btn'; camBtn.title = 'Cycle camera angle & zoom (Q)'; camBtn.setAttribute('aria-label', 'Cycle camera angle'); camBtn.textContent = '🎥'; var act = doc.querySelector('.hud-actions'); if (act) act.insertBefore(camBtn, act.firstChild); else { camBtn.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:40;width:44px;height:44px;border-radius:50%'; doc.body.appendChild(camBtn); } } bindClick('btn-camera-angle', cycleCamera); bindClick('btn-mute', toggleMute); bindClick('btn-build-menu', toggleBuild); bindClick('btn-close-build', closeBuild);
-  bindClick('btn-touch-interact', doInteract); bindClick('btn-touch-eat', eat); bindClick('btn-touch-build', toggleBuild); bindClick('btn-touch-rotate', cycleCamera); bindClick('btn-touch-toggle', function () { var tc = $('touch-controls'); if (!tc) return; var show = tc.classList.contains('hidden'); tc.classList.toggle('hidden', !show); doc.body.classList.toggle('touch-mode-active', show); }); bindClick('btn-pause', togglePause); bindClick('btn-start-game', function () { startGame(true); }); bindClick('btn-continue-game', function () { startGame(false); }); bindClick('btn-restart-game', function () { startGame(true); }); bindClick('btn-endless-game', continueEndless);
+  /* ---------------------------------------------------------------- Input: floating joystick, action cluster, sheets & title flow */
+  var keys = {}, sprintToggle = false, COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), joy = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0, R: 52 };
+  var joyZone = $('joyZone'), joyBase = $('joyBase'), joyKnob = $('joyKnob'), pauseModal = $('pause-modal'), helpModal = $('help-modal'), menuOverlay = $('menu-overlay'), albumModal = $('album-modal'), wardrobeModal = $('wardrobe-modal');
+  function sheetOpen() { return !!((buildModal && !buildModal.classList.contains('hidden')) || (pauseModal && !pauseModal.classList.contains('hidden')) || (helpModal && !helpModal.classList.contains('hidden')) || (albumModal && !albumModal.classList.contains('hidden')) || (wardrobeModal && !wardrobeModal.classList.contains('hidden'))); }
+  function syncSprintBtn() { var b = $('btn-touch-sprint'); if (b) { b.classList.toggle('active', !!sprintToggle); b.setAttribute('aria-pressed', sprintToggle ? 'true' : 'false'); } }
+  function resetJoyBase() { if (!joyBase) return; joyBase.classList.remove('active'); joyBase.style.left = ''; joyBase.style.top = ''; if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)'; }
+  function joyStart(ev) {
+    if (joy.active || !state.started || state.over || state.paused || sheetOpen()) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.act-btn, button, #quickCol, #questTracker')) return;
+    var w = window.innerWidth, h = window.innerHeight, half = (joyBase ? (joyBase.offsetWidth || 122) : 122) / 2;
+    var cx = clamp(ev.clientX, half + 6, Math.max(half + 6, w - half - 6)), cy = clamp(ev.clientY, half + 6, Math.max(half + 6, h - half - 6));
+    joy.active = true; joy.id = ev.pointerId; joy.ox = cx; joy.oy = cy; joy.R = Math.max(30, half * 0.72); joy.x = 0; joy.y = 0;
+    if (joyBase) { joyBase.style.left = cx + 'px'; joyBase.style.top = cy + 'px'; joyBase.classList.add('active'); }
+    if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)';
+    try { joyZone.setPointerCapture(ev.pointerId); } catch (e) { }
+    ev.preventDefault();
+  }
+  function joyMove(ev) {
+    if (!joy.active || ev.pointerId !== joy.id) return;
+    var dx = ev.clientX - joy.ox, dy = ev.clientY - joy.oy, len = Math.hypot(dx, dy), nx = len > 0.001 ? dx / len : 0, ny = len > 0.001 ? dy / len : 0, cl = Math.min(len, joy.R), mag = len < 4 ? 0 : cl / joy.R;
+    joy.x = nx * mag; joy.y = ny * mag;
+    if (joyKnob) joyKnob.style.transform = 'translate(' + (nx * cl).toFixed(1) + 'px, ' + (ny * cl).toFixed(1) + 'px)';
+    ev.preventDefault();
+  }
+  function joyEnd(ev) {
+    if (ev && joy.active && ev.pointerId !== joy.id) return;
+    joy.active = false; joy.id = null; joy.x = 0; joy.y = 0; resetJoyBase();
+  }
+  if (joyZone) joyZone.addEventListener('pointerdown', joyStart, { passive: false });
+  window.addEventListener('pointermove', joyMove, { passive: false });
+  window.addEventListener('pointerup', joyEnd);
+  window.addEventListener('pointercancel', joyEnd);
+  window.addEventListener('lostpointercapture', joyEnd);
+  var ctrlRoot = $('controls'); if (ctrlRoot) ctrlRoot.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+
+  function bindClick(id, fn) { var b = $(id); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); audioResume(); fn(ev); if (b.blur) b.blur(); }); }
+  function openHelp() { if (helpModal) { helpModal.classList.remove('hidden'); keys = {}; joyEnd(); } }
+  function closeHelp() { if (helpModal) helpModal.classList.add('hidden'); }
+
+  /* ---------------------------------------------------------------- Options: difficulty picker, Records & Bestiary album, Second Wind revive */
+  var DIFF_KEY = 'dvw_3d_diff_v1', selectedDiff = 'standard';
+  function refreshDiffPicker() { var btns = doc.querySelectorAll('.diff-btn'); for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-checked', btns[i].getAttribute('data-diff') === selectedDiff ? 'true' : 'false'); }
+  function selectDiff(id) { if (!DIFFS[id]) return; selectedDiff = id; try { if (window.localStorage) window.localStorage.setItem(DIFF_KEY, id); } catch (e) { } refreshDiffPicker(); }
+
+  /* ---------------------------------------------------------------- Journey modes & wardrobe (cosmetic capes + camp banner, bought with goldfish) */
+  var MODE_KEY = 'dvw_3d_mode_v1', selectedMode = 'full';
+  function todayKey(d) { d = d || new Date(); var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+  function todayDoy(d) { d = d || new Date(); var st = new Date(d.getFullYear(), 0, 0); return Math.floor((d - st) / 86400000); }
+  function refreshModePicker() {
+    var btns = doc.querySelectorAll('#mode-seg button'); for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-checked', btns[i].getAttribute('data-mode') === selectedMode ? 'true' : 'false');
+    var dp = $('diff-picker'); if (dp) dp.classList.toggle('disabled', selectedMode === 'daily');
+    var di = $('daily-info'); if (di) { var dcur = (profile && profile.records && profile.records.daily) ? profile.records.daily[todayKey()] : null; di.textContent = dcur ? ('Best today: Day ' + dcur.day + ' · ' + fmtClock(dcur.clock)) : (selectedMode === 'daily' ? 'Standard rules · race the clock' : "Today's twist · race the clock"); }
+  }
+  function selectMode(m) { if (m !== 'full' && m !== 'expedition' && m !== 'daily') return; selectedMode = m; try { if (window.localStorage) window.localStorage.setItem(MODE_KEY, m); } catch (e) { } refreshModePicker(); }
+  var SKINS = [
+    { id: 'classic', name: 'Classic Crimson', price: 0, c1: 0xef5a4c, c2: 0xffe08a, c1s: '#ef5a4c', c2s: '#ffe08a', desc: 'The original red cape and crimson camp banner.' },
+    { id: 'pine', name: 'Pine Scout', price: 4, c1: 0x49b07e, c2: 0xd9f7e6, c1s: '#49b07e', c2s: '#d9f7e6', desc: 'Forest-green cape with cream trim and a pine banner.' },
+    { id: 'frost', name: 'Royal Frost', price: 6, c1: 0x63dff2, c2: 0xffffff, c1s: '#63dff2', c2s: '#ffffff', desc: 'Ice-blue cape, silver trim and a frosty banner.' },
+    { id: 'ember', name: 'Ember Gold', price: 8, c1: 0xffc65c, c2: 0xc46824, c1s: '#ffc65c', c2s: '#c46824', desc: 'Sunset-gold cape woven from campfire embers.' },
+    { id: 'aurora', name: 'Aurora Wanderer', price: 10, c1: 0x7fe9c4, c2: 0xb58cff, c1s: '#7fe9c4', c2s: '#b58cff', desc: 'Aurora-teal cape with violet trim for sky-watchers.' },
+    { id: 'monarch', name: 'Frost Monarch', price: 12, c1: 0x7f6bff, c2: 0xbfe9ff, c1s: '#7f6bff', c2s: '#bfe9ff', desc: 'Royal violet cape and a crowned banner for winter-breakers.' }
+  ];
+  var skinState = { cape: null, capeMat: null, flag: null, flagMat: null, trim: null, trimMat: null, flagGeo: null, flagBase: null, t: 0 };
+  function skinDef(id) { for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i]; return SKINS[0]; }
+  function ensureSkinProfile() { if (!profile) loadProfile(); if (!profile.skins || typeof profile.skins !== 'object') profile.skins = { classic: true }; profile.skins.classic = true; if (typeof profile.skin !== 'string' || !profile.skins[profile.skin]) profile.skin = 'classic'; }
+  function setSkinColor(mat, hex) { if (!mat) return; mat.color.setHex(hex); if (OLD_THREE && mat.color.convertSRGBToLinear) mat.color.convertSRGBToLinear(); }
+  function initSkinObjects() {
+    if (skinState.flag) return;
+    var capeMat = new THREE.MeshStandardMaterial({ color: 0xef5a4c, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide }); lin(capeMat);
+    var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.86, 3, 3), capeMat); cape.position.set(0, 1.22, -0.36); cape.rotation.x = -0.2; cape.castShadow = true; dude.root.add(cape);
+    var bx = 4.3, bz = 3.3, by = terrainH(bx, bz);
+    var grp = new THREE.Group(); grp.position.set(bx, by, bz); grp.rotation.y = -0.42;
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.5, 7), mat(0x8a6a48)); pole.position.y = 1.75; pole.castShadow = true; grp.add(pole);
+    var finial = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), basic(0xffd166)); finial.position.y = 3.58; grp.add(finial);
+    var base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.2, 8), mat(0x6d7f95, { flatShading: true })); base.position.y = 0.1; grp.add(base);
+    var flagMat = new THREE.MeshStandardMaterial({ color: 0xef5a4c, roughness: 0.85, metalness: 0.02, side: THREE.DoubleSide }); lin(flagMat);
+    var flagGeo = new THREE.PlaneGeometry(1.32, 0.72, 8, 2); flagGeo.translate(0.66, 0, 0);
+    var flag = new THREE.Mesh(flagGeo, flagMat); flag.position.set(0.06, 2.98, 0); flag.castShadow = true; grp.add(flag);
+    var trimGeo = new THREE.PlaneGeometry(1.32, 0.11, 8, 1); trimGeo.translate(0.66, 0, 0.014);
+    var trim = new THREE.Mesh(trimGeo, new THREE.MeshStandardMaterial({ color: 0xffe08a, roughness: 0.8, side: THREE.DoubleSide })); lin(trim.material); trim.position.set(0.06, 2.69, 0); grp.add(trim);
+    grp.add(contactShadow(0.55));
+    scene.add(grp);
+    skinState = { cape: cape, capeMat: capeMat, flag: flag, flagMat: flagMat, trim: trim, trimMat: trim.material, flagGeo: flagGeo, flagBase: flagGeo.attributes.position.array.slice(), t: 0 };
+    ensureSkinProfile(); applySkin(profile.skin);
+  }
+  function applySkin(id) {
+    var def = skinDef(id); if (!skinState.capeMat) return;
+    setSkinColor(skinState.capeMat, def.c1); setSkinColor(skinState.flagMat, def.c1); if (skinState.trimMat) setSkinColor(skinState.trimMat, def.c2);
+  }
+  function updateSkin(dt) {
+    if (!skinState.flag) return;
+    skinState.t += dt; var t = skinState.t, pos = skinState.flagGeo.attributes.position, base = skinState.flagBase;
+    for (var i = 0; i < pos.count; i++) { var x = base[i * 3], y = base[i * 3 + 1], k = Math.max(0, x) / 1.32; pos.setZ(i, Math.sin(x * 4.2 - t * 5.2 + y * 0.8) * 0.15 * k + Math.sin(t * 1.7 + y * 2.2) * 0.03 * k); pos.setY(i, y - k * 0.07 * (1 + Math.sin(t * 2.1 + x * 1.6) * 0.3)); }
+    pos.needsUpdate = true; skinState.flagGeo.computeVertexNormals();
+    var moving = state.started && !state.over && !state.paused && (Math.abs(joy.x) + Math.abs(joy.y) > 0.12 || keys.w || keys.a || keys.s || keys.d || keys.arrowup || keys.arrowdown || keys.arrowleft || keys.arrowright);
+    skinState.cape.rotation.x = lerp(skinState.cape.rotation.x, moving ? -0.62 : -0.2, Math.min(1, dt * 6));
+    skinState.cape.rotation.z = Math.sin(t * 1.9) * 0.05 + (moving ? Math.sin(state.t * 9.5) * 0.045 : 0);
+  }
+  function renderWardrobe() {
+    var body = $('wardrobe-body'); if (!body) return; ensureSkinProfile();
+    var h = '<div class="skin-grid">';
+    for (var i = 0; i < SKINS.length; i++) {
+      var sk = SKINS[i], owned = !!profile.skins[sk.id], eq = profile.skin === sk.id, afford = state.goldfish >= sk.price;
+      h += '<button type="button" class="skin-card' + (eq ? ' equipped' : '') + (owned ? ' owned' : '') + (!owned && !afford ? ' lack' : '') + '" data-skin="' + sk.id + '"><span class="skin-swatch" style="--c1:' + sk.c1s + ';--c2:' + sk.c2s + '"></span><b>' + sk.name + '</b><small>' + sk.desc + '</small><em>' + (eq ? 'Equipped' : owned ? 'Owned · tap to equip' : sk.price + ' goldfish') + '</em></button>';
+    }
+    h += '</div><p class="wardrobe-note">Earn goldfish by ice-fishing at the pond, from foxes, or by defeating bosses. Your cape, camp banner and equipped style are saved on this device and shown in every journey.</p>';
+    body.innerHTML = h;
+    var sub = $('wardrobe-sub'); if (sub) sub.textContent = 'Goldfish: ' + state.goldfish + ' · ' + skinDef(profile.skin).name;
+  }
+  function openWardrobe() { if (!profile) loadProfile(); ensureSkinProfile(); renderWardrobe(); if (wardrobeModal) { wardrobeModal.classList.remove('hidden'); keys = {}; joyEnd(); } }
+  function closeWardrobe() { if (wardrobeModal) wardrobeModal.classList.add('hidden'); }
+  function buyOrEquipSkin(id) {
+    var def = skinDef(id); ensureSkinProfile();
+    if (!profile.skins[id]) {
+      if (state.goldfish < def.price) { toast('Need ' + def.price + ' goldfish — catch them at the fishing hole or from foxes.', 'warn'); sfx.deny(); return; }
+      state.goldfish -= def.price; profile.skins[id] = true; profile.skin = id; sfx.build(); sfx.shard(); toast(def.name + ' unlocked & equipped!', 'success'); checkAchievements(); updateHUD(); saveGame();
+    } else if (profile.skin === id) { toast(def.name + ' is already equipped.', ''); return; }
+    else { profile.skin = id; sfx.build(); toast('Equipped: ' + def.name, 'success'); }
+    applySkin(profile.skin); saveProfile(); renderWardrobe(); checkAchievements();
+  }
+  function shareResult() {
+    var txt = 'I broke the endless winter in Winter Survival 3D — Frostwilds! Victory on Day ' + state.day + ' (' + fmtClock(state.clock) + ' play time) · ' + (state.mode === 'expedition' ? 'Expedition' : state.mode === 'daily' ? 'Daily Sprint' : 'Full Winter') + ' · ' + diff().name + ' · ' + achCount() + '/' + ACHIEVEMENTS.length + ' trophies. Play free in your browser: ' + location.href.split('?')[0];
+    var done = function () { toast('Result copied — challenge your friends!', 'success'); sfx.shard(); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, function () { window.prompt('Copy your result:', txt); }); return; } } catch (e) { }
+    window.prompt('Copy your result:', txt);
+  }
+  function albumOpen() { return !!(albumModal && !albumModal.classList.contains('hidden')); }
+  function fmtClock(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), ss = sec % 60; return m + ':' + (ss < 10 ? '0' : '') + ss; }
+  function renderAlbum() {
+    var body = $('album-body'); if (!body) return;
+    var rec = (profile && profile.records) || {}, stats = (profile && profile.stats) || {}, kills = (profile && profile.kills) || {}, ach = (profile && profile.ach) || {};
+    var won = achCount(), i, drec = (rec.daily && rec.daily[todayKey()]) || null, dailyTxt = drec ? 'Day ' + drec.day + ' · ' + fmtClock(drec.clock) : '—';
+    var winTxt = rec.bestWinDay ? 'Day ' + rec.bestWinDay : '—', fastTxt = rec.fastestWinClock ? fmtClock(rec.fastestWinClock) : '—';
+    var h = '<div class="album-sec"><div class="album-h">Camp Records<span>lifetime · saved on this device</span></div><div class="rec-grid">' +
+      '<div class="rec-card"><b>' + (rec.wins || 0) + '</b><small>Journeys won</small></div>' +
+      '<div class="rec-card"><b>' + winTxt + '</b><small>Earliest victory</small></div>' +
+      '<div class="rec-card"><b>' + fastTxt + '</b><small>Fastest victory</small></div>' +
+      '<div class="rec-card"><b>' + (rec.endlessBestDay ? 'Day ' + rec.endlessBestDay : '—') + '</b><small>Best endless day</small></div>' +
+      '<div class="rec-card"><b>' + (rec.runs || 0) + '</b><small>Journeys started</small></div>' +
+      '<div class="rec-card"><b>' + (rec.deaths || 0) + '</b><small>Times frozen</small></div>' +
+      '<div class="rec-card"><b>' + (stats.goldfish || 0) + '</b><small>Goldfish caught</small></div>' +
+      '<div class="rec-card"><b>' + (stats.trades || 0) + '</b><small>Trader deals</small></div>' +
+      '<div class="rec-card"><b>' + (rec.expWins || 0) + '</b><small>Expedition wins</small></div>' +
+      '<div class="rec-card"><b>' + dailyTxt + '</b><small>Today\'s Daily best</small></div>' +
+      '</div></div>';
+    h += '<div class="album-sec"><div class="album-h">Trophies<span>' + won + ' / ' + ACHIEVEMENTS.length + ' unlocked</span></div><div class="ach-grid">';
+    for (i = 0; i < ACHIEVEMENTS.length; i++) { var a = ACHIEVEMENTS[i], on = !!ach[a.id]; h += '<div class="ach-card ' + (on ? 'unlocked' : 'locked') + '"><img src="assets/ui/' + a.icon + '.svg" alt="" loading="lazy"><div><b>' + a.name + '</b><small>' + a.desc + '</small><em>' + (on ? 'Unlocked' : 'Locked') + '</em></div></div>'; }
+    h += '</div></div>';
+    var seen = 0; for (i = 0; i < BESTIARY.length; i++) if ((kills[BESTIARY[i].kind] || 0) > 0) seen++;
+    h += '<div class="album-sec"><div class="album-h">Bestiary<span>' + seen + ' / ' + BESTIARY.length + ' species defeated</span></div><div class="beast-grid">';
+    for (i = 0; i < BESTIARY.length; i++) { var b = BESTIARY[i], kc = kills[b.kind] || 0; h += '<div class="beast-card ' + (kc ? '' : 'locked') + '"><img src="assets/ui/' + b.icon + '.svg" alt="" loading="lazy"><div><b>' + b.name + '</b><small>' + (kc ? b.desc : 'Undiscovered — not yet defeated in the Frostwilds.') + '</small><em>' + (kc ? 'Defeated ×' + kc : 'Unknown') + '</em></div></div>'; }
+    h += '</div></div>';
+    body.innerHTML = h;
+    var sub = $('album-sub'); if (sub) sub.textContent = 'Trophy Cabin · ' + won + '/' + ACHIEVEMENTS.length + ' trophies · ' + seen + '/' + BESTIARY.length + ' species';
+  }
+  function openAlbum() { if (!profile) loadProfile(); renderAlbum(); if (albumModal) { albumModal.classList.remove('hidden'); keys = {}; joyEnd(); } }
+  function closeAlbum() { if (albumModal) albumModal.classList.add('hidden'); }
+  function tryRevive() {
+    if (!state.over || state.victory || state.reviveUsed) return;
+    audioResume();
+    if (typeof window.dvwShowRewardedAd === 'function') { try { window.dvwShowRewardedAd('second_wind', doRevive); return; } catch (e) { } }
+    doRevive();
+  }
+  function doRevive() {
+    if (!state.over || state.victory || state.reviveUsed) return;
+    state.reviveUsed = true; state.over = false; state.started = true; state.paused = false;
+    state.hp = 70; state.warmth = Math.max(state.warmth || 0, 70); state.hunger = Math.max(state.hunger || 0, 55); state.iframe = 2.6;
+    for (var i = 0; i < entities.length; i++) { var e = entities[i]; if (!e.dead && e.hostile && Math.hypot(e.x - player.x, e.z - player.z) < 26) e.dead = true; }
+    if (menuOverlay) { menuOverlay.classList.add('hidden'); menuOverlay.classList.remove('is-death', 'is-victory'); }
+    if (pauseModal) pauseModal.classList.add('hidden');
+    doc.body.classList.remove('paused'); doc.body.classList.add('playing');
+    keys = {}; joyEnd(); clearWorldFx(); promptTxt = ''; refreshPromptUI(''); saveT = SAVE_INTERVAL;
+    var rv = $('revive-row'); if (rv) rv.classList.add('hidden');
+    sfx.fire(); sfx.shard(); toast('Second Wind! The fire in your chest flares back to life.', 'success'); showBanner('Second Wind', 'The Spark Returns', 'The frost recoils — one more chance to break the winter.', 'quest');
+    saveGame(true); updateHUD();
+  }
+  function initOptions() {
+    try { var ds = window.localStorage ? window.localStorage.getItem(DIFF_KEY) : null; if (DIFFS[ds]) selectedDiff = ds; } catch (e) { }
+    refreshDiffPicker();
+    var dbtns = doc.querySelectorAll('.diff-btn'); for (var i = 0; i < dbtns.length; i++) (function (b) { b.addEventListener('click', function () { selectDiff(b.getAttribute('data-diff')); if (!state.started) toast('Difficulty: ' + DIFFS[selectedDiff].name + ' — applies to your next journey', ''); }); })(dbtns[i]);
+    var qseg = $('quality-seg'); if (qseg) for (var j = 0; j < qseg.children.length; j++) (function (b) { b.addEventListener('click', function () { applyQuality(b.getAttribute('data-q'), true); }); })(qseg.children[j]);
+    try { var ms = window.localStorage ? window.localStorage.getItem(MODE_KEY) : null; if (ms === 'full' || ms === 'expedition' || ms === 'daily') selectedMode = ms; } catch (e) { }
+    var mbtns = doc.querySelectorAll('#mode-seg button'); for (var mi = 0; mi < mbtns.length; mi++) (function (b) { b.addEventListener('click', function () { selectMode(b.getAttribute('data-mode')); if (!state.started) toast(selectedMode === 'full' ? 'Journey: Full Winter · 30 days' : selectedMode === 'expedition' ? 'Journey: Expedition · Final Siege on Night 10' : 'Journey: Daily Sprint · Standard rules · ' + todayKey(), ''); }); })(mbtns[mi]);
+    refreshModePicker();
+    var wb = $('wardrobe-body'); if (wb) wb.addEventListener('click', function (ev) { var card = ev.target && ev.target.closest ? ev.target.closest('.skin-card') : null; if (card) buyOrEquipSkin(card.getAttribute('data-skin')); });
+  }
+  function closeAllSheets() { closeBuild(); closeHelp(); closeAlbum(); closeWardrobe(); if (pauseModal) pauseModal.classList.add('hidden'); doc.body.classList.remove('paused'); }
+  var bannerTO = null;
+  function showBanner(kicker, title, sub, cls) {
+    var el = $('banner'); if (!el) return;
+    setText('bannerKicker', kicker || ''); setText('bannerTitle', title || ''); setText('bannerSub', sub || '');
+    el.className = ''; void el.offsetWidth; el.className = 'show ' + (cls || 'quest');
+    doc.body.classList.add('banner-on'); if (bannerTO) clearTimeout(bannerTO);
+    bannerTO = setTimeout(function () { doc.body.classList.remove('banner-on'); bannerTO = null; }, 3450);
+  }
+  function refreshPromptUI(raw) {
+    var pe = $('nearestPrompt'), pk = $('promptKey'), pt = $('promptText'), ab = $('btn-touch-interact'), al = $('act-label');
+    var m = /^\[SPACE\]\s*(.*)$/i.exec(raw || ''), use = !!m, txt = use ? m[1] : (raw || '');
+    if (pe) { if (!txt) { pe.classList.add('hidden'); if (pt) pt.textContent = ''; } else { pe.classList.remove('hidden'); pe.classList.toggle('no-key', !use); if (pt && pt.textContent !== txt) pt.textContent = txt; if (pk) pk.textContent = COARSE ? 'TAP' : 'SPACE'; } }
+    if (ab) ab.classList.toggle('ctx-use', use); if (al) al.textContent = use ? 'Use' : 'Strike';
+  }
+  function manualStrike() {
+    if (!state.started || state.over || state.paused || sheetOpen()) return;
+    if (state.target && state.targetKind) { if (player.swing <= 0) { player.chopCd = 0; autoAction(); } return; }
+    if (player.swing <= 0) { player.swing = 0.34; sfx.chop(0.5); }
+  }
+  function primaryAction() {
+    if (!state.started || state.over || state.paused || sheetOpen()) return;
+    var it = getInteract(); if (it) { doInteract(); return; }
+    manualStrike();
+  }
+
+  bindClick('btn-camera-angle', cycleCamera); bindClick('btn-mute', toggleMute); bindClick('btn-build-menu', toggleBuild); bindClick('btn-close-build', closeBuild);
+  bindClick('btn-touch-interact', primaryAction); bindClick('btn-touch-eat', eat); bindClick('btn-touch-build', toggleBuild); bindClick('btn-touch-sprint', function () { sprintToggle = !sprintToggle; syncSprintBtn(); });
+  bindClick('btn-pause', togglePause); bindClick('btn-resume-game', togglePause);
+  bindClick('btn-pause-restart', function () { closeAllSheets(); startGame(true); });
+  bindClick('btn-pause-help', openHelp); bindClick('btn-close-help', closeHelp); bindClick('btn-help-done', closeHelp); bindClick('btn-title-help', openHelp); bindClick('btn-title-sound', toggleMute);
+  bindClick('btn-title-album', openAlbum); bindClick('btn-pause-album', openAlbum); bindClick('btn-close-album', closeAlbum); bindClick('btn-revive', tryRevive);
+  bindClick('btn-title-wardrobe', openWardrobe); bindClick('btn-pause-wardrobe', openWardrobe); bindClick('btn-close-wardrobe', closeWardrobe); bindClick('btn-share-result', shareResult);
+  bindClick('btn-start-game', function () { startGame(true); }); bindClick('btn-continue-game', function () { startGame(false); }); bindClick('btn-restart-game', function () { startGame(true); }); bindClick('btn-endless-game', continueEndless);
+  bindClick('nearestPrompt', function () { if (state.started && !state.over && !state.paused && !sheetOpen()) doInteract(); });
+  bindClick('btnPlayPortrait', function () { doc.body.classList.add('allow-portrait'); onResize(); setTimeout(onResize, 90); });
+  if (buildModal) buildModal.addEventListener('pointerdown', function (ev) { if (ev.target === buildModal) closeBuild(); });
+  if (helpModal) helpModal.addEventListener('pointerdown', function (ev) { if (ev.target === helpModal) closeHelp(); });
+  if (albumModal) albumModal.addEventListener('pointerdown', function (ev) { if (ev.target === albumModal) closeAlbum(); });
+  if (wardrobeModal) wardrobeModal.addEventListener('pointerdown', function (ev) { if (ev.target === wardrobeModal) closeWardrobe(); });
+
   doc.addEventListener('keydown', function (ev) {
-    var k = ev.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) ev.preventDefault(); audioResume(); if (ev.repeat) return; keys[k] = true; if (k === 'm') { toggleMute(); return; } if (k === 'b') { toggleBuild(); return; } if (k === 'escape') { if (buildModal && !buildModal.classList.contains('hidden')) closeBuild(); else togglePause(); return; } if (k === ' ') { doInteract(); return; } if (k === 'e') { eat(); return; } if (k === 'q') { cycleCamera(); return; } if (k >= '1' && k <= '9') { var hk = ['fence', 'watchtower', 'brazier', 'cabin', 'iron_axe', 'fur_coat', 'frost_axe', 'frost_armor', 'forge_shard'][+k - 1]; if (hk) { tryBuild(hk); return; } }
+    var k = ev.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) ev.preventDefault(); audioResume();
+    if (ev.repeat) return;
+    if (k === 'escape') {
+      if (helpModal && !helpModal.classList.contains('hidden')) { closeHelp(); return; }
+      if (albumModal && !albumModal.classList.contains('hidden')) { closeAlbum(); return; }
+      if (wardrobeModal && !wardrobeModal.classList.contains('hidden')) { closeWardrobe(); return; }
+      if (buildModal && !buildModal.classList.contains('hidden')) { closeBuild(); return; }
+      if (state.started && !state.over) togglePause();
+      return;
+    }
+    if (k === 'b') { if (buildModal && !buildModal.classList.contains('hidden')) closeBuild(); else if (state.started && !state.over && !state.paused && !sheetOpen()) toggleBuild(); return; }
+    if (k === 'm') { toggleMute(); return; }
+    if (!state.started || state.over || state.paused || sheetOpen()) return;
+    keys[k] = true;
+    if (k === ' ') { doInteract(); return; }
+    if (k === 'e') { eat(); return; }
+    if (k === 'q') { cycleCamera(); return; }
+    if (k >= '1' && k <= '9') { var hk = ['fence', 'watchtower', 'brazier', 'cabin', 'iron_axe', 'fur_coat', 'frost_axe', 'frost_armor', 'forge_shard'][+k - 1]; if (hk) { tryBuild(hk); return; } }
   });
-  doc.addEventListener('keyup', function (ev) { keys[ev.key.toLowerCase()] = false; }); window.addEventListener('blur', function () { keys = {}; joyEnd(); }); window.addEventListener('pointerdown', audioResume); window.addEventListener('touchstart', audioResume, { passive: true });
+  doc.addEventListener('keyup', function (ev) { keys[ev.key.toLowerCase()] = false; });
+  window.addEventListener('blur', function () { keys = {}; joyEnd(); });
+  window.addEventListener('pointerdown', audioResume); window.addEventListener('touchstart', audioResume, { passive: true });
+  doc.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
 
   /* ---------------------------------------------------------------- Menu / pause / reset / game over / main loop */
   function togglePause() {
-    if (!state.started || state.over) return; state.paused = !state.paused; keys = {}; joyEnd(); var pb = $('btn-pause'); if (pb) { pb.textContent = state.paused ? '▶️' : '⏸️'; pb.setAttribute('aria-pressed', state.paused ? 'true' : 'false'); pb.title = state.paused ? 'Resume (Esc)' : 'Pause (Esc)'; } toast(state.paused ? 'Paused — press ESC or ▶️ to resume' : 'Resumed');
+    if (!state.started || state.over) return;
+    state.paused = !state.paused; keys = {}; joyEnd();
+    var pb = $('btn-pause'); if (pb) { pb.classList.toggle('paused', state.paused); pb.setAttribute('aria-pressed', state.paused ? 'true' : 'false'); pb.title = state.paused ? 'Resume (Esc)' : 'Pause (Esc)'; }
+    var pm = pauseModal || $('pause-modal'); if (pm) pm.classList.toggle('hidden', !state.paused);
+    doc.body.classList.toggle('paused', state.paused);
+    if (state.paused) setText('pause-sub', (state.mode === 'expedition' ? 'Expedition · ' : state.mode === 'daily' ? 'Daily Sprint · ' : '') + diff().name + ' · Day ' + state.day + ' · ' + zoneAt(player.x, player.z).name + ' · Campfire Lv ' + state.fireLevel + (state.fireLit ? ' (' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel)' : ' (out)'));
   }
   /* ---------------------------------------------------------------- Auto-save & Continue (localStorage dvw_3d_save_v2) */
   var SAVE_KEY = 'dvw_3d_save_v2', SAVE_INTERVAL = 25, saveT = SAVE_INTERVAL;
@@ -1658,7 +2540,15 @@
   function readSave() { try { var raw = storageGet(); if (!raw) return null; var d = JSON.parse(raw); if (!d || typeof d !== 'object' || d.v !== 2) return null; return d; } catch (e) { return null; } }
   function hasSave() { return !!readSave(); }
   function clearSave() { try { if (window.localStorage) window.localStorage.removeItem(SAVE_KEY); } catch (e) { } }
-  function refreshContinueButton() { var cb = $('btn-continue-game'); if (!cb) return; if (hasSave()) { cb.classList.remove('hidden'); cb.style.display = ''; } else { cb.classList.add('hidden'); cb.style.display = 'none'; } }
+  function refreshContinueButton() {
+    var cb = $('btn-continue-game'), sv = readSave(), has = !!sv;
+    if (cb) {
+      cb.classList.toggle('hidden', !has); cb.style.display = has ? '' : 'none';
+      if (has) { var sday = 1 + Math.floor(numOr(sv.clock, 8, 0, 1e7) / CYCLE); setText('continue-info', (sv.mode === 'expedition' ? 'Day ' + Math.min(10, sday) + '/10' : 'Day ' + sday) + ' · ' + (sv.mode === 'daily' ? 'Daily Sprint · ' : sv.mode === 'expedition' ? 'Expedition · ' : '') + (DIFFS[sv.diff] ? DIFFS[sv.diff].name : 'Standard') + ' · Fire Lv ' + Math.round(numOr(sv.fireLevel, 1, 1, 5))); }
+    }
+    var sb = $('btn-start-game'), lbl = $('btn-start-label');
+    if (sb && lbl) { sb.classList.remove('hidden'); sb.style.display = ''; lbl.textContent = state.over ? 'Play Again' : (has ? 'New Journey' : 'Begin Journey'); }
+  }
   function numOr(v, def, lo, hi) { v = +v; if (!isFinite(v)) return def; if (lo != null && v < lo) v = lo; if (hi != null && v > hi) v = hi; return v; }
   function saveGame(force) {
     if (!force && (!state.started || state.over)) return false;
@@ -1666,7 +2556,7 @@
       if (!window.localStorage) return false;
       var bs = [], i, b;
       for (i = 0; i < buildings.length; i++) { b = buildings[i]; bs.push({ t: b.type, x: +b.x.toFixed(2), z: +b.z.toFixed(2), r: +(b.rot || 0).toFixed(3), f: b.fuel ? +b.fuel.toFixed(1) : 0, hp: Math.max(1, Math.round(b.hp)) }); }
-      var data = { v: 2, savedAt: Date.now(), clock: +state.clock.toFixed(2), hp: +state.hp.toFixed(1), warmth: +state.warmth.toFixed(1), hunger: +state.hunger.toFixed(1), wood: state.wood, stone: state.stone, meat: state.meat, cooked: state.cooked, bait: state.bait, goldfish: state.goldfish, iron: state.iron, crystal: state.crystal, shards: state.shards, ironAxe: !!state.ironAxe, furCoat: !!state.furCoat, frostAxe: !!state.frostAxe, frostArmor: !!state.frostArmor, flamethrower: !!state.flamethrower, forgeShard: !!state.forgeShard, shardAlpha: !!state.shardAlpha, fireLevel: state.fireLevel, fuel: +state.fuel.toFixed(1), fireLit: !!state.fireLit, thawed: !!state.thawed, branThawed: !!state.branThawed, lyraThawed: !!state.lyraThawed, shrineClaimed: !!shrine.claimed, victory: !!state.victory, endless: !!state.endless, siege: !!state.siege, px: +player.x.toFixed(2), pz: +player.z.toFixed(2), pyaw: +player.yaw.toFixed(3), buildings: bs };
+      var data = { v: 2, savedAt: Date.now(), clock: +state.clock.toFixed(2), hp: +state.hp.toFixed(1), warmth: +state.warmth.toFixed(1), hunger: +state.hunger.toFixed(1), wood: state.wood, stone: state.stone, meat: state.meat, cooked: state.cooked, bait: state.bait, goldfish: state.goldfish, iron: state.iron, crystal: state.crystal, shards: state.shards, ironAxe: !!state.ironAxe, furCoat: !!state.furCoat, frostAxe: !!state.frostAxe, frostArmor: !!state.frostArmor, flamethrower: !!state.flamethrower, forgeShard: !!state.forgeShard, shardAlpha: !!state.shardAlpha, diff: state.diff, goldfishCharm: !!state.goldfishCharm, reviveUsed: !!state.reviveUsed, mode: state.mode, siegeDay: state.siegeDay, weatherShift: state.weatherShift, dailyDate: state.dailyDate, fireLevel: state.fireLevel, fuel: +state.fuel.toFixed(1), fireLit: !!state.fireLit, thawed: !!state.thawed, branThawed: !!state.branThawed, lyraThawed: !!state.lyraThawed, shrineClaimed: !!shrine.claimed, victory: !!state.victory, endless: !!state.endless, siege: !!state.siege, px: +player.x.toFixed(2), pz: +player.z.toFixed(2), pyaw: +player.yaw.toFixed(3), buildings: bs };
       window.localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       return true;
     } catch (e) { return false; }
@@ -1675,78 +2565,117 @@
     var d = readSave(); if (!d) return false;
     resetGame(); // clean slate: fresh world, buildings cleared, companions frozen, wildlife reset
     state.clock = numOr(d.clock, 8, 0, 1e7); state.day = 1 + Math.floor(state.clock / CYCLE); state.tod = state.clock % CYCLE;
-    state.hp = numOr(d.hp, 100, 1, 100); state.warmth = numOr(d.warmth, 100, 0, maxWarmth()); state.hunger = numOr(d.hunger, 100, 0, 100);
+    state.hp = numOr(d.hp, 100, 1, 100); state.warmth = numOr(d.warmth, 100, 0, 150); state.hunger = numOr(d.hunger, 100, 0, 100);
     state.wood = Math.round(numOr(d.wood, 0, 0, 99999)); state.stone = Math.round(numOr(d.stone, 0, 0, 99999)); state.meat = Math.round(numOr(d.meat, 0, 0, 9999)); state.cooked = Math.round(numOr(d.cooked, 0, 0, 9999)); state.bait = Math.round(numOr(d.bait, 1, 0, 9999)); state.goldfish = Math.round(numOr(d.goldfish, 0, 0, 9999));
     state.iron = Math.round(numOr(d.iron, 0, 0, 99999)); state.crystal = Math.round(numOr(d.crystal, 0, 0, 99999)); state.shards = Math.round(numOr(d.shards, 0, 0, 3));
-    state.ironAxe = !!d.ironAxe; state.furCoat = !!d.furCoat; state.frostAxe = !!d.frostAxe; state.frostArmor = !!d.frostArmor; state.flamethrower = !!d.flamethrower; state.forgeShard = !!d.forgeShard; state.shardAlpha = !!d.shardAlpha;
+    state.ironAxe = !!d.ironAxe; state.furCoat = !!d.furCoat; state.frostAxe = !!d.frostAxe; state.frostArmor = !!d.frostArmor; state.flamethrower = !!d.flamethrower; state.forgeShard = !!d.forgeShard; state.shardAlpha = !!d.shardAlpha; state.goldfishCharm = !!d.goldfishCharm; state.reviveUsed = !!d.reviveUsed; state.mode = (d.mode === 'expedition' || d.mode === 'daily') ? d.mode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = Math.round(numOr(d.weatherShift, 0, 0, 5)); state.dailyDate = typeof d.dailyDate === 'string' ? d.dailyDate.slice(0, 10) : ''; state.diff = state.mode === 'daily' ? 'standard' : (DIFFS[d.diff] ? d.diff : 'standard'); state.duskDay = 0; state.warmth = Math.min(state.warmth, maxWarmth());
     state.fireLevel = Math.round(numOr(d.fireLevel, 1, 1, 5)); state.fuel = numOr(d.fuel, 62, 0, FIRE_MAX[state.fireLevel]); state.fireLit = d.fireLit !== false;
     state.thawed = !!d.thawed; state.branThawed = !!d.branThawed; state.lyraThawed = !!d.lyraThawed;
-    if (state.thawed) { crystal.visible = false; mitts.root.visible = true; mitts.x = crystal.position.x; mitts.z = crystal.position.z; mitts.root.position.set(mitts.x, 0, mitts.z); mitts.face = 0; mitts.state = 'seek'; mitts.target = null; mitts.idleT = 2; }
+    if (state.thawed) { crystal.visible = false; mitts.root.visible = true; mitts.x = crystal.position.x; mitts.z = crystal.position.z; mitts.root.position.set(mitts.x, terrainH(mitts.x, mitts.z), mitts.z); mitts.face = 0; mitts.state = 'seek'; mitts.target = null; mitts.idleT = 2; }
     if (state.branThawed) { branCrystal.group.visible = false; thawCompanion(bran, BRAN_SPOT); bran.state = 'mine'; bran.target = null; bran.swingT = 0; }
     if (state.lyraThawed) { lyraCrystal.group.visible = false; thawCompanion(lyra, LYRA_SPOT); lyra.shootCd = 0.8; lyra.shooting = 0; }
     if (d.shrineClaimed) applyShrineClaimed();
     if (Array.isArray(d.buildings)) { for (var i = 0; i < d.buildings.length && buildings.length < 30; i++) { var s = d.buildings[i]; if (!s || !ITEMS[s.t] || ITEMS[s.t].up) continue; var bx = numOr(s.x, null, -(WORLD_R - 2), WORLD_R - 2), bz = numOr(s.z, null, -(WORLD_R - 2), WORLD_R - 2); if (bx == null || bz == null) continue; if (ITEMS[s.t].max && countBuildings(s.t) >= ITEMS[s.t].max) continue; var nb = addBuilding(s.t, bx, bz); nb.rot = numOr(s.r, nb.rot, -100, 100); nb.mesh.rotation.y = nb.rot; if (nb.fuel !== undefined) nb.fuel = numOr(s.f, nb.fuel, 0, 100); nb.hp = numOr(s.hp, nb.maxHp, 1, nb.maxHp); } }
     player.x = numOr(d.px, 0, -(WORLD_R - 1.2), WORLD_R - 1.2); player.z = numOr(d.pz, 5.2, -(WORLD_R - 1.2), WORLD_R - 1.2); player.yaw = numOr(d.pyaw, Math.PI, -100, 100);
     var pr = Math.hypot(player.x, player.z), plim = WORLD_R - 1.2; if (pr > plim) { player.x *= plim / pr; player.z *= plim / pr; }
-    player.zone = zoneAt(player.x, player.z).id; player.zoneCd = 0; dude.root.position.set(player.x, 0, player.z); dude.root.rotation.y = player.yaw;
+    player.zone = zoneAt(player.x, player.z).id; player.zoneCd = 0; player.y = terrainH(player.x, player.z); dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw;
     state.victory = !!d.victory; state.endless = !!state.victory && !!d.endless; state.siege = false; state.siegeStarted = state.victory; state.bloodMoon = false; state.bloodClass = false; state.weather = ''; state.blizzard = false; state.aurora = false;
     var isN = state.tod >= DAY_LEN; state.isNight = isN; state.wasNight = isN; // set before updateClock(0) so no night-transition toasts fire
     updateClock(0); state.wasNight = state.isNight;
-    if (!state.victory && (d.siege || (state.day === 30 && state.isNight))) startFinalSiege('restore', true); // re-arm an interrupted Final Siege
+    if (!state.victory && (d.siege || (state.day >= state.siegeDay && state.isNight))) startFinalSiege('restore', true); // re-arm an interrupted Final Siege
     bmSpawned = 0; spawnT = 1.5; warnT = 5; clearing.scale.set(clearRadius(), 1, clearRadius()); camI = 0; camSnap = true; camLook.set(player.x, 1.1, player.z); shake = 0; joy.x = 0; joy.y = 0;
     updateHUD(); renderBuild();
     return true;
   }
   function resetGame() {
-    state.started = false; state.over = false; state.paused = false; state.clock = 8; state.tod = 8; state.isNight = false; state.wasNight = false; state.bloodMoon = false; state.bloodClass = false; state.blizzard = false; state.aurora = false; state.weather = 'clear'; doc.body.classList.remove('blood-moon-active'); state.day = 1; state.hp = 100; state.warmth = 100; state.hunger = 100; state.wood = 0; state.stone = 0; state.meat = 0; state.cooked = 0; state.bait = 1; state.goldfish = 0; state.iron = 0; state.crystal = 0; state.shards = 0; state.ironAxe = false; state.furCoat = false; state.frostAxe = false; state.frostArmor = false; state.flamethrower = false; state.forgeShard = false; state.shardAlpha = false; state.fireLevel = 1; state.fuel = 62; state.fireLit = true; state.thawed = false; state.branThawed = false; state.lyraThawed = false; state.iframe = 0; state.target = null; state.targetKind = ''; state.victory = false; state.endless = false; state.siege = false; state.siegeStarted = false; snow.visible = true; saveT = SAVE_INTERVAL; while (entities.length) scene.remove(entities.pop().model.root); while (buildings.length) scene.remove(buildings.pop().mesh); while (arrows.length) scene.remove(arrows.pop().g); while (lootDrops.length) scene.remove(lootDrops.pop().m); supplyDrop.active = false; supplyDrop.group.visible = false; trader.active = false; trader.group.visible = false;
-    trees.forEach(function (t) { t.alive = true; t.hp = 3; t.barTimer = 0; t.regrow = 0; t.shake = 0; t.grow = 1; t.group.visible = true; t.group.scale.setScalar(t.baseS); t.group.rotation.x = 0; t.group.rotation.z = 0; }); rocks.forEach(function (r) { r.alive = true; r.hp = 4; r.barTimer = 0; r.regrow = 0; r.shake = 0; r.grow = 1; r.group.visible = true; r.group.scale.setScalar(r.baseS); r.group.rotation.z = 0; }); crystal.visible = true; crystal.rotation.y = 0; mitts.root.visible = false; mitts.state = 'idle'; mitts.carry = 0; mitts.x = 0; mitts.z = 0; mitts.target = null; mitts.face = 0; mitts.swing = 0; player.x = 0; player.z = 5.2; player.yaw = Math.PI; player.swing = 0; player.chopCd = 0; player.anim = 0; player.zone = 1; player.zoneCd = 0; dude.root.position.set(player.x, 0, player.z); dude.root.rotation.y = player.yaw;
+    state.started = false; state.over = false; state.paused = false; state.clock = 8; state.tod = 8; state.isNight = false; state.wasNight = false; state.bloodMoon = false; state.bloodClass = false; state.blizzard = false; state.aurora = false; state.weather = 'clear'; doc.body.classList.remove('blood-moon-active'); state.day = 1; state.hp = 100; state.warmth = 100; state.hunger = 100; state.wood = 0; state.stone = 0; state.meat = 0; state.cooked = 0; state.bait = 1; state.goldfish = 0; state.iron = 0; state.crystal = 0; state.shards = 0; state.ironAxe = false; state.furCoat = false; state.frostAxe = false; state.frostArmor = false; state.flamethrower = false; state.forgeShard = false; state.shardAlpha = false; state.goldfishCharm = false; state.reviveUsed = false; state.duskDay = 0; state.mode = (typeof selectedMode === 'string' && (selectedMode === 'expedition' || selectedMode === 'daily')) ? selectedMode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = state.mode === 'daily' ? (todayDoy() % 6) : 0; state.dailyDate = state.mode === 'daily' ? todayKey() : ''; state.diff = state.mode === 'daily' ? 'standard' : ((typeof selectedDiff === 'string' && DIFFS[selectedDiff]) ? selectedDiff : 'standard'); state.fireLevel = 1; state.fuel = 62; state.fireLit = true; state.thawed = false; state.branThawed = false; state.lyraThawed = false; state.iframe = 0; state.target = null; state.targetKind = ''; state.victory = false; state.endless = false; state.siege = false; state.siegeStarted = false; snow.visible = true; saveT = SAVE_INTERVAL; while (entities.length) { var e0 = entities.pop(); if (e0.novaRing) scene.remove(e0.novaRing); scene.remove(e0.model.root); } while (buildings.length) scene.remove(buildings.pop().mesh); while (arrows.length) scene.remove(arrows.pop().g); while (lootDrops.length) scene.remove(lootDrops.pop().m); supplyDrop.active = false; supplyDrop.group.visible = false; trader.active = false; trader.group.visible = false;
+    trees.forEach(function (t) { if (t.blocked) { t.alive = false; t.group.visible = false; return; } t.alive = true; t.hp = 3; t.barTimer = 0; t.regrow = 0; t.shake = 0; t.grow = 1; t.falling = 0; t.group.visible = true; t.group.scale.setScalar(t.baseS); t.group.rotation.x = 0; t.group.rotation.z = 0; }); rocks.forEach(function (r) { if (r.blocked) { r.alive = false; r.group.visible = false; return; } r.alive = true; r.hp = 4; r.barTimer = 0; r.regrow = 0; r.shake = 0; r.grow = 1; r.group.visible = true; r.group.scale.setScalar(r.baseS); r.group.rotation.x = 0; r.group.rotation.z = 0; }); crystal.visible = true; crystal.rotation.y = 0; mitts.root.visible = false; mitts.state = 'idle'; mitts.carry = 0; mitts.x = 0; mitts.z = 0; mitts.target = null; mitts.face = 0; mitts.swing = 0; player.x = 0; player.z = 5.2; player.y = terrainH(0, 5.2); player.yaw = Math.PI; player.swing = 0; player.chopCd = 0; player.anim = 0; player.zone = 1; player.zoneCd = 0; dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw;
     nodes.forEach(function (n) { n.alive = true; n.hp = n.maxHp; n.barTimer = 0; n.regrow = 0; n.shake = 0; n.grow = 1; n.group.visible = true; n.group.scale.setScalar(n.baseS); n.group.rotation.x = 0; n.group.rotation.z = 0; n.group.rotation.y = n.baseRot; });
     resetShrine();
     branCrystal.group.visible = true; branCrystal.group.rotation.y = 0; branCrystal.core.position.y = 1.35; lyraCrystal.group.visible = true; lyraCrystal.group.rotation.y = 0; lyraCrystal.core.position.y = 1.35;
     bran.root.visible = false; bran.x = BRAN_SPOT.x; bran.z = BRAN_SPOT.z; bran.face = 0; bran.target = null; bran.swingT = 0; bran.anim = 0;
     lyra.root.visible = false; lyra.x = LYRA_SPOT.x; lyra.z = LYRA_SPOT.z; lyra.face = 0; lyra.shootCd = 1.2; lyra.shooting = 0; lyra.anim = 0;
-    bmSpawned = 0; spawnT = 1.5; warnT = 5; rippleAnim = 0; clearing.scale.set(clearRadius(), 1, clearRadius()); camI = 0; camSnap = true; camLook.set(player.x, 1.1, player.z); shake = 0; joy.x = 0; joy.y = 0; for (var i = 0; i < 5; i++) spawnEntity('rabbit'); spawnEntity('bear'); var sb = $('btn-start-game'); if (sb) { sb.textContent = 'Start Game'; sb.classList.remove('hidden'); sb.style.display = ''; } var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; } var rb = $('btn-restart-game'); if (rb) { rb.classList.remove('hidden'); rb.style.display = ''; } refreshContinueButton(); var pb = $('btn-pause'); if (pb) { pb.textContent = '⏸️'; pb.setAttribute('aria-pressed', 'false'); } var mt = $('menu-title'); if (mt) mt.textContent = 'Dude vs Winter'; var mk2 = doc.querySelector('.menu-kicker'); if (mk2) mk2.textContent = 'A cozy survival game'; var msub = $('menu-subtitle'); if (msub) msub.textContent = 'Keep the campfire alive, thaw Mitts, build your camp and outlast the cold — and the Blood Moon.'; var gs = $('gameover-stats'); if (gs) gs.innerHTML = '';
-    closeBuild(); clearWorldFx(); updateHUD(); renderBuild();
+    bmSpawned = 0; spawnT = 1.5; warnT = 5; rippleAnim = 0; clearing.scale.set(clearRadius(), 1, clearRadius()); camI = 0; camSnap = true; camLook.set(player.x, 1.1, player.z); shake = 0; joy.x = 0; joy.y = 0;
+    for (var i = 0; i < 5; i++) spawnEntity('rabbit'); spawnEntity('bear'); populateWildlife();
+    sprintToggle = false; syncSprintBtn(); joyEnd(); closeAllSheets();
+    doc.body.classList.remove('playing', 'paused');
+    var pb = $('btn-pause'); if (pb) { pb.classList.remove('paused'); pb.setAttribute('aria-pressed', 'false'); pb.title = 'Pause (Esc)'; }
+    if (menuOverlay) menuOverlay.classList.remove('hidden', 'is-death', 'is-victory');
+    setText('menu-title', 'Winter Survival'); setText('menu-title-sub', 'Frostwilds 3D');
+    var mk2 = doc.querySelector('.menu-kicker'); if (mk2) mk2.textContent = 'A cozy survival game · 920 m Frostwilds';
+    setText('menu-subtitle', 'Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 920 m snowbound Frostwilds, build your camp and outlast the cold — and the Blood Moon.');
+    var gs = $('gameover-stats'); if (gs) gs.innerHTML = '';
+    var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; }
+    var rb = $('btn-restart-game'); if (rb) { rb.classList.add('hidden'); rb.style.display = 'none'; }
+    var rv0 = $('revive-row'); if (rv0) rv0.classList.add('hidden');
+    refreshDiffPicker(); refreshModePicker();
+    var shbR = $('btn-share-result'); if (shbR) { shbR.classList.add('hidden'); shbR.style.display = 'none'; }
+    refreshContinueButton(); refreshPromptUI(''); promptTxt = '';
+    doc.body.classList.remove('banner-on'); var bnEl = $('banner'); if (bnEl) bnEl.className = '';
+    clearWorldFx(); updateHUD(); renderBuild();
   }
-  function startGame(reset) {
-    audioResume();
-    if (reset) { resetGame(); clearSave(); } else if (!loadGame()) resetGame(); // Continue restores the dvw_3d_save_v2 snapshot cleanly
-    state.started = true; state.over = false; state.paused = false; clearWorldFx(); var m = $('menu-overlay'); if (m) m.classList.add('hidden'); if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur(); saveT = SAVE_INTERVAL;
-    if (reset) { toast('Keep the campfire alive. Survive the winter!', 'success'); saveGame(true); }
-    else toast(state.victory ? 'Golden sunrise restored — Day ' + state.day + '.' : 'Welcome back! Day ' + state.day + ' restored.', 'success');
+  function clearBanner() { if (bannerTO) { clearTimeout(bannerTO); bannerTO = null; } doc.body.classList.remove('banner-on'); var el = $('banner'); if (el) el.className = ''; }
+    function startGame(reset) {
+    audioResume(); closeAllSheets();
+    if (reset) { resetGame(); clearSave(); if (profile) { profile.records.runs = (profile.records.runs || 0) + 1; saveProfile(); } } else if (!loadGame()) resetGame(); // Continue restores the dvw_3d_save_v2 snapshot cleanly
+    state.started = true; state.over = false; state.paused = false; sprintToggle = false; syncSprintBtn(); keys = {}; joyEnd(); refreshPromptUI(''); promptTxt = '';
+    clearWorldFx(); if (menuOverlay) { menuOverlay.classList.add('hidden'); menuOverlay.classList.remove('is-death', 'is-victory'); }
+    doc.body.classList.add('playing'); doc.body.classList.remove('paused');
+    var pb = $('btn-pause'); if (pb) { pb.classList.remove('paused'); pb.setAttribute('aria-pressed', 'false'); pb.title = 'Pause (Esc)'; }
+    if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur(); saveT = SAVE_INTERVAL;
+    if (reset) { toast('Keep the campfire alive. Survive the winter!', 'success'); saveGame(true); if (state.mode === 'expedition') showBanner('Expedition · 10 Days', 'Short Winter', 'The Final Siege arrives on Night 10 — prepare fast!', 'quest'); else if (state.mode === 'daily') { var fb = ((3 - state.weatherShift) % 6 + 6) % 6 || 6; showBanner('Daily Sprint · ' + state.dailyDate, 'Weather Shift +' + state.weatherShift, 'Blood Moon falls on Night ' + fb + ' — Standard rules, race the clock!', 'quest'); } else showBanner('Day 1 · Camp Clearing', 'Winter Survival', 'Explore the 920 m Frostwilds and keep the campfire alive.', 'quest'); }
+    else { toast(state.victory ? 'Golden sunrise restored — Day ' + state.day + '.' : 'Welcome back! Day ' + state.day + ' restored.', 'success'); showBanner('Day ' + state.day, 'Welcome Back, Survivor', state.victory ? 'The golden sunrise still holds over the Frostwilds.' : 'Your campfire is still burning — pick up where you left off.', 'quest'); }
     updateHUD(); renderBuild();
   }
   function gameOver() {
-    if (state.over) return; state.over = true; state.started = false; state.paused = false; state.hp = 0; closeBuild(); clearWorldFx(); var m = $('menu-overlay'); if (m) { m.classList.remove('hidden'); var t = $('menu-title'); if (t) t.textContent = 'The Cold Won'; var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = 'Dude froze in the snow'; var sub = $('menu-subtitle'); if (sub) sub.textContent = 'Keep the campfire alive, thaw Mitts, build your camp and outlast the cold — and the Blood Moon.'; var st = $('gameover-stats'); if (st) st.innerHTML = '<span>Survived to <strong>Day ' + state.day + '</strong></span><span>Campfire Lv ' + state.fireLevel + '</span><span>' + buildings.length + ' buildings standing</span>'; }
-    var sb = $('btn-start-game'); if (sb) { sb.textContent = 'Play Again'; sb.classList.remove('hidden'); sb.style.display = ''; } var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; } var rb = $('btn-restart-game'); if (rb) { rb.classList.remove('hidden'); rb.style.display = ''; }
-    refreshContinueButton(); // show Continue whenever a save exists
+    if (state.over) return;
+    state.over = true; state.started = false; state.paused = false; state.hp = 0; closeAllSheets(); clearBanner(); clearWorldFx(); keys = {}; joyEnd(); refreshPromptUI('');
+    doc.body.classList.remove('playing', 'paused');
+    if (menuOverlay) { menuOverlay.classList.remove('hidden', 'is-victory'); menuOverlay.classList.add('is-death'); }
+    setText('menu-title', 'The Cold Won'); setText('menu-title-sub', 'The Long Night');
+    var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = 'Dude froze in the snow';
+    setText('menu-subtitle', 'The campfire could not hold back the Frostwilds. Gather wood faster, thaw Mitts early and keep a warm fire between expeditions — winter is patient, but so are you.');
+    var st = $('gameover-stats'); if (st) st.innerHTML = '<span>Survived to <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + buildings.length + '</strong> buildings standing</span>';
+    var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; }
+    var rb = $('btn-restart-game'); if (rb) { rb.classList.add('hidden'); rb.style.display = 'none'; }
+    refreshContinueButton(); // shows Continue whenever a save exists, and labels the primary button "Play Again"
+    if (profile) { profile.records.deaths = (profile.records.deaths || 0) + 1; saveProfile(); }
+    var rv = $('revive-row'); if (rv) rv.classList.toggle('hidden', !!state.reviveUsed);
+    var shb0 = $('btn-share-result'); if (shb0) { shb0.classList.add('hidden'); shb0.style.display = 'none'; }
     toast('Dude has fallen to the winter...', 'error'); sfx.howl(0.85);
   }
   function showVictory() {
-    var m = $('menu-overlay'); if (!m) return; m.classList.remove('hidden');
-    var t = $('menu-title'); if (t) t.textContent = 'Victory!';
+    closeAllSheets(); clearBanner(); keys = {}; joyEnd(); refreshPromptUI('');
+    doc.body.classList.remove('playing', 'paused');
+    if (!menuOverlay) return; menuOverlay.classList.remove('hidden', 'is-death'); menuOverlay.classList.add('is-victory');
+    setText('menu-title', 'Victory!'); setText('menu-title-sub', 'Golden Sunrise');
     var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = 'The Frost Monarch is defeated';
-    var sub = $('menu-subtitle'); if (sub) sub.textContent = 'The endless winter breaks and a golden sunrise floods the valley. Dude, Mitts, Bran and Lyra have outlasted Day 30!';
+    setText('menu-subtitle', 'The endless winter breaks and a golden sunrise floods the valley. Dude, Mitts, Bran and Lyra have outlasted Day ' + state.siegeDay + '!');
     var st = $('gameover-stats');
     if (st) {
-      var comps = 1 + (state.branThawed ? 1 : 0) + (state.lyraThawed ? 1 : 0), gear = [state.frostAxe ? 'Frost Axe' : state.ironAxe ? 'Iron Axe' : null, state.frostArmor ? 'Frost Armor' : state.furCoat ? 'Fur Coat' : null].filter(Boolean).join(' + ') || 'Basic gear';
-      st.innerHTML = '<span>Victory on <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + state.shards + '/3</strong> Sun Shards</span><span><strong>' + buildings.length + '</strong> buildings standing</span><span><strong>' + comps + '/3</strong> companions</span><span>' + gear + '</span>';
+      var comps = (state.thawed ? 1 : 0) + (state.branThawed ? 1 : 0) + (state.lyraThawed ? 1 : 0), gear = [state.frostAxe ? 'Frost Axe' : state.ironAxe ? 'Iron Axe' : null, state.frostArmor ? 'Frost Armor' : state.furCoat ? 'Fur Coat' : null].filter(Boolean).join(' + ') || 'Basic gear';
+      st.innerHTML = '<span>Victory on <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + state.shards + '/3</strong> Sun Shards</span><span><strong>' + buildings.length + '</strong> buildings standing</span><span><strong>' + comps + '/3</strong> companions</span><span>' + gear + '</span><span><strong>' + achCount() + '/' + ACHIEVEMENTS.length + '</strong> trophies</span><span><strong>' + (state.mode === 'expedition' ? 'Expedition' : state.mode === 'daily' ? 'Daily Sprint' : 'Full Winter') + '</strong> · ' + diff().name + '</span>';
     }
     var cont = $('btn-continue-game'); if (cont) { cont.classList.add('hidden'); cont.style.display = 'none'; }
     var sb = $('btn-start-game'); if (sb) { sb.classList.add('hidden'); sb.style.display = 'none'; }
     var eb = $('btn-endless-game'); if (eb) { eb.classList.remove('hidden'); eb.style.display = ''; }
     var rb = $('btn-restart-game'); if (rb) { rb.classList.remove('hidden'); rb.style.display = ''; }
+    var rv2 = $('revive-row'); if (rv2) rv2.classList.add('hidden');
+    var shb = $('btn-share-result'); if (shb) { shb.classList.remove('hidden'); shb.style.display = ''; }
     if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
   }
   function continueEndless() {
     audioResume(); if (!state.victory) return;
-    state.endless = true; state.started = true; state.over = false; state.paused = false;
-    var m = $('menu-overlay'); if (m) m.classList.add('hidden');
-    clearWorldFx(); updateHUD(); saveT = SAVE_INTERVAL;
+    state.endless = true; state.started = true; state.over = false; state.paused = false; state.hp = Math.max(1, state.hp);
+    if (menuOverlay) { menuOverlay.classList.add('hidden'); menuOverlay.classList.remove('is-death', 'is-victory'); }
+    doc.body.classList.add('playing'); doc.body.classList.remove('paused');
+    clearWorldFx(); keys = {}; joyEnd(); refreshPromptUI(''); updateHUD(); renderBuild(); saveT = SAVE_INTERVAL;
+    showBanner('Endless Mode', 'Winter Is Broken', 'Keep building, exploring and surviving past Day 30.', 'quest');
     toast('Continue Endless — winter is broken, keep playing past Day 30!', 'success');
     saveGame(true);
   }
-  function onResize() { var w = window.innerWidth, h = window.innerHeight; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h); } window.addEventListener('resize', onResize); if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) { var tc0 = $('touch-controls'); if (tc0) { tc0.classList.remove('hidden'); doc.body.classList.add('touch-mode-active'); } }
+  function onResize() { if (joy.active) joyEnd(); var w = window.innerWidth, h = window.innerHeight; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); renderer.setPixelRatio(qualityPR()); renderer.setSize(w, h); }
+  window.addEventListener('resize', onResize); window.addEventListener('orientationchange', function () { setTimeout(onResize, 120); });
 
   // 3D Loot Magnet, Flamethrower, Supply Drops, Wandering Trader & Circular Radar Minimap
   var lootDrops = [], lootGeo = new THREE.DodecahedronGeometry(0.22, 0);
@@ -1756,9 +2685,9 @@
     for (var i = 0; i < n && lootDrops.length < 40; i++) {
       var m = new THREE.Mesh(lootGeo, mat(LOOT_COLS[type] || 0xffd84a, { flatShading: true, emissive: type === 'crystal' ? 0x1a7a99 : 0x000000, emissiveIntensity: type === 'crystal' ? 0.55 : 0 }));
       var a = Math.random() * TAU, sp = 1.6 + Math.random() * 1.8;
-      m.position.set(x, 0.75, z); m.scale.setScalar(0.8 + Math.random() * 0.35);
+      m.position.set(x, terrainH(x, z) + 0.75, z); m.scale.setScalar(0.8 + Math.random() * 0.35);
       scene.add(m);
-      lootDrops.push({ m: m, vx: Math.cos(a) * sp, vy: 4.2 + Math.random() * 1.8, vz: Math.sin(a) * sp, age: 0 });
+      lootDrops.push({ m: m, vx: Math.cos(a) * sp, vy: 4.2 + Math.random() * 1.8, vz: Math.sin(a) * sp, age: 0, gy: terrainH(x, z) });
     }
   }
   function updateLootDrops(dt) {
@@ -1767,9 +2696,9 @@
       d.m.rotation.y += dt * 5; d.m.rotation.x += dt * 3;
       if (d.age < 0.34) {
         d.vy -= 15 * dt;
-        d.m.position.x += d.vx * dt; d.m.position.y = Math.max(0.2, d.m.position.y + d.vy * dt); d.m.position.z += d.vz * dt;
+        d.m.position.x += d.vx * dt; d.m.position.y = Math.max((d.gy || 0) + 0.2, d.m.position.y + d.vy * dt); d.m.position.z += d.vz * dt;
       } else {
-        var tx = player.x, ty = 1.15, tz = player.z;
+        var tx = player.x, ty = (player.y || 0) + 1.15, tz = player.z;
         var dx = tx - d.m.position.x, dy = ty - d.m.position.y, dz = tz - d.m.position.z, dist = Math.hypot(dx, dy, dz);
         var step = (10 + d.age * 14) * dt;
         if (dist <= step + 0.35 || d.age > 2.2) {
@@ -1798,7 +2727,7 @@
     state.warmth = Math.min(maxWarmth(), state.warmth + 0.9);
     for (var p = 0; p < 3; p++) {
       var ang = player.yaw + (Math.random() - 0.5) * 0.45, spd = 8.5 + Math.random() * 4;
-      spawnPuff(player.x + fx * 0.9, 1.25, player.z + fz * 0.9, p === 0 ? 0xffe44d : 0xff621a, 0.45, 1.35, 0.4, 0.38, 0.9, Math.sin(ang) * spd, Math.cos(ang) * spd);
+      spawnPuff(player.x + fx * 0.9, (player.y || 0) + 1.25, player.z + fz * 0.9, p === 0 ? 0xffe44d : 0xff621a, 0.45, 1.35, 0.4, 0.38, 0.9, Math.sin(ang) * spd, Math.cos(ang) * spd);
     }
     for (var j = 0; j < targets.length; j++) hitEnemy(targets[j], 15, 'fireball');
   }
@@ -1815,17 +2744,18 @@
     scene.add(g);
   })();
   function spawnSupplyDrop() {
-    var a = Math.random() * TAU, r = 24 + Math.random() * 20;
-    supplyDrop.x = Math.cos(a) * r; supplyDrop.z = Math.sin(a) * r;
-    supplyDrop.active = true; supplyDrop.group.position.set(supplyDrop.x, 0, supplyDrop.z); supplyDrop.group.visible = true;
-    toast('A Golden Supply Drop landed in the snow! Check the radar minimap.', 'success'); sfx.shard();
+    supplyDrop.x = null; supplyDrop.z = null;
+    for (var k = 0; k < 48; k++) { var a = Math.random() * TAU, r = ZONE_PINES + 10 + Math.random() * (WORLD_R - ZONE_PINES - 34), sx = Math.cos(a) * r, sz = Math.sin(a) * r; if (blockedSpot(sx, sz, 2)) continue; supplyDrop.x = sx; supplyDrop.z = sz; break; }
+    if (supplyDrop.x == null) { supplyDrop.x = 210; supplyDrop.z = 130; }
+    supplyDrop.active = true; supplyDrop.group.position.set(supplyDrop.x, terrainH(supplyDrop.x, supplyDrop.z), supplyDrop.z); supplyDrop.group.visible = true;
+    toast('A Golden Supply Drop landed in the Frostwilds! Check the radar minimap.', 'success'); sfx.shard();
   }
   function claimSupplyDrop() {
     if (!supplyDrop.active) return;
     supplyDrop.active = false; supplyDrop.group.visible = false;
     state.wood += 8; state.stone += 6; state.iron += 3; state.crystal += 2; state.cooked += 2;
     spawnLootDrop(supplyDrop.x, supplyDrop.z, 'wood', 2); spawnLootDrop(supplyDrop.x, supplyDrop.z, 'iron', 2); spawnLootDrop(supplyDrop.x, supplyDrop.z, 'crystal', 2);
-    spawnFloatText(supplyDrop.x, 2.5, supplyDrop.z, '+Supply Crate!', 'dmg-shard');
+    spawnFloatText(supplyDrop.x, terrainH(supplyDrop.x, supplyDrop.z) + 2.5, supplyDrop.z, '+Supply Crate!', 'dmg-shard');
     sfx.shard(); toast('Supply Drop opened: +8 Wood, +6 Stone, +3 Iron, +2 Crystal, +2 Cooked Meat!', 'success');
     updateHUD(); renderBuild(); saveGame();
   }
@@ -1833,7 +2763,7 @@
   // Wandering Trader (visits near camp on even days during daytime)
   var trader = { active: false, x: -7.4, z: 4.8, group: new THREE.Group() };
   (function initTrader() {
-    var g = trader.group; g.visible = false; g.position.set(trader.x, 0, trader.z); g.rotation.y = 0.7;
+    var g = trader.group; g.visible = false; g.position.set(trader.x, terrainH(trader.x, trader.z), trader.z); g.rotation.y = 0.7;
     var coat = cone(0.46, 1.25, mat(0x6b2fa0, { flatShading: true }), 8); coat.position.y = 0.65; g.add(coat);
     var head = sph(0.28, mat(0xf6c9a2, { flatShading: true }), 8, 6); head.position.y = 1.48; g.add(head);
     var hat = cone(0.36, 0.45, mat(0xe8a832, { flatShading: true }), 8); hat.position.y = 1.82; g.add(hat);
@@ -1849,63 +2779,93 @@
     trader.active = show; trader.group.visible = show;
   }
 
-  // Circular Radar Minimap (draws 3 zones, camp, companions, shrine, supply drops, trader, enemies & player)
-  var mmCanvas = $('minimap-canvas'), mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null;
+  // Circular Radar Minimap — player-centred, 118 m range, with edge-clamped pips for distant landmarks
+  var mmCanvas = $('minimap-canvas'), mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null, MM_RANGE = 118;
   function updateMinimap() {
     if (!mmCtx) return;
-    var w = mmCanvas.width, h = mmCanvas.height, cx = w / 2, cy = h / 2, R = w / 2 - 4, sc = R / WORLD_R;
+    var w = mmCanvas.width, h = mmCanvas.height, cx = w / 2, cy = h / 2, R = w / 2 - 3, sc = R / MM_RANGE, px = player.x, pz = player.z;
+    function mx(wx) { return cx + (wx - px) * sc; } function my(wz) { return cy + (wz - pz) * sc; }
     mmCtx.clearRect(0, 0, w, h);
     mmCtx.save();
     mmCtx.beginPath(); mmCtx.arc(cx, cy, R, 0, TAU); mmCtx.clip();
-    mmCtx.fillStyle = state.isNight ? 'rgba(8,18,34,0.92)' : 'rgba(18,36,60,0.86)';
+    var zc = zoneAt(px, pz);
+    mmCtx.fillStyle = state.isNight ? 'rgba(8,18,34,0.94)' : (zc.id === 3 ? 'rgba(28,24,56,0.9)' : zc.id === 2 ? 'rgba(14,36,62,0.9)' : 'rgba(20,44,64,0.88)');
     mmCtx.fillRect(0, 0, w, h);
-    // 3 Zone rings
-    mmCtx.strokeStyle = 'rgba(160,210,255,0.22)'; mmCtx.lineWidth = 1;
-    mmCtx.beginPath(); mmCtx.arc(cx, cy, ZONE_PINES * sc, 0, TAU); mmCtx.stroke();
-    mmCtx.strokeStyle = 'rgba(190,165,255,0.25)';
-    mmCtx.beginPath(); mmCtx.arc(cx, cy, ZONE_RUINS * sc, 0, TAU); mmCtx.stroke();
-    // Pond
-    mmCtx.fillStyle = 'rgba(100,195,240,0.65)';
-    mmCtx.beginPath(); mmCtx.arc(cx + POND.x * sc, cy + POND.z * sc, Math.max(3, POND.r * sc), 0, TAU); mmCtx.fill();
-    // Campfire center
-    mmCtx.fillStyle = state.fireLit ? '#ff9d3b' : '#77859a';
-    mmCtx.beginPath(); mmCtx.arc(cx, cy, 4, 0, TAU); mmCtx.fill();
-    // Buildings
-    for (var i = 0; i < buildings.length; i++) {
-      var b = buildings[i];
-      mmCtx.fillStyle = b.type === 'sun_beacon' ? '#ffe055' : b.type === 'forge' ? '#ff7040' : b.type === 'flame_tower' ? '#ff8e30' : '#b8d4f0';
-      mmCtx.fillRect(cx + b.x * sc - 1.8, cy + b.z * sc - 1.8, 3.6, 3.6);
+    mmCtx.strokeStyle = 'rgba(160,210,255,0.14)'; mmCtx.lineWidth = 1;
+    for (var rg = 1; rg <= 3; rg++) { mmCtx.beginPath(); mmCtx.arc(cx, cy, R * rg / 3, 0, TAU); mmCtx.stroke(); }
+    // zone borders (circles centred on the camp, clipped by the radar circle)
+    mmCtx.lineWidth = 1.6; mmCtx.strokeStyle = 'rgba(143,200,255,0.5)'; mmCtx.beginPath(); mmCtx.arc(mx(0), my(0), ZONE_PINES * sc, 0, TAU); mmCtx.stroke();
+    mmCtx.strokeStyle = 'rgba(183,162,255,0.5)'; mmCtx.beginPath(); mmCtx.arc(mx(0), my(0), ZONE_RUINS * sc, 0, TAU); mmCtx.stroke();
+    if (Math.hypot(px, pz) > WORLD_R - MM_RANGE + 4) { mmCtx.strokeStyle = 'rgba(255,255,255,0.4)'; mmCtx.lineWidth = 2.4; mmCtx.beginPath(); mmCtx.arc(mx(0), my(0), WORLD_R * sc, 0, TAU); mmCtx.stroke(); }
+    // festival groves glow softly gold
+    for (var fi = 0; fi < FESTIVALS.length; fi++) { mmCtx.fillStyle = 'rgba(255,196,106,0.18)'; mmCtx.beginPath(); mmCtx.arc(mx(FESTIVALS[fi].x), my(FESTIVALS[fi].z), 13 * sc, 0, TAU); mmCtx.fill(); }
+    // pond
+    mmCtx.fillStyle = 'rgba(100,195,240,0.62)'; mmCtx.beginPath(); mmCtx.arc(mx(POND.x), my(POND.z), Math.max(3, POND.r * sc), 0, TAU); mmCtx.fill();
+    // snow hills, igloos & big props
+    mmCtx.fillStyle = 'rgba(210,228,248,0.15)';
+    for (var si = 0; si < solidProps.length; si++) { var sp = solidProps[si], sx = mx(sp.x), sy = my(sp.z); if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue; mmCtx.beginPath(); mmCtx.arc(sx, sy, Math.max(2, sp.r * sc), 0, TAU); mmCtx.fill(); }
+    function pip(wx, wz, col, sz, diamond) {
+      var dx = (wx - px) * sc, dz = (wz - pz) * sc, d = Math.hypot(dx, dz), lim = R - 5;
+      if (d > lim) { dx *= lim / d; dz *= lim / d; }
+      var x = cx + dx, y = cy + dz; mmCtx.fillStyle = col;
+      if (diamond) { mmCtx.beginPath(); mmCtx.moveTo(x, y - sz); mmCtx.lineTo(x + sz, y); mmCtx.lineTo(x, y + sz); mmCtx.lineTo(x - sz, y); mmCtx.closePath(); mmCtx.fill(); }
+      else { mmCtx.beginPath(); mmCtx.arc(x, y, sz, 0, TAU); mmCtx.fill(); }
     }
-    // Frozen/Thawed Companions
     var pulse = 0.65 + 0.35 * Math.sin(state.t * 5);
-    function drawDiamond(wx, wz, col, sz) { var px = cx + wx * sc, py = cy + wz * sc; mmCtx.fillStyle = col; mmCtx.beginPath(); mmCtx.moveTo(px, py - sz); mmCtx.lineTo(px + sz, py); mmCtx.lineTo(px, py + sz); mmCtx.lineTo(px - sz, py); mmCtx.closePath(); mmCtx.fill(); }
-    if (!state.thawed) drawDiamond(crystal.position.x, crystal.position.z, 'rgba(90,235,255,' + pulse + ')', 4);
-    else { mmCtx.fillStyle = '#5ef2a8'; mmCtx.beginPath(); mmCtx.arc(cx + mitts.x * sc, cy + mitts.z * sc, 2.8, 0, TAU); mmCtx.fill(); }
-    if (!state.branThawed) drawDiamond(BRAN_SPOT.x, BRAN_SPOT.z, 'rgba(90,235,255,' + pulse + ')', 4);
-    else { mmCtx.fillStyle = '#5ef2a8'; mmCtx.beginPath(); mmCtx.arc(cx + bran.x * sc, cy + bran.z * sc, 2.8, 0, TAU); mmCtx.fill(); }
-    if (!state.lyraThawed) drawDiamond(LYRA_SPOT.x, LYRA_SPOT.z, 'rgba(90,235,255,' + pulse + ')', 4);
-    else { mmCtx.fillStyle = '#5ef2a8'; mmCtx.beginPath(); mmCtx.arc(cx + lyra.x * sc, cy + lyra.z * sc, 2.8, 0, TAU); mmCtx.fill(); }
-    // Ancient Shrine & Supply Drop & Trader
-    if (!shrine.claimed) drawDiamond(shrine.x, shrine.z, 'rgba(255,216,74,' + pulse + ')', 4.8);
-    if (supplyDrop.active) drawDiamond(supplyDrop.x, supplyDrop.z, '#ffe45e', 4.5);
-    if (trader.active) { mmCtx.fillStyle = '#d088ff'; mmCtx.beginPath(); mmCtx.arc(cx + trader.x * sc, cy + trader.z * sc, 3.2, 0, TAU); mmCtx.fill(); }
-    // Hostile Enemies
+    pip(0, 0, state.fireLit ? '#ff9d3b' : '#77859a', 3.8, false);
+    for (var i = 0; i < buildings.length; i++) { var b = buildings[i]; mmCtx.fillStyle = b.type === 'sun_beacon' ? '#ffe055' : b.type === 'forge' ? '#ff7040' : b.type === 'flame_tower' ? '#ff8e30' : '#b8d4f0'; var bx = mx(b.x), byy = my(b.z); if (bx > -6 && bx < w + 6 && byy > -6 && byy < h + 6) mmCtx.fillRect(bx - 1.8, byy - 1.8, 3.6, 3.6); }
+    // companions & landmarks (clamped to the bezel when out of radar range)
+    if (!state.thawed) pip(crystal.position.x, crystal.position.z, 'rgba(90,235,255,' + pulse + ')', 4.2, true); else pip(mitts.x, mitts.z, '#5ef2a8', 2.8, false);
+    if (!state.branThawed) pip(BRAN_SPOT.x, BRAN_SPOT.z, 'rgba(90,235,255,' + pulse + ')', 4.2, true); else pip(bran.x, bran.z, '#5ef2a8', 2.8, false);
+    if (!state.lyraThawed) pip(LYRA_SPOT.x, LYRA_SPOT.z, 'rgba(90,235,255,' + pulse + ')', 4.2, true); else pip(lyra.x, lyra.z, '#5ef2a8', 2.8, false);
+    if (!shrine.claimed) pip(shrine.x, shrine.z, 'rgba(255,216,74,' + pulse + ')', 4.8, true);
+    if (supplyDrop.active) pip(supplyDrop.x, supplyDrop.z, '#ffe45e', 4.4, true);
+    if (trader.active) pip(trader.x, trader.z, '#d088ff', 3.2, false);
+    // wildlife dots & hostile blips
     for (var ei = 0; ei < entities.length; ei++) {
-      var e = entities[ei]; if (e.dead || !e.hostile) continue;
-      mmCtx.fillStyle = e.boss ? '#ff2a4a' : '#ff5a52';
-      mmCtx.beginPath(); mmCtx.arc(cx + e.x * sc, cy + e.z * sc, e.boss ? 4.5 : 2.6, 0, TAU); mmCtx.fill();
+      var e = entities[ei]; if (e.dead) continue; var ex = mx(e.x), ey = my(e.z); if (ex < -6 || ex > w + 6 || ey < -6 || ey > h + 6) continue;
+      if (e.hostile) { mmCtx.fillStyle = e.boss ? '#ff2a4a' : '#ff5a52'; mmCtx.beginPath(); mmCtx.arc(ex, ey, e.boss ? 4.2 : 2.5, 0, TAU); mmCtx.fill(); }
+      else if (e.kind === 'deer' || e.kind === 'boar') { mmCtx.fillStyle = 'rgba(180,240,200,0.8)'; mmCtx.beginPath(); mmCtx.arc(ex, ey, 2, 0, TAU); mmCtx.fill(); }
     }
-    // Player directional triangle
-    var px = cx + player.x * sc, py = cy + player.z * sc;
-    mmCtx.save(); mmCtx.translate(px, py); mmCtx.rotate(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)));
-    mmCtx.fillStyle = '#ffffff'; mmCtx.beginPath(); mmCtx.moveTo(0, 5); mmCtx.lineTo(-3.4, -3.5); mmCtx.lineTo(3.4, -3.5); mmCtx.closePath(); mmCtx.fill();
+    // player arrow at the centre
+    mmCtx.save(); mmCtx.translate(cx, cy); mmCtx.rotate(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw)));
+    mmCtx.fillStyle = '#ffffff'; mmCtx.beginPath(); mmCtx.moveTo(0, 6); mmCtx.lineTo(-4, -4); mmCtx.lineTo(4, -4); mmCtx.closePath(); mmCtx.fill();
     mmCtx.restore();
     mmCtx.restore();
+    mmCtx.strokeStyle = 'rgba(160,210,255,0.35)'; mmCtx.lineWidth = 1; mmCtx.beginPath(); mmCtx.arc(cx, cy, R, 0, TAU); mmCtx.stroke();
+    mmCtx.fillStyle = '#cfe6ff'; mmCtx.font = 'bold 10px system-ui, sans-serif'; mmCtx.textAlign = 'center'; mmCtx.textBaseline = 'middle'; mmCtx.fillText('N', cx, 8);
   }
 
   var lastT = 0, hudT = 0, promptTxt = '';
-  function frame(now) {
-    requestAnimationFrame(frame); var dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000 || 0.016)); lastT = now; state.t += dt; if (state.started && !state.over && !state.paused) { decayBarTimers(dt); updateClock(dt); updatePlayer(dt); updateFlamethrower(dt); updateMitts(dt); updateBran(dt); updateLyra(dt); updateSurvival(dt); manageSpawns(dt); saveT -= dt; if (saveT <= 0) { saveT = SAVE_INTERVAL; saveGame(); } } updateSky(); updateFire(dt); updateSnow(dt); if (!state.paused) { updateEntities(dt); updateBuildings(dt); updateArrows(dt); updateNature(dt); updateLootDrops(dt); updateBobMixers(dt); if (supplyDrop.active) supplyDrop.group.rotation.y += dt * 0.9; } var prompt = (state.started && !state.over && !state.paused) ? (getInteract() || { label: '' }).label : ''; if (prompt !== promptTxt) { promptTxt = prompt; var pe = $('interact-prompt'); if (pe) pe.textContent = prompt; } hudT -= dt; if (hudT <= 0) { hudT = 0.1; updateHUD(); updateTraderVisibility(); updateMinimap(); } updateCamera(dt); camera.updateMatrixWorld(); updateWorldFx(dt); renderer.render(scene, camera);
+  function stepGame(dt) {
+    state.t += dt;
+    var frozen = state.paused || sheetOpen();
+    if (state.started && !state.over && !frozen) { decayBarTimers(dt); updateClock(dt); updatePlayer(dt); updateFlamethrower(dt); updateMitts(dt); updateBran(dt); updateLyra(dt); updateSurvival(dt); manageSpawns(dt); saveT -= dt; if (saveT <= 0) { saveT = SAVE_INTERVAL; saveGame(); } }
+    updateSky(); updateFire(dt); updateSnow(dt); updateSkin(dt);
+    if (!frozen) { updateEntities(dt); updateBuildings(dt); updateArrows(dt); updateNature(dt); updateLootDrops(dt); updateBobMixers(dt); if (supplyDrop.active) supplyDrop.group.rotation.y += dt * 0.9; }
+    var prompt = (state.started && !state.over && !frozen) ? (getInteract() || { label: '' }).label : '';
+    if (prompt !== promptTxt) { promptTxt = prompt; refreshPromptUI(prompt); }
+    hudT -= dt; if (hudT <= 0) { hudT = 0.1; updateHUD(); updateTraderVisibility(); updateMinimap(); }
+    updateCamera(dt); camera.updateMatrixWorld(); updateWorldFx(dt); renderer.render(scene, camera);
   }
+  function frame(now) {
+    requestAnimationFrame(frame); var dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000 || 0.016)); lastT = now; stepGame(dt);
+  }
+  // Small debug/QA hook (used by automated smoke tests; harmless in production)
+  window.__dvwDebug = {
+    snap: function (type, q) { renderer.render(scene, camera); return renderer.domElement.toDataURL(type || 'image/jpeg', q || 0.86); },
+    state: state, player: player, entities: entities, trees: trees, rocks: rocks, nodes: nodes, solidProps: solidProps, buildings: buildings, camera: camera, scene: scene, THREE: THREE, renderer: renderer, sun: sun, hemi: hemi, envMat: envMat, terrainH: terrainH, CAMP_DECOR: CAMP_DECOR, getInteract: getInteract,
+    setPlayer: function (x, z) { player.x = x; player.z = z; player.y = terrainH(x, z); dude.root.position.set(x, player.y, z); camSnap = true; camLook.set(x, player.y + 1.1, z); },
+    setCam: function (i) { camI = ((i % CAMS.length) + CAMS.length) % CAMS.length; camSnap = true; },
+    setTime: function (clock) { state.clock = clock; state.tod = clock % CYCLE; state.isNight = state.tod >= DAY_LEN; state.wasNight = state.isNight; state.day = 1 + Math.floor(clock / CYCLE); },
+    tick: function (n, dt) { for (var i = 0; i < (n || 1); i++) stepGame(dt || 0.033); },
+    start: function () { startGame(true); }, profileData: function () { return profile; }, checkAchievements: checkAchievements, build: function (k) { tryBuild(k); }, addBuilding: function (t, x, z) { return addBuilding(t, x, z); }, skinState: function () { return skinState; }, todayKey: todayKey, todayDoy: todayDoy, hitEnemy: hitEnemy, damagePlayer: damagePlayer, gameOver: gameOver, showVictory: showVictory, triggerVictory: triggerVictory, refreshPromptUI: refreshPromptUI,
+    give: function (n) { state.wood += n; state.stone += n; state.iron += n; state.crystal += n; },
+    spawn: function (kind, x, z) { return spawnEntity(kind, x == null ? player.x + 6 : x, z == null ? player.z : z); },
+    info: function () { return { trees: trees.length, rocks: rocks.length, nodes: nodes.length, entities: entities.length, solids: solidProps.length, envReady: envReady, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, x: +player.x.toFixed(1), z: +player.z.toFixed(1), y: +player.y.toFixed(2), zone: zoneAt(player.x, player.z).name, weather: state.weather }; }
+  };
+  loadProfile(); initQuality(); initOptions(); initSkinObjects();
   onResize(); resetGame(); if ($('menu-overlay')) state.started = false; else startGame(false); loadBobModels(); requestAnimationFrame(frame);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { } }); }
 })();
+

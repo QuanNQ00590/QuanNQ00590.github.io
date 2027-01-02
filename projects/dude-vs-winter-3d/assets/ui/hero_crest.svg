@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="crestGold" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#fff0ad"/>
+      <stop offset="0.26" stop-color="#ffe08a"/>
+      <stop offset="0.64" stop-color="#ffc65c"/>
+      <stop offset="1" stop-color="#c46824"/>
+    </linearGradient>
+    <linearGradient id="crestSky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#102d48"/>
+      <stop offset="0.56" stop-color="#14516a"/>
+      <stop offset="1" stop-color="#176078"/>
+    </linearGradient>
+    <linearGradient id="crestMountain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9eff3"/>
+      <stop offset="0.38" stop-color="#63c7d7"/>
+      <stop offset="1" stop-color="#2a7d9a"/>
+    </linearGradient>
+    <linearGradient id="crestMountainShade" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#75d7e5"/>
+      <stop offset="1" stop-color="#24657f"/>
+    </linearGradient>
+    <linearGradient id="crestSnow" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.58" stop-color="#f4faff"/>
+      <stop offset="1" stop-color="#bfe0f2"/>
+    </linearGradient>
+    <linearGradient id="crestPine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#49b07e"/>
+      <stop offset="1" stop-color="#174c3d"/>
+    </linearGradient>
+    <linearGradient id="crestFlame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3a6"/>
+      <stop offset="0.34" stop-color="#ffc65c"/>
+      <stop offset="0.72" stop-color="#ee9c3c"/>
+      <stop offset="1" stop-color="#c46824"/>
+    </linearGradient>
+    <linearGradient id="crestLog" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#d89a59"/>
+      <stop offset="0.5" stop-color="#b97a45"/>
+      <stop offset="1" stop-color="#754626"/>
+    </linearGradient>
+    <radialGradient id="crestGlow" cx="0.5" cy="0.58" r="0.54">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity="0.74"/>
+      <stop offset="0.42" stop-color="#ee9c3c" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ee9c3c" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="crestScene">
+      <path d="M256 49C369 49 459 72 462 166C466 273 414 364 332 425C298 451 270 467 256 472C242 467 214 451 180 425C98 364 46 273 50 166C53 72 143 49 256 49Z"/>
+    </clipPath>
+  </defs>
+
+  <path d="M256 14C389 14 491 47 495 160C500 282 442 399 351 464C312 492 276 508 256 513C236 508 200 492 161 464C70 399 12 282 17 160C21 47 123 14 256 14Z" fill="#08131f"/>
+  <path d="M256 31C377 31 476 59 480 163C484 277 429 385 342 449C305 476 273 494 256 499C239 494 207 476 170 449C83 385 28 277 32 163C36 59 135 31 256 31Z" fill="url(#crestGold)" stroke="#5d391f" stroke-width="4"/>
+  <path d="M256 40C372 40 465 66 469 164C473 274 420 370 336 433C301 460 271 477 256 482C241 477 211 460 176 433C92 370 39 274 43 164C47 66 140 40 256 40Z" fill="none" stroke="#fff0ad" stroke-width="3" opacity="0.8"/>
+
+  <g clip-path="url(#crestScene)">
+    <path d="M35 42H477V476H35Z" fill="url(#crestSky)"/>
+    <path d="M63 198C112 130 183 107 249 122C302 134 352 117 431 78" fill="none" stroke="#49b07e" stroke-width="27" stroke-linecap="round" opacity="0.2"/>
+    <path d="M83 218C141 160 204 150 264 163C316 174 365 155 419 121" fill="none" stroke="#7fe9f0" stroke-width="11" stroke-linecap="round" opacity="0.27"/>
+    <path d="M108 189C151 146 207 132 253 145" fill="none" stroke="#b8f6ff" stroke-width="4" stroke-linecap="round" opacity="0.48"/>
+
+    <circle cx="111" cy="105" r="4" fill="#ffffff"/>
+    <circle cx="111" cy="105" r="9" fill="#b8f6ff" opacity="0.14"/>
+    <path d="M206 82V96M199 89H213M201 84L211 94M211 84L201 94" fill="none" stroke="#f4faff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <path d="M382 190V204M375 197H389M377 192L387 202M387 192L377 202" fill="none" stroke="#b8f6ff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="425" cy="151" r="3" fill="#ffffff"/>
+    <circle cx="87" cy="237" r="2.5" fill="#ffffff" opacity="0.9"/>
+    <path d="M397 110L403 125L418 131L403 137L397 152L391 137L376 131L391 125Z" fill="url(#crestGold)" stroke="#fff0ad" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M397 120L400 129L409 131L400 134L397 143L394 134L385 131L394 129Z" fill="#fff7d1" opacity="0.88"/>
+
+    <path d="M39 321L151 151L225 249L267 190L349 307L405 222L477 325V373H39Z" fill="url(#crestMountainShade)" stroke="#08131f" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M151 151L151 227L100 300L170 273L224 316L225 249L193 207L177 202L165 214L153 198L137 216Z" fill="#4ba8c0" opacity="0.8"/>
+    <path d="M151 151L193 207L177 202L165 214L153 198L137 216Z" fill="url(#crestSnow)" stroke="#d7f6fb" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M222 250L267 190L315 260L292 247L277 261L264 244L247 263Z" fill="url(#crestSnow)" stroke="#d7f6fb" stroke-width="2" stroke-linejoin="round"/>
+
+    <path d="M190 323L338 119L476 321V378H190Z" fill="url(#crestMountain)" stroke="#08131f" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M338 119L341 240L291 312L364 278L419 320L476 321L383 183L365 177L350 193L337 177L320 195Z" fill="#2b82a0" opacity="0.78"/>
+    <path d="M338 119L383 183L365 177L350 193L337 177L320 195Z" fill="url(#crestSnow)" stroke="#d7f6fb" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M236 276L267 231L297 266L281 261L270 274L257 263L247 281Z" fill="#e9faff" opacity="0.92"/>
+
+    <path d="M52 304C86 288 112 298 139 311C170 325 191 321 220 310V372H45Z" fill="#2e7893" opacity="0.82"/>
+    <path d="M363 311C394 290 427 292 470 313V375H351Z" fill="#2b718b" opacity="0.86"/>
+
+    <path d="M79 220L48 270H65L41 300H61L33 337H112L87 300H104L90 270H108Z" fill="url(#crestPine)" stroke="#08131f" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M78 220L67 270L49 270L65 272L49 297L67 298L46 330L77 314L98 333L83 299L101 300L84 272L101 271L88 270Z" fill="#1f7257" opacity="0.76"/>
+    <path d="M53 268L67 268L77 253L88 269L98 270M47 298L65 298L77 282L90 300L101 300M41 328L63 327L77 309L93 329L105 329" fill="none" stroke="#f4faff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M116 255L97 286H108L91 309H106L86 336H140L122 309H135L124 286H137Z" fill="#2b7d5d" stroke="#08131f" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M103 284L115 284L124 272L131 286M97 307L109 307L117 295L128 309L132 309M91 333L106 332L117 320L130 334" fill="none" stroke="#dff8ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M433 215L399 267H418L390 301H409L377 340H465L435 301H453L434 267H454Z" fill="url(#crestPine)" stroke="#08131f" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M433 215L419 266L402 267L418 270L398 298L416 299L387 334L429 313L452 336L432 299L449 300L431 270L448 269Z" fill="#1c6b53" opacity="0.72"/>
+    <path d="M405 265L419 265L432 247L444 267L450 268M397 299L414 298L429 279L441 299L448 299M386 336L411 334L429 311L451 337" fill="none" stroke="#f4faff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <path d="M40 340C105 322 145 351 205 340C233 335 271 333 302 340C361 354 409 319 472 337V480H40Z" fill="url(#crestSnow)"/>
+    <path d="M45 350C108 336 146 362 207 349C262 337 302 350 346 355C396 361 433 340 471 345" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+    <path d="M54 372C114 356 155 381 210 366M368 371C408 380 436 361 463 362" fill="none" stroke="#bfe0f2" stroke-width="5" stroke-linecap="round" opacity="0.78"/>
+
+    <ellipse cx="256" cy="337" rx="132" ry="116" fill="url(#crestGlow)"/>
+    <path d="M256 317V272M224 326L199 291M286 324L309 286M208 346L176 337M305 346L337 336" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round" opacity="0.48"/>
+    <path d="M234 350L188 326M278 349L322 322M223 367L174 369M290 367L341 369" fill="none" stroke="#ffc65c" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
+
+    <g transform="rotate(-17 255 399)">
+      <rect x="192" y="382" width="127" height="31" rx="15.5" fill="url(#crestLog)" stroke="#08131f" stroke-width="7"/>
+      <path d="M207 389H295" fill="none" stroke="#f0bd7a" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+      <path d="M304 389C314 390 315 404 305 407" fill="none" stroke="#5b3820" stroke-width="4"/>
+    </g>
+    <g transform="rotate(17 257 399)">
+      <rect x="192" y="382" width="127" height="31" rx="15.5" fill="url(#crestLog)" stroke="#08131f" stroke-width="7"/>
+      <path d="M207 389H295" fill="none" stroke="#f0bd7a" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+      <path d="M304 389C314 390 315 404 305 407" fill="none" stroke="#5b3820" stroke-width="4"/>
+    </g>
+
+    <path d="M205 385C194 369 201 351 214 335C225 321 229 309 224 293C247 300 255 323 252 338C270 322 279 301 273 281C306 301 324 328 318 354C314 371 306 381 298 388Z" fill="url(#crestFlame)" stroke="#08131f" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M222 382C215 368 224 356 236 343C245 333 248 325 245 315C263 326 267 341 259 356C274 350 284 336 281 322C297 341 301 358 294 372C291 379 286 384 281 388Z" fill="#ffc65c" stroke="#d8752e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M246 380C239 371 244 360 252 353C261 345 262 337 260 330C273 341 275 351 270 362C280 357 284 350 283 344C294 358 291 373 281 382Z" fill="#fff0ad"/>
+    <path d="M214 372C216 366 219 361 224 356M297 369C300 363 301 357 300 352" fill="none" stroke="#fff1bb" stroke-width="4" stroke-linecap="round" opacity="0.82"/>
+    <circle cx="219" cy="322" r="4" fill="#ffe08a"/>
+    <circle cx="292" cy="309" r="3.5" fill="#fff0ad"/>
+    <circle cx="310" cy="337" r="3" fill="#ffc65c"/>
+
+    <path d="M105 383L112 393L124 396L112 400L105 411L101 400L90 396L101 393Z" fill="#f4faff" opacity="0.92"/>
+    <path d="M397 391V403M391 397H403M393 393L401 401M401 393L393 401" fill="none" stroke="#b8f6ff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="150" cy="356" r="3.5" fill="#ffffff"/>
+    <circle cx="349" cy="350" r="3" fill="#ffffff"/>
+  </g>
+
+  <path d="M256 31C377 31 476 59 480 163C484 277 429 385 342 449C305 476 273 494 256 499C239 494 207 476 170 449C83 385 28 277 32 163C36 59 135 31 256 31Z" fill="none" stroke="#08131f" stroke-width="5"/>
+  <circle cx="73" cy="166" r="7" fill="url(#crestGold)" stroke="#6c421e" stroke-width="3"/>
+  <circle cx="439" cy="166" r="7" fill="url(#crestGold)" stroke="#6c421e" stroke-width="3"/>
+  <circle cx="256" cy="475" r="6" fill="url(#crestGold)" stroke="#6c421e" stroke-width="2.5"/>
+</svg>

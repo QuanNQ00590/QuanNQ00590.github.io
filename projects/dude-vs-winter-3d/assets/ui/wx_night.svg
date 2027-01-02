@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="wxNightOuterGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3fb8cb" stop-opacity="0.42"/>
+      <stop offset="58%" stop-color="#176078" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0d3a4c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wxNightHalo" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#1c738f"/>
+      <stop offset="62%" stop-color="#0d3a4c"/>
+      <stop offset="100%" stop-color="#092635"/>
+    </radialGradient>
+    <linearGradient id="wxNightMoon" x1="20%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#fffef5"/>
+      <stop offset="32%" stop-color="#f4faff"/>
+      <stop offset="70%" stop-color="#b8f6ff"/>
+      <stop offset="100%" stop-color="#63dff2"/>
+    </linearGradient>
+    <linearGradient id="wxNightStarGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#ffe08a"/>
+      <stop offset="100%" stop-color="#ffc65c"/>
+    </linearGradient>
+    <linearGradient id="wxNightStarIce" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#b8f6ff"/>
+      <stop offset="100%" stop-color="#63dff2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft outer frost-teal ambient glow -->
+  <circle cx="32" cy="32" r="29" fill="url(#wxNightOuterGlow)"/>
+
+  <!-- Dark-teal night halo medallion -->
+  <circle cx="32" cy="32.5" r="23.5" fill="url(#wxNightHalo)" stroke="#08131f" stroke-width="2.9"/>
+  <!-- Luminous inner teal halo ring -->
+  <circle cx="32" cy="32.5" r="20.4" fill="none" stroke="#3fb8cb" stroke-width="1.5" stroke-opacity="0.45"/>
+  <path d="M15.4 22.8 C19.2 15.8 26.8 12.2 35.2 13.0" fill="none" stroke="#7fe9f0" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Subtle starry dust inside dark-teal halo -->
+  <circle cx="20.5" cy="18.5" r="0.95" fill="#7fe9f0" opacity="0.7"/>
+  <circle cx="46.2" cy="39.8" r="1.05" fill="#7fe9f0" opacity="0.65"/>
+  <circle cx="28.2" cy="48.2" r="0.9" fill="#b8f6ff" opacity="0.55"/>
+
+  <!-- Bold chunky pale ice-blue & cream crescent moon -->
+  <path d="M35.6 9.8 C21.6 10.2 11.2 21.6 11.8 35.4 C12.4 48.8 23.8 57.6 37.4 55.4 C44.6 54.2 50.6 49.9 53.8 44.0 C54.5 42.7 53.1 41.3 51.8 41.9 C47.9 43.8 43.2 44.3 38.6 43.1 C29.2 40.6 23.8 31.0 26.4 21.6 C27.8 16.8 31.2 13.0 36.0 11.5 C37.3 11.1 37.0 9.7 35.6 9.8 Z" fill="url(#wxNightMoon)"/>
+
+  <!-- Cel-shaded cool ice shadow along bottom/outer crescent belly -->
+  <path d="M13.6 37.6 C16.6 48.2 27.2 54.2 38.2 52.6 C44.2 51.7 49.2 48.6 52.2 43.9 C49.1 49.4 43.6 53.3 37.0 54.3 C24.8 56.2 14.6 48.4 13.6 37.6 Z" fill="#3fb8cb" opacity="0.58"/>
+
+  <!-- Subtle moon craters in cool snow-blue -->
+  <ellipse cx="19.6" cy="33.2" rx="2.8" ry="3.4" transform="rotate(-14 19.6 33.2)" fill="#8fd8eb" opacity="0.5"/>
+  <path d="M18.1 31.4 C19.2 30.2 21.0 30.5 21.8 31.8" fill="none" stroke="#ffffff" stroke-width="1.0" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="25.2" cy="43.8" r="2.2" fill="#8fd8eb" opacity="0.48"/>
+  <circle cx="34.2" cy="48.2" r="1.5" fill="#7ecce0" opacity="0.48"/>
+
+  <!-- Bright cream-white top-left highlight arc & specular glint -->
+  <path d="M31.6 12.2 C21.8 14.8 14.8 23.4 14.4 33.4 C16.0 24.4 22.4 16.8 31.6 12.2 Z" fill="#ffffff" opacity="0.88"/>
+  <ellipse cx="20.4" cy="22.8" rx="3.5" ry="1.8" transform="rotate(-48 20.4 22.8)" fill="#ffffff" opacity="0.95"/>
+
+  <!-- Thick rounded dark-navy ink outline on crescent moon -->
+  <path d="M35.6 9.8 C21.6 10.2 11.2 21.6 11.8 35.4 C12.4 48.8 23.8 57.6 37.4 55.4 C44.6 54.2 50.6 49.9 53.8 44.0 C54.5 42.7 53.1 41.3 51.8 41.9 C47.9 43.8 43.2 44.3 38.6 43.1 C29.2 40.6 23.8 31.0 26.4 21.6 C27.8 16.8 31.2 13.0 36.0 11.5 C37.3 11.1 37.0 9.7 35.6 9.8 Z" fill="none" stroke="#08131f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- Star sparkle 1: Primary cream-gold 4-point star -->
+  <path d="M44.5 14.5 L46.6 20.2 L52.3 22.3 L46.6 24.4 L44.5 30.1 L42.4 24.4 L36.7 22.3 L42.4 20.2 Z" fill="url(#wxNightStarGold)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="44.5" cy="22.3" r="1.8" fill="#ffffff" opacity="0.9"/>
+
+  <!-- Star sparkle 2: Medium ice-blue star inside crescent hollow -->
+  <path d="M35.2 26.8 L36.6 30.4 L40.2 31.8 L36.6 33.2 L35.2 36.8 L33.8 33.2 L30.2 31.8 L33.8 30.4 Z" fill="url(#wxNightStarIce)" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Star sparkle 3: Petite crisp ice sparkle upper-right -->
+  <path d="M52.5 30.2 L53.5 32.7 L56.0 33.7 L53.5 34.7 L52.5 37.2 L51.5 34.7 L49.0 33.7 L51.5 32.7 Z" fill="#f4faff" stroke="#08131f" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

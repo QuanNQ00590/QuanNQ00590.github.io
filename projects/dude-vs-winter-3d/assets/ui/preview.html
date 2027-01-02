@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Winter Survival UI assets preview</title>
+<style>
+  body { margin: 0; padding: 24px; background: #07111d; color: #e8f4fb; font-family: "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 0 0 18px; color: #9fb6c8; font-size: 12px; }
+  h2 { font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: #f2c56b; margin: 22px 0 10px; border-bottom: 1px solid rgba(242,197,107,.25); padding-bottom: 5px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .card { width: 112px; padding: 10px 6px 8px; border-radius: 12px; background: linear-gradient(160deg, rgba(26,58,82,.65), rgba(6,16,28,.88)); border: 1px solid rgba(140,200,235,.22); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .card img.big { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+  .sizes { display: flex; gap: 8px; align-items: flex-end; }
+  .sizes img.s { width: 24px; height: 24px; object-fit: contain; }
+  .card span { font-size: 9.5px; color: #b9ccdb; text-align: center; word-break: break-all; }
+  .light { background: linear-gradient(160deg, #dfeefa, #b9d3e8); border-color: #fff; margin-top: 10px; padding: 12px; border-radius: 14px; }
+</style></head><body>
+<h1>Winter Survival 3D — UI asset sheet</h1>
+<p>Auto-generated preview of <code>assets/ui/*.svg</code> at 72px, 24px and on a light background.</p>
+<div id="root"></div>
+<script>
+const groups = {
+  'Controls & system': ['act_strike','act_use','act_eat','act_build','act_sprint','ui_view','ui_pause','ui_play','ui_sound_on','ui_sound_off','ui_book','ui_close','ui_rotate'],
+  'Resources & vitals': ['res_wood','res_stone','res_meat','res_cooked','res_iron','res_crystal','res_shard','res_bait','res_goldfish','stat_health','stat_warmth','stat_hunger','stat_campfire'],
+  'Weather & zones': ['wx_day','wx_dusk','wx_night','wx_blood','wx_aurora','wx_blizzard','wx_victory','zone_camp','zone_pines','zone_ruins'],
+  'Build & gear': ['build_fence','build_watchtower','build_brazier','build_cabin','build_stone_wall','build_flame_tower','build_forge','build_sun_beacon','build_iron_axe','build_fur_coat','build_frost_axe','build_frost_armor','build_flamethrower','build_forge_shard','build_goldfish_charm'],
+  'Brand': ['hero_crest','avatar_dude','favicon'],
+  'Extras': ['ui_compass','ui_restart','ui_skull','ui_crown','ui_snowflake','ui_wardrobe']
+};
+const root = document.getElementById('root');
+for (const [title, names] of Object.entries(groups)) {
+  const h = document.createElement('h2'); h.textContent = title; root.appendChild(h);
+  const g = document.createElement('div'); g.className = 'grid';
+  for (const n of names) {
+    const c = document.createElement('div'); c.className = 'card';
+    const src = n + '.svg';
+    c.innerHTML = '<img class="big" src="' + src + '" onerror="this.style.opacity=.15"><div class="sizes"><img class="s" src="' + src + '" onerror="this.style.opacity=.1"><img class="s" src="' + src + '" onerror="this.style.opacity=.1"></div><span>' + n + '.svg</span>';
+    g.appendChild(c);
+  }
+  root.appendChild(g);
+  const l = document.createElement('div'); l.className = 'sizes light';
+  for (const n of names) { const i = document.createElement('img'); i.src = n + '.svg'; i.style.cssText = 'width:40px;height:40px;object-fit:contain;margin:2px 6px'; i.onerror = function(){ this.style.opacity = .08; }; l.appendChild(i); }
+  root.appendChild(l);
+}
+</script></body></html>

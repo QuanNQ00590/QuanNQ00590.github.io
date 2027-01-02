@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="restartGold" x2=".8" y2="1"><stop stop-color="#fff0bb"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#ee9c3c"/></linearGradient>
+ <linearGradient id="restartTeal" x2=".8" y2="1"><stop stop-color="#b8f6ff"/><stop offset=".5" stop-color="#63dff2"/><stop offset="1" stop-color="#2f9fc0"/></linearGradient>
+ <linearGradient id="restartFlame" x2="0" y2="1"><stop stop-color="#fff3a6"/><stop offset=".48" stop-color="#ffc65c"/><stop offset="1" stop-color="#ee6b3b"/></linearGradient>
+</defs>
+<path d="M17 17A22 22 0 1 1 11 39" fill="none" stroke="#08131f" stroke-width="10" stroke-linecap="round"/>
+<path d="M17 17A22 22 0 1 1 11 39" fill="none" stroke="url(#restartTeal)" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M7 16l11-2 1 11z" fill="url(#restartGold)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="14" fill="#0d3a4c" stroke="#08131f" stroke-width="2.8"/>
+<circle cx="32" cy="32" r="10.5" fill="#176078" stroke="#3f8794" stroke-width="1.4"/>
+<path d="M32 24c-1 4-5 5-4 9 0 2 2 3 4 3s5-2 4-5c0-2-2-3-2-6-1 2-1 3-2 4 0-2 0-3 0-5z" fill="url(#restartFlame)" stroke="#08131f" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M32 32c-2 2-1 4 0 4s2-2 0-4z" fill="#fff0ad"/>
+<path d="M50 10l1-3 1 3 3 1-3 1-1 3-1-3-3-1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.1" stroke-linejoin="round"/>
+<circle cx="12" cy="50" r="1.4" fill="#fff"/>
+</svg>

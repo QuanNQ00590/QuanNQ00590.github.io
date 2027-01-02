@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="viewBody" x2=".8" y2="1"><stop stop-color="#7fe9f0"/><stop offset=".46" stop-color="#3fb8cb"/><stop offset="1" stop-color="#176078"/></linearGradient>
+ <radialGradient id="viewLens" cx="35%" cy="28%"><stop stop-color="#f4faff"/><stop offset=".22" stop-color="#7fe9f0"/><stop offset=".62" stop-color="#3fb8cb"/><stop offset="1" stop-color="#0d3a4c"/></radialGradient>
+ <linearGradient id="viewGold" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#ee9c3c"/></linearGradient>
+</defs>
+<!-- camera body -->
+<path d="M11 21q0-4 4-4h9l4-6h13l5 6h4q5 0 5 5v23q0 4-5 4H15q-4 0-4-4z" fill="url(#viewBody)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M15 22h8l4-6h11l5 6h9v22H15z" fill="#7fe9f0" opacity=".38"/>
+<path d="M14 24q1-3 4-3h7" fill="none" stroke="#d7fbff" stroke-width="2" stroke-linecap="round"/>
+<!-- lens ring and glass -->
+<circle cx="32" cy="32" r="13" fill="#0d3a4c" stroke="#08131f" stroke-width="2.8"/>
+<circle cx="32" cy="32" r="10" fill="url(#viewLens)" stroke="#b8f6ff" stroke-width="1.8"/>
+<path d="M26 30q2-6 8-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="28" cy="27" rx="2.2" ry="1.5" transform="rotate(-35 28 27)" fill="#fff"/>
+<circle cx="37" cy="36" r="2" fill="#b8f6ff" opacity=".8"/>
+<!-- shutter and status lights -->
+<path d="M47 13q5 0 6 4l-7 2-3-4z" fill="url(#viewGold)" stroke="#08131f" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="48" cy="23" r="2.1" fill="#ffe08a" stroke="#08131f" stroke-width="1.4"/>
+<path d="M16 46h8M40 46h9" stroke="#0d3a4c" stroke-width="1.4" stroke-linecap="round"/>
+<!-- snow sparkle -->
+<path d="M53 8l1.5-4L56 8l4 1.5L56 11l-1.5 4L53 11l-4-1.5z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M8 31l1-2 1 2 2 1-2 1-1 2-1-2-2-1z" fill="#fff" stroke="#08131f" stroke-width="1" stroke-linejoin="round"/>
+</svg>

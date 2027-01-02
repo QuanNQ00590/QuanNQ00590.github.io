@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
-  <title id="title">Dude vs Winter 3D — playable HTML game thumbnail</title>
+  <title id="title">Winter Survival 3D — playable HTML game thumbnail</title>
   <desc id="desc">Stylized 3D winter diorama with a glowing campfire, snowy pines, mountains and moon. Three.js WebGL survival and base-building game with 3D shadows, Mitts AI and Blood Moon nights, mirrored natively for shinyobjectz/raea (Bevy 0.20).</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0.85" y2="1">

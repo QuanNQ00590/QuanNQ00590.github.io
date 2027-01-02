@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Nature assets preview</title>
+<style>html,body{margin:0;background:#0b1424;color:#dfe9f7;font:12px system-ui;overflow:hidden}canvas{display:block}#legend{position:fixed;left:8px;top:8px;white-space:pre;background:rgba(0,0,0,.45);padding:8px;border-radius:8px;line-height:1.35}</style>
+</head><body><canvas id="c"></canvas><div id="legend"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/GLTFLoader.js"></script>
+<script src="../vendor/SkeletonUtils.js"></script>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var set = q.get('set') || 'env';
+  var W = +(q.get('w') || 1500), H = +(q.get('h') || 900);
+  var renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+  renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.setClearColor(0x0b1424);
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  var scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x5b6f8a, 0.85));
+  var sun = new THREE.DirectionalLight(0xfff2dd, 1.0); sun.position.set(12, 20, 10); scene.add(sun);
+  var camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 500);
+  var loader = new THREE.GLTFLoader(); var legend = document.getElementById('legend'); var clock = new THREE.Clock();
+  var mixers = [], actions = [];
+  var ENV = ['peak_1','crater_1','rock_1','rock_5','rock_s1','pine_1','pine_2','pine_3','pine_4','pine_5','pine_6','pine_7','pine_8','snowtree_1','snowtree_2','snowtree_3','deadtree_1','deadtree_2','yule_1','yule_2','yule_3','yule_4','yule_5','yule_6','icicle_1','icicle_2','ice_1','ice_2','spike_1','slab_1','igloo','sled','sleigh_1','sleigh_2','snowman_1','snowman_2','santa_1','santa_2','gift_1','gift_2','gift_3','gift_4','gift_5','gift_6','candycane'];
+  var ANIMALS = [['wolf','walk'],['wolf_white','run'],['wolf_black','idle'],['bear','walk'],['bear_dark','idle'],['bear_hero','run'],['boar','walk'],['boar_red','idle'],['deer_stag','walk'],['deer_stag_alt','idle'],['deer_doe','walk'],['deer_calf','run'],['deer_frost','idle'],['fox','run'],['fox_arctic','walk'],['fox_ember','idle'],['rabbit','walk'],['rabbit_arctic','run'],['rabbit_brown','idle']];
+  function gridLayout(n, cols, cell, totalW, totalH) {
+    var rows = Math.ceil(n / cols); return function (k) { var c = k % cols, r = Math.floor(k / cols); return { x: (c - (cols - 1) / 2) * cell, z: (r - (rows - 1) / 2) * cell * 0.82, rows: rows }; };
+  }
+  window.__ready = false;
+  if (set === 'env') {
+    var cols = 8, cell = 4.6; var pos = gridLayout(ENV.length, cols, cell);
+    var mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.82, metalness: 0.02, side: q.get('ds') ? THREE.DoubleSide : THREE.FrontSide });
+    var left = ENV.length, orders = [];
+    ENV.forEach(function (name, k) {
+      loader.load('../assets/nature/' + name + '.glb', function (gltf) {
+        var root = gltf.scene; var box = new THREE.Box3().setFromObject(root); var size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+        var s = 3.9 / Math.max(size.x, size.y, size.z);
+        root.traverse(function (o) { if (o.isMesh) { o.material = mat; o.castShadow = false; } });
+        var w = new THREE.Group(); w.add(root); root.position.set(-c.x, -box.min.y, -c.z); w.scale.setScalar(s);
+        var p = pos(k); w.position.set(p.x, 0, p.z); scene.add(w); w.name = name; orders[k] = name + ' (' + Math.round(size.x) + 'x' + Math.round(size.y) + 'x' + Math.round(size.z) + ')';
+        if (--left === 0) { legend.textContent = orders.map(function (t, i) { return (i + 1) + '. ' + t; }).filter(function (t, i) { return i % 1 === 0; }).join('\n'); window.__ready = true; }
+      });
+    });
+    var rows = Math.ceil(ENV.length / cols);
+    camera.position.set(0, rows * cell * 0.78, 21); camera.lookAt(0, 0.5, 1.0);
+  } else if (set === 'animals') {
+    var cols2 = 5, cell2 = 3.2; var pos2 = gridLayout(ANIMALS.length, cols2, cell2);
+    var left2 = ANIMALS.length;
+    var al = new THREE.AmbientLight(0xffffff, 0.55); scene.add(al); var fl = new THREE.DirectionalLight(0xfff2dd, 0.75); fl.position.set(-6, 8, 12); scene.add(fl);
+    ANIMALS.forEach(function (pair, k) {
+      loader.load('../assets/nature/' + pair[0] + '.glb', function (gltf) {
+        var root = gltf.scene; root.traverse(function (o) { if (o.isSkinnedMesh) o.frustumCulled = false; });
+        var box = new THREE.Box3().setFromObject(root); var size = box.getSize(new THREE.Vector3());
+        var s = 2.1 / Math.max(size.x, size.y, size.z);
+        var w = new THREE.Group(); w.add(root); root.position.y = -box.min.y; w.scale.setScalar(s);
+        w.position.set(pos2(k).x, 0, pos2(k).z * 0.95); w.rotation.y = 0.45; scene.add(w);
+        var mixer = new THREE.AnimationMixer(root); var clip = gltf.animations.find(function (a) { return a.name === pair[1]; }) || gltf.animations[0];
+        var act = mixer.clipAction(clip); act.play(); act.time = clip.duration * (0.15 + 0.2 * (k % 4)); mixer.update(0); mixers.push(mixer);
+        var div = document.createElement('div'); div.textContent = (k + 1) + '. ' + pair[0] + ' · ' + pair[1]; div.style.cssText = 'font-size:11px;color:#9fe0ff'; legend.appendChild(div);
+        if (--left2 === 0) window.__ready = true;
+      }, undefined, function (e) { console.error('load fail', pair[0], e); });
+    });
+    legend.style.left = '8px'; legend.style.top = '8px'; legend.style.whiteSpace = 'pre';
+    camera.position.set(0, 7.6, 16.5); camera.lookAt(0, 0.6, 0.4);
+  } else if (set === 'clips') {
+    var name = q.get('glb') || 'wolf', clips = (q.get('clips') || 'idle,walk,run,attack').split(',');
+    var left3 = clips.length;
+    clips.forEach(function (cn, k) {
+      loader.load('../assets/nature/' + name + '.glb', function (gltf) {
+        var root = gltf.scene; root.traverse(function (o) { if (o.isSkinnedMesh) o.frustumCulled = false; });
+        var box = new THREE.Box3().setFromObject(root); var size = box.getSize(new THREE.Vector3()); var s = 1.8 / Math.max(size.x, size.y, size.z, 0.01);
+        var w = new THREE.Group(); w.add(root); w.scale.setScalar(s); w.position.set((k - (clips.length - 1) / 2) * 2.4, 0, 0); w.rotation.y = +(q.get('rot') || 0.6); scene.add(w);
+        var mixer = new THREE.AnimationMixer(root); var clip = gltf.animations.find(function (a) { return a.name === cn; });
+        if (clip) { var act = mixer.clipAction(clip); act.play(); var t0 = +(q.get('t') || 0); if (t0) { act.time = t0 * clip.duration; mixer.update(0); } mixers.push(mixer); }
+        // ground grid
+        var div = document.createElement('div'); div.textContent = name + ' · ' + cn + (clip ? ' (' + clip.duration.toFixed(2) + 's)' : ' MISSING'); div.style.cssText = 'position:absolute;left:' + (60 + k * 150) + 'px;top:10px;font-size:12px;color:#9fe0ff'; document.body.appendChild(div);
+        if (--left3 === 0) window.__ready = true;
+      }, undefined, function (e) { console.error('load fail', name, e); window.__err = String(e && e.message || e); });
+    });
+    legend.style.display = 'none';
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5)); var fl2 = new THREE.DirectionalLight(0xfff2dd, 0.8); fl2.position.set(-3, 6, 9); scene.add(fl2);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0xcfdcee, roughness: 0.92 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    camera.position.set(0, 2.3, 5.4); camera.lookAt(0, 0.75, 0);
+  }
+  function frame() { requestAnimationFrame(frame); var dt = Math.min(0.05, clock.getDelta()); for (var i = 0; i < mixers.length; i++) mixers[i].update(dt); renderer.render(scene, camera); }
+  window.__dbg = { scene: scene, camera: camera, renderer: renderer };
+  window.__snap = function (type, q) { renderer.render(scene, camera); return renderer.domElement.toDataURL(type || 'image/jpeg', q || 0.86); };
+  window.__look = function (px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); camera.lookAt(tx || 0, ty || 0, tz || 0); camera.updateMatrixWorld(true); renderer.render(scene, camera); };
+  frame();
+})();
+</script></body></html>

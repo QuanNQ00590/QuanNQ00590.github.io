@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="axeWood" x2=".8" y2="1"><stop stop-color="#e0a05c"/><stop offset=".48" stop-color="#b97a45"/><stop offset="1" stop-color="#704323"/></linearGradient>
+ <linearGradient id="axeSteel" x2=".8" y2="1"><stop stop-color="#f4faff"/><stop offset=".44" stop-color="#b8cce0"/><stop offset="1" stop-color="#637c99"/></linearGradient>
+ <linearGradient id="axeEdge" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#63dff2"/></linearGradient>
+ <linearGradient id="axeGrip" x2="0" y2="1"><stop stop-color="#e2b074"/><stop offset="1" stop-color="#8a5630"/></linearGradient>
+</defs>
+<!-- little sweep behind the weapon -->
+<path d="M13 18 Q7 27 12 35" fill="none" stroke="#7fe9f0" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+<path d="M8 20l2-3 1 4 3 1-3 1-1 3-1-3-3-1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.1" stroke-linejoin="round"/>
+<!-- axe handle -->
+<path d="M14 54 Q13 52 15 49 L41 17 Q43 15 46 18 L48 20 Q49 22 47 24 L21 56 Q19 58 17 56Z" fill="url(#axeWood)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M18 50L41 21l2 1-23 30z" fill="#efc184" opacity=".72"/>
+<path d="M18 54l3 2 5-6-3-2z" fill="#5b3820" stroke="#08131f" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M16 52l5 4M20 47l5 4M24 42l5 4" fill="none" stroke="#d7a16a" stroke-width="2" stroke-linecap="round"/>
+<!-- curved double-bevel steel head -->
+<path d="M39 23l-5-3-8-1q-5-2-5-8 1-6 7-7 6 0 12 5l5 5 7 1q7 2 9 8-2 7-9 9l-7 1-5-4-5 1z" fill="url(#axeSteel)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M39 13q-4-4-10-5-4 0-5 4 0 4 4 6l9 2 5 3" fill="#edf7ff" stroke="#7289a3" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M48 18l7 2q3 1 4 5-2 5-7 6l-7 1-4-4z" fill="#748aa2" opacity=".8"/>
+<path d="M22 11q0 6 6 8l11 3M43 16l7 2" fill="none" stroke="url(#axeEdge)" stroke-width="2.4" stroke-linecap="round"/>
+<!-- socket and frost glint -->
+<path d="M39 17l5 4-4 6-5-4z" fill="#3f596f" stroke="#08131f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M29 12l2-3 1 4 3 1-3 1-1 3-1-3-3-1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="52" cy="12" r="1.5" fill="#fff"/><path d="M53 39l1.5-2 1 2.5 2 .8-2 .8-.8 2-.8-2-2-.8z" fill="#63dff2"/>
+</svg>

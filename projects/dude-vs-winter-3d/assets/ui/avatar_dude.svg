@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="dudeNight" cx="0.37" cy="0.32" r="0.85">
+      <stop offset="0" stop-color="#245f81"/>
+      <stop offset="0.55" stop-color="#123a59"/>
+      <stop offset="1" stop-color="#081b31"/>
+    </radialGradient>
+    <radialGradient id="dudeWarmGlow" cx="0.1" cy="0.5" r="0.9">
+      <stop offset="0" stop-color="#ffc65c" stop-opacity="0.46"/>
+      <stop offset="0.48" stop-color="#ee9c3c" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#ee9c3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dudeHat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#63dff2"/>
+      <stop offset="0.38" stop-color="#2585bb"/>
+      <stop offset="1" stop-color="#174c7c"/>
+    </linearGradient>
+    <linearGradient id="dudeHatShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#318ebd"/>
+      <stop offset="1" stop-color="#123d68"/>
+    </linearGradient>
+    <linearGradient id="dudeSkin" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ffd4a7"/>
+      <stop offset="0.52" stop-color="#f4b783"/>
+      <stop offset="1" stop-color="#df8b68"/>
+    </linearGradient>
+    <linearGradient id="dudeCoat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7862"/>
+      <stop offset="0.42" stop-color="#ef5a4c"/>
+      <stop offset="1" stop-color="#a52f31"/>
+    </linearGradient>
+    <linearGradient id="dudeFur" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.62" stop-color="#f4faff"/>
+      <stop offset="1" stop-color="#bfe0f2"/>
+    </linearGradient>
+    <linearGradient id="dudeWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d99a5c"/>
+      <stop offset="1" stop-color="#754626"/>
+    </linearGradient>
+    <clipPath id="dudePortrait"><circle cx="64" cy="64" r="57"/></clipPath>
+  </defs>
+
+  <circle cx="64" cy="64" r="61" fill="#08131f"/>
+  <circle cx="64" cy="64" r="58" fill="url(#dudeNight)" stroke="#7fe9f0" stroke-width="1.6"/>
+  <g clip-path="url(#dudePortrait)">
+    <circle cx="28" cy="59" r="61" fill="url(#dudeWarmGlow)"/>
+    <path d="M18 37V47M13 42H23M14.5 38.5L21.5 45.5M21.5 38.5L14.5 45.5" fill="none" stroke="#b8f6ff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+    <path d="M103 39V49M98 44H108M99.5 40.5L106.5 47.5M106.5 40.5L99.5 47.5" fill="none" stroke="#f4faff" stroke-width="1.6" stroke-linecap="round" opacity="0.86"/>
+    <path d="M20 74V82M16 78H24M17 75L23 81M23 75L17 81" fill="none" stroke="#7fe9f0" stroke-width="1.5" stroke-linecap="round" opacity="0.76"/>
+    <circle cx="105" cy="84" r="2" fill="#ffffff"/>
+    <circle cx="34" cy="25" r="1.8" fill="#ffffff"/>
+    <path d="M88 22L90 27L95 29L90 31L88 36L86 31L81 29L86 27Z" fill="#b8f6ff" opacity="0.9"/>
+
+    <path d="M94 111L105 78" fill="none" stroke="#08131f" stroke-width="9" stroke-linecap="round"/>
+    <path d="M94 111L105 78" fill="none" stroke="url(#dudeWood)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M99 77L101 66C102 62 106 60 109 62L115 66L110 70L108 80Z" fill="#9fb3c9" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M103 66L109 64L113 67L109 69L107 76L103 77Z" fill="#d7e4f0"/>
+    <path d="M97 99L102 83" fill="none" stroke="#edb474" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+
+    <path d="M17 127C18 109 22 100 32 95C40 91 49 89 56 88H73C83 89 92 92 101 97C111 103 115 114 116 128Z" fill="url(#dudeCoat)" stroke="#08131f" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M21 122C23 109 27 102 37 98L45 105L43 127H20Z" fill="#ff8068" opacity="0.68"/>
+    <path d="M100 99C108 104 112 114 113 127H88L84 104L92 96Z" fill="#a52f31" opacity="0.62"/>
+    <path d="M28 103C25 109 25 117 30 125" fill="none" stroke="#ffb08d" stroke-width="2.2" stroke-linecap="round" opacity="0.78"/>
+
+    <path d="M30 98C25 104 26 115 33 125" fill="none" stroke="#08131f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M30 98C25 104 26 115 33 125" fill="none" stroke="url(#dudeWood)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M27.5 111L34 111" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+
+    <path d="M43 88C47 92 55 95 64 96C73 95 81 92 85 88L79 101L68 108L64 103L59 108L48 101Z" fill="url(#dudeFur)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M47 94L52 98L57 95M58 101L64 98L69 103M72 96L77 98L81 93" fill="none" stroke="#b5d6e8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M64 103V126" fill="none" stroke="#8f292b" stroke-width="3"/>
+    <path d="M64 106V126" fill="none" stroke="#ffc65c" stroke-width="1.6"/>
+    <circle cx="64" cy="111" r="2.3" fill="#ffe08a"/>
+    <circle cx="64" cy="121" r="2.3" fill="#ffe08a"/>
+
+    <circle cx="35" cy="62" r="9" fill="url(#dudeSkin)" stroke="#08131f" stroke-width="3"/>
+    <circle cx="93" cy="62" r="9" fill="url(#dudeSkin)" stroke="#08131f" stroke-width="3"/>
+    <path d="M34 59C36 54 40 54 43 57" fill="none" stroke="#ffe0b9" stroke-width="2" stroke-linecap="round"/>
+    <path d="M85 57C88 54 92 55 94 59" fill="none" stroke="#ffe0b9" stroke-width="2" stroke-linecap="round"/>
+    <path d="M35 49C38 39 47 34 64 34C81 34 90 40 93 50L91 73C89 88 78 96 64 97C50 96 39 88 37 73Z" fill="url(#dudeSkin)" stroke="#08131f" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M39 54C40 45 47 40 54 39C48 50 48 69 51 84C45 81 40 75 39 67Z" fill="#ffdcb4" opacity="0.52"/>
+    <path d="M77 40C86 44 89 52 88 64L86 74C83 79 79 82 75 84C79 70 78 51 77 40Z" fill="#cc795e" opacity="0.22"/>
+    <ellipse cx="47" cy="73" rx="7.5" ry="4.8" fill="#ed8178" opacity="0.68"/>
+    <ellipse cx="81" cy="73" rx="7.5" ry="4.8" fill="#ed8178" opacity="0.68"/>
+    <ellipse cx="45" cy="71.5" rx="2.1" ry="1.1" fill="#ffc0a0" opacity="0.8"/>
+    <ellipse cx="79" cy="71.5" rx="2.1" ry="1.1" fill="#ffc0a0" opacity="0.8"/>
+
+    <path d="M48 59C50 56 54 56 57 59" fill="none" stroke="#8e4a3c" stroke-width="1.7" stroke-linecap="round" opacity="0.72"/>
+    <path d="M72 59C75 56 79 56 81 59" fill="none" stroke="#8e4a3c" stroke-width="1.7" stroke-linecap="round" opacity="0.72"/>
+    <ellipse cx="52" cy="63" rx="3.4" ry="4.1" fill="#08131f"/>
+    <ellipse cx="76" cy="63" rx="3.4" ry="4.1" fill="#08131f"/>
+    <circle cx="53.3" cy="61.4" r="1.25" fill="#ffffff"/>
+    <circle cx="77.3" cy="61.4" r="1.25" fill="#ffffff"/>
+    <ellipse cx="64" cy="70" rx="4.3" ry="3.4" fill="#e99172" stroke="#b96552" stroke-width="1"/>
+    <circle cx="62.5" cy="69" r="1.15" fill="#ffe3c3"/>
+    <path d="M54 78C57 83 61 85 64 85C68 85 72 82 75 78" fill="none" stroke="#7c3434" stroke-width="3" stroke-linecap="round"/>
+    <path d="M59 83C62 85 66 85 69 83" fill="none" stroke="#f07870" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="64" cy="17" r="9" fill="url(#dudeFur)" stroke="#08131f" stroke-width="3"/>
+    <path d="M60 14C62 11 67 11 69 15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M29 43C24 30 29 18 41 12C51 7 67 7 78 13C89 20 94 32 90 46L83 49H36Z" fill="url(#dudeHat)" stroke="#08131f" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M64 12C74 12 83 18 87 27C89 33 89 38 86 44L66 44Z" fill="url(#dudeHatShade)" opacity="0.86"/>
+    <path d="M37 27C44 18 55 15 65 16" fill="none" stroke="#a8f4ff" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+    <path d="M44 21L45 29M53 17L54 26M63 16L64 25M73 18L72 27M81 23L79 31" fill="none" stroke="#0d3a4c" stroke-width="2" stroke-linecap="round" opacity="0.52"/>
+    <path d="M31 38C34 34 39 35 41 40C44 34 50 34 53 39C57 33 63 34 65 39C69 34 75 35 77 40C81 35 87 37 89 42L88 48C84 52 79 51 76 48C72 53 66 53 63 49C59 53 53 52 50 48C46 52 40 51 38 47C34 49 30 46 30 43Z" fill="url(#dudeFur)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M35 42C37 39 39 40 41 43M49 42C51 39 53 40 55 43M63 42C65 39 67 40 69 43M77 43C79 40 82 41 84 44" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.86"/>
+  </g>
+  <circle cx="64" cy="64" r="59.5" fill="none" stroke="#08131f" stroke-width="3"/>
+</svg>

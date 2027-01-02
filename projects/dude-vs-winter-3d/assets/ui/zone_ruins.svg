@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="zRuinAura" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#b58cff" stop-opacity="0.46"/>
+      <stop offset="56%" stop-color="#63dff2" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0d3a4c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="zRuinPortal" cx="50%" cy="55%" r="58%">
+      <stop offset="0%" stop-color="#7fe9f0"/>
+      <stop offset="48%" stop-color="#6b5fa8"/>
+      <stop offset="100%" stop-color="#1e2242"/>
+    </radialGradient>
+    <linearGradient id="zRuinStoneL" x1="15%" y1="5%" x2="88%" y2="95%">
+      <stop offset="0%" stop-color="#d7e4f0"/>
+      <stop offset="38%" stop-color="#9b96cc"/>
+      <stop offset="76%" stop-color="#656d96"/>
+      <stop offset="100%" stop-color="#3d4669"/>
+    </linearGradient>
+    <linearGradient id="zRuinStoneR" x1="20%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#c6d8f0"/>
+      <stop offset="45%" stop-color="#8588ba"/>
+      <stop offset="100%" stop-color="#384161"/>
+    </linearGradient>
+    <linearGradient id="zRuinIce" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="48%" stop-color="#b8f6ff"/>
+      <stop offset="100%" stop-color="#4bc5de"/>
+    </linearGradient>
+    <linearGradient id="zRuinSnow" x1="45%" y1="0%" x2="55%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#f4faff"/>
+      <stop offset="100%" stop-color="#bfe0f2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mystical Frostpeak violet-cyan glow -->
+  <circle cx="32" cy="31" r="29" fill="url(#zRuinAura)"/>
+
+  <!-- Arcane twilight portal backdrop framed behind the ruins -->
+  <path d="M12.5 48.0 L12.5 27.5 C12.5 16.8 21.2 9.5 32.0 9.5 C42.8 9.5 51.5 16.8 51.5 27.5 L51.5 48.0 Z" fill="url(#zRuinPortal)" stroke="#08131f" stroke-width="2.7" stroke-linejoin="round"/>
+
+  <!-- Glowing mystic diamond rune floating inside ruined archway -->
+  <path d="M32.0 25.4 L35.4 31.2 L32.0 37.0 L28.6 31.2 Z" fill="#b8f6ff" stroke="#08131f" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M32.0 27.2 L33.8 31.2 L32.0 35.2 Z" fill="#ffffff" opacity="0.85"/>
+
+  <!-- Left Tall Ruined Pillar & Fractured Arch Overhang -->
+  <path d="M10.2 48.5 L11.4 20.6 L9.4 20.6 L9.8 14.8 C15.2 9.6 24.4 7.4 35.8 9.2 L38.2 14.2 L34.4 18.8 C28.6 17.2 24.6 18.2 22.8 21.4 L23.6 48.5 Z" fill="url(#zRuinStoneL)" stroke="#08131f" stroke-width="2.9" stroke-linejoin="round"/>
+
+  <!-- Left pillar cel-shaded shadow & fluted stone grooves -->
+  <path d="M19.2 20.4 L22.2 19.6 L22.8 47.6 L19.2 47.6 Z" fill="#2c3152" opacity="0.45"/>
+  <line x1="15.0" y1="24.5" x2="14.6" y2="45.2" stroke="#363c61" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="18.6" y1="24.5" x2="18.4" y2="45.2" stroke="#b8f6ff" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <!-- Glowing frost-violet crack on left pillar -->
+  <path d="M11.6 32.8 L15.4 34.6 L13.8 37.6" fill="none" stroke="#b58cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right Shorter Broken Fluted Pillar -->
+  <path d="M40.8 48.5 L41.6 23.4 L45.8 26.2 L48.8 21.8 L54.2 24.4 L53.2 48.5 Z" fill="url(#zRuinStoneR)" stroke="#08131f" stroke-width="2.9" stroke-linejoin="round"/>
+  <!-- Right pillar cel-shading & carved grooves -->
+  <path d="M49.4 23.8 L53.0 25.0 L52.2 47.6 L49.0 47.6 Z" fill="#282d4d" opacity="0.48"/>
+  <line x1="45.2" y1="29.0" x2="44.8" y2="45.2" stroke="#363c61" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="48.6" y1="27.8" x2="48.4" y2="45.2" stroke="#b58cff" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Gleaming Sharp Icicles hanging from broken arch overhang & right pillar -->
+  <path d="M24.2 18.2 L26.2 28.4 L28.4 18.4 L30.4 25.2 L32.6 18.6 Z" fill="url(#zRuinIce)" stroke="#08131f" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M39.8 23.6 L41.4 30.8 L43.2 24.4 Z" fill="url(#zRuinIce)" stroke="#08131f" stroke-width="2.1" stroke-linejoin="round"/>
+
+  <!-- Snow Cap crowning upper broken arch lintel -->
+  <path d="M9.6 15.2 C15.2 9.4 24.8 7.0 35.8 8.8 C36.8 11.4 34.8 13.6 31.4 13.2 C27.8 12.8 24.2 14.6 20.6 14.2 C16.6 13.8 13.0 16.8 9.6 15.2 Z" fill="url(#zRuinSnow)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Snow Cap resting on broken right pillar top -->
+  <path d="M46.6 22.2 C49.4 20.2 52.8 20.8 54.8 23.4 C53.4 25.4 50.4 25.2 46.6 22.2 Z" fill="url(#zRuinSnow)" stroke="#08131f" stroke-width="2.3" stroke-linejoin="round"/>
+
+  <!-- Foreground Snowbank & Fallen Ruined Stone Block at base -->
+  <path d="M6.8 50.2 C6.8 46.4 11.2 44.4 16.6 45.4 C21.2 43.8 26.8 44.6 30.4 46.6 C34.8 44.6 40.8 44.4 45.4 46.2 C50.8 44.6 57.2 46.4 57.2 50.6 C57.2 54.2 53.6 56.4 48.2 56.4 L15.8 56.4 C10.4 56.4 6.8 54.0 6.8 50.2 Z" fill="url(#zRuinSnow)" stroke="#08131f" stroke-width="2.9" stroke-linejoin="round"/>
+  <!-- Fallen violet-stone fragment half-buried in foreground snow -->
+  <path d="M26.6 52.4 L28.4 46.8 L36.6 48.0 L35.4 53.2 Z" fill="url(#zRuinStoneL)" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Cool snow shadow along bottom base -->
+  <path d="M9.6 52.2 C16.0 54.4 24.4 54.2 32.0 53.8 C39.6 54.2 48.0 54.4 54.4 52.2 C53.0 54.4 50.4 55.1 47.2 55.1 L16.8 55.1 C13.6 55.1 11.0 54.4 9.6 52.2 Z" fill="#7fb5d6" opacity="0.65"/>
+</svg>

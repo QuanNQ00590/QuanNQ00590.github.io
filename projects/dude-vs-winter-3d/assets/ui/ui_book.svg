@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+ <linearGradient id="bookCover" x2=".8" y2="1"><stop stop-color="#7fe9f0"/><stop offset=".48" stop-color="#3fb8cb"/><stop offset="1" stop-color="#176078"/></linearGradient>
+ <linearGradient id="bookPaper" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f4faff"/><stop offset="1" stop-color="#bfe0f2"/></linearGradient>
+ <linearGradient id="bookGold" x2="0" y2="1"><stop stop-color="#fff0bb"/><stop offset="1" stop-color="#ee9c3c"/></linearGradient>
+</defs>
+<!-- fanned snow-white page block behind the cover -->
+<path d="M14 12q14-5 25 3l8-2q3 0 3 4v31q0 3-4 3l-9 4q-12-7-25-2-3 1-3-3V17q0-3 5-5z" fill="url(#bookPaper)" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M15 17q11-4 21 2v31q-10-5-21-1zM39 19l7-2v28l-7 3z" fill="#dcebf4" stroke="#9fb3c9" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M18 23q7-2 13 0M18 28q6-2 13 0M18 33q5-1 10 0M41 24l4-1M41 29l4-1M41 34l4-1" fill="none" stroke="#91a9bc" stroke-width="1.3" stroke-linecap="round"/>
+<!-- sturdy teal leather cover and spine -->
+<path d="M11 11q13-5 26 2v40q-13-7-26-2-3 1-3-3V16q0-4 3-5z" fill="url(#bookCover)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M13 15q10-4 20 1v32q-10-5-20-1z" fill="#7fe9f0" opacity=".22"/>
+<path d="M12 16q1-3 3-3M12 48q8-3 15-1" fill="none" stroke="#c9fbff" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M34 14v37" stroke="#0d3a4c" stroke-width="2.4"/>
+<!-- central snowflake crest -->
+<circle cx="23" cy="31" r="8.5" fill="#176078" stroke="#08131f" stroke-width="1.8"/>
+<path d="M23 24v14M17 27.5l12 7M17 34.5l12-7M23 24l-2 2m2-2 2 2m-2 12-2-2m2 2 2-2m-6-8-3 0m3 0-1 3m10-3 3 0m-3 0 1 3m-10 2-3 0m3 0-1-3m10 3 3 0m-3 0 1-3" fill="none" stroke="#b8f6ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- gold clasp and corner studs -->
+<path d="M33 25q4-1 7 0v9q-4-1-7 1z" fill="url(#bookGold)" stroke="#08131f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M35 28l3 0v3l-3 0z" fill="#fff0bb"/>
+<circle cx="13" cy="15" r="1" fill="#ffe08a"/><circle cx="13" cy="49" r="1" fill="#ffe08a"/>
+<path d="M50 10l1-2 1 2 2 1-2 1-1 2-1-2-2-1z" fill="#b8f6ff" stroke="#08131f" stroke-width="1.1" stroke-linejoin="round"/>
+</svg>

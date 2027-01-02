@@ -63,3 +63,13 @@ Xem chi tiết trong `OPTIMIZATION.md` ở thư mục gốc. Tóm tắt:
 - **Wardrobe:** 6 skin cape + cờ trại mua bằng goldfish (profile.skins / profile.skin), icon ui_wardrobe.svg.
 - **Share / Leaderboard:** nút Copy Result trên màn hình thắng; window.DVW_LEADERBOARD_URL để POST kết quả nếu có backend.
 - **Trophy mới:** Expedition Leader, Daily Dare, Camp Fashionista (tổng 20).
+
+### Gói Reach-10 (bản mở rộng cuối)
+
+- **Tutorial 4 bước** (di chuyển → kiếm 4 gỗ → giữ lửa → thaw Mitts), chỉ hiện lần đầu, có Skip; lưu `profile.tutorialDone`.
+- **Lông thú (fur)**: rơi từ sói/gấu/cáo/heo/hươu/alpha/monarch; **Wolf Fur Cloak** (6 lông + 8 gỗ: lạnh ×0.5, +8% tốc) & **Bear Fur Mantle** (12 lông + 4 sắt: lạnh ×0.42, −15% sát thương); icon `res_fur.svg`, `build_wolf_cloak.svg`, `build_bear_cloak.svg`.
+- **Co-op 2 người cùng máy**: bật ở title hoặc Pause; P2 đi bằng phím mũi tên, tự đánh, dùng chung kho/lửa/máu; quái nhắm người gần nhất; lưu `dvw_3d_coop_v1`.
+- **Song ngữ EN/VI**: tự nhận theo `navigator.language`, đổi trong Pause → Language (lưu `dvw_3d_lang_v1`).
+- **Leaderboard**: local top runs trong album + server `node server/server.js` (API `/api/leaderboard`, inject meta, lưu `server/leaderboard.json`); service worker bỏ qua `/api/*`.
+- **Portrait mobile tự động**: điện thoại dọc vào thẳng layout dọc (bỏ overlay xoay máy), kiểm chứng 390×844.
+- 23 trophy (thêm Pelt Hunter, Fur Couture, Better Together); album thêm thẻ Fur collected + bảng Leaderboard + đổi tên người chơi.

@@ -817,6 +817,81 @@ img { -webkit-user-drag: none; }
   .tn-sub { font-size: 11px; margin-top: 3px; }
   .title-kicker { margin-bottom: 3px; }
 }
+
+/* ==========================================================================
+   REACH-10 PACK — tutorial card, co-op toggle, compact rows
+   ========================================================================== */
+.coop-row { display: flex; margin: 0 0 9px; max-width: 452px; }
+.coop-toggle { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 6px 11px 6px 9px; border-radius: 12px; cursor: pointer; font-family: inherit; color: #d7e9f2; background: linear-gradient(180deg, rgba(18, 44, 62, .8), rgba(7, 19, 33, .9)); border: 1.5px solid rgba(130, 190, 220, .22); box-shadow: 0 3px 0 rgba(3, 10, 18, .55); transition: border-color .15s ease, filter .15s ease, transform .12s ease; }
+.coop-toggle:hover { filter: brightness(1.12); }
+.coop-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(3, 10, 18, .55); }
+.coopBadge { flex: none; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; letter-spacing: .3px; color: #04211c; background: linear-gradient(180deg, #8cf8e2, #2fbba5 62%, #23958a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 0 rgba(6, 38, 40, .55); }
+.coopStack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.coopStack b { font-size: 11.5px; font-weight: 900; letter-spacing: .4px; color: #eaf7ff; }
+.coopStack small { font-size: 9px; font-weight: 600; line-height: 1.3; color: rgba(180, 208, 224, .8); }
+.coop-toggle[aria-pressed="true"] { border-color: rgba(255, 210, 110, .85); background: linear-gradient(180deg, rgba(86, 62, 20, .92), rgba(34, 24, 10, .94)); box-shadow: 0 3px 0 rgba(3, 10, 18, .6), inset 0 1px 0 rgba(255, 240, 200, .25), 0 0 16px rgba(255, 190, 90, .25); }
+.coop-toggle[aria-pressed="true"] b { color: #ffe9ad; }
+.coop-toggle[aria-pressed="true"] .coopBadge { background: linear-gradient(180deg, #ffe39c, #efb858 58%, #c98f3c); color: #2b1a04; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 0 rgba(92, 56, 12, .55); }
+/* tutorial card */
+#tutorial { position: fixed; z-index: 46; left: 50%; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 10px; padding: 10px 13px 11px 11px; border-radius: 16px; background: linear-gradient(180deg, rgba(13, 34, 52, .95), rgba(6, 17, 30, .96)); border: 1.5px solid rgba(255, 205, 110, .55); box-shadow: 0 10px 26px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: none; }
+#tutorial.hidden { display: none; }
+body:not(.playing) #tutorial { display: none; }
+#tutorial .tut-ico { flex: none; width: 34px; height: 34px; object-fit: contain; margin-top: 2px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+#tutorial .tut-main { flex: 1; min-width: 0; }
+#tutorial .tut-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#tutorial #tut-step { font-size: 9px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; color: var(--gold); }
+#tutorial #tut-skip { pointer-events: auto; border: 0; background: transparent; color: #9fc0d6; font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; padding: 2px 4px; border-radius: 6px; text-decoration: underline; text-underline-offset: 2px; }
+#tutorial #tut-skip:hover { color: #fff; }
+#tutorial .tut-title { font-size: 14.5px; font-weight: 900; color: #fff2d6; margin: 2px 0 2px; letter-spacing: .2px; }
+#tutorial .tut-text { font-size: 11.5px; line-height: 1.45; color: #c9dcea; font-weight: 600; }
+#tutorial .tut-text kbd { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); font-size: 10px; font-weight: 800; color: #fff2d6; }
+#tutorial .tut-dots { display: flex; gap: 5px; margin-top: 6px; }
+#tutorial .tut-dots i { width: 18px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
+#tutorial .tut-dots i.done { background: #49b07e; }
+#tutorial .tut-dots i.now { background: var(--gold); box-shadow: 0 0 8px rgba(255, 200, 90, .55); }
+#tutorial.flash { animation: tutFlash .55s ease; }
+@keyframes tutFlash { 0% { transform: translateX(-50%) scale(.96); box-shadow: 0 0 0 0 rgba(255, 205, 110, .7), 0 10px 26px rgba(0, 0, 0, .5); } 100% { transform: translateX(-50%) scale(1); } }
+.toast.ach { border-color: rgba(255, 205, 100, .65); }
+.toast.tut { border-color: rgba(140, 230, 240, .55); }
+/* leaderboard rows */
+.lb-list { display: flex; flex-direction: column; gap: 4px; }
+.lb-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); font-size: 11px; font-weight: 700; color: #d7e9f2; }
+.lb-row.me { border-color: rgba(255, 205, 100, .5); background: linear-gradient(180deg, rgba(74, 54, 18, .34), rgba(255, 255, 255, .03)); }
+.lb-rank { flex: none; width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #04211c; background: linear-gradient(180deg, #8cf8e2, #2fbba5 62%, #23958a); }
+.lb-row:nth-child(1) .lb-rank { background: linear-gradient(180deg, #ffe39c, #efb858 58%, #c98f3c); color: #2b1a04; }
+.lb-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff2da; font-weight: 900; }
+.lb-meta { font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.lb-day { flex: none; font-weight: 900; color: #ffe08a; font-size: 11.5px; }
+.lb-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.lb-btn { border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .05); color: #d7e9f2; font: inherit; font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 8px; cursor: pointer; }
+.lb-btn:hover { border-color: rgba(140, 230, 240, .5); color: #fff; }
+.lb-note { font-size: 10px; color: var(--muted); font-weight: 600; margin: 5px 2px 0; line-height: 1.45; }
+@media (max-height: 520px) {
+  .coop-row { margin-bottom: 6px; max-width: 320px; }
+  .coop-toggle { padding: 4px 8px 4px 6px; gap: 6px; border-radius: 9px; }
+  .coopBadge { width: 24px; height: 24px; font-size: 10px; border-radius: 7px; }
+  .coopStack b { font-size: 9.5px; } .coopStack small { font-size: 7px; }
+  #tutorial { bottom: calc(98px + env(safe-area-inset-bottom, 0px)); padding: 7px 9px 8px 8px; width: min(360px, calc(100vw - 16px)); border-radius: 12px; }
+  #tutorial .tut-ico { width: 24px; height: 24px; }
+  #tutorial .tut-title { font-size: 12px; } #tutorial .tut-text { font-size: 10px; }
+  .opt-row { margin-top: 6px; }
+}
+body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-inset-bottom, 0px)); width: min(330px, calc(100vw - 20px)); }
+
+/* compact title on shorter desktop windows (extra pickers + co-op row in every language) */
+@media (min-width: 701px) and (max-height: 790px) {
+  .title-hero { padding-top: 12px; padding-bottom: 10px; }
+  .title-kicker { margin-bottom: 6px; }
+  #menu-title { font-size: clamp(46px, 6.4vw, 78px); }
+  .tn-sub { margin-top: 2px; }
+  .menu-tagline { margin: 7px 0 9px; font-size: 13px; line-height: 1.45; }
+  .diff-picker { margin-bottom: 7px; }
+  .mode-seg { margin-bottom: 7px; }
+  .coop-row { margin-bottom: 7px; }
+  .diff-btn { padding: 5px 9px 6px; }
+  .title-actions { gap: 6px; }
+  .title-foot { margin-top: 8px; line-height: 1.4; }
+}
 </style>
 </head>
 <body>
@@ -849,6 +924,7 @@ img { -webkit-user-drag: none; }
         <li class="rchip" data-res="cooked" title="Cooked meat"><img class="rIco" src="assets/ui/res_cooked.svg" alt=""><strong id="res-cooked">0</strong></li>
         <li class="rchip" data-res="iron" title="Iron"><img class="rIco" src="assets/ui/res_iron.svg" alt=""><strong id="res-iron">0</strong></li>
         <li class="rchip" data-res="crystal" title="Frost crystal"><img class="rIco" src="assets/ui/res_crystal.svg" alt=""><strong id="res-crystal">0</strong></li>
+        <li class="rchip hidden" data-res="fur" title="Fur"><img class="rIco" src="assets/ui/res_fur.svg" alt=""><strong id="res-fur">0</strong></li>
         <li class="rchip" data-res="shards" title="Sun Shards"><img class="rIco" src="assets/ui/res_shard.svg" alt=""><strong id="res-shards">0/3</strong></li>
         <li class="rchip" data-res="bait" title="Bait"><img class="rIco" src="assets/ui/res_bait.svg" alt=""><strong id="res-bait">1</strong></li>
         <li class="rchip hidden" data-res="goldfish" title="Goldfish"><img class="rIco" src="assets/ui/res_goldfish.svg" alt=""><strong id="res-goldfish">0</strong></li>
@@ -901,8 +977,19 @@ img { -webkit-user-drag: none; }
 <!-- Interaction prompt -->
 <button id="nearestPrompt" class="hidden" type="button" aria-live="polite"><span id="promptKey">SPACE</span><span id="promptText"></span></button>
 
+<!-- ============================== GUIDED TUTORIAL ============================== -->
+<div id="tutorial" class="hidden" role="status" aria-live="polite">
+  <img class="tut-ico" src="assets/ui/ui_book.svg" alt="">
+  <div class="tut-main">
+    <div class="tut-head"><span id="tut-step">Step 1 of 4</span><button id="tut-skip" type="button">Skip guide</button></div>
+    <div class="tut-title" id="tut-title">Move around</div>
+    <div class="tut-text" id="tut-text"></div>
+    <div class="tut-dots" id="tut-dots"></div>
+  </div>
+</div>
+
 <!-- Desktop key hints -->
-<div class="desktopHints" aria-hidden="true">WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M mute · ESC pause</div>
+<div class="desktopHints" id="desktopHints" aria-hidden="true">WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M mute · ESC pause</div>
 
 <!-- ============================== TOUCH / POINTER CONTROLS ============================== -->
 <div id="controls" role="group" aria-label="Movement and action controls">
@@ -929,7 +1016,7 @@ img { -webkit-user-drag: none; }
       <div class="sheet-title" id="build-modal-title"><img class="sheet-ico" src="assets/ui/act_build.svg" alt=""><span>Build &amp; Upgrade</span></div>
       <div class="sheet-head-right"><span class="sheet-sub" id="build-sheet-sub">Camp workshop · place in front of Dude</span><button id="btn-close-build" class="icon-btn sheet-close" type="button" aria-label="Close build menu"><img src="assets/ui/ui_close.svg" alt=""></button></div>
     </div>
-    <div id="build-res-bar"><span><img class="brIco" src="assets/ui/res_wood.svg" alt="">Wood <strong id="build-res-wood">0</strong></span><span><img class="brIco" src="assets/ui/res_stone.svg" alt="">Stone <strong id="build-res-stone">0</strong></span><span><img class="brIco" src="assets/ui/res_iron.svg" alt="">Iron <strong id="build-res-iron">0</strong></span><span><img class="brIco" src="assets/ui/res_crystal.svg" alt="">Crystal <strong id="build-res-crystal">0</strong></span><span><img class="brIco" src="assets/ui/res_shard.svg" alt="">Sun Shards <strong id="build-res-shards">0/3</strong></span><span><img class="brIco" src="assets/ui/res_goldfish.svg" alt="">Goldfish <strong id="build-res-goldfish">0</strong></span></div>
+    <div id="build-res-bar"><span><img class="brIco" src="assets/ui/res_wood.svg" alt="">Wood <strong id="build-res-wood">0</strong></span><span><img class="brIco" src="assets/ui/res_stone.svg" alt="">Stone <strong id="build-res-stone">0</strong></span><span><img class="brIco" src="assets/ui/res_iron.svg" alt="">Iron <strong id="build-res-iron">0</strong></span><span><img class="brIco" src="assets/ui/res_crystal.svg" alt="">Crystal <strong id="build-res-crystal">0</strong></span><span><img class="brIco" src="assets/ui/res_fur.svg" alt="">Fur <strong id="build-res-fur">0</strong></span><span><img class="brIco" src="assets/ui/res_shard.svg" alt="">Sun Shards <strong id="build-res-shards">0/3</strong></span><span><img class="brIco" src="assets/ui/res_goldfish.svg" alt="">Goldfish <strong id="build-res-goldfish">0</strong></span></div>
     <div class="sheet-body">
       <div id="build-grid"></div>
       <p class="overlay-help">Pick a blueprint to build it right in front of Dude, or craft gear on the spot. Quick keys: <kbd>1</kbd> Fence · <kbd>2</kbd> Watchtower · <kbd>3</kbd> Brazier · <kbd>4</kbd> Cabin · <kbd>5</kbd>–<kbd>9</kbd> gear &amp; forge shard. <kbd>B</kbd> or <kbd>ESC</kbd> closes this workshop.</p>
@@ -957,6 +1044,20 @@ img { -webkit-user-drag: none; }
           <button type="button" role="radio" data-q="high" aria-checked="false">High</button>
           <button type="button" role="radio" data-q="medium" aria-checked="false">Medium</button>
           <button type="button" role="radio" data-q="low" aria-checked="false">Low</button>
+        </div>
+      </div>
+      <div class="opt-row" aria-label="Co-op">
+        <span class="opt-label" data-i18n="opt_coop">Co-op</span>
+        <div class="seg" id="coop-seg" role="radiogroup" aria-label="Local two-player co-op">
+          <button type="button" role="radio" data-coop="off" aria-checked="true">Off</button>
+          <button type="button" role="radio" data-coop="on" aria-checked="false">2P On</button>
+        </div>
+      </div>
+      <div class="opt-row" aria-label="Language">
+        <span class="opt-label" data-i18n="opt_lang">Language</span>
+        <div class="seg" id="lang-seg" role="radiogroup" aria-label="Language">
+          <button type="button" role="radio" data-lang="en" aria-checked="true">English</button>
+          <button type="button" role="radio" data-lang="vi" aria-checked="false">Tiếng Việt</button>
         </div>
       </div>
     </div>
@@ -999,6 +1100,7 @@ img { -webkit-user-drag: none; }
             <li>Stand near the fire and press <kbd>SPACE</kbd> to stoke or upgrade it (Lv 1–5).</li>
             <li><b>Fences</b> block &amp; slow predators; <b>Stone Walls</b> reflect thorns when you are struck beside them. Enemies can smash buildings — repair by rebuilding.</li>
             <li>Spend <b>goldfish</b> in the <b>Wardrobe</b> on capes &amp; camp banners, or 4 goldfish on a <b>Goldfish Charm</b> (+20 max warmth, +10% speed, bait recovery).</li>
+            <li>Hunt wolves, bears &amp; foxes for <b>fur</b>: craft the <b>Wolf Fur Cloak</b> (warmer + faster) or the <b>Bear Fur Mantle</b> (strong cold &amp; damage resistance).</li>
             <li>Build a <b>Sun Beacon</b> with 3 Sun Shards to summon the Frost Monarch on demand.</li>
           </ul>
         </div>
@@ -1010,6 +1112,7 @@ img { -webkit-user-drag: none; }
             <li>Thaw <b>Mitts</b>, <b>Bran</b> and <b>Lyra</b> to gather, mine and fight by your side.</li>
             <li>Three difficulties — <b>Cozy</b>, <b>Standard</b>, <b>Frostbound</b> — and three journeys: <b>Full Winter</b> (30 days), <b>Expedition</b> (siege on Night 10) or <b>Daily Sprint</b>.</li>
             <li>Frozen? A <b>Second Wind</b> can revive you once per run. Progress auto-saves; <kbd>ESC</kbd> pauses; <kbd>M</kbd> mutes.</li>
+            <li><b>Local co-op:</b> toggle 2P Co-op on the title or in Pause — player 2 moves with the <b>arrow keys</b> and auto-fights, sharing the fire, pantry and gear. Switch language (English / Tiếng Việt) in Pause.</li>
           </ul>
         </div>
       </div>
@@ -1059,6 +1162,9 @@ img { -webkit-user-drag: none; }
       <button type="button" role="radio" data-mode="expedition" aria-checked="false"><b>Expedition</b><small>Final Siege on Night 10</small></button>
       <button type="button" role="radio" data-mode="daily" aria-checked="false"><b>Daily Sprint</b><small id="daily-info">Today's twist · race the clock</small></button>
     </div>
+    <div class="coop-row">
+      <button id="coop-toggle" class="coop-toggle" type="button" aria-pressed="false" title="Play with a second survivor on the same keyboard"><span class="coopBadge">2P</span><span class="coopStack"><b>Local Co-op</b><small>Second survivor on this keyboard · arrow keys move, auto-fight</small></span></button>
+    </div>
     <div class="title-actions">
       <button id="btn-continue-game" class="btn btn-primary btn-xl title-main-btn hidden" type="button">
         <span class="icoSlot bigIco"><img src="assets/ui/ui_play.svg" alt=""></span>
@@ -1074,7 +1180,7 @@ img { -webkit-user-drag: none; }
         <button id="btn-share-result" class="btn btn-ghost btn-lg hidden" type="button"><span class="icoSlot"><img src="assets/ui/ui_crown.svg" alt=""></span>Copy Result</button>
       </div>
     </div>
-    <div class="title-foot">Explore 920 m of Frostwilds · Thaw Mitts, Bran &amp; Lyra · Build a camp that survives the night · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — <b>Full Winter</b>, <b>Expedition</b> (10 days) or <b>Daily Sprint</b>. <b>First time?</b> Open the <b>How to Play</b> book in the top-right corner · Trophies in <b>Records &amp; Bestiary</b> · Capes &amp; banners in the <b>Wardrobe</b>.</div>
+    <div class="title-foot">Explore 920 m of Frostwilds · Thaw Mitts, Bran &amp; Lyra · Build a camp that survives the night · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — <b>Full Winter</b>, <b>Expedition</b> (10 days) or <b>Daily Sprint</b> — or flip on <b>Local Co-op</b> for a second survivor. <b>First time?</b> A short guide walks you through the first steps · Trophies, leaderboard &amp; bestiary in <b>Records</b> · Capes &amp; banners in the <b>Wardrobe</b>.</div>
   </div>
   <div class="title-side">
     <button id="btn-title-wardrobe" class="icon-btn" type="button" aria-label="Wardrobe" title="Wardrobe"><img src="assets/ui/ui_wardrobe.svg" alt=""></button>

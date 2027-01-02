@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bcHalo" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#ffc65c" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#b97a45" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#5b3820" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bcFur" x1="18%" y1="4%" x2="82%" y2="96%">
+      <stop offset="0%" stop-color="#f0b877"/>
+      <stop offset="34%" stop-color="#b97a45"/>
+      <stop offset="72%" stop-color="#8a5630"/>
+      <stop offset="100%" stop-color="#5b3820"/>
+    </linearGradient>
+    <linearGradient id="bcFurD" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#a86a3a"/>
+      <stop offset="55%" stop-color="#7a4a28"/>
+      <stop offset="100%" stop-color="#4a2c16"/>
+    </linearGradient>
+    <linearGradient id="bcCream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffcf4"/>
+      <stop offset="55%" stop-color="#f0e0c4"/>
+      <stop offset="100%" stop-color="#c9aa7e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#bcHalo)"/>
+  <!-- bear hood ears -->
+  <circle cx="17.4" cy="12.6" r="6.2" fill="url(#bcFur)" stroke="#08131f" stroke-width="3"/>
+  <circle cx="46.6" cy="12.6" r="6.2" fill="url(#bcFur)" stroke="#08131f" stroke-width="3"/>
+  <circle cx="17.6" cy="13" r="2.6" fill="#ffe0b0"/>
+  <circle cx="46.4" cy="13" r="2.6" fill="#ffe0b0"/>
+  <!-- bear hood (head) -->
+  <path d="M17.6 20.6 Q 32 8.2 46.4 20.6 Q 48.4 30 42.8 36.4 Q 38 40.6 32 40.6 Q 26 40.6 21.2 36.4 Q 15.6 30 17.6 20.6 Z" fill="url(#bcFurD)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <!-- snout / face -->
+  <ellipse cx="32" cy="30.6" rx="9.4" ry="7.4" fill="url(#bcCream)" stroke="#08131f" stroke-width="2.5"/>
+  <ellipse cx="32" cy="27.4" rx="3.2" ry="2.2" fill="#2a1a10"/>
+  <path d="M32 29.6 V 32.6 M32 32.6 Q 28.6 35 26.6 32.8 M32 32.6 Q 35.4 35 37.4 32.8" fill="none" stroke="#08131f" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="23.6" cy="23.4" r="2" fill="#ffe08a"/>
+  <circle cx="40.4" cy="23.4" r="2" fill="#ffe08a"/>
+  <!-- shoulder fur mantle -->
+  <path d="M8.6 38.6 Q 14.6 33.4 21 37.4 Q 26 35.4 32 38.2 Q 38 35.4 43 37.4 Q 49.4 33.4 55.4 38.6 Q 59.4 44.6 55 50.6 Q 48.6 47.4 43.4 51.2 Q 38 48.4 32 51.4 Q 26 48.4 20.6 51.2 Q 15.4 47.4 9 50.6 Q 4.6 44.6 8.6 38.6 Z" fill="url(#bcFur)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <path d="M11.6 42.6 Q 16 40.6 19.8 42.8 M44.2 42.8 Q 48 40.6 52.4 42.6" fill="none" stroke="#ffe0b0" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+  <!-- hanging bear pelt with claws -->
+  <path d="M17.6 48.4 Q 23.6 45.8 32 48.8 Q 40.4 45.8 46.4 48.4 L 49.6 56.6 Q 42.6 60.2 36.4 58.2 Q 32 60.4 27.6 58.2 Q 21.4 60.2 14.4 56.6 Z" fill="url(#bcFur)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24.6 51.6 Q 23.2 54.4 23.8 56.6 M32 51.8 V 57 M39.4 51.6 Q 40.8 54.4 40.2 56.6" fill="none" stroke="#5b3820" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+  <!-- claw clasp -->
+  <path d="M27.6 41.4 Q 32 38.6 36.4 41.4 L 35.4 45.6 Q 32 47.6 28.6 45.6 Z" fill="#ffe08a" stroke="#08131f" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="32" cy="43.2" r="1.5" fill="#b8621f"/>
+  <!-- sparkles -->
+  <path d="M54.4 21.6 L55.2 23.9 L57.5 24.7 L55.2 25.5 L54.4 27.8 L53.6 25.5 L51.3 24.7 L53.6 23.9 Z" fill="#fff7cf" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="8.6" cy="28.4" r="1.6" fill="#fff7cf" stroke="#08131f" stroke-width="1.1"/>
+  <circle cx="57.2" cy="36.6" r="1.4" fill="#ffe08a" stroke="#08131f" stroke-width="1.1"/>
+</svg>

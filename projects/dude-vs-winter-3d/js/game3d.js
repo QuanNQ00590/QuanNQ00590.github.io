@@ -31,10 +31,10 @@
   function zoneAt(x, z) { var r = Math.sqrt(x * x + z * z); return r < ZONE_PINES ? ZONES[0] : r < ZONE_RUINS ? ZONES[1] : ZONES[2]; }
   function updateZoneBadge() {
     var z = zoneAt(player.x, player.z), el = $('zone-badge'); if (!el) return;
-    setText('zone-text', z.name + ' · ' + z.cold + 'x');
+    setText('zone-text', T(z.name) + ' · ' + z.cold + 'x');
     var zi = $('zone-icon'); if (zi) { var zsrc = 'assets/ui/zone_' + (z.id === 1 ? 'camp' : z.id === 2 ? 'pines' : 'ruins') + '.svg'; if (zi.getAttribute('src') !== zsrc) zi.setAttribute('src', zsrc); }
     var cls = 'zone-badge zone-' + z.id; if (el.className !== cls) el.className = cls;
-    el.title = 'Zone ' + z.id + ' — ' + z.name + ' (cold ' + z.cold + 'x)';
+    el.title = lang === 'vi' ? ('Vùng ' + z.id + ' — ' + T(z.name) + ' (lạnh ' + z.cold + 'x)') : ('Zone ' + z.id + ' — ' + z.name + ' (cold ' + z.cold + 'x)');
   }
   /* ---------------- Huge Frostwilds: shared analytic terrain height field (visuals, actors, props & colliders all use it) ---------------- */
   var BRAN_SPOT = { x: -205, z: 80 }, LYRA_SPOT = { x: 167, z: -205 }, SHRINE_SPOT = { x: 323, z: -142 };
@@ -686,10 +686,11 @@
     for (var i = 0; i < buildings.length; i++) if (buildings[i].type === key) attachBuildingBob(buildings[i], buildings[i].mesh);
   }
   function upgradeDude() {
-    if (dude.glb || !bobTemplates.dude) return;
+    if (dude.glb || !bobTemplates.dude) { upgradeDude2(); return; }
     var glb = cloneBobModel('dude'); if (!glb) return;
     releaseRig(dude.rig, dude.root);
     glb.root.position.y = 0; dude.root.add(glb.root); dude.rig = glb.root; dude.glb = glb;
+    upgradeDude2();
   }
   function upgradeMitts() {
     if (!bobTemplates.mitts) return;
@@ -760,10 +761,10 @@
   }
 
   /* ---------------------------------------------------------------- Game state & DOM helpers */
-  var state = { started: false, over: false, paused: false, t: 0, clock: 8, tod: 8, day: 1, isNight: false, wasNight: false, bloodMoon: false, bloodClass: false, blizzard: false, aurora: false, weather: 'clear', hp: 100, warmth: 100, hunger: 100, wood: 0, stone: 0, meat: 0, cooked: 0, bait: 1, goldfish: 0, iron: 0, crystal: 0, shards: 0, ironAxe: false, furCoat: false, frostAxe: false, frostArmor: false, forgeShard: false, shardAlpha: false, fireLevel: 1, fuel: 62, fireLit: true, thawed: false, branThawed: false, lyraThawed: false, iframe: 0, target: null, targetKind: '', victory: false, endless: false, siege: false, siegeStarted: false, diff: 'standard', goldfishCharm: false, reviveUsed: false, duskDay: 0, mode: 'full', siegeDay: 30, weatherShift: 0, dailyDate: '' }; var FIRE_MAX = [0, 100, 160, 230, 320, 420], FIRE_WARM = [0, 6.2, 8.2, 10.2, 12.5, 15], FIRE_DRAIN = [0, 0.5, 0.62, 0.74, 0.9, 0.82], FIRE_NAMES = ['', 'Ember', 'Campfire', 'Bonfire', 'Beacon', 'Sunfire'], UP_COST = [null, { wood: 6, stone: 3 }, { wood: 12, stone: 8 }, { wood: 18, stone: 14 }, { wood: 24, stone: 18 }, null]; var DAY_LEN = 95, NIGHT_LEN = 65, CYCLE = DAY_LEN + NIGHT_LEN; var clearRadius = function () { return 5.8 + (state.fireLevel - 1) * 1.32; }, maxWarmth = function () { return (state.furCoat ? 125 : 100) + (state.goldfishCharm ? 20 : 0); };
-  function setText(id, v) { var e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; } function setBar(id, v) { var e = $(id); if (e) e.style.width = clamp(v, 0, 100) + '%'; } function toast(msg, type) { var c = $('toast-container'); if (!c) return; var d = doc.createElement('div'); d.className = 'toast ' + (type || ''); d.textContent = msg; c.appendChild(d); while (c.children.length > 4) c.removeChild(c.firstChild); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3000); } function canAfford(c) { c = c || {}; return state.wood >= (c.wood || 0) && state.stone >= (c.stone || 0) && state.iron >= (c.iron || 0) && state.crystal >= (c.crystal || 0) && state.shards >= (c.shards || 0) && state.goldfish >= (c.goldfish || 0); } function pay(c) { c = c || {}; state.wood -= (c.wood || 0); state.stone -= (c.stone || 0); state.iron -= (c.iron || 0); state.crystal -= (c.crystal || 0); state.goldfish = Math.max(0, state.goldfish - (c.goldfish || 0)); state.shards = Math.max(0, state.shards - (c.shards || 0)); }
-  function costText(c) { var a = []; if (c.wood) a.push(c.wood + ' wood'); if (c.stone) a.push(c.stone + ' stone'); if (c.iron) a.push(c.iron + ' iron'); if (c.crystal) a.push(c.crystal + ' crystal'); if (c.shards) a.push(c.shards + ' Sun Shards'); if (c.goldfish) a.push(c.goldfish + ' goldfish'); return a.join(', '); }
-  function ownGear(k) { return k === 'iron_axe' ? state.ironAxe : k === 'fur_coat' ? state.furCoat : k === 'frost_axe' ? state.frostAxe : k === 'frost_armor' ? state.frostArmor : k === 'flamethrower' ? state.flamethrower : k === 'forge_shard' ? state.forgeShard : k === 'goldfish_charm' ? state.goldfishCharm : false; }
+  var state = { started: false, over: false, paused: false, t: 0, clock: 8, tod: 8, day: 1, isNight: false, wasNight: false, bloodMoon: false, bloodClass: false, blizzard: false, aurora: false, weather: 'clear', hp: 100, warmth: 100, hunger: 100, wood: 0, stone: 0, meat: 0, cooked: 0, bait: 1, goldfish: 0, iron: 0, crystal: 0, shards: 0, ironAxe: false, furCoat: false, frostAxe: false, frostArmor: false, forgeShard: false, shardAlpha: false, fireLevel: 1, fuel: 62, fireLit: true, thawed: false, branThawed: false, lyraThawed: false, iframe: 0, target: null, targetKind: '', victory: false, endless: false, siege: false, siegeStarted: false, diff: 'standard', goldfishCharm: false, reviveUsed: false, duskDay: 0, mode: 'full', siegeDay: 30, weatherShift: 0, dailyDate: '', fur: 0, wolfCloak: false, bearCloak: false, coop: false, tutStep: 0, tutMove: 0, tutWood: 0, tutStoke: 0 }; var FIRE_MAX = [0, 100, 160, 230, 320, 420], FIRE_WARM = [0, 6.2, 8.2, 10.2, 12.5, 15], FIRE_DRAIN = [0, 0.5, 0.62, 0.74, 0.9, 0.82], FIRE_NAMES = ['', 'Ember', 'Campfire', 'Bonfire', 'Beacon', 'Sunfire'], UP_COST = [null, { wood: 6, stone: 3 }, { wood: 12, stone: 8 }, { wood: 18, stone: 14 }, { wood: 24, stone: 18 }, null]; var DAY_LEN = 95, NIGHT_LEN = 65, CYCLE = DAY_LEN + NIGHT_LEN; var clearRadius = function () { return 5.8 + (state.fireLevel - 1) * 1.32; }, maxWarmth = function () { return (state.furCoat ? 125 : 100) + (state.goldfishCharm ? 20 : 0); };
+  function setText(id, v) { var e = $(id); if (e && e.textContent !== String(v)) e.textContent = v; } function setBar(id, v) { var e = $(id); if (e) e.style.width = clamp(v, 0, 100) + '%'; } function toast(msg, type) { var c = $('toast-container'); if (!c) return; var d = doc.createElement('div'); d.className = 'toast ' + (type || ''); d.textContent = trDyn(msg); c.appendChild(d); while (c.children.length > 4) c.removeChild(c.firstChild); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3000); } function canAfford(c) { c = c || {}; return state.wood >= (c.wood || 0) && state.stone >= (c.stone || 0) && state.iron >= (c.iron || 0) && state.crystal >= (c.crystal || 0) && state.shards >= (c.shards || 0) && state.goldfish >= (c.goldfish || 0) && state.fur >= (c.fur || 0); } function pay(c) { c = c || {}; state.wood -= (c.wood || 0); state.stone -= (c.stone || 0); state.iron -= (c.iron || 0); state.crystal -= (c.crystal || 0); state.goldfish = Math.max(0, state.goldfish - (c.goldfish || 0)); state.fur = Math.max(0, state.fur - (c.fur || 0)); state.shards = Math.max(0, state.shards - (c.shards || 0)); }
+  function costText(c) { var a = []; if (c.wood) a.push(c.wood + ' ' + T('wood')); if (c.stone) a.push(c.stone + ' ' + T('stone')); if (c.iron) a.push(c.iron + ' ' + T('iron')); if (c.crystal) a.push(c.crystal + ' ' + T('crystal')); if (c.shards) a.push(c.shards + ' ' + T('Sun Shards')); if (c.goldfish) a.push(c.goldfish + ' ' + T('goldfish')); if (c.fur) a.push(c.fur + ' ' + T('fur')); return a.join(', '); }
+  function ownGear(k) { return k === 'iron_axe' ? state.ironAxe : k === 'fur_coat' ? state.furCoat : k === 'frost_axe' ? state.frostAxe : k === 'frost_armor' ? state.frostArmor : k === 'flamethrower' ? state.flamethrower : k === 'forge_shard' ? state.forgeShard : k === 'goldfish_charm' ? state.goldfishCharm : k === 'wolf_cloak' ? state.wolfCloak : k === 'bear_cloak' ? state.bearCloak : false; }
   function hasForge() { for (var i = 0; i < buildings.length; i++) if (buildings[i].type === 'forge') return true; return false; }
   function countBuildings(type) { var n = 0; for (var i = 0; i < buildings.length; i++) if (buildings[i].type === type) n++; return n; }
   function combatDmg() { return state.frostAxe ? 34 : state.ironAxe ? 22 : 12; }
@@ -776,7 +777,7 @@
   };
   function diff() { return DIFFS[state.diff] || DIFFS.standard; }
   var PROFILE_KEY = 'dvw_3d_profile_v1', profile = null;
-  function defaultProfile() { return { v: 1, ach: {}, kills: {}, records: { runs: 0, wins: 0, deaths: 0, bestWinDay: 0, fastestWinClock: 0, endlessBestDay: 0, expWins: 0, daily: {} }, stats: { goldfish: 0, trades: 0 }, skin: 'classic', skins: { classic: true } }; }
+  function defaultProfile() { return { v: 1, name: 'Survivor', tutorialDone: false, ach: {}, kills: {}, records: { runs: 0, wins: 0, deaths: 0, bestWinDay: 0, fastestWinClock: 0, endlessBestDay: 0, expWins: 0, daily: {}, runsLog: [] }, stats: { goldfish: 0, trades: 0, fur: 0, coopRuns: 0 }, skin: 'classic', skins: { classic: true } }; }
   function loadProfile() {
     profile = defaultProfile();
     try {
@@ -786,6 +787,9 @@
       if (d.kills && typeof d.kills === 'object') profile.kills = d.kills;
       if (d.records && typeof d.records === 'object') for (var k in profile.records) if (typeof d.records[k] === 'number' && isFinite(d.records[k])) profile.records[k] = d.records[k];
       if (d.records && d.records.daily && typeof d.records.daily === 'object') { profile.records.daily = {}; for (var dk in d.records.daily) { var dv = d.records.daily[dk]; if (dv && typeof dv.day === 'number' && typeof dv.clock === 'number' && /^\d{4}-\d{2}-\d{2}$/.test(dk)) profile.records.daily[dk] = { day: dv.day, clock: dv.clock }; } }
+      if (typeof d.name === 'string' && d.name.trim()) profile.name = d.name.trim().slice(0, 16);
+      if (d.tutorialDone) profile.tutorialDone = true;
+      if (d.records && Array.isArray(d.records.runsLog)) { profile.records.runsLog = d.records.runsLog.filter(function (r) { return r && typeof r.d === 'number' && typeof r.c === 'number'; }).slice(0, 20); }
       if (d.stats && typeof d.stats === 'object') for (var k2 in profile.stats) if (typeof d.stats[k2] === 'number' && isFinite(d.stats[k2])) profile.stats[k2] = d.stats[k2];
       if (d.skins && typeof d.skins === 'object') { for (var sk in d.skins) if (d.skins[sk]) profile.skins[sk] = true; }
       profile.skins.classic = true;
@@ -813,7 +817,10 @@
     { id: 'endless_legend', name: 'Evergreen', desc: 'Reach Day 40 in Endless mode.', icon: 'ui_snowflake' },
     { id: 'expedition_leader', name: 'Expedition Leader', desc: 'Break the endless winter in a 10-day Expedition.', icon: 'ui_restart' },
     { id: 'daily_dare', name: 'Daily Dare', desc: 'Win a Daily Sprint.', icon: 'wx_day' },
-    { id: 'stylish', name: 'Camp Fashionista', desc: 'Equip a wardrobe cape & banner bought with goldfish.', icon: 'ui_wardrobe' }
+    { id: 'stylish', name: 'Camp Fashionista', desc: 'Equip a wardrobe cape & banner bought with goldfish.', icon: 'ui_wardrobe' },
+    { id: 'pelter', name: 'Pelt Hunter', desc: 'Collect 12 fur across your journeys.', icon: 'res_fur' },
+    { id: 'fur_couture', name: 'Fur Couture', desc: 'Craft both the Wolf Fur Cloak and the Bear Fur Mantle.', icon: 'build_bear_cloak' },
+    { id: 'coop_pals', name: 'Better Together', desc: 'Start a journey in local 2P co-op.', icon: 'act_use' }
   ];
   var BESTIARY = [
     { kind: 'rabbit', name: 'Snow Rabbit', icon: 'ui_snowflake', desc: 'Frisky snowshoe hare. Yields 1 raw meat and often bait.' },
@@ -831,7 +838,7 @@
     if (!profile || profile.ach[id]) return false;
     profile.ach[id] = Date.now(); saveProfile();
     var a = null; for (var i = 0; i < ACHIEVEMENTS.length; i++) if (ACHIEVEMENTS[i].id === id) a = ACHIEVEMENTS[i];
-    if (a && ((state.started && !state.over) || state.victory)) { toast('Trophy unlocked: ' + a.name, 'ach'); sfx.shard(); }
+    if (a && ((state.started && !state.over) || state.victory)) { toast((lang === 'vi' ? 'Mở khoá thành tựu: ' : 'Trophy unlocked: ') + T(a.name), 'ach'); sfx.shard(); }
     if (albumOpen()) renderAlbum();
     return true;
   }
@@ -852,6 +859,9 @@
     if (profile.skin && profile.skin !== 'classic' && profile.skins && profile.skins[profile.skin]) unlockAch('stylish');
     if (state.victory) { unlockAch('winter_breaker'); if (state.day <= 10) unlockAch('speedrunner'); if (state.diff === 'cozy') unlockAch('cozy_win'); if (state.diff === 'frostbound') unlockAch('frostbound_win'); if (state.mode === 'expedition' && !state.endless) unlockAch('expedition_leader'); if (state.mode === 'daily' && !state.endless) unlockAch('daily_dare'); }
     if (state.endless && state.day >= 40) unlockAch('endless_legend');
+    if (state.wolfCloak && state.bearCloak) unlockAch('fur_couture');
+    if (profile.stats.fur >= 12) unlockAch('pelter');
+    if (profile.stats.coopRuns >= 1) unlockAch('coop_pals');
     if (state.endless && state.day > profile.records.endlessBestDay) { profile.records.endlessBestDay = state.day; saveProfile(); }
   }
   var QUALITY_KEY = 'dvw_3d_quality_v1', QUALITY_SET = {
@@ -925,7 +935,9 @@
     frost_armor: { name: 'Frost Armor', icon: '🛡️', cost: { iron: 8, crystal: 4 }, desc: 'Tier-3 armor: 65% cold reduction and 40% damage reduction. Requires a Forge.', up: true, req: 'forge' },
     flamethrower: { name: 'Flamethrower', icon: '🔥', cost: { iron: 8, crystal: 4 }, desc: 'Sprays a blazing AoE fire cone at enemies and warms Dude in combat. Requires a Forge.', up: true, req: 'forge' },
     forge_shard: { name: 'Forge Sun Shard', icon: '☀️', cost: { iron: 10, crystal: 6 }, desc: 'One-time craft at a Forge: awards Sun Shard #3. Requires a Forge.', up: true, req: 'forge', shard: true },
-    goldfish_charm: { name: 'Goldfish Charm', icon: '🐟', cost: { goldfish: 4 }, desc: 'Lucky talisman: +20 max warmth, +10% move speed and a 50% chance to recover bait when fishing. One per survivor.', up: true, req: 'charm' }
+    goldfish_charm: { name: 'Goldfish Charm', icon: '🐟', cost: { goldfish: 4 }, desc: 'Lucky talisman: +20 max warmth, +10% move speed and a 50% chance to recover bait when fishing. One per survivor.', up: true, req: 'charm' },
+    wolf_cloak: { name: 'Wolf Fur Cloak', icon: '🐺', cost: { fur: 6, wood: 8 }, desc: 'Grey wolf-pelt cloak: 50% slower chill and 8% faster movement. Strongest cold gear applies.', up: true },
+    bear_cloak: { name: 'Bear Fur Mantle', icon: '🐻', cost: { fur: 12, iron: 4 }, desc: 'Heavy bear-pelt mantle: 58% slower chill and 15% less damage from every hit. Strongest cold gear applies.', up: true }
   };
   var buildings = [], arrows = [], buildModal = $('build-modal');
   function makeFence() {
@@ -1018,28 +1030,28 @@
     var d0 = (type === 'cabin' || type === 'forge' || type === 'sun_beacon') ? 5.6 : type === 'flame_tower' ? 4.2 : 3.5, offs = [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, Math.PI]; for (var ring = 0; ring < 4; ring++) for (var j = 0; j < offs.length; j++) { var a = player.yaw + offs[j], x = player.x + Math.sin(a) * (d0 + ring * 1.7), z = player.z + Math.cos(a) * (d0 + ring * 1.7); if (spotFree(x, z, type)) return { x: x, z: z }; } return null;
   }
   var BUILD_KEYS = { fence: '1', watchtower: '2', brazier: '3', cabin: '4', iron_axe: '5', fur_coat: '6', frost_axe: '7', frost_armor: '8', forge_shard: '9' };
-  var BUILD_ICON = { fence: 'build_fence', watchtower: 'build_watchtower', brazier: 'build_brazier', cabin: 'build_cabin', stone_wall: 'build_stone_wall', flame_tower: 'build_flame_tower', forge: 'build_forge', sun_beacon: 'build_sun_beacon', iron_axe: 'build_iron_axe', fur_coat: 'build_fur_coat', frost_axe: 'build_frost_axe', frost_armor: 'build_frost_armor', flamethrower: 'build_flamethrower', forge_shard: 'build_forge_shard', goldfish_charm: 'build_goldfish_charm' };
+  var BUILD_ICON = { fence: 'build_fence', watchtower: 'build_watchtower', brazier: 'build_brazier', cabin: 'build_cabin', stone_wall: 'build_stone_wall', flame_tower: 'build_flame_tower', forge: 'build_forge', sun_beacon: 'build_sun_beacon', iron_axe: 'build_iron_axe', fur_coat: 'build_fur_coat', frost_axe: 'build_frost_axe', frost_armor: 'build_frost_armor', flamethrower: 'build_flamethrower', forge_shard: 'build_forge_shard', goldfish_charm: 'build_goldfish_charm', wolf_cloak: 'build_wolf_cloak', bear_cloak: 'build_bear_cloak' };
   function renderBuild() {
     var g = $('build-grid');
     if (g) {
       g.innerHTML = '';
-      var sections = [{ title: 'Structures', sub: 'Placed in front of Dude', keys: ['fence', 'watchtower', 'brazier', 'cabin', 'stone_wall', 'flame_tower', 'forge', 'sun_beacon'] }, { title: 'Gear & Upgrades', sub: 'Crafted on the spot', keys: ['iron_axe', 'fur_coat', 'frost_axe', 'frost_armor', 'flamethrower', 'forge_shard', 'goldfish_charm'] }];
+      var sections = [{ title: 'Structures', sub: 'Placed in front of Dude', keys: ['fence', 'watchtower', 'brazier', 'cabin', 'stone_wall', 'flame_tower', 'forge', 'sun_beacon'] }, { title: 'Gear & Upgrades', sub: 'Crafted on the spot', keys: ['iron_axe', 'fur_coat', 'frost_axe', 'frost_armor', 'flamethrower', 'forge_shard', 'goldfish_charm', 'wolf_cloak', 'bear_cloak'] }];
       sections.forEach(function (sec) {
-        var head = doc.createElement('div'); head.className = 'build-sec'; head.innerHTML = '<span>' + sec.title + '</span><small>' + sec.sub + '</small>'; g.appendChild(head);
+        var head = doc.createElement('div'); head.className = 'build-sec'; head.innerHTML = '<span>' + T(sec.title) + '</span><small>' + T(sec.sub) + '</small>'; g.appendChild(head);
         sec.keys.forEach(function (k) {
           var it = ITEMS[k]; if (!it) return;
           var owned = !!it.up && ownGear(k), builtMax = !!(it.max && countBuildings(k) >= it.max), locked = !!(it.req === 'forge' && !hasForge()), afford = canAfford(it.cost), dis = owned || builtMax || locked || !afford;
-          var em = owned ? (k === 'forge_shard' ? 'Forged' : 'Owned') : builtMax ? 'Built · max 1' : (locked ? 'Requires Forge' : costText(it.cost));
+          var em = owned ? (k === 'forge_shard' ? T('Forged') : T('Owned')) : builtMax ? T('Built · max 1') : (locked ? T('Requires Forge') : costText(it.cost));
           var b = doc.createElement('button'); b.type = 'button'; b.dataset.item = k;
           b.className = 'build-item' + (owned || builtMax ? ' owned' : '') + (locked ? ' locked' : '') + (!owned && !builtMax && !locked && !afford ? ' lack' : '');
           b.disabled = dis;
-          b.innerHTML = '<span class="bi-top"><span class="bi-ico"><img src="assets/ui/' + (BUILD_ICON[k] || 'act_build') + '.svg" alt="" loading="lazy"></span><span class="bi-name">' + it.name + '</span></span><span class="bi-desc">' + it.desc + '</span><span class="bi-foot"><em class="bi-cost">' + em + '</em>' + (BUILD_KEYS[k] ? '<span class="bi-key">' + BUILD_KEYS[k] + '</span>' : '') + '</span>';
+          b.innerHTML = '<span class="bi-top"><span class="bi-ico"><img src="assets/ui/' + (BUILD_ICON[k] || 'act_build') + '.svg" alt="" loading="lazy"></span><span class="bi-name">' + T(it.name) + '</span></span><span class="bi-desc">' + T(it.desc) + '</span><span class="bi-foot"><em class="bi-cost">' + em + '</em>' + (BUILD_KEYS[k] ? '<span class="bi-key">' + BUILD_KEYS[k] + '</span>' : '') + '</span>';
           b.addEventListener('click', function () { closeBuild(); tryBuild(k); });
           g.appendChild(b);
         });
       });
     }
-    setText('build-res-wood', state.wood); setText('build-res-stone', state.stone); setText('build-res-iron', state.iron); setText('build-res-crystal', state.crystal); setText('build-res-shards', state.shards + '/3'); setText('build-res-goldfish', state.goldfish);
+    setText('build-res-wood', state.wood); setText('build-res-stone', state.stone); setText('build-res-iron', state.iron); setText('build-res-crystal', state.crystal); setText('build-res-shards', state.shards + '/3'); setText('build-res-goldfish', state.goldfish); setText('build-res-fur', state.fur);
   }
   function openBuild() {
     if (state.over) return; if (buildModal) { renderBuild(); buildModal.classList.remove('hidden'); keys = {}; joyEnd(); }
@@ -1058,6 +1070,8 @@
       else if (k === 'frost_armor') state.frostArmor = true;
       else if (k === 'flamethrower') state.flamethrower = true;
       else if (k === 'goldfish_charm') { state.goldfishCharm = true; state.warmth = Math.min(maxWarmth(), state.warmth + 20); }
+      else if (k === 'wolf_cloak') state.wolfCloak = true;
+      else if (k === 'bear_cloak') state.bearCloak = true;
       else if (k === 'forge_shard') { state.forgeShard = true; state.shards = Math.min(3, state.shards + 1); spawnFloatText(player.x, 2.7, player.z, '+Sun Shard', 'dmg-shard'); }
       sfx.build();
       if (k === 'forge_shard') { sfx.shard(); toast('Sun Shard #3 forged at the Forge! (' + state.shards + '/3)', 'success'); }
@@ -1415,6 +1429,8 @@
       if (e.kind === 'rabbit') spawnFloatText(e.x, enemyFloatY(e) + 0.45, e.z, '+1 Meat', 'dmg-meat');
       if ((e.kind === 'rabbit' || e.kind === 'fox' || e.kind === 'deer') && Math.random() < (e.baitCh || 0)) { state.bait += 1; msg += ' +1 bait'; }
       if (e.gold) { state.goldfish += e.gold; msg += ' +' + e.gold + ' goldfish'; }
+      var furDrop = e.kind === 'wolf' ? 1 : e.kind === 'bear' ? 2 : e.kind === 'fox' ? (Math.random() < 0.6 ? 1 : 0) : e.kind === 'alpha' ? 4 : e.kind === 'monarch' ? 6 : (e.kind === 'boar' || e.kind === 'deer') ? 1 : 0;
+      if (furDrop > 0) { state.fur += furDrop; if (profile) profile.stats.fur = (profile.stats.fur || 0) + furDrop; spawnLootDrop(e.x, e.z, 'fur', Math.min(3, furDrop)); msg += ' +' + furDrop + ' fur'; }
       toast(msg, 'success'); sfx.eat(0.45); if (e.boss) sfx.howl(0.5);
       if (e.kind === 'alpha' && !state.shardAlpha) { // first Blood Alpha kill awards Sun Shard #1
         state.shardAlpha = true; state.shards = Math.min(3, state.shards + 1);
@@ -1424,9 +1440,14 @@
       if (e.kind === 'monarch') triggerVictory();
     }
   }
-  function damagePlayer(dmg, dx, dz, src) {
-    if (state.over || state.iframe > 0) return; if (state.frostArmor) dmg *= 0.6; // Frost Armor: 40% damage reduction
-    state.iframe = 0.45; state.hp -= dmg; spawnFloatText(player.x, (player.y || 0) + 2.85, player.z, '-' + Math.round(dmg), 'dmg-hurt'); shake = Math.min(0.85, shake + 0.45); sfx.hit(0.9); player.x += dx * 0.7; player.z += dz * 0.7; var pr = Math.sqrt(player.x * player.x + player.z * player.z), plim = WORLD_R - 1; if (pr > plim) { player.x *= plim / pr; player.z *= plim / pr; } collidePlayer(); if (src && src.hostile && !src.dead) { for (var wi = 0; wi < buildings.length; wi++) { var wb = buildings[wi]; if (wb.thorns && Math.hypot(player.x - dx * 0.7 - wb.x, player.z - dz * 0.7 - wb.z) <= 3.0) { hitEnemy(src, wb.thorns, 'thorns'); break; } } } if (state.hp <= 0) { state.hp = 0; gameOver(); }
+  function damagePlayer(dmg, dx, dz, src, victim) {
+    if (state.over || state.iframe > 0) return; if (state.frostArmor) dmg *= 0.6; if (state.bearCloak) dmg *= 0.85;
+    var v = (victim === p2 && state.coop) ? p2 : player, vx = v.x, vz = v.z;
+    state.iframe = 0.45; state.hp -= dmg; spawnFloatText(vx, (terrainH(vx, vz) || 0) + 2.85, vz, '-' + Math.round(dmg), 'dmg-hurt'); shake = Math.min(0.85, shake + 0.45); sfx.hit(0.9);
+    v.x += dx * 0.7; v.z += dz * 0.7; var pr = Math.sqrt(v.x * v.x + v.z * v.z), plim = WORLD_R - 1; if (pr > plim) { v.x *= plim / pr; v.z *= plim / pr; }
+    if (v === p2) collideP2(); else collidePlayer();
+    if (src && src.hostile && !src.dead) { for (var wi = 0; wi < buildings.length; wi++) { var wb = buildings[wi]; if (wb.thorns && Math.hypot(vx - wb.x, vz - wb.z) <= 3.0) { hitEnemy(src, wb.thorns, 'thorns'); break; } } }
+    if (state.hp <= 0) { state.hp = 0; gameOver(); }
   }
   function updateEntities(dt) {
     for (var i = entities.length - 1; i >= 0; i--) {
@@ -1468,7 +1489,8 @@
         else if (e.kind === 'golem') hunting = d < 13 || e.wave === true || e.alert > 0;
         else if (e.kind === 'boar') hunting = !!e.angry;
       }
-      var tx = player.x, tz = player.z, tb = null, kindP = true;
+      var heroTgt = player; if (state.coop && p2 && p2.active && dist2(e.x, e.z, p2.x, p2.z) < dist2(e.x, e.z, player.x, player.z)) heroTgt = p2;
+      var tx = heroTgt.x, tz = heroTgt.z, tb = null, kindP = true;
       if (!hunting) {
         if (state.over || !state.started) { animateBeast(e, dt, false); continue; }
         // stay in their home biome; golems patrol the Frostpeak Ruins ring
@@ -1498,7 +1520,7 @@
           if (e.novaT <= 0) {
             if (nrg0) nrg0.visible = false;
             var pdx = player.x - e.novaX, pdz = player.z - e.novaZ, pdd = Math.hypot(pdx, pdz) || 1;
-            if (pdd <= e.novaR + 0.3) damagePlayer(e.novaDmg, pdx / pdd, pdz / pdd, null);
+            var hitP1 = pdd <= e.novaR + 0.3, hitP2 = state.coop && p2.active && Math.hypot(p2.x - e.novaX, p2.z - e.novaZ) <= e.novaR + 0.3; if (hitP1 || hitP2) damagePlayer(e.novaDmg, pdx / pdd, pdz / pdd, null, hitP1 ? player : p2);
             for (var bj = buildings.length - 1; bj >= 0; bj--) { var nb2 = buildings[bj]; if (Math.hypot(nb2.x - e.novaX, nb2.z - e.novaZ) <= e.novaR + nb2.radius * 0.5) { nb2.hp -= 18; if (nb2.hp <= 0) destroyBuilding(nb2); } }
             for (var kp = 0; kp < 18; kp++) { var ka = kp / 18 * TAU; spawnPuff(e.novaX + Math.cos(ka) * e.novaR * 0.82, (terrainH(e.novaX, e.novaZ) || 0) + 0.5, e.novaZ + Math.sin(ka) * e.novaR * 0.82, kp % 2 ? 0xb8f6ff : 0xffffff, 0.9, 0.2, 1.8, 0.6, 0.9, Math.cos(ka) * 2.2, Math.sin(ka) * 2.2); }
             sfx.hit(1.1); shake = Math.min(0.85, shake + 0.25);
@@ -1547,7 +1569,7 @@
           if (e.teleRing) e.teleRing.visible = false;
           e.atkCd = e.kind === 'bear' ? 1.6 : e.kind === 'golem' ? 2.05 : e.kind === 'monarch' ? (e.phase >= 3 ? 1.08 : e.phase === 2 ? 1.26 : 1.45) : e.kind === 'alpha' ? 1.05 : e.kind === 'boar' ? 1.25 : 1.12;
           e.lungeMax = e.kind === 'monarch' ? 0.62 : 0.3; e.lunge = e.lungeMax; e.atkAnimT = 0.5;
-          if (kindP) { if (!isHeavy || Math.hypot(player.x - e.x, player.z - e.z) <= reach + 0.9) damagePlayer(e.dmg, ax2 / ad, az2 / ad, e); }
+          if (kindP) { if (!isHeavy || Math.hypot(heroTgt.x - e.x, heroTgt.z - e.z) <= reach + 0.9) damagePlayer(e.dmg, ax2 / ad, az2 / ad, e, heroTgt); }
         }
       }
       animateBeast(e, dt, Math.hypot(e.model.vx || 0, e.model.vz || 0) > 0.001);
@@ -1615,8 +1637,8 @@
     if (state.victory) return;
     state.victory = true; state.endless = false; state.siege = false; state.siegeStarted = true; state.bloodMoon = false; state.blizzard = false; state.aurora = false; state.weather = 'clear';
     state.over = true; state.started = false; state.paused = false; state.hp = Math.max(1, state.hp);
-    if (profile) { var rec = profile.records; rec.wins = (rec.wins || 0) + 1; var newBest = !rec.bestWinDay || state.day < rec.bestWinDay; if (newBest) rec.bestWinDay = state.day; if (!rec.fastestWinClock || state.clock < rec.fastestWinClock) rec.fastestWinClock = Math.round(state.clock); if (state.mode === 'expedition') rec.expWins = (rec.expWins || 0) + 1; if (state.mode === 'daily' && state.dailyDate) { if (!rec.daily || typeof rec.daily !== 'object') rec.daily = {}; var dcur = rec.daily[state.dailyDate]; if (!dcur || state.clock < dcur.clock) { rec.daily[state.dailyDate] = { day: state.day, clock: Math.round(state.clock) }; newBest = true; } else newBest = false; var dks = Object.keys(rec.daily).sort(); while (dks.length > 21) delete rec.daily[dks.shift()]; } saveProfile(); if (newBest) toast('New record — earliest victory: Day ' + state.day + '!', 'success'); }
-    try { if (typeof window.DVW_LEADERBOARD_URL === 'string' && window.DVW_LEADERBOARD_URL) fetch(window.DVW_LEADERBOARD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'winter-survival-3d', day: state.day, clock: Math.round(state.clock), difficulty: state.diff, mode: state.mode, date: state.dailyDate || null }) }).catch(function () { }); } catch (e) { }
+    if (profile) { var rec = profile.records; rec.wins = (rec.wins || 0) + 1; var newBest = !rec.bestWinDay || state.day < rec.bestWinDay; if (newBest) rec.bestWinDay = state.day; if (!rec.fastestWinClock || state.clock < rec.fastestWinClock) rec.fastestWinClock = Math.round(state.clock); if (state.mode === 'expedition') rec.expWins = (rec.expWins || 0) + 1; rec.runsLog = Array.isArray(rec.runsLog) ? rec.runsLog : []; rec.runsLog.unshift({ d: state.day, c: Math.round(state.clock), diff: state.diff, mode: state.mode, date: todayKey() }); if (rec.runsLog.length > 20) rec.runsLog.length = 20; if (state.mode === 'daily' && state.dailyDate) { if (!rec.daily || typeof rec.daily !== 'object') rec.daily = {}; var dcur = rec.daily[state.dailyDate]; if (!dcur || state.clock < dcur.clock) { rec.daily[state.dailyDate] = { day: state.day, clock: Math.round(state.clock) }; newBest = true; } else newBest = false; var dks = Object.keys(rec.daily).sort(); while (dks.length > 21) delete rec.daily[dks.shift()]; } saveProfile(); if (newBest) toast('New record — earliest victory: Day ' + state.day + '!', 'success'); }
+    try { var lbPostUrl = leaderboardUrl(); if (lbPostUrl) fetch(lbPostUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'winter-survival-3d', name: (profile && profile.name) || 'Survivor', day: state.day, clock: Math.round(state.clock), difficulty: state.diff, mode: state.mode, date: state.dailyDate || null }) }).catch(function () { }); } catch (e) { }
     doc.body.classList.remove('blood-moon-active'); state.bloodClass = false; snow.visible = false; // snow stops immediately
     clearHostiles(); closeBuild(); clearWorldFx(); checkAchievements(); showVictory(); sfx.victory(); saveGame(true);
   }
@@ -1783,7 +1805,7 @@
       else { state.lyraThawed = true; lyraCrystal.group.visible = false; thawCompanion(lyra, LYRA_SPOT); lyra.shootCd = 0.8; lyra.shooting = 0; sfx.fire(); toast('Lyra the ranger is thawed! She will follow you and loose arrows at hostiles.', 'success'); }
       saveGame(); // auto-save on companion unlock
     } else if (it.type === 'campfire') {
-      var k = it.kind; if (k === 'relight') { if (state.wood < 1) { toast('Need 1 wood to relight the campfire.', 'error'); sfx.deny(); return; } state.wood -= 1; state.fireLit = true; state.fuel = Math.max(state.fuel, 30); sfx.fire(); toast('Campfire relit!', 'success'); }
+      var k = it.kind; if (k === 'stoke' || k === 'relight' || k === 'upgrade') state.tutStoke = 1; if (k === 'relight') { if (state.wood < 1) { toast('Need 1 wood to relight the campfire.', 'error'); sfx.deny(); return; } state.wood -= 1; state.fireLit = true; state.fuel = Math.max(state.fuel, 30); sfx.fire(); toast('Campfire relit!', 'success'); }
       else if (k === 'stoke') { if (state.wood < 1) { toast('Need 1 wood to stoke the fire.', 'error'); sfx.deny(); return; } state.wood -= 1; state.fuel = Math.min(FIRE_MAX[state.fireLevel], state.fuel + 25); sfx.fire(); toast('Campfire stoked (+25 fuel)', 'success'); }
       else if (k === 'cook') { state.meat -= 1; state.cooked += 1; sfx.cook(); toast('Cooked 1 meat. Press E to eat.', 'success'); }
       else if (k === 'upgrade') { pay(UP_COST[state.fireLevel]); state.fireLevel += 1; state.fuel = Math.min(FIRE_MAX[state.fireLevel], state.fuel + 45); state.fireLit = true; sfx.build(); toast('Campfire upgraded to Level ' + state.fireLevel + ' (' + (FIRE_NAMES[state.fireLevel] || '') + ')! Warmth radius ' + FIRE_WARM[state.fireLevel] + 'm.', 'success'); renderBuild(); updateHUD(); saveGame(); }
@@ -1830,10 +1852,10 @@
     if (!state.started || state.over || state.paused) return; if (state.cooked < 1) { toast(state.meat > 0 ? 'Cook raw meat at the campfire first (SPACE).' : 'No cooked meat — hunt, fish, then cook.', 'warn'); sfx.deny(); return; } state.cooked -= 1; state.hunger = Math.min(100, state.hunger + 34); state.hp = Math.min(100, state.hp + 10); state.warmth = Math.min(maxWarmth(), state.warmth + 6); sfx.eat(1.1); toast('Ate cooked meat (+34 hunger)', 'success');
   }
   function updatePlayer(dt) {
-    state.iframe = Math.max(0, state.iframe - dt); var ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x; var iz = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y; var mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; mag = 1; } var az = CAMS[camI].az, gx = ix * Math.cos(az) - iz * Math.sin(az), gz = -ix * Math.sin(az) - iz * Math.cos(az), moving = mag > 0.12;
+    state.iframe = Math.max(0, state.iframe - dt); var arrowsP1 = !state.coop; var ix = (keys.d || (arrowsP1 && keys.arrowright) ? 1 : 0) - (keys.a || (arrowsP1 && keys.arrowleft) ? 1 : 0) + joy.x; var iz = (keys.w || (arrowsP1 && keys.arrowup) ? 1 : 0) - (keys.s || (arrowsP1 && keys.arrowdown) ? 1 : 0) - joy.y; var mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; mag = 1; } var az = CAMS[camI].az, gx = ix * Math.cos(az) - iz * Math.sin(az), gz = -ix * Math.sin(az) - iz * Math.cos(az), moving = mag > 0.12;
     if (moving) {
-      var sprint = !!(keys.shift || keys.shiftleft || keys.shiftright || sprintToggle); var spd = 6.4 * (sprint ? 1.55 : 1) * (state.frostArmor ? 1.06 : 1) * (state.goldfishCharm ? 1.1 : 1);
-      player.x += gx * spd * dt; player.z += gz * spd * dt; var ty = Math.atan2(gx, gz), dy = ty - player.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; player.yaw += dy * Math.min(1, dt * 15);
+      var sprint = !!(keys.shift || keys.shiftleft || keys.shiftright || sprintToggle); var spd = 6.4 * (sprint ? 1.55 : 1) * (state.frostArmor ? 1.06 : 1) * (state.goldfishCharm ? 1.1 : 1) * (state.wolfCloak ? 1.08 : 1);
+      player.x += gx * spd * dt; player.z += gz * spd * dt; if (state.tutStep === 1) { state.tutMove = (state.tutMove || 0) + spd * dt; } var ty = Math.atan2(gx, gz), dy = ty - player.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; player.yaw += dy * Math.min(1, dt * 15);
     }
     collidePlayer(); player.zoneCd = Math.max(0, player.zoneCd - dt); var zn = zoneAt(player.x, player.z); if (zn.id !== player.zone) { var zUp = zn.id > player.zone; player.zone = zn.id; updateZoneBadge(); if (state.started && !state.over && player.zoneCd <= 0) { player.zoneCd = 2.5; toast((zUp ? 'Entering ' : 'Back to ') + zn.name + ' — cold ' + zn.cold + 'x', zn.id === 3 ? 'warn' : ''); } } player.anim += dt * (moving ? 9.5 : 3);
     var swinging = player.swing > 0; if (swinging) player.swing = Math.max(0, player.swing - dt);
@@ -1858,10 +1880,10 @@
     var rr = Math.sqrt(player.x * player.x + player.z * player.z), rlim = WORLD_R - 1.0; if (rr > rlim) { player.x *= rlim / rr; player.z *= rlim / rr; }
   }
   function updateSurvival(dt) {
-    var mx = maxWarmth(), nearFire = false, nearCabin = false, i, b, d; if (state.fireLit) { state.fuel -= dt * FIRE_DRAIN[state.fireLevel]; if (state.fuel <= 0) { state.fuel = 0; state.fireLit = false; toast('The campfire has gone out! Press SPACE near it to relight it.', 'error'); sfx.howl(0.3); } } if (state.fireLit && Math.sqrt(dist2(player.x, player.z, 0, 0)) < FIRE_WARM[state.fireLevel]) nearFire = true; for (i = 0; i < buildings.length; i++) { b = buildings[i]; d = Math.sqrt(dist2(player.x, player.z, b.x, b.z)); if (b.type === 'brazier' && b.fuel > 0 && d < 5.5) nearFire = true; if (b.type === 'cabin' && d < 7.6) { nearCabin = true; nearFire = true; } if (b.type === 'flame_tower' && d < 6.5) nearFire = true; if (b.type === 'forge' && d < 5.5) nearFire = true; } // warm auras: brazier 5.5m, cabin 7.6m, Flame Tower 6.5m, Forge 5.5m
+    var mx = maxWarmth(), nearFire = false, nearCabin = false, i, b, d; if (state.fireLit) { state.fuel -= dt * FIRE_DRAIN[state.fireLevel]; if (state.fuel <= 0) { state.fuel = 0; state.fireLit = false; toast('The campfire has gone out! Press SPACE near it to relight it.', 'error'); sfx.howl(0.3); } } if (state.fireLit && Math.sqrt(dist2(player.x, player.z, 0, 0)) < FIRE_WARM[state.fireLevel]) nearFire = true; for (i = 0; i < buildings.length; i++) { b = buildings[i]; d = Math.sqrt(dist2(player.x, player.z, b.x, b.z)); if (b.type === 'brazier' && b.fuel > 0 && d < 5.5) nearFire = true; if (b.type === 'cabin' && d < 7.6) { nearCabin = true; nearFire = true; } if (b.type === 'flame_tower' && d < 6.5) nearFire = true; if (b.type === 'forge' && d < 5.5) nearFire = true; } if (state.coop && p2.active) { if (state.fireLit && Math.sqrt(dist2(p2.x, p2.z, 0, 0)) < FIRE_WARM[state.fireLevel]) nearFire = true; for (i = 0; i < buildings.length; i++) { b = buildings[i]; d = Math.sqrt(dist2(p2.x, p2.z, b.x, b.z)); if (b.type === 'brazier' && b.fuel > 0 && d < 5.5) nearFire = true; if (b.type === 'cabin' && d < 7.6) { nearCabin = true; nearFire = true; } if (b.type === 'flame_tower' && d < 6.5) nearFire = true; if (b.type === 'forge' && d < 5.5) nearFire = true; } } // warm auras: brazier 5.5m, cabin 7.6m, Flame Tower 6.5m, Forge 5.5m
     var drain = state.isNight ? (state.bloodMoon ? 1.7 : 1.15) : 0.66; if (state.blizzard) drain *= 1.45; // Blizzard days: 1.45x cold drain (tuned for the huge 920 m map so long expeditions stay fair)
     if (state.aurora) drain *= 0.65; // Aurora Night: 0.65x cold drain
-    drain *= zoneAt(player.x, player.z).cold; drain *= diff().cold; if (state.frostArmor) drain *= 0.35; else if (state.furCoat) drain *= 0.62; // Zone 1 Camp Clearing 1x, Zone 2 Frozen Pines 1.55x, Zone 3 Frostpeak Ruins 2.2x; Frost Armor 65% cold reduction, Fur Coat 38%
+    drain *= zoneAt(player.x, player.z).cold; drain *= diff().cold; var coldMul = 1; if (state.furCoat) coldMul = Math.min(coldMul, 0.62); if (state.wolfCloak) coldMul = Math.min(coldMul, 0.5); if (state.bearCloak) coldMul = Math.min(coldMul, 0.42); if (state.frostArmor) coldMul = Math.min(coldMul, 0.35); drain *= coldMul; // Zone 1 Camp Clearing 1x, Zone 2 Frozen Pines 1.55x, Zone 3 Frostpeak Ruins 2.2x; Frost Armor 65% cold reduction, Fur Coat 38%
     state.warmth = nearFire ? Math.min(mx, state.warmth + dt * (state.isNight ? 9 : 7)) : Math.max(0, state.warmth - dt * drain); state.hunger = Math.max(0, state.hunger - dt * 0.62 * diff().hunger); var dmg = (state.warmth <= 0 ? 2.6 : 0) + (state.hunger <= 0 ? 1.3 : 0); if (dmg > 0) { state.hp -= dt * dmg; if (state.hp <= 0) { state.hp = 0; gameOver(); return; } }
     else if (state.hunger > 35 && state.warmth > 20) state.hp = Math.min(100, state.hp + dt * (nearCabin ? 2.3 : 1.1));
     warnT -= dt; if (warnT <= 0) { warnT = 6; if (state.warmth > 0 && state.warmth < 25) toast(state.blizzard ? 'Freezing! Blizzard winds cut through — find warmth fast.' : 'Freezing! Warm up by a lit fire.', 'warn'); else if (state.hunger < 20 && state.hunger > 0) toast('Starving! Eat cooked meat (E).', 'warn'); else if (state.hp < 30) toast('Health low! Eat, warm up and fight back.', 'warn'); }
@@ -2225,23 +2247,23 @@
     setBar('bar-warmth', state.warmth / maxWarmth() * 100); setText('val-warmth', Math.ceil(state.warmth) + ' / ' + Math.round(maxWarmth()));
     setBar('bar-hunger', state.hunger); setText('val-hunger', Math.ceil(state.hunger) + ' / 100');
     var sw = $('stat-warmth'), sh = $('stat-hunger'); if (sw) sw.classList.toggle('low', state.warmth <= 25); if (sh) sh.classList.toggle('low', state.hunger <= 20);
-    setText('campfire-status', state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel' : 'Out — relight it!');
-    setText('res-wood', state.wood); setText('res-stone', state.stone); setText('res-meat', state.meat); setText('res-cooked', state.cooked); setText('res-bait', state.bait); setText('res-goldfish', state.goldfish); setText('res-iron', state.iron); setText('res-crystal', state.crystal); setText('res-shards', state.shards + '/3');
+    setText('campfire-status', trDyn(state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel' : 'Out — relight it!'));
+    setText('res-wood', state.wood); setText('res-stone', state.stone); setText('res-meat', state.meat); setText('res-cooked', state.cooked); setText('res-bait', state.bait); setText('res-goldfish', state.goldfish); setText('res-fur', state.fur); setText('res-iron', state.iron); setText('res-crystal', state.crystal); setText('res-shards', state.shards + '/3');
     setText('lvlBadge', 'Lv ' + state.fireLevel);
-    setText('charTitle', state.victory ? 'Winterbreaker' : state.siege ? 'Monarch Slayer' : state.furCoat ? 'Tundra Ranger' : 'Frostwilds Survivor');
+    setText('charTitle', T(state.victory ? 'Winterbreaker' : state.siege ? 'Monarch Slayer' : state.furCoat ? 'Tundra Ranger' : 'Frostwilds Survivor'));
     setText('eat-count', state.cooked); var eatBtn = $('btn-touch-eat'); if (eatBtn) eatBtn.classList.toggle('empty', state.cooked < 1);
     updateZoneBadge();
     var zn = zoneAt(player.x, player.z), distCamp = Math.round(Math.sqrt(player.x * player.x + player.z * player.z));
-    setText('miniRegion', zn.name); setText('miniLevel-text', distCamp + ' m');
+    setText('miniRegion', T(zn.name)); setText('miniLevel-text', distCamp + ' m');
     setText('day-display', 'Day ' + state.day + (state.endless ? ' · Endless' : (state.mode === 'expedition' ? ' / ' + state.siegeDay : ''))); var tod = state.tod, w = state.weather;
-    var phase = state.victory ? 'Golden Sunrise' : w === 'blood' ? 'Blood Moon' : w === 'aurora' ? 'Aurora Night' : w === 'blizzard' ? (state.isNight ? 'Blizzard Night' : 'Blizzard') : state.isNight ? 'Night' : tod < DAY_LEN * 0.32 ? 'Morning' : tod < DAY_LEN * 0.72 ? 'Afternoon' : 'Dusk'; setText('phase-display', phase);
+    var phase = state.victory ? 'Golden Sunrise' : w === 'blood' ? 'Blood Moon' : w === 'aurora' ? 'Aurora Night' : w === 'blizzard' ? (state.isNight ? 'Blizzard Night' : 'Blizzard') : state.isNight ? 'Night' : tod < DAY_LEN * 0.32 ? 'Morning' : tod < DAY_LEN * 0.72 ? 'Afternoon' : 'Dusk'; setText('phase-display', T(phase));
     var tkey = state.victory ? 'wx_victory' : w === 'blood' ? 'wx_blood' : w === 'aurora' ? 'wx_aurora' : w === 'blizzard' ? 'wx_blizzard' : state.isNight ? 'wx_night' : tod < DAY_LEN * 0.72 ? 'wx_day' : 'wx_dusk';
     var ti = $('time-icon'); if (ti && ti.getAttribute('data-k') !== tkey) { ti.setAttribute('data-k', tkey); ti.setAttribute('src', 'assets/ui/' + tkey + '.svg'); }
     setText('camp-dist-text', distCamp + ' m');
     // quest tracker progress rows
     var comps = (state.thawed ? 1 : 0) + (state.branThawed ? 1 : 0) + (state.lyraThawed ? 1 : 0);
     setText('qt-day', (state.endless ? 'ENDLESS · ' : (state.mode === 'daily' ? 'DAILY · ' : '')) + 'DAY ' + state.day); setText('qt-shards', state.shards + ' / 3'); setText('qt-comps', comps + ' / 3');
-    setText('qt-fire', state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '%' : 'OUT');
+    setText('qt-fire', trDyn(state.fireLit ? 'Lv ' + state.fireLevel + ' · ' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '%' : 'OUT'));
     var oS = $('qt-obj-shards'), oC = $('qt-obj-comps'), oF = $('qt-obj-fire');
     if (oS) oS.classList.toggle('done', state.shards >= 3); if (oC) oC.classList.toggle('done', comps >= 3); if (oF) oF.classList.toggle('done', state.fireLevel >= 5 && state.fireLit);
     var title, obj; if (state.victory) { title = state.endless ? 'Endless Frostwilds' : 'Winter Is Broken'; obj = state.endless ? 'Endless mode — winter is broken. Build, explore and survive as long as you like.' : 'Victory! The Frost Monarch is defeated and the winter is broken.'; }
@@ -2258,23 +2280,26 @@
     else if (hasForge() && !state.forgeShard) { title = 'Forge a Sun Shard'; obj = 'Your Forge is lit: craft tier-3 gear or forge Sun Shard #3 (B).'; }
     else if (w === 'blizzard') { title = 'Brave the Blizzard'; obj = 'Blizzard today: faster snow and 1.45x cold drain. Stay near fire and brave the storm.'; }
     else { title = 'Break the Endless Winter'; obj = 'Keep the fire alive, gather Frost Crystals in Frostpeak Ruins (304m+), and prepare for the Final Siege on Night ' + state.siegeDay + ' (Q changes camera).'; }
-    setText('qt-title', title); setText('objective-text', obj);
+    setText('qt-title', trDyn(title)); setText('objective-text', trDyn(obj));
     // Boss bar: shows for the nearby Blood Alpha or the Frost Monarch during the Final Siege
     var boss = null, bb = $('bossBar');
     if (bb) {
       for (var bi = 0; bi < entities.length; bi++) { var be = entities[bi]; if (be.dead || !be.boss) continue; var bd = Math.hypot(be.x - player.x, be.z - player.z); if (be.kind === 'monarch' || (state.bloodMoon && bd < 70)) { boss = be; if (be.kind === 'monarch') break; } }
       if (boss && state.started && !state.over) {
         var bdef = KIND_INFO[boss.kind] || {};
-        bb.classList.remove('hidden'); setText('bossName', bdef.label || (boss.kind === 'monarch' ? 'Frost Monarch' : 'Blood Alpha'));
-        setText('bossPhase', boss.kind === 'monarch' ? (boss.phase >= 3 ? 'Final Siege · Enraged' : boss.phase === 2 ? 'Final Siege · Glacial Wrath' : 'Final Siege') : 'Blood Moon'); setBar('bossFill', boss.hp / boss.maxHp * 100);
+        bb.classList.remove('hidden'); setText('bossName', T(bdef.label || (boss.kind === 'monarch' ? 'Frost Monarch' : 'Blood Alpha')));
+        setText('bossPhase', trDyn(boss.kind === 'monarch' ? (boss.phase >= 3 ? 'Final Siege · Enraged' : boss.phase === 2 ? 'Final Siege · Glacial Wrath' : 'Final Siege') : 'Blood Moon')); setBar('bossFill', boss.hp / boss.maxHp * 100);
       } else bb.classList.add('hidden');
     }
-    checkAchievements();
+    checkAchievements(); tutorialTick();
+    var gchip = doc.querySelector('.rchip[data-res="goldfish"]'); if (gchip) gchip.classList.toggle('hidden', !(state.goldfish > 0));
+    var fchip = doc.querySelector('.rchip[data-res="fur"]'); if (fchip) fchip.classList.toggle('hidden', !(state.fur > 0));
   }
 
   /* ---------------------------------------------------------------- Input: floating joystick, action cluster, sheets & title flow */
   var keys = {}, sprintToggle = false, COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), joy = { x: 0, y: 0, active: false, id: null, ox: 0, oy: 0, R: 52 };
   var joyZone = $('joyZone'), joyBase = $('joyBase'), joyKnob = $('joyKnob'), pauseModal = $('pause-modal'), helpModal = $('help-modal'), menuOverlay = $('menu-overlay'), albumModal = $('album-modal'), wardrobeModal = $('wardrobe-modal');
+  function autoPortrait() { try { var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); if (coarse && window.innerWidth <= 900 && window.innerHeight > window.innerWidth) doc.body.classList.add('allow-portrait'); } catch (e) { } }
   function sheetOpen() { return !!((buildModal && !buildModal.classList.contains('hidden')) || (pauseModal && !pauseModal.classList.contains('hidden')) || (helpModal && !helpModal.classList.contains('hidden')) || (albumModal && !albumModal.classList.contains('hidden')) || (wardrobeModal && !wardrobeModal.classList.contains('hidden'))); }
   function syncSprintBtn() { var b = $('btn-touch-sprint'); if (b) { b.classList.toggle('active', !!sprintToggle); b.setAttribute('aria-pressed', sprintToggle ? 'true' : 'false'); } }
   function resetJoyBase() { if (!joyBase) return; joyBase.classList.remove('active'); joyBase.style.left = ''; joyBase.style.top = ''; if (joyKnob) joyKnob.style.transform = 'translate(0px, 0px)'; }
@@ -2313,6 +2338,74 @@
   function closeHelp() { if (helpModal) helpModal.classList.add('hidden'); }
 
   /* ---------------------------------------------------------------- Options: difficulty picker, Records & Bestiary album, Second Wind revive */
+
+  /* ---------------------------------------------------------------- Localisation: English (source) + Tiếng Việt (dictionary + runtime rules) */
+  var LANG_KEY = 'dvw_3d_lang_v1', lang = 'en';
+  var VI = {"A cozy survival game · 920 m Frostwilds":"Trò chơi sinh tồn ấm áp · Frostwilds 920 m","Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 920 m snowbound Frostwilds, build your camp and outlast the cold — and the Blood Moon.":"Giữ lửa trại luôn cháy, đánh thức Mitts, săn hươu, lợn rừng và cáo khắp vùng Frostwilds tuyết phủ 920 m, xây dựng trại và trụ vững trước cái lạnh — cùng Trăng Máu.","Cozy":"Thư giãn","Gentler cold & softer foes":"Lạnh nhẹ hơn, quái yếu hơn","Standard":"Tiêu chuẩn","The intended Frostwilds":"Trải nghiệm Frostwilds gốc","Frostbound":"Khắc nghiệt","Bitter cold, tougher predators":"Lạnh buốt, thú săn mồi khó nhằn","Full Winter":"Mùa đông đầy đủ","30-day campaign":"Chiến dịch 30 ngày","Expedition":"Viễn chinh","Final Siege on Night 10":"Công thành đêm 10","Daily Sprint":"Chạy nước rút","Today's twist · race the clock":"Thử thách mỗi ngày","Local Co-op":"Co-op 2 người","Second survivor on this keyboard · arrow keys move, auto-fight":"Người sống sót thứ 2 chung bàn phím · mũi tên để đi, tự đánh","Continue Journey":"Tiếp tục hành trình","Begin Journey":"Bắt đầu hành trình","New Journey":"Hành trình mới","Play Again":"Chơi lại","Continue Endless":"Tiếp tục vô tận","Copy Result":"Sao chép kết quả","Explore 920 m of Frostwilds · Thaw Mitts, Bran & Lyra · Build a camp that survives the night · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — Full Winter, Expedition (10 days) or Daily Sprint — or flip on Local Co-op for a second survivor. First time? A short guide walks you through the first steps · Trophies, leaderboard & bestiary in Records · Capes & banners in the Wardrobe.":"Khám phá 920 m Frostwilds · Đánh thức Mitts, Bran & Lyra · Xây trại trụ qua đêm · Vượt Trăng Máu, phá mùa đông vô tận. Chọn độ khó & hành trình, hoặc bật Co-op 2 người. Lần đầu? Theo hướng dẫn ngắn · Kỷ lục & bảng xếp hạng ở nút vương miện · Áo choàng & cờ trại ở Tủ đồ.","Sound (M)":"Âm thanh (M)","How to Play":"Hướng dẫn chơi","Records & Bestiary":"Kỷ lục & Sổ sinh vật","Wardrobe":"Tủ đồ","Warmth":"Ấm áp","Hunger":"Đói bụng","Campfire":"Lửa trại","Survival Quest":"Nhiệm vụ sinh tồn","Sun Shards":"Mảnh Thái Dương","Companions thawed":"Bạn đồng hành","MOVE":"DI CHUYỂN","Build":"Xây","View":"Góc nhìn","Sound":"Âm thanh","Pause":"Tạm dừng","Strike":"Đánh","Use":"Dùng","Wood":"Gỗ","Stone":"Đá","Raw meat":"Thịt sống","Cooked meat":"Thịt chín","Iron":"Sắt","Frost crystal":"Pha lê băng","Bait":"Mồi","Goldfish":"Cá vàng","Fur":"Lông thú","Crystal":"Pha lê","Camp Clearing":"Bãi Trại","Frozen Pines":"Rừng Thông Băng","Frostpeak Ruins":"Phế Tích Núi Băng","Morning":"Buổi sáng","Afternoon":"Buổi chiều","Dusk":"Chạng vạng","Night":"Ban đêm","Blood Moon":"Trăng Máu","Aurora Night":"Đêm Cực Quang","Blizzard":"Bão tuyết","Blizzard Night":"Đêm bão tuyết","Golden Sunrise":"Bình minh vàng","Frostwilds Survivor":"Người Sống Sót Frostwilds","Tundra Ranger":"Kiểm Lâm Tundra","Monarch Slayer":"Sát Thủ Quân Vương","Winterbreaker":"Phá Băng Mùa Đông","Build & Upgrade":"Xây dựng & Nâng cấp","Camp workshop · place in front of Dude":"Xưởng trại · đặt ngay trước mặt Dude","Structures":"Công trình","Placed in front of Dude":"Đặt ngay trước mặt Dude","Gear & Upgrades":"Trang bị & Nâng cấp","Crafted on the spot":"Chế tạo ngay tại chỗ","Owned":"Đã có","Forged":"Đã rèn","Built · max 1":"Đã xây · tối đa 1","Requires Forge":"Cần Lò rèn","Locked":"Chưa mở","Unlocked":"Đã mở","Pick a blueprint to build it right in front of Dude, or craft gear on the spot. Quick keys: 1 Fence · 2 Watchtower · 3 Brazier · 4 Cabin · 5–9 gear & forge shard. B or ESC closes this workshop.":"Chọn bản vẽ để xây ngay trước mặt Dude, hoặc chế tạo trang bị tại chỗ. Phím nhanh: 1 Hàng rào · 2 Tháp canh · 3 Chậu than · 4 Nhà gỗ · 5–9 trang bị & mảnh rèn. B hoặc ESC để đóng xưởng.","Fence":"Hàng rào","Watchtower":"Tháp canh","Brazier":"Chậu than","Cabin":"Nhà gỗ","Stone Wall":"Tường đá","Flame Tower":"Tháp lửa","Forge":"Lò rèn","Sun Beacon":"Hải đăng Mặt Trời","Iron Axe":"Rìu sắt","Fur Coat":"Áo lông","Frost Axe":"Rìu băng","Frost Armor":"Giáp băng","Flamethrower":"Súng phun lửa","Forge Sun Shard":"Mảnh Thái Dương rèn","Goldfish Charm":"Bùa Cá Vàng","Wolf Fur Cloak":"Áo choàng lông sói","Bear Fur Mantle":"Áo khoác lông gấu","Sturdy snow-capped barricade (90 HP). Slows nearby predators to 58% speed, blocks them and soaks their attacks.":"Rào gỗ phủ tuyết chắc chắn (90 HP). Làm chậm thú săn gần đó còn 58% tốc độ, chặn đường và hứng đòn thay bạn.","Automatically fires glowing arrows (14 + 2×day dmg, 13.5 m) at nearby hostiles.":"Tự động bắn tên phát sáng (sát thương 14 + 2×ngày, tầm 13.5 m) vào kẻ địch gần đó.","Warm firelight (5.5 m warmth aura). Burns for 100 s per 42 fuel — stoke it with wood.":"Ánh lửa ấm (hào quang sưởi 5.5 m). Cháy 100 giây mỗi 42 nhiên liệu — thêm củi bằng gỗ.","Cozy log cabin: restores warmth and health nearby.":"Nhà gỗ ấm cúng: hồi ấm và máu cho bạn ở gần.","Reinforced barricade (270 HP). Blocks & slows predators and reflects 8 thorns damage whenever you are struck beside it.":"Rào chắn gia cố (270 HP). Chặn & làm chậm thú săn, phản 8 sát thương gai mỗi khi bạn bị đánh bên cạnh.","Fires glowing fireballs (42 dmg, 17m range). Radiates warmth within 6.5m.":"Bắn cầu lửa phát sáng (42 sát thương, tầm 17 m). Toả hơi ấm trong bán kính 6.5 m.","Max 1. Radiates warmth within 5.5m. Unlocks tier-3 gear and forging Sun Shard #3.":"Tối đa 1. Toả hơi ấm trong bán kính 5.5 m. Mở khoá trang bị bậc 3 và rèn Mảnh Thái Dương #3.","Max 1. Needs 3 Sun Shards. Press SPACE at it to trigger the Final Siege on demand.":"Tối đa 1. Cần 3 Mảnh Thái Dương. Nhấn SPACE tại đây để chủ động gọi Công thành Cuối.","Faster chopping, mining and much harder hits.":"Chặt, đào nhanh hơn và đánh đau hơn nhiều.","+25 max warmth and 38% slower chill.":"+25 giới hạn ấm và chậm lạnh 38%.","Tier-3 axe: 34 combat damage and much faster node mining. Requires a Forge.":"Rìu bậc 3: 34 sát thương và đào mỏ nhanh hơn nhiều. Cần Lò rèn.","Tier-3 armor: 65% cold reduction and 40% damage reduction. Requires a Forge.":"Giáp bậc 3: giảm 65% lạnh và giảm 40% sát thương nhận vào. Cần Lò rèn.","Sprays a blazing AoE fire cone at enemies and warms Dude in combat. Requires a Forge.":"Phun nón lửa diện rộng vào kẻ địch và sưởi ấm Dude khi chiến đấu. Cần Lò rèn.","One-time craft at a Forge: awards Sun Shard #3. Requires a Forge.":"Rèn một lần tại Lò rèn: nhận Mảnh Thái Dương #3. Cần Lò rèn.","Lucky talisman: +20 max warmth, +10% move speed and a 50% chance to recover bait when fishing. One per survivor.":"Bùa may mắn: +20 giới hạn ấm, +10% tốc độ di chuyển và 50% cơ hội giữ lại mồi khi câu. Mỗi người chỉ một cái.","Grey wolf-pelt cloak: 50% slower chill and 8% faster movement. Strongest cold gear applies.":"Áo choàng lông sói xám: chậm lạnh 50% và nhanh hơn 8%. Trang bị chống lạnh mạnh nhất sẽ có hiệu lực.","Heavy bear-pelt mantle: 58% slower chill and 15% less damage from every hit. Strongest cold gear applies.":"Áo khoác lông gấu nặng: chậm lạnh 58% và giảm 15% mọi sát thương nhận vào. Trang bị chống lạnh mạnh nhất sẽ có hiệu lực.","wood":"gỗ","stone":"đá","iron":"sắt","crystal":"pha lê","goldfish":"cá vàng","fur":"lông thú","Take a breath by the fire":"Nghỉ một chút bên lửa","Paused":"Tạm dừng","The Frostwilds waits for you.":"Frostwilds vẫn đang chờ bạn.","Resume Journey":"Tiếp tục hành trình","Back to the campfire (ESC)":"Quay lại lửa trại (ESC)","Controls, camping & survival tips":"Điều khiển, cắm trại & mẹo sinh tồn","Trophies, best runs and creature log":"Thành tựu, kỷ lục và sổ loài","Spend goldfish on capes & camp banners":"Dùng cá vàng đổi áo choàng & cờ trại","Restart Journey":"Chơi lại từ đầu","Begin a fresh run from Day 1":"Bắt đầu hành trình mới từ Ngày 1","Graphics":"Đồ hoạ","High":"Cao","Medium":"Trung bình","Low":"Thấp","Co-op":"Co-op","Off":"Tắt","2P On":"Bật 2P","Language":"Ngôn ngữ","Rotate your device":"Xoay lại thiết bị","Winter Survival 3D plays best in landscape so the joystick, action buttons and minimap have room to breathe.":"Winter Survival 3D chơi mượt nhất ở màn hình ngang để joystick, nút hành động và bản đồ có đủ chỗ.","Play in portrait anyway":"Vẫn chơi ở màn hình dọc","Move around":"Di chuyển","Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or drag the left joystick — cover 5 metres.":"Di chuyển bằng <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc kéo joystick bên trái — đi 5 mét.","Gather 4 wood":"Kiếm 4 gỗ","Walk up to a pine tree: Dude chops and gathers automatically. One tree gives 5 wood.":"Đi tới gần cây thông: Dude sẽ tự chặt và nhặt. Mỗi cây cho 5 gỗ.","Keep the fire alive":"Giữ lửa luôn cháy","Return to the campfire and press <kbd>SPACE</kbd> (or tap the glowing button) to stoke it with wood.":"Quay lại lửa trại và nhấn <kbd>SPACE</kbd> (hoặc chạm nút phát sáng) để thêm củi.","Thaw Mitts":"Đánh thức Mitts","Walk to the glowing ice crystal by the fire and press <kbd>SPACE</kbd> to thaw Mitts — he will gather wood for you.":"Đi tới tảng băng phát sáng cạnh lửa và nhấn <kbd>SPACE</kbd> để đánh thức Mitts — cậu ấy sẽ gùi gỗ cho bạn.","Skip guide":"Bỏ qua hướng dẫn","First Flame":"Ngọn Lửa Đầu Tiên","Thaw Mitts from the glowing ice near camp.":"Đánh thức Mitts khỏi tảng băng phát sáng gần trại.","Not Alone":"Không Đơn Độc","Thaw all three friends: Mitts, Bran and Lyra.":"Đánh thức cả ba người bạn: Mitts, Bran và Lyra.","Homesteader":"Người Dựng Trại","Have 6 buildings standing at once.":"Có 6 công trình cùng lúc.","Master Builder":"Bậc Thầy Xây Dựng","Have 10 buildings standing at once.":"Có 10 công trình cùng lúc.","Firekeeper":"Người Giữ Lửa","Upgrade the campfire to Lv 5 (Sunfire).":"Nâng cấp lửa trại lên Cấp 5 (Lửa Mặt Trời).","First Blood":"Máu Đầu Tiên","Defeat the Blood Alpha on a Blood Moon night.":"Hạ Blood Alpha trong đêm Trăng Máu.","Golem Breaker":"Kẻ Phá Golem","Defeat a Frost Golem in Frostpeak Ruins.":"Hạ một Golem Băng ở Phế Tích Núi Băng.","Shard Collector":"Nhà Sưu Tầm Mảnh","Hold all 3 Sun Shards at once.":"Giữ đủ 3 Mảnh Thái Dương cùng lúc.","Forged in Frost":"Rèn Trong Băng Giá","Craft the Forge Sun Shard at your Forge.":"Rèn Mảnh Thái Dương tại Lò rèn của bạn.","Golden Angler":"Câu Cá Vàng","Catch 3 goldfish across your journeys.":"Câu được 3 cá vàng qua các hành trình.","Fair Trade":"Đổi Chác Sòng Phẳng","Trade with the Wandering Trader.":"Đổi hàng với Thương nhân lang thang.","Frostbound Arsenal":"Kho Vũ Khí Băng Giá","Own the Frost Axe, Frost Armor and Flamethrower.":"Sở hữu Rìu băng, Giáp băng và Súng phun lửa.","Winter Is Broken":"Mùa Đông Đã Bị Phá Vỡ","Defeat the Frost Monarch.":"Hạ Quân Vương Băng.","Early Thaw":"Tan Băng Sớm","Defeat the Frost Monarch on or before Day 10.":"Hạ Quân Vương Băng vào hoặc trước Ngày 10.","Fireside Story":"Chuyện Bên Lửa","Break the endless winter on Cozy difficulty.":"Phá vỡ mùa đông vô tận ở độ khó Thư giãn.","Frostbound Legend":"Huyền Thoại Khắc Nghiệt","Break the endless winter on Frostbound difficulty.":"Phá vỡ mùa đông vô tận ở độ khó Khắc nghiệt.","Evergreen":"Cây Thường Xanh","Reach Day 40 in Endless mode.":"Đạt Ngày 40 ở chế độ Vô tận.","Expedition Leader":"Thủ Lĩnh Viễn Chinh","Break the endless winter in a 10-day Expedition.":"Phá vỡ mùa đông vô tận trong Viễn chinh 10 ngày.","Daily Dare":"Thử Thách Mỗi Ngày","Win a Daily Sprint.":"Thắng một ván Chạy nước rút mỗi ngày.","Camp Fashionista":"Tín Đồ Thời Trang","Equip a wardrobe cape & banner bought with goldfish.":"Mặc áo choàng & cờ trại mua bằng cá vàng trong Tủ đồ.","Pelt Hunter":"Thợ Săn Lông Thú","Collect 12 fur across your journeys.":"Thu thập 12 lông thú qua các hành trình.","Fur Couture":"Thời Trang Lông Thú","Craft both the Wolf Fur Cloak and the Bear Fur Mantle.":"Chế tạo cả Áo choàng lông sói và Áo khoác lông gấu.","Better Together":"Có Bạn Càng Vui","Start a journey in local 2P co-op.":"Bắt đầu hành trình ở chế độ Co-op 2 người cùng máy.","Snow Rabbit":"Thỏ Tuyết","Frisky snowshoe hare. Yields 1 raw meat and often bait.":"Thỏ tuyết nhanh nhẹn. Cho 1 thịt sống và thường có mồi.","Red Fox":"Cáo Đỏ","Skittish scavenger. Drops bait and sometimes a goldfish.":"Kẻ kiếm ăn nhút nhát. Rơi mồi và đôi khi có cá vàng.","Deer":"Hươu","Gentle grazer of the clearings. A fine source of 3 raw meat.":"Loài ăn cỏ hiền lành ở bãi trống. Nguồn 3 thịt sống tuyệt vời.","Wild Boar":"Lợn Rừng","Territorial tusker. Charges anyone who steps too close — 3 meat.":"Kẻ giữ lãnh thổ. Lao vào ai dám bước tới gần — 3 thịt.","Frost Wolf":"Sói Băng","Night hunter that packs up as the days grow colder.":"Thợ săn đêm, tụ bầy đông hơn khi ngày càng lạnh.","Snow Bear":"Gấu Tuyết","Heavy bruiser — slow, but its paws hit like an avalanche.":"Gã to xác — chậm nhưng cú đấm mạnh như tuyết lở.","Frost Golem":"Golem Băng","Ice-clad brute patrolling Frostpeak Ruins from Day 13. Telegraphed slam.":"Gã khổng lồ bọc băng canh Phế Tích Núi Băng từ Ngày 13. Đòn đập có báo trước.","Blood Alpha":"Blood Alpha","Frenzied pack leader of the Blood Moon. Drops Sun Shard #1.":"Đầu đàn điên cuồng của Trăng Máu. Rơi Mảnh Thái Dương #1.","Frost Monarch":"Quân Vương Băng","The ice king behind the endless winter. Three phases — mind the frost nova.":"Vua băng đứng sau mùa đông vô tận. Ba giai đoạn — cẩn thận vòng băng giá.","Camp Records":"Kỷ lục trại","lifetime · saved on this device":"trọn đời · lưu trên thiết bị này","Journeys won":"Hành trình thắng","Earliest victory":"Chiến thắng sớm nhất","Fastest victory":"Chiến thắng nhanh nhất","Best endless day":"Ngày vô tận tốt nhất","Journeys started":"Hành trình đã bắt đầu","Times frozen":"Số lần gục ngã","Goldfish caught":"Cá vàng đã câu","Trader deals":"Lần đổi chác","Expedition wins":"Thắng Viễn chinh","Today's Daily best":"Kỷ lục hôm nay","Trophies":"Thành tựu","Bestiary":"Sổ sinh vật","Undiscovered — not yet defeated in the Frostwilds.":"Chưa khám phá — chưa từng hạ gục ở Frostwilds.","Unknown":"Chưa rõ","Leaderboard":"Bảng xếp hạng","local bests":"kỷ lục máy này","online":"trực tuyến","loading…":"đang tải…","Refresh":"Làm mới","Name":"Tên","Rename":"Đổi tên","No runs yet — win a journey or break the winter to post a score!":"Chưa có lượt nào — hãy thắng một hành trình hoặc phá vỡ mùa đông để ghi điểm!","Online leaderboard is not configured — showing your local bests. Run server/server.js to host the shared leaderboard.":"Chưa cấu hình bảng xếp hạng trực tuyến — đang hiện kỷ lục máy này. Chạy server/server.js để mở bảng xếp hạng chung.","Online leaderboard: top survivors by days outlasted. Local bests are kept on this device.":"Bảng xếp hạng trực tuyến: người trụ lâu nhất theo số ngày. Kỷ lục máy này vẫn được lưu trên thiết bị.","Equipped":"Đang mặc","Owned · tap to equip":"Đã có · chạm để mặc","Earn goldfish by ice-fishing at the pond, from foxes, or by defeating bosses. Your cape, camp banner and equipped style are saved on this device and shown in every journey.":"Kiếm cá vàng bằng cách câu cá ở hồ băng, săn cáo hoặc hạ boss. Áo choàng, cờ trại và phong cách đã chọn được lưu trên thiết bị này và hiện trong mọi hành trình.","Classic Crimson":"Đỏ Cổ Điển","The original red cape and crimson camp banner.":"Áo choàng đỏ và cờ trại đỏ truyền thống.","Pine Scout":"Hướng Đạo Thông Xanh","Forest-green cape with cream trim and a pine banner.":"Áo choàng xanh lá với viền kem và cờ trại thông xanh.","Royal Frost":"Hoàng Gia Băng Giá","Ice-blue cape, silver trim and a frosty banner.":"Áo choàng xanh băng, viền bạc và cờ trại băng giá.","Ember Gold":"Vàng Than Hồng","Sunset-gold cape woven from campfire embers.":"Áo choàng vàng hoàng hôn dệt từ than lửa trại.","Aurora Wanderer":"Lãng Khách Cực Quang","Aurora-teal cape with violet trim for sky-watchers.":"Áo choàng xanh cực quang, viền tím cho người ngắm trời.","Royal violet cape and a crowned banner for winter-breakers.":"Áo choàng tím hoàng gia và cờ trại vương miện cho kẻ phá mùa đông.","Relight the Campfire":"Thắp lại lửa trại","Thaw Mitts From the Ice":"Đánh thức Mitts khỏi băng","Feed the Campfire":"Thêm củi cho lửa trại","Cook a Warm Meal":"Nấu bữa ăn ấm","The Final Siege":"Công thành Cuối","Survive the Blood Moon":"Sống sót qua Trăng Máu","Survive the Night":"Sống sót qua màn đêm","Prepare for the Final Siege":"Chuẩn bị cho Công thành Cuối","Build Your First Camp":"Dựng trại đầu tiên","Explore the Frostwilds":"Khám phá Frostwilds","Raise the Sun Beacon":"Dựng Hải đăng Mặt Trời","Forge a Sun Shard":"Rèn Mảnh Thái Dương","Brave the Blizzard":"Vượt qua bão tuyết","Break the Endless Winter":"Phá vỡ mùa đông vô tận","Endless Frostwilds":"Frostwilds Vô Tận","Night Falls":"Màn Đêm Buông Xuống","Dawn Breaks":"Bình Minh Ló Rạng","The Frost Monarch Awakens":"Quân Vương Băng Thức Giấc","The Blood Alpha Hunts":"Blood Alpha Đi Săn","Emerald Skies":"Bầu Trời Lục Bảo","Glacial Wrath":"Cơn Thịnh Nộ Băng Giá","Endless Winter Enraged":"Mùa Đông Vô Tận Nổi Giận","Second Wind":"Hơi Thở Thứ Hai","The Spark Returns":"Tia Lửa Trở Lại","2P Co-op":"Co-op 2 người","Second Survivor":"Người Sống Sót Thứ Hai","Second Survivor Joined":"Người Sống Sót Thứ Hai Đã Tham Gia","Short Winter":"Mùa Đông Ngắn","Winter Survival":"Winter Survival","Wolves prowl the Frostwilds after dark.":"Sói rình rập Frostwilds sau khi trời tối.","A fresh day in the Frostwilds — restock and rebuild.":"Ngày mới ở Frostwilds — tiếp tế và xây dựng lại.","Stay in the firelight — the pack is frenzied.":"Hãy ở gần ánh lửa — bầy sói đang điên cuồng.","The cold eases tonight (0.65× chill) — stay warm.":"Đêm nay trời bớt lạnh (0.65×) — giữ ấm nhé.","Defend the camp and break the endless winter!":"Bảo vệ trại và phá vỡ mùa đông vô tận!","Faster strikes and a freezing nova — step out of the blue ring!":"Đòn nhanh hơn và vòng băng giá — hãy bước ra khỏi vòng xanh!","Frost novas come fast — strike between them and keep moving!":"Vòng băng giá dồn dập — đánh xen kẽ và liên tục di chuyển!","The frost recoils — one more chance to break the winter.":"Băng giá lùi bước — thêm một cơ hội phá vỡ mùa đông.","Arrow keys move player 2 · shared fire, pantry and gear.":"Phím mũi tên điều khiển người 2 · dùng chung lửa, kho và trang bị.","The Final Siege arrives on Night 10 — prepare fast!":"Công thành Cuối đến vào Đêm 10 — chuẩn bị gấp!","Explore the 920 m Frostwilds and keep the campfire alive.":"Khám phá Frostwilds 920 m và giữ lửa trại luôn cháy.","Victory!":"Chiến thắng!","The Cold Won":"Cái Lạnh Đã Thắng","The Long Night":"Đêm Dài","The Frost Monarch is defeated":"Quân Vương Băng đã bị hạ","Dude froze in the snow":"Dude đã chết cóng trong tuyết","The endless winter breaks and a golden sunrise floods the valley. Dude, Mitts, Bran and Lyra have outlasted Day 30!":"Mùa đông vô tận tan vỡ, bình minh vàng tràn khắp thung lũng. Dude, Mitts, Bran và Lyra đã trụ vững qua Ngày 30!"};
+  var VI_RULES_SRC = [["^Thaw (Mitts|Bran|Lyra) from the ice$","Đánh thức $1 khỏi băng"],["^Thaw (Mitts|Bran|Lyra) \\(light the campfire first\\)$","Đánh thức $1 (nhóm lửa trước đã)"],["^Stoke campfire \\(1 wood\\)$","Thêm củi cho lửa trại (1 gỗ)"],["^Relight campfire \\(1 wood\\)$","Thắp lại lửa trại (1 gỗ)"],["^Campfire is out — need 1 wood to relight$","Lửa trại đã tắt — cần 1 gỗ để thắp lại"],["^Cook raw meat \\((\\d+) in pack\\)$","Nấu thịt sống ($1 trong túi)"],["^Upgrade campfire to Lv (\\d+) \\((.+)\\)$","Nâng cấp lửa trại lên Cấp $1 ($2)"],["^Campfire Lv (\\d+) \\((.+)\\) — fuel (\\d+)\\/(\\d+)$","Lửa trại Cấp $1 ($2) — nhiên liệu $3/$4"],["^Relight brazier \\(1 wood\\)$","Thắp lại chậu than (1 gỗ)"],["^Brazier is cold — need 1 wood$","Chậu than đã nguội — cần 1 gỗ"],["^Stoke brazier \\(\\+30 fuel, 1 wood\\)$","Thêm than (+30 nhiên liệu, 1 gỗ)"],["^Brazier burning · (\\d+)% fuel$","Chậu than đang cháy · $1% nhiên liệu"],["^Ice fish at the hole \\(uses 1 bait\\)$","Câu cá ở hố băng (tốn 1 mồi)"],["^Fishing hole — no bait \\(hunt snow rabbits\\)$","Hố câu — hết mồi (săn thỏ tuyết nhé)"],["^Claim Sun Shard #2 at the Ancient Sun Shrine$","Nhận Mảnh Thái Dương #2 tại Đền Thái Dương Cổ"],["^Ancient Sun Shrine — Sun Shard claimed \\((\\d+)\\/3\\)$","Đền Thái Dương Cổ — đã nhận Mảnh Thái Dương ($1/3)"],["^Upgrade (.+) -> (.+) \\((.+)\\)$","Nâng cấp $1 → $2 ($3)"],["^Sun Beacon — the winter is broken$","Hải đăng Mặt Trời — mùa đông đã bị phá vỡ"],["^Sun Beacon — the Final Siege is underway!$","Hải đăng Mặt Trời — trận Công thành Cuối đang diễn ra!"],["^Activate Sun Beacon — summon the Frost Monarch \\(Final Siege\\)$","Kích hoạt Hải đăng Mặt Trời — triệu hồi Quân Vương Băng (Công thành Cuối)"],["^Open Golden Supply Drop!$","Mở Hòm Tiếp tế Vàng!"],["^Trade (2 cooked meat|3 raw meat) -> \\+3 Iron, \\+2 Crystal$","Đổi $1 → +3 Sắt, +2 Pha lê"],["^Wandering Trader — bring 2 cooked or 3 raw meat to trade$","Thương nhân lang thang — mang 2 thịt chín hoặc 3 thịt sống để đổi"],["^Need (.+)$","Cần $1"],["^(.+) requires a built Forge\\.$","$1 cần có Lò rèn."],["^(.+) is already owned\\.$","$1 đã sở hữu rồi."],["^(.+) is already equipped\\.$","$1 đang được mặc rồi."],["^(.+) unlocked!$","Đã mở khoá $1!"],["^(.+) built!$","Đã xây $1!"],["^(.+) unlocked & equipped!$","Đã mở khoá & mặc $1!"],["^Equipped: (.+)$","Đang mặc: $1"],["^Only one (.+) can be built\\.$","Chỉ xây được một $1."],["^Camp is full!$","Trại đã đầy công trình!"],["^No room nearby — move to open snow\\.$","Không đủ chỗ — hãy ra bãi tuyết trống."],["^(.+) was destroyed!$","$1 đã bị phá huỷ!"],["^Campfire relit!$","Đã thắp lại lửa trại!"],["^Campfire stoked \\(\\+25 fuel\\)$","Đã thêm củi (+25 nhiên liệu)"],["^Cooked 1 meat\\. Press E to eat\\.$","Đã nấu 1 thịt. Nhấn E để ăn."],["^The campfire has gone out! Press SPACE near it to relight it\\.$","Lửa trại đã tắt! Đến gần và nhấn SPACE để thắp lại."],["^Mitts is thawed! They will chop trees and haul wood back to camp\\.$","Mitts đã được đánh thức! Cậu ấy sẽ chặt cây và gùi gỗ về trại."],["^Bran the miner is thawed! He will mine Iron Veins and Frost Crystals for you\\.$","Bran thợ mỏ đã được đánh thức! Anh ấy sẽ đào mạch Sắt và Pha lê Băng cho bạn."],["^Lyra the ranger is thawed! She will follow you and loose arrows at hostiles\\.$","Lyra kiểm lâm đã được đánh thức! Cô ấy sẽ theo bạn và bắn cung vào kẻ địch."],["^Mitts delivered (\\d+) wood to camp!$","Mitts đã giao $1 gỗ về trại!"],["^Boulder shattered: \\+1 bonus stone$","Đá tảng vỡ vụn: +1 đá thưởng"],["^Festive Yule tree felled: \\+(\\d+) wood!$","Đốn cây Giáng sinh: +$1 gỗ!"],["^\\+(\\d+) wood$","+$1 gỗ"],["^\\+(\\d+) stone$","+$1 đá"],["^(.+) down: \\+(\\d+) raw meat(.*)$","$1 gục ngã: +$2 thịt sống$3"],[" \\+1 bait"," +1 mồi"],[" \\+1 goldfish"," +1 cá vàng"],[" \\+(\\d+) fur"," +$1 lông thú"],["^Caught a trout! \\+1 raw meat$","Câu được cá hồi suối! +1 thịt sống"],["^Caught a salmon! \\+2 raw meat$","Câu được cá hồi! +2 thịt sống"],["^A golden fish! \\+1 goldfish$","Cá vàng! +1 cá vàng"],["^Caught a trout and some bait! \\+1 meat, \\+1 bait$","Câu được cá suối và ít mồi! +1 thịt, +1 mồi"],["^An old boot\\.\\.\\. at least there is bait inside\\. \\+1 bait$","Chiếc ủng cũ... may vẫn còn mồi bên trong. +1 mồi"],[" · Goldfish Charm recovers bait"," · Bùa Cá Vàng giữ lại mồi"],["^The Wandering Trader arrived near camp! Trade meat for Iron & Crystal\\.$","Thương nhân lang thang đã đến gần trại! Đổi thịt lấy Sắt & Pha lê."],["^Traded with the Wandering Trader: \\+3 Iron, \\+2 Crystal!$","Đã đổi với Thương nhân: +3 Sắt, +2 Pha lê!"],["^A Golden Supply Drop landed in the Frostwilds! Check the radar minimap\\.$","Hòm Tiếp tế Vàng vừa rơi xuống Frostwilds! Xem bản đồ radar."],["^Supply Drop opened: \\+8 Wood, \\+6 Stone, \\+3 Iron, \\+2 Crystal, \\+2 Cooked Meat!$","Đã mở Hòm Tiếp tế: +8 Gỗ, +6 Đá, +3 Sắt, +2 Pha lê, +2 Thịt chín!"],["^Night falls\\.\\.\\. wolves are prowling\\.$","Màn đêm buông xuống... sói đang rình rập."],["^Dawn breaks on Day (\\d+)\\.$","Bình minh ló rạng — Ngày $1."],["^Dusk is falling — head for a lit fire before night!$","Trời sắp tối — hãy về bên đống lửa trước khi màn đêm buông xuống!"],["^The boar is enraged!$","Lợn rừng nổi giận!"],["^A wild boar charges!$","Lợn rừng hoang lao tới!"],["^Ate cooked meat \\(\\+34 hunger\\)$","Đã ăn thịt chín (+34 no)"],["^No cooked meat — hunt, fish, then cook\\.$","Không có thịt chín — hãy săn, câu rồi nấu."],["^Cook raw meat at the campfire first \\(SPACE\\)\\.$","Hãy nấu thịt sống ở lửa trại trước (SPACE)."],["^No bait! Hunt snow rabbits for bait\\.$","Hết mồi! Săn thỏ tuyết để kiếm mồi."],["^Keep the campfire alive\\. Survive the winter!$","Giữ lửa trại luôn cháy. Sống sót qua mùa đông!"],["^New record — earliest victory: Day (\\d+)!$","Kỷ lục mới — chiến thắng sớm nhất: Ngày $1!"],["^Result copied — challenge your friends!$","Đã sao chép kết quả — thách bạn bè đi!"],["^Second Wind! The fire in your chest flares back to life\\.$","Hơi Thở Thứ Hai! Ngọn lửa trong lồng ngực bùng cháy trở lại."],["^Dude has fallen to the winter\\.\\.\\.$","Dude đã gục ngã trước mùa đông..."],["^Welcome back! Day (\\d+) restored\\.$","Chào mừng trở lại! Đã khôi phục Ngày $1."],["^Golden sunrise restored — Day (\\d+)\\.$","Bình minh vàng trở lại — Ngày $1."],["^Difficulty: (.+) — applies to your next journey$","Độ khó: $1 — áp dụng cho hành trình kế tiếp"],["^Journey: Full Winter · 30 days$","Hành trình: Mùa đông đầy đủ · 30 ngày"],["^Journey: Expedition · Final Siege on Night 10$","Hành trình: Viễn chinh · Công thành cuối vào Đêm 10"],["^Journey: Daily Sprint · Standard rules · (.+)$","Hành trình: Chạy nước rút mỗi ngày · Luật Tiêu chuẩn · $1"],["^Local co-op on — player 2 joins with the arrow keys when the journey begins\\.$","Đã bật Co-op 2 người — người 2 sẽ tham gia bằng phím mũi tên khi bắt đầu."],["^Local co-op off — solo journey\\.$","Đã tắt Co-op 2 người — hành trình một mình."],["^Second Survivor joined! P2 moves with the arrow keys and auto-fights\\.$","Người Sống Sót Thứ Hai đã tham gia! P2 di chuyển bằng phím mũi tên và tự chiến đấu."],["^Player 2 left the camp\\.$","Người chơi 2 đã rời trại."],["^Guide skipped — the How to Play book in Pause has every tip\\.$","Đã bỏ qua hướng dẫn — sách Hướng dẫn chơi trong Pause có đủ mọi mẹo."],["^Guide complete — the Frostwilds are yours to explore!$","Hoàn thành hướng dẫn — Frostwilds giờ là của bạn!"],["^Need (\\d+) goldfish — catch them at the fishing hole or from foxes\\.$","Cần $1 cá vàng — câu ở hố băng hoặc săn cáo."],["^STEP (\\d+) OF (\\d+)$","BƯỚC $1 / $2"],["^Trophy unlocked: (.+)$","Mở khoá thành tựu: $1"],["^Night (\\d+)$","Đêm $1"],["^Day (\\d+)$","Ngày $1"],["^Blood Moon · Night (\\d+)$","Trăng Máu · Đêm $1"],["^Final Siege$","Công thành Cuối"],["^Expedition · 10 Days$","Viễn chinh · 10 ngày"],["^Daily Sprint · (\\d{4}-\\d{2}-\\d{2})$","Chạy nước rút · $1"],["^Weather Shift \\+(\\d+)$","Dịch thời tiết +$1"],["^Blood Moon falls on Night (\\d+) — Standard rules, race the clock!$","Trăng Máu rơi vào Đêm $1 — luật Tiêu chuẩn, đua thời gian!"],["^OWL$","OWL"],["^Lv (\\d+) · (\\d+)% fuel$","Cấp $1 · $2% nhiên liệu"],["^Out — relight it!$","Tắt — thắp lại ngay!"],["^Lv (\\d+) · (\\d+)%$","Cấp $1 · $2%"],["^OUT$","TẮT"],["^Lv (\\d+)$","Cấp $1"],["^Campfire Lv (\\d+)$","Lửa trại Cấp $1"],["^Best today: Day (\\d+) · (.+)$","Hôm nay tốt nhất: Ngày $1 · $2"],["^Standard rules · race the clock$","Luật Tiêu chuẩn · đua thời gian"],["^Zone (\\d+) — (.+) \\(cold (.+)\\)$","Vùng $1 — $2 (lạnh $3)"],["^Camp Clearing · 1x$","Bãi Trại · 1x"],["^Frozen Pines · 1.55x$","Rừng Thông Băng · 1.55x"],["^Frostpeak Ruins · 2.2x$","Phế Tích Núi Băng · 2.2x"],["^The campfire is out! Gather wood and relight it with SPACE\\.$","Lửa trại đã tắt! Hãy kiếm gỗ và thắp lại bằng SPACE."],["^Thaw Mitts from the glowing ice crystal near camp with SPACE\\.$","Đánh thức Mitts khỏi tảng băng phát sáng gần trại bằng SPACE."],["^Campfire fuel is low — gather wood and stoke it with SPACE\\.$","Nhiên liệu lửa trại sắp hết — kiếm gỗ và thêm củi bằng SPACE."],["^Cook raw meat at the campfire \\(SPACE\\), then eat it \\(E\\)\\.$","Nấu thịt sống ở lửa trại (SPACE), rồi ăn (E)."],["^FINAL SIEGE — defeat the Frost Monarch! Sun Shards: (\\d+)\\/3\\.$","CÔNG THÀNH CUỐI — hạ Quân Vương Băng! Mảnh Thái Dương: $1/3."],["^Day (\\d+) — the Final Siege arrives tonight! Build a Sun Beacon with 3 Sun Shards \\(B\\), then press SPACE at it to face the Frost Monarch\\.$","Ngày $1 — Công thành Cuối đến tối nay! Xây Hải đăng Mặt Trời bằng 3 Mảnh Thái Dương (B), rồi nhấn SPACE để đối đầu Quân Vương Băng."],["^Gather wood and stone, then build defenses \\(B or hotkeys 1-4\\)\\. Hold SHIFT to sprint across the Frostwilds\\.$","Kiếm gỗ và đá, rồi xây công trình phòng thủ (B hoặc phím 1-4). Giữ SHIFT để chạy nhanh khắp Frostwilds."],["^Gather 3 Sun Shards: #1 from the Blood Alpha \\(Blood Moon\\), #2 at the Sun Shrine \\(353 m NE\\), #3 forged at a Forge\\. Mine Iron in the Frozen Pines \\(148 m\\+\\) and thaw Bran & Lyra\\.$","Thu thập 3 Mảnh Thái Dương: #1 từ Blood Alpha (Trăng Máu), #2 tại Đền Thái Dương (353 m ĐB), #3 rèn ở Lò rèn. Đào Sắt ở Rừng Thông Băng (148 m+) và đánh thức Bran & Lyra."],["^You hold 3 Sun Shards! Build the Sun Beacon \\(B\\), then press SPACE at it to summon the Frost Monarch\\.$","Bạn đã có 3 Mảnh Thái Dương! Xây Hải đăng Mặt Trời (B), rồi nhấn SPACE để triệu hồi Quân Vương Băng."],["^Your Forge is lit: craft tier-3 gear or forge Sun Shard #3 \\(B\\)\\.$","Lò rèn đã cháy: chế tạo trang bị bậc 3 hoặc rèn Mảnh Thái Dương #3 (B)."],["^Blizzard today: faster snow and 1\\.45x cold drain\\. Stay near fire and brave the storm\\.$","Hôm nay có bão tuyết: tuyết rơi nhanh hơn và lạnh tăng 1.45×. Ở gần lửa và vượt qua bão."],["^Keep the fire alive, gather Frost Crystals in Frostpeak Ruins \\(304m\\+\\), and prepare for the Final Siege on Night (\\d+) \\(Q changes camera\\)\\.$","Giữ lửa cháy, đào Pha lê Băng ở Phế Tích Núi Băng (304 m+), và chuẩn bị cho Công thành Cuối vào Đêm $1 (Q đổi góc nhìn)."],["^Victory! The Frost Monarch is defeated and the winter is broken\\.$","Chiến thắng! Quân Vương Băng đã bị hạ và mùa đông tan biến."],["^Endless mode — winter is broken\\. Build, explore and survive as long as you like\\.$","Chế độ vô tận — mùa đông đã tan. Cứ xây, khám phá và sống sót bao lâu tùy thích."],["^Night is here\\. Stay warm, defend camp and outlast the cold\\.$","Đêm xuống. Giữ ấm, bảo vệ trại và trụ vững trước cái lạnh."],["^Survive the Blood Moon! Watchtowers, walls and brazier light help\\.$","Sống sót qua Trăng Máu! Tháp canh, tường đá và chậu than sẽ giúp ích."],["^Aurora Night: emerald-teal skies ease the cold \\(0\\.65x drain\\)\\. Stay warm and survive\\.$","Đêm Cực Quang: bầu trời xanh lục làm dịu cái lạnh (lạnh 0.65×). Giữ ấm và sống sót."],["^Lv (\\d+) · (\\d+)%$","Cấp $1 · $2%"],["^Final Siege · Glacial Wrath$","Công thành Cuối · Thịnh Nộ Băng Giá"],["^Final Siege · Enraged$","Công thành Cuối · Nổi Giận"],["^Day (\\d+)\\/(\\d+) · Expedition · (.+) · Fire Lv (\\d+)$","Ngày $1/$2 · Viễn chinh · $3 · Lửa Cấp $4"],["^Day (\\d+) · Daily Sprint · (.+) · Fire Lv (\\d+)$","Ngày $1 · Chạy nước rút · $2 · Lửa Cấp $3"],["^Day (\\d+) · (.+) · Fire Lv (\\d+)$","Ngày $1 · $2 · Lửa Cấp $3"],["^The endless winter breaks and a golden sunrise floods the valley\\. Dude, Mitts, Bran and Lyra have outlasted Day (\\d+)!$","Mùa đông vô tận tan vỡ, bình minh vàng tràn khắp thung lũng. Dude, Mitts, Bran và Lyra đã trụ vững qua Ngày $1!"],["^The campfire could not hold back the Frostwilds\\. Gather wood faster, thaw Mitts early and keep a warm fire between expeditions — winter is patient, but so are you\\.$","Đống lửa không thể cản nổi Frostwilds. Hãy kiếm gỗ nhanh hơn, đánh thức Mitts sớm và giữ lửa ấm giữa các chuyến đi — mùa đông kiên nhẫn, nhưng bạn cũng vậy."],["^Victory!$","Chiến thắng!"],["^The Cold Won$","Cái Lạnh Đã Thắng"],["^The Long Night$","Đêm Dài"],["^Golden Sunrise$","Bình minh vàng"],["^Dude froze in the snow$","Dude đã chết cóng trong tuyết"],["^The Frost Monarch is defeated$","Quân Vương Băng đã bị hạ"]];
+  var _viRe = null;
+  function buildViRe() { if (!_viRe) { _viRe = []; for (var i = 0; i < VI_RULES_SRC.length; i++) _viRe.push([new RegExp(VI_RULES_SRC[i][0]), VI_RULES_SRC[i][1]]); } return _viRe; }
+  function T(en) { return (lang === 'vi' && VI[en]) ? VI[en] : en; }
+  function trDyn(en) {
+    if (lang !== 'vi' || !en) return en; var v = VI[en]; if (v) return v;
+    var re = buildViRe(); for (var i = 0; i < re.length; i++) { if (re[i][0].test(en)) return en.replace(re[i][0], re[i][1]); }
+    return en;
+  }
+  function trFinal(en) { return lang === 'vi' ? trDyn(en) : en; }
+  var _i18nNodes = null, _i18nAttrs = null;
+  var I18N_SKIP_IDS = { 'campfire-status': 1, 'val-hp': 1, 'val-warmth': 1, 'val-hunger': 1, 'day-display': 1, 'phase-display': 1, 'zone-text': 1, 'zone-badge': 1, 'camp-dist-text': 1, 'miniRegion': 1, 'miniLevel-text': 1, 'qt-day': 1, 'qt-title': 1, 'objective-text': 1, 'qt-shards': 1, 'qt-comps': 1, 'qt-fire': 1, 'lvlBadge': 1, 'charTitle': 1, 'eat-count': 1, 'res-wood': 1, 'res-stone': 1, 'res-meat': 1, 'res-cooked': 1, 'res-iron': 1, 'res-crystal': 1, 'res-shards': 1, 'res-bait': 1, 'res-goldfish': 1, 'res-fur': 1, 'bossName': 1, 'bossPhase': 1, 'promptKey': 1, 'promptText': 1, 'act-label': 1, 'tut-step': 1, 'tut-title': 1, 'tut-text': 1, 'tut-dots': 1, 'build-res-wood': 1, 'build-res-stone': 1, 'build-res-iron': 1, 'build-res-crystal': 1, 'build-res-shards': 1, 'build-res-goldfish': 1, 'build-res-fur': 1, 'album-sub': 1, 'wardrobe-sub': 1, 'daily-info': 1, 'btn-start-label': 1, 'gameover-stats': 1, 'menu-title': 1, 'menu-title-sub': 1, 'menu-subtitle': 1, 'coop-toggle': 1, 'time-icon': 1, 'zone-icon': 1, 'tut-skip': 0 };
+  function i18nRoots() { return doc.querySelectorAll('#menu-overlay, #hud, #tutorial, #pause-modal, #build-modal, #wardrobe-modal, #rotateOverlay'); }
+  function collectI18n() {
+    if (_i18nNodes) return; _i18nNodes = []; _i18nAttrs = [];
+    var roots = i18nRoots();
+    for (var r = 0; r < roots.length; r++) {
+      var w = doc.createTreeWalker(roots[r], NodeFilter.SHOW_TEXT, null, false), node;
+      while ((node = w.nextNode())) {
+        var pe = node.parentElement; if (!pe) continue;
+        if (I18N_SKIP_IDS[pe.id]) continue;
+        if (pe.closest('#toast-container, #banner, #tut-text, #tut-dots, #album-body, #wardrobe-body, #build-grid, script, style, kbd, .menu-kicker, .title-foot')) continue;
+        var raw = node.nodeValue, trim = raw.trim(); if (!trim || !VI[trim]) continue;
+        _i18nNodes.push({ node: node, en: raw, vi: (raw.indexOf(trim) > 0 ? ' ' : '') + VI[trim] + (raw.endsWith(' ') ? ' ' : '') });
+      }
+      var els = roots[r].querySelectorAll('[title], [aria-label], [placeholder]');
+      for (var e = 0; e < els.length; e++) {
+        var el = els[e]; if (I18N_SKIP_IDS[el.id]) continue; if (el.closest('#album-body, #toast-container, #tut-text, #tut-dots, #build-grid, .toast')) continue;
+        (function (el2) { ['title', 'aria-label', 'placeholder'].forEach(function (a) { var v = el2.getAttribute(a); if (v && VI[v]) _i18nAttrs.push({ el: el2, attr: a, en: v, vi: VI[v] }); }); })(el);
+      }
+    }
+  }
+  var TITLE_FOOT_EN = 'Explore 920 m of Frostwilds · Thaw Mitts, Bran &amp; Lyra · Build a camp that survives the night · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — <b>Full Winter</b>, <b>Expedition</b> (10 days) or <b>Daily Sprint</b> — or flip on <b>Local Co-op</b> for a second survivor. <b>First time?</b> A short guide walks you through the first steps · Trophies, leaderboard &amp; bestiary in <b>Records</b> · Capes &amp; banners in the <b>Wardrobe</b>.';
+  var TITLE_FOOT_VI = 'Khám phá 920 m Frostwilds · Đánh thức Mitts, Bran &amp; Lyra · Xây trại trụ qua đêm · Vượt Trăng Máu và phá vỡ mùa đông vô tận. Chọn độ khó &amp; hành trình — <b>Mùa đông đầy đủ</b>, <b>Viễn chinh</b> (10 ngày) hay <b>Chạy nước rút</b> — hoặc bật <b>Co-op 2 người</b> cho người sống sót thứ hai. <b>Lần đầu?</b> Hướng dẫn ngắn sẽ dẫn từng bước · Thành tựu, bảng xếp hạng &amp; sổ sinh vật ở <b>Kỷ lục</b> · Áo choàng &amp; cờ trại ở <b>Tủ đồ</b>.';
+  function applyStaticI18n() {
+    collectI18n(); var vi = lang === 'vi';
+    var tf = doc.querySelector('.title-foot'); if (tf) tf.innerHTML = vi ? TITLE_FOOT_VI : TITLE_FOOT_EN;
+    for (var i = 0; i < _i18nNodes.length; i++) { var it = _i18nNodes[i]; it.node.nodeValue = vi ? it.vi : it.en; }
+    for (var j = 0; j < _i18nAttrs.length; j++) { var a = _i18nAttrs[j]; a.el.setAttribute(a.attr, vi ? a.vi : a.en); }
+  }
+  function wardrobeOpen() { return !!(wardrobeModal && !wardrobeModal.classList.contains('hidden')); }
+  function updatePauseSub() {
+    if (!state.paused) return;
+    var pzName = T(zoneAt(player.x, player.z).name), mTxt = (state.mode === 'expedition' ? T('Expedition') + ' · ' : state.mode === 'daily' ? T('Daily Sprint') + ' · ' : '') + T(diff().name) + ' · ' + (lang === 'vi' ? 'Ngày ' : 'Day ') + state.day + ' · ' + pzName + (state.coop ? ' · 2P Co-op' : '') + ' · ' + T('Campfire') + ' ' + (lang === 'vi' ? 'Cấp ' : 'Lv ') + state.fireLevel + (state.fireLit ? ' (' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + (lang === 'vi' ? '% nhiên liệu)' : '% fuel)') : (lang === 'vi' ? ' (đã tắt)' : ' (out)'));
+    setText('pause-sub', mTxt);
+  }
+  function applyLang() {
+    doc.documentElement.lang = lang;
+    var seg = $('lang-seg'); if (seg) for (var i = 0; i < seg.children.length; i++) seg.children[i].setAttribute('aria-checked', seg.children[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+    applyStaticI18n(); refreshModePicker(); refreshDiffPicker(); refreshCoopUI(); refreshHintsText();
+    updateHUD(); renderBuild();
+    if (albumOpen()) renderAlbum();
+    if (wardrobeOpen()) renderWardrobe();
+    if (state.tutStep >= 1 && state.tutStep <= 4) updateTutorial();
+    if (!state.started) refreshContinueButton();
+    updatePauseSub();
+    try { var pit = (state.started && !state.over) ? getInteract() : null; refreshPromptUI(pit ? pit.label : ''); } catch (e) { }
+    if (!state.started && menuOverlay) menuOverlay.scrollTop = 0;
+  }
+  function setLang(l) {
+    lang = (l === 'vi') ? 'vi' : 'en';
+    try { if (window.localStorage) window.localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+    applyLang();
+  }
   var DIFF_KEY = 'dvw_3d_diff_v1', selectedDiff = 'standard';
   function refreshDiffPicker() { var btns = doc.querySelectorAll('.diff-btn'); for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-checked', btns[i].getAttribute('data-diff') === selectedDiff ? 'true' : 'false'); }
   function selectDiff(id) { if (!DIFFS[id]) return; selectedDiff = id; try { if (window.localStorage) window.localStorage.setItem(DIFF_KEY, id); } catch (e) { } refreshDiffPicker(); }
@@ -2324,7 +2417,7 @@
   function refreshModePicker() {
     var btns = doc.querySelectorAll('#mode-seg button'); for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-checked', btns[i].getAttribute('data-mode') === selectedMode ? 'true' : 'false');
     var dp = $('diff-picker'); if (dp) dp.classList.toggle('disabled', selectedMode === 'daily');
-    var di = $('daily-info'); if (di) { var dcur = (profile && profile.records && profile.records.daily) ? profile.records.daily[todayKey()] : null; di.textContent = dcur ? ('Best today: Day ' + dcur.day + ' · ' + fmtClock(dcur.clock)) : (selectedMode === 'daily' ? 'Standard rules · race the clock' : "Today's twist · race the clock"); }
+    var di = $('daily-info'); if (di) { var dcur = (profile && profile.records && profile.records.daily) ? profile.records.daily[todayKey()] : null; di.textContent = dcur ? trDyn('Best today: Day ' + dcur.day + ' · ' + fmtClock(dcur.clock)) : T(selectedMode === 'daily' ? 'Standard rules · race the clock' : "Today's twist · race the clock"); }
   }
   function selectMode(m) { if (m !== 'full' && m !== 'expedition' && m !== 'daily') return; selectedMode = m; try { if (window.localStorage) window.localStorage.setItem(MODE_KEY, m); } catch (e) { } refreshModePicker(); }
   var SKINS = [
@@ -2341,6 +2434,7 @@
   function setSkinColor(mat, hex) { if (!mat) return; mat.color.setHex(hex); if (OLD_THREE && mat.color.convertSRGBToLinear) mat.color.convertSRGBToLinear(); }
   function initSkinObjects() {
     if (skinState.flag) return;
+    initCoop2();
     var capeMat = new THREE.MeshStandardMaterial({ color: 0xef5a4c, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide }); lin(capeMat);
     var cape = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.86, 3, 3), capeMat); cape.position.set(0, 1.22, -0.36); cape.rotation.x = -0.2; cape.castShadow = true; dude.root.add(cape);
     var bx = 4.3, bz = 3.3, by = terrainH(bx, bz);
@@ -2360,7 +2454,7 @@
   }
   function applySkin(id) {
     var def = skinDef(id); if (!skinState.capeMat) return;
-    setSkinColor(skinState.capeMat, def.c1); setSkinColor(skinState.flagMat, def.c1); if (skinState.trimMat) setSkinColor(skinState.trimMat, def.c2);
+    setSkinColor(skinState.capeMat, def.c1); setSkinColor(skinState.flagMat, def.c1); if (skinState.trimMat) setSkinColor(skinState.trimMat, def.c2); if (p2CapeMat) setSkinColor(p2CapeMat, def.c1);
   }
   function updateSkin(dt) {
     if (!skinState.flag) return;
@@ -2376,21 +2470,23 @@
     var h = '<div class="skin-grid">';
     for (var i = 0; i < SKINS.length; i++) {
       var sk = SKINS[i], owned = !!profile.skins[sk.id], eq = profile.skin === sk.id, afford = state.goldfish >= sk.price;
-      h += '<button type="button" class="skin-card' + (eq ? ' equipped' : '') + (owned ? ' owned' : '') + (!owned && !afford ? ' lack' : '') + '" data-skin="' + sk.id + '"><span class="skin-swatch" style="--c1:' + sk.c1s + ';--c2:' + sk.c2s + '"></span><b>' + sk.name + '</b><small>' + sk.desc + '</small><em>' + (eq ? 'Equipped' : owned ? 'Owned · tap to equip' : sk.price + ' goldfish') + '</em></button>';
+      var em = eq ? T('Equipped') : owned ? T('Owned · tap to equip') : (sk.price + ' ' + T('goldfish'));
+      h += '<button type="button" class="skin-card' + (eq ? ' equipped' : '') + (owned ? ' owned' : '') + (!owned && !afford ? ' lack' : '') + '" data-skin="' + sk.id + '"><span class="skin-swatch" style="--c1:' + sk.c1s + ';--c2:' + sk.c2s + '"></span><b>' + T(sk.name) + '</b><small>' + T(sk.desc) + '</small><em>' + em + '</em></button>';
     }
-    h += '</div><p class="wardrobe-note">Earn goldfish by ice-fishing at the pond, from foxes, or by defeating bosses. Your cape, camp banner and equipped style are saved on this device and shown in every journey.</p>';
+    h += '</div><p class="wardrobe-note">' + T('Earn goldfish by ice-fishing at the pond, from foxes, or by defeating bosses. Your cape, camp banner and equipped style are saved on this device and shown in every journey.') + '</p>';
     body.innerHTML = h;
-    var sub = $('wardrobe-sub'); if (sub) sub.textContent = 'Goldfish: ' + state.goldfish + ' · ' + skinDef(profile.skin).name;
+    var sub = $('wardrobe-sub'); if (sub) sub.textContent = T('Goldfish') + ': ' + state.goldfish + ' · ' + T(skinDef(profile.skin).name);
   }
+
   function openWardrobe() { if (!profile) loadProfile(); ensureSkinProfile(); renderWardrobe(); if (wardrobeModal) { wardrobeModal.classList.remove('hidden'); keys = {}; joyEnd(); } }
   function closeWardrobe() { if (wardrobeModal) wardrobeModal.classList.add('hidden'); }
   function buyOrEquipSkin(id) {
     var def = skinDef(id); ensureSkinProfile();
     if (!profile.skins[id]) {
-      if (state.goldfish < def.price) { toast('Need ' + def.price + ' goldfish — catch them at the fishing hole or from foxes.', 'warn'); sfx.deny(); return; }
-      state.goldfish -= def.price; profile.skins[id] = true; profile.skin = id; sfx.build(); sfx.shard(); toast(def.name + ' unlocked & equipped!', 'success'); checkAchievements(); updateHUD(); saveGame();
-    } else if (profile.skin === id) { toast(def.name + ' is already equipped.', ''); return; }
-    else { profile.skin = id; sfx.build(); toast('Equipped: ' + def.name, 'success'); }
+      if (state.goldfish < def.price) { toast(trDyn('Need ' + def.price + ' goldfish — catch them at the fishing hole or from foxes.'), 'warn'); sfx.deny(); return; }
+      state.goldfish -= def.price; profile.skins[id] = true; profile.skin = id; sfx.build(); sfx.shard(); toast(lang === 'vi' ? 'Đã mở khoá & mặc ' + T(def.name) + '!' : def.name + ' unlocked & equipped!', 'success'); checkAchievements(); updateHUD(); saveGame();
+    } else if (profile.skin === id) { toast(lang === 'vi' ? T(def.name) + ' đang được mặc rồi.' : def.name + ' is already equipped.', ''); return; }
+    else { profile.skin = id; sfx.build(); toast(lang === 'vi' ? 'Đang mặc: ' + T(def.name) : 'Equipped: ' + def.name, 'success'); }
     applySkin(profile.skin); saveProfile(); renderWardrobe(); checkAchievements();
   }
   function shareResult() {
@@ -2401,34 +2497,64 @@
   }
   function albumOpen() { return !!(albumModal && !albumModal.classList.contains('hidden')); }
   function fmtClock(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), ss = sec % 60; return m + ':' + (ss < 10 ? '0' : '') + ss; }
+  VI['Fur collected'] = 'Lông thú đã thu';
+  VI['WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M mute · ESC pause'] = 'WASD di chuyển · SHIFT chạy nhanh · SPACE tương tác · E ăn · B xây · Q góc nhìn · M tắt tiếng · ESC tạm dừng';
+  VI['P1: WASD move · SHIFT sprint · SPACE interact · E eat · B build | P2: ARROW KEYS move + auto-fight | Q camera · ESC pause'] = 'P1: WASD di chuyển · SHIFT chạy nhanh · SPACE tương tác · E ăn · B xây | P2: PHÍM MŨI TÊN di chuyển + tự đánh | Q góc nhìn · ESC tạm dừng'; VI['species defeated'] = 'loài đã hạ'; VI['Defeated ×'] = 'Đã hạ ×'; VI['unlocked'] = 'đã mở'; VI['Top'] = 'Hạng'; VI['Local'] = 'Máy này';
+  function escHtml(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function renderAlbum() {
-    var body = $('album-body'); if (!body) return;
+    var body = $('album-body'); if (!body) return; var i;
     var rec = (profile && profile.records) || {}, stats = (profile && profile.stats) || {}, kills = (profile && profile.kills) || {}, ach = (profile && profile.ach) || {};
-    var won = achCount(), i, drec = (rec.daily && rec.daily[todayKey()]) || null, dailyTxt = drec ? 'Day ' + drec.day + ' · ' + fmtClock(drec.clock) : '—';
-    var winTxt = rec.bestWinDay ? 'Day ' + rec.bestWinDay : '—', fastTxt = rec.fastestWinClock ? fmtClock(rec.fastestWinClock) : '—';
-    var h = '<div class="album-sec"><div class="album-h">Camp Records<span>lifetime · saved on this device</span></div><div class="rec-grid">' +
-      '<div class="rec-card"><b>' + (rec.wins || 0) + '</b><small>Journeys won</small></div>' +
-      '<div class="rec-card"><b>' + winTxt + '</b><small>Earliest victory</small></div>' +
-      '<div class="rec-card"><b>' + fastTxt + '</b><small>Fastest victory</small></div>' +
-      '<div class="rec-card"><b>' + (rec.endlessBestDay ? 'Day ' + rec.endlessBestDay : '—') + '</b><small>Best endless day</small></div>' +
-      '<div class="rec-card"><b>' + (rec.runs || 0) + '</b><small>Journeys started</small></div>' +
-      '<div class="rec-card"><b>' + (rec.deaths || 0) + '</b><small>Times frozen</small></div>' +
-      '<div class="rec-card"><b>' + (stats.goldfish || 0) + '</b><small>Goldfish caught</small></div>' +
-      '<div class="rec-card"><b>' + (stats.trades || 0) + '</b><small>Trader deals</small></div>' +
-      '<div class="rec-card"><b>' + (rec.expWins || 0) + '</b><small>Expedition wins</small></div>' +
-      '<div class="rec-card"><b>' + dailyTxt + '</b><small>Today\'s Daily best</small></div>' +
+    var won = achCount(), drec = (rec.daily && rec.daily[todayKey()]) || null, vDay = (lang === 'vi' ? 'Ngày ' : 'Day ');
+    var dailyTxt = drec ? vDay + drec.day + ' · ' + fmtClock(drec.clock) : '—';
+    var winTxt = rec.bestWinDay ? vDay + rec.bestWinDay : '—', fastTxt = rec.fastestWinClock ? fmtClock(rec.fastestWinClock) : '—';
+    var h = '<div class="album-sec"><div class="album-h">' + T('Camp Records') + '<span>' + T('lifetime · saved on this device') + '</span></div><div class="rec-grid">' +
+      '<div class="rec-card"><b>' + (rec.wins || 0) + '</b><small>' + T('Journeys won') + '</small></div>' +
+      '<div class="rec-card"><b>' + winTxt + '</b><small>' + T('Earliest victory') + '</small></div>' +
+      '<div class="rec-card"><b>' + fastTxt + '</b><small>' + T('Fastest victory') + '</small></div>' +
+      '<div class="rec-card"><b>' + (rec.endlessBestDay ? vDay + rec.endlessBestDay : '—') + '</b><small>' + T('Best endless day') + '</small></div>' +
+      '<div class="rec-card"><b>' + (rec.runs || 0) + '</b><small>' + T('Journeys started') + '</small></div>' +
+      '<div class="rec-card"><b>' + (rec.deaths || 0) + '</b><small>' + T('Times frozen') + '</small></div>' +
+      '<div class="rec-card"><b>' + (stats.goldfish || 0) + '</b><small>' + T('Goldfish caught') + '</small></div>' +
+      '<div class="rec-card"><b>' + (stats.fur || 0) + '</b><small>' + T('Fur collected') + '</small></div>' +
+      '<div class="rec-card"><b>' + (stats.trades || 0) + '</b><small>' + T('Trader deals') + '</small></div>' +
+      '<div class="rec-card"><b>' + (rec.expWins || 0) + '</b><small>' + T('Expedition wins') + '</small></div>' +
+      '<div class="rec-card"><b>' + dailyTxt + '</b><small>' + T("Today's Daily best") + '</small></div>' +
       '</div></div>';
-    h += '<div class="album-sec"><div class="album-h">Trophies<span>' + won + ' / ' + ACHIEVEMENTS.length + ' unlocked</span></div><div class="ach-grid">';
-    for (i = 0; i < ACHIEVEMENTS.length; i++) { var a = ACHIEVEMENTS[i], on = !!ach[a.id]; h += '<div class="ach-card ' + (on ? 'unlocked' : 'locked') + '"><img src="assets/ui/' + a.icon + '.svg" alt="" loading="lazy"><div><b>' + a.name + '</b><small>' + a.desc + '</small><em>' + (on ? 'Unlocked' : 'Locked') + '</em></div></div>'; }
+    /* leaderboard */
+    var lbUrl = leaderboardUrl(), lbName = (profile && profile.name) || 'Survivor';
+    var lbStatus = lbUrl ? (LB_TOP ? T('online') + ' · top ' + LB_TOP.length : (LB_LOADING ? T('loading…') : (LB_ERR ? 'offline' : T('online')))) : T('local bests');
+    h += '<div class="album-sec"><div class="album-h">' + T('Leaderboard') + '<span>' + lbStatus + '</span><span class="lb-tools"><button class="lb-btn" id="lb-rename" type="button">' + T('Name') + ': ' + escHtml(lbName) + '</button>' + (lbUrl ? '<button class="lb-btn" id="lb-refresh" type="button">' + T('Refresh') + '</button>' : '') + '</span></div><div class="lb-list">';
+    var rows = '';
+    if (lbUrl && LB_TOP && LB_TOP.length) {
+      for (i = 0; i < Math.min(LB_TOP.length, 10); i++) {
+        var e2 = LB_TOP[i]; var eDiff = DIFFS[e2.difficulty] ? DIFFS[e2.difficulty].name : 'Standard';
+        rows += '<div class="lb-row' + (e2.name === lbName ? ' me' : '') + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + escHtml(e2.name || 'Survivor') + '</span><span class="lb-meta">' + T(lbModeLabel(e2.mode)) + ' · ' + T(eDiff) + '</span><span class="lb-day">' + vDay + e2.day + '</span></div>';
+      }
+    } else {
+      var loc = localTopRuns(5);
+      for (i = 0; i < loc.length; i++) {
+        var r2 = loc[i]; var rDiff = DIFFS[r2.diff] ? DIFFS[r2.diff].name : 'Standard';
+        rows += '<div class="lb-row' + (i === 0 ? ' me' : '') + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + escHtml(lbName) + '</span><span class="lb-meta">' + T(lbModeLabel(r2.mode)) + ' · ' + T(rDiff) + ' · ' + fmtClock(r2.c) + '</span><span class="lb-day">' + vDay + r2.d + '</span></div>';
+      }
+    }
+    h += rows || ('<div class="lb-note">' + T('No runs yet — win a journey or break the winter to post a score!') + '</div>');
+    h += '</div><p class="lb-note">' + T(lbUrl ? 'Online leaderboard: top survivors by days outlasted. Local bests are kept on this device.' : 'Online leaderboard is not configured — showing your local bests. Run server/server.js to host the shared leaderboard.') + '</p></div>';
+    /* trophies */
+    h += '<div class="album-sec"><div class="album-h">' + T('Trophies') + '<span>' + won + ' / ' + ACHIEVEMENTS.length + ' ' + T('unlocked') + '</span></div><div class="ach-grid">';
+    for (i = 0; i < ACHIEVEMENTS.length; i++) { var a = ACHIEVEMENTS[i], on = !!ach[a.id]; h += '<div class="ach-card ' + (on ? 'unlocked' : 'locked') + '"><img src="assets/ui/' + a.icon + '.svg" alt="" loading="lazy"><div><b>' + T(a.name) + '</b><small>' + T(a.desc) + '</small><em>' + (on ? T('Unlocked') : T('Locked')) + '</em></div></div>'; }
     h += '</div></div>';
+    /* bestiary */
     var seen = 0; for (i = 0; i < BESTIARY.length; i++) if ((kills[BESTIARY[i].kind] || 0) > 0) seen++;
-    h += '<div class="album-sec"><div class="album-h">Bestiary<span>' + seen + ' / ' + BESTIARY.length + ' species defeated</span></div><div class="beast-grid">';
-    for (i = 0; i < BESTIARY.length; i++) { var b = BESTIARY[i], kc = kills[b.kind] || 0; h += '<div class="beast-card ' + (kc ? '' : 'locked') + '"><img src="assets/ui/' + b.icon + '.svg" alt="" loading="lazy"><div><b>' + b.name + '</b><small>' + (kc ? b.desc : 'Undiscovered — not yet defeated in the Frostwilds.') + '</small><em>' + (kc ? 'Defeated ×' + kc : 'Unknown') + '</em></div></div>'; }
+    h += '<div class="album-sec"><div class="album-h">' + T('Bestiary') + '<span>' + seen + ' / ' + BESTIARY.length + ' ' + T('species defeated') + '</span></div><div class="beast-grid">';
+    for (i = 0; i < BESTIARY.length; i++) { var b = BESTIARY[i], kc = kills[b.kind] || 0; h += '<div class="beast-card ' + (kc ? '' : 'locked') + '"><img src="assets/ui/' + b.icon + '.svg" alt="" loading="lazy"><div><b>' + T(b.name) + '</b><small>' + (kc ? T(b.desc) : T('Undiscovered — not yet defeated in the Frostwilds.')) + '</small><em>' + (kc ? T('Defeated ×') + kc : T('Unknown')) + '</em></div></div>'; }
     h += '</div></div>';
     body.innerHTML = h;
-    var sub = $('album-sub'); if (sub) sub.textContent = 'Trophy Cabin · ' + won + '/' + ACHIEVEMENTS.length + ' trophies · ' + seen + '/' + BESTIARY.length + ' species';
+    var sub = $('album-sub'); if (sub) sub.textContent = (lang === 'vi' ? 'Trophy Cabin · ' + won + '/' + ACHIEVEMENTS.length + ' thành tựu · ' + seen + '/' + BESTIARY.length + ' loài' : 'Trophy Cabin · ' + won + '/' + ACHIEVEMENTS.length + ' trophies · ' + seen + '/' + BESTIARY.length + ' species');
+    var rn = $('lb-rename'); if (rn) rn.addEventListener('click', function () { var v = window.prompt(T('Name') + ':', (profile && profile.name) || 'Survivor'); if (v && v.trim()) { profile.name = v.trim().slice(0, 16); saveProfile(); renderAlbum(); } });
+    var rf = $('lb-refresh'); if (rf) rf.addEventListener('click', function () { LB_TOP = null; LB_ERR = ''; renderAlbum(); fetchLeaderboard(); });
   }
-  function openAlbum() { if (!profile) loadProfile(); renderAlbum(); if (albumModal) { albumModal.classList.remove('hidden'); keys = {}; joyEnd(); } }
+
+  function openAlbum() { if (!profile) loadProfile(); renderAlbum(); if (albumModal) { albumModal.classList.remove('hidden'); keys = {}; joyEnd(); } if (leaderboardUrl()) fetchLeaderboard(); }
   function closeAlbum() { if (albumModal) albumModal.classList.add('hidden'); }
   function tryRevive() {
     if (!state.over || state.victory || state.reviveUsed) return;
@@ -2449,8 +2575,151 @@
     sfx.fire(); sfx.shard(); toast('Second Wind! The fire in your chest flares back to life.', 'success'); showBanner('Second Wind', 'The Spark Returns', 'The frost recoils — one more chance to break the winter.', 'quest');
     saveGame(true); updateHUD();
   }
+
+  /* ---------------------------------------------------------------- Local 2P co-op ("Second Survivor"), guided tutorial & leaderboard helpers */
+  var COOP_KEY = 'dvw_3d_coop_v1', selectedCoop = false;
+  var p2 = { x: 2.4, z: 6.0, yaw: Math.PI, anim: 0, swing: 0, cd: 0, active: false, glb: null };
+  var dude2 = makeDude(); dude2.root.visible = false; dude2.root.add(contactShadow(0.68)); scene.add(dude2.root);
+  var p2Cape = null, p2CapeMat = null;
+  function initCoop2() {
+    if (p2Cape) return;
+    p2CapeMat = new THREE.MeshStandardMaterial({ color: 0xef5a4c, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide }); lin(p2CapeMat);
+    p2Cape = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.86, 3, 3), p2CapeMat); p2Cape.position.set(0, 1.22, -0.36); p2Cape.rotation.x = -0.2; p2Cape.castShadow = true; dude2.root.add(p2Cape);
+    if (typeof profile !== 'undefined' && profile) { applySkin(profile.skin); }
+  }
+  function upgradeDude2() {
+    initCoop2();
+    if (p2.glb || !bobTemplates.dude) return;
+    var glb = cloneBobModel('dude'); if (!glb) return;
+    releaseRig(dude2.rig, dude2.root); glb.root.position.y = 0; dude2.root.add(glb.root); dude2.rig = glb.root; p2.glb = glb;
+  }
+  function syncCoop2() {
+    var on = !!state.coop; p2.active = on; dude2.root.visible = on;
+    if (on) { dude2.root.position.set(p2.x, terrainH(p2.x, p2.z), p2.z); dude2.root.rotation.y = p2.yaw; }
+  }
+  function placeCoop2() {
+    initCoop2();
+    var px = player.x + 1.9, pz = player.z + 0.7, r = Math.hypot(px, pz), lim = WORLD_R - 1.4;
+    if (r > lim) { px *= lim / r; pz *= lim / r; }
+    if (px * px + pz * pz < 2.8 * 2.8) { px = player.x - 1.9; pz = player.z + 0.7; }
+    p2.x = px; p2.z = pz; p2.yaw = player.yaw; p2.anim = 0; p2.swing = 0; p2.cd = 0;
+    syncCoop2();
+  }
+  function collideP2() {
+    var pr = 0.55;
+    function push(ox, oz, orad) { var dx = p2.x - ox, dz = p2.z - oz, d = Math.hypot(dx, dz), m = orad + pr; if (d < m) { if (d < 0.001) { dx = 1; dz = 0; d = 1; } p2.x = ox + dx / d * m; p2.z = oz + dz / d * m; } }
+    push(0, 0, 1.7); var i, o;
+    for (i = 0; i < buildings.length; i++) { o = buildings[i]; push(o.x, o.z, o.type === 'fence' ? 0.75 : o.type === 'stone_wall' ? 0.85 : o.radius * 0.82); }
+    for (i = 0; i < trees.length; i++) { o = trees[i]; if (o.alive) push(o.x, o.z, o.colR || 0.62); }
+    for (i = 0; i < rocks.length; i++) { o = rocks[i]; if (o.alive) push(o.x, o.z, o.colR || 0.7); }
+    for (i = 0; i < solidProps.length; i++) { o = solidProps[i]; push(o.x, o.z, o.r); }
+    for (i = 0; i < nodes.length; i++) { o = nodes[i]; if (o.alive) push(o.x, o.z, 1.4); }
+    push(shrine.x, shrine.z, 2.2);
+    var rr = Math.sqrt(p2.x * p2.x + p2.z * p2.z), rlim = WORLD_R - 1.0; if (rr > rlim) { p2.x *= rlim / rr; p2.z *= rlim / rr; }
+  }
+  function updateCoop2(dt) {
+    if (!state.started || state.over || !state.coop) return;
+    var ix = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0), iz = (keys.arrowup ? 1 : 0) - (keys.arrowdown ? 1 : 0); var mag = Math.hypot(ix, iz); if (mag > 1) { ix /= mag; iz /= mag; mag = 1; }
+    var az = CAMS[camI].az, gx = ix * Math.cos(az) - iz * Math.sin(az), gz = -ix * Math.sin(az) - iz * Math.cos(az), moving = mag > 0.12;
+    if (moving) {
+      var spd = 6.4; p2.x += gx * spd * dt; p2.z += gz * spd * dt; var ty = Math.atan2(gx, gz), dy = ty - p2.yaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU; p2.yaw += dy * Math.min(1, dt * 15);
+    }
+    collideP2();
+    p2.cd = Math.max(0, p2.cd - dt); p2.swing = Math.max(0, p2.swing - dt);
+    var best = null, bd = 1e9;
+    for (var i = 0; i < entities.length; i++) { var e = entities[i]; if (e.dead || !e.hostile) continue; var d2 = dist2(p2.x, p2.z, e.x, e.z); if (d2 < bd && Math.sqrt(d2) < 2.9 + e.radius * 0.85) { bd = d2; best = e; } }
+    if (best) {
+      var dx = best.x - p2.x, dz = best.z - p2.z, dd = Math.hypot(dx, dz) || 1; p2.yaw = Math.atan2(dx, dz);
+      if (p2.cd <= 0) { p2.cd = 0.44; p2.swing = 0.34; var dmg = Math.max(8, Math.round(combatDmg() * 0.8)); hitEnemy(best, dmg, 'player'); }
+    }
+    p2.anim += dt * (moving ? 9.5 : 3);
+    if (p2.glb) { p2.glb.playClip(p2.swing > 0 ? 'attack' : moving ? 'walk' : 'idle', p2.swing > 0 ? 2.5 : moving ? 1.8 : 1); }
+    else {
+      var rig2 = dude2.rig; rig2.position.y = moving ? Math.abs(Math.sin(p2.anim)) * 0.1 : Math.sin(state.t * 2.1 + 1.2) * 0.025; rig2.rotation.z = moving ? Math.sin(p2.anim) * 0.04 : 0;
+      var wa = moving ? Math.sin(p2.anim) * 0.62 : 0, ease2 = 1 - Math.exp(-dt * 14); dude2.armL.rotation.x = lerp(dude2.armL.rotation.x, wa, ease2);
+      if (p2.swing > 0) { var sw = 1 - p2.swing / 0.34; dude2.armR.rotation.x = sw < 0.28 ? lerp(-0.15, -0.85, sw / 0.28) : lerp(-0.85, 1.95, Math.pow((sw - 0.28) / 0.72, 0.65)); }
+      else dude2.armR.rotation.x = lerp(dude2.armR.rotation.x, -0.15 - wa * 0.55, ease2);
+    }
+    if (p2Cape) { p2Cape.rotation.x = lerp(p2Cape.rotation.x, moving ? -0.62 : -0.2, Math.min(1, dt * 6)); p2Cape.rotation.z = Math.sin(state.t * 1.9 + 1.4) * 0.05 + (moving ? Math.sin(state.t * 9.5 + 1.1) * 0.045 : 0); }
+    dude2.root.position.set(p2.x, terrainH(p2.x, p2.z), p2.z); dude2.root.rotation.y = p2.yaw;
+  }
+  function refreshCoopUI() {
+    var on = state.started && !state.over ? !!state.coop : !!selectedCoop;
+    var b = $('coop-toggle'); if (b) b.setAttribute('aria-pressed', selectedCoop ? 'true' : 'false');
+    var seg = $('coop-seg'); if (seg) for (var i = 0; i < seg.children.length; i++) seg.children[i].setAttribute('aria-checked', seg.children[i].getAttribute('data-coop') === (on ? 'on' : 'off') ? 'true' : 'false');
+  }
+  function selectCoop(on) {
+    selectedCoop = !!on; try { if (window.localStorage) window.localStorage.setItem(COOP_KEY, selectedCoop ? '1' : '0'); } catch (e) { }
+    refreshCoopUI(); if (!state.started) toast(selectedCoop ? 'Local co-op on — player 2 joins with the arrow keys when the journey begins.' : 'Local co-op off — solo journey.', '');
+  }
+  function setCoopLive(on) {
+    on = !!on; if (state.coop === on) { refreshCoopUI(); return; }
+    state.coop = on; selectedCoop = on; try { if (window.localStorage) window.localStorage.setItem(COOP_KEY, on ? '1' : '0'); } catch (e) { }
+    if (on) {
+      placeCoop2(); if (profile) { profile.stats.coopRuns = (profile.stats.coopRuns || 0) + 1; saveProfile(); }
+      toast('Second Survivor joined! P2 moves with the arrow keys and auto-fights.', 'success'); showBanner('2P Co-op', 'Second Survivor Joined', 'Arrow keys move player 2 · shared fire, pantry and gear.', 'quest');
+    } else { syncCoop2(); toast('Player 2 left the camp.', ''); }
+    refreshCoopUI(); refreshHintsText(); checkAchievements(); saveGame(true);
+  }
+  function refreshHintsText() {
+    var el = $('desktopHints'); if (!el) return;
+    var en = state.coop ? 'P1: WASD move · SHIFT sprint · SPACE interact · E eat · B build | P2: ARROW KEYS move + auto-fight | Q camera · ESC pause' : 'WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M mute · ESC pause';
+    el.textContent = (typeof trFinal === 'function' ? trFinal(en) : en);
+  }
+  /* ----- guided tutorial ----- */
+  function tutSteps() {
+    return [
+      { t: T('Move around'), d: T('Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or drag the left joystick — cover 5 metres.') },
+      { t: T('Gather 4 wood'), d: T('Walk up to a pine tree: Dude chops and gathers automatically. One tree gives 5 wood.') },
+      { t: T('Keep the fire alive'), d: T('Return to the campfire and press <kbd>SPACE</kbd> (or tap the glowing button) to stoke it with wood.') },
+      { t: T('Thaw Mitts'), d: T('Walk to the glowing ice crystal by the fire and press <kbd>SPACE</kbd> to thaw Mitts — he will gather wood for you.') }
+    ];
+  }
+  function hideTutorial() { var el = $('tutorial'); if (el) el.classList.add('hidden'); }
+  function updateTutorial() {
+    var el = $('tutorial'); if (!el) return; var st = state.tutStep;
+    if (!(st >= 1 && st <= 4)) { el.classList.add('hidden'); return; }
+    var steps = tutSteps(), cur = steps[st - 1];
+    setText('tut-step', trDyn('STEP ' + st + ' OF ' + steps.length)); setText('tut-title', cur.t);
+    var tx = $('tut-text'); if (tx) tx.innerHTML = cur.d;
+    var dots = $('tut-dots'); if (dots) { var h = ''; for (var i = 0; i < steps.length; i++) h += '<i class="' + (i + 1 < st ? 'done' : i + 1 === st ? 'now' : '') + '"></i>'; dots.innerHTML = h; }
+    el.classList.remove('hidden'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  function finishTutorial(skipped) {
+    state.tutStep = 0; hideTutorial(); if (profile) { profile.tutorialDone = true; saveProfile(); }
+    if (skipped) toast('Guide skipped — the How to Play book in Pause has every tip.', ''); else { toast('Guide complete — the Frostwilds are yours to explore!', 'success'); sfx.shard(); }
+  }
+  function advanceTutorial() {
+    if (!(state.tutStep >= 1 && state.tutStep <= 4)) return; state.tutStep++;
+    if (state.tutStep > 4) finishTutorial(false); else { sfx.build(); updateTutorial(); }
+  }
+  function startTutorialIfNeeded() {
+    if (profile && !profile.tutorialDone) { state.tutStep = 1; state.tutMove = 0; state.tutWood = 0; state.tutStoke = 0; updateTutorial(); } else { state.tutStep = 0; hideTutorial(); }
+  }
+  function tutorialTick() {
+    if (!state.started || state.over) return; var st = state.tutStep;
+    if (st === 1 && state.tutMove >= 5) advanceTutorial();
+    else if (st === 2 && state.wood >= 4) advanceTutorial();
+    else if (st === 3 && state.tutStoke) advanceTutorial();
+    else if (st === 4 && state.thawed) advanceTutorial();
+  }
+  /* ----- leaderboard (local runs log + optional online server) ----- */
+  var LB_TOP = null, LB_LOADING = false, LB_ERR = '';
+  function leaderboardUrl() { var m = doc.querySelector('meta[name="dvw-leaderboard"]'); return (typeof window.DVW_LEADERBOARD_URL === 'string' && window.DVW_LEADERBOARD_URL) || (m && m.content) || ''; }
+  function localTopRuns(n) {
+    var log = (profile && profile.records && Array.isArray(profile.records.runsLog)) ? profile.records.runsLog.slice() : [];
+    log.sort(function (a, b) { return (b.d - a.d) || (a.c - b.c); });
+    return log.slice(0, n || 5);
+  }
+  function lbModeLabel(m) { return m === 'expedition' ? 'Expedition' : m === 'daily' ? 'Daily' : 'Full Winter'; }
+  function fetchLeaderboard() {
+    var url = leaderboardUrl(); if (!url || LB_LOADING) { renderAlbum(); return; }
+    LB_LOADING = true; LB_ERR = '';
+    fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); }).then(function (j) { LB_TOP = Array.isArray(j && j.top) ? j.top : []; LB_LOADING = false; if (albumOpen()) renderAlbum(); }).catch(function () { LB_ERR = 'offline'; LB_LOADING = false; if (albumOpen()) renderAlbum(); });
+  }
   function initOptions() {
     try { var ds = window.localStorage ? window.localStorage.getItem(DIFF_KEY) : null; if (DIFFS[ds]) selectedDiff = ds; } catch (e) { }
+    try { selectedCoop = window.localStorage ? window.localStorage.getItem(COOP_KEY) === '1' : false; } catch (e) { }
     refreshDiffPicker();
     var dbtns = doc.querySelectorAll('.diff-btn'); for (var i = 0; i < dbtns.length; i++) (function (b) { b.addEventListener('click', function () { selectDiff(b.getAttribute('data-diff')); if (!state.started) toast('Difficulty: ' + DIFFS[selectedDiff].name + ' — applies to your next journey', ''); }); })(dbtns[i]);
     var qseg = $('quality-seg'); if (qseg) for (var j = 0; j < qseg.children.length; j++) (function (b) { b.addEventListener('click', function () { applyQuality(b.getAttribute('data-q'), true); }); })(qseg.children[j]);
@@ -2458,21 +2727,28 @@
     var mbtns = doc.querySelectorAll('#mode-seg button'); for (var mi = 0; mi < mbtns.length; mi++) (function (b) { b.addEventListener('click', function () { selectMode(b.getAttribute('data-mode')); if (!state.started) toast(selectedMode === 'full' ? 'Journey: Full Winter · 30 days' : selectedMode === 'expedition' ? 'Journey: Expedition · Final Siege on Night 10' : 'Journey: Daily Sprint · Standard rules · ' + todayKey(), ''); }); })(mbtns[mi]);
     refreshModePicker();
     var wb = $('wardrobe-body'); if (wb) wb.addEventListener('click', function (ev) { var card = ev.target && ev.target.closest ? ev.target.closest('.skin-card') : null; if (card) buyOrEquipSkin(card.getAttribute('data-skin')); });
+    var ct = $('coop-toggle'); if (ct) ct.addEventListener('click', function () { selectCoop(!selectedCoop); });
+    var cseg = $('coop-seg'); if (cseg) for (var ci = 0; ci < cseg.children.length; ci++) (function (b) { b.addEventListener('click', function () { var on = b.getAttribute('data-coop') === 'on'; if (state.started && !state.over) setCoopLive(on); else { selectCoop(on); refreshCoopUI(); } }); })(cseg.children[ci]);
+    var lseg = $('lang-seg'); if (lseg) for (var li = 0; li < lseg.children.length; li++) (function (b) { b.addEventListener('click', function () { if (typeof setLang === 'function') setLang(b.getAttribute('data-lang')); }); })(lseg.children[li]);
+    var ts = $('tut-skip'); if (ts) ts.addEventListener('click', function () { if (state.tutStep >= 1 && state.tutStep <= 4) finishTutorial(true); });
+    refreshCoopUI(); refreshHintsText(); autoPortrait();
+    try { var savedL = window.localStorage ? window.localStorage.getItem(LANG_KEY) : null; lang = (savedL === 'vi' || savedL === 'en') ? savedL : (((navigator.language || '').toLowerCase().indexOf('vi') === 0) ? 'vi' : 'en'); } catch (e) { }
+    applyLang();
   }
   function closeAllSheets() { closeBuild(); closeHelp(); closeAlbum(); closeWardrobe(); if (pauseModal) pauseModal.classList.add('hidden'); doc.body.classList.remove('paused'); }
   var bannerTO = null;
   function showBanner(kicker, title, sub, cls) {
     var el = $('banner'); if (!el) return;
-    setText('bannerKicker', kicker || ''); setText('bannerTitle', title || ''); setText('bannerSub', sub || '');
+    setText('bannerKicker', trDyn(kicker || '')); setText('bannerTitle', trDyn(title || '')); setText('bannerSub', trDyn(sub || ''));
     el.className = ''; void el.offsetWidth; el.className = 'show ' + (cls || 'quest');
     doc.body.classList.add('banner-on'); if (bannerTO) clearTimeout(bannerTO);
     bannerTO = setTimeout(function () { doc.body.classList.remove('banner-on'); bannerTO = null; }, 3450);
   }
   function refreshPromptUI(raw) {
     var pe = $('nearestPrompt'), pk = $('promptKey'), pt = $('promptText'), ab = $('btn-touch-interact'), al = $('act-label');
-    var m = /^\[SPACE\]\s*(.*)$/i.exec(raw || ''), use = !!m, txt = use ? m[1] : (raw || '');
+    var m = /^\[SPACE\]\s*(.*)$/i.exec(raw || ''), use = !!m, txt = trDyn(use ? m[1] : (raw || ''));
     if (pe) { if (!txt) { pe.classList.add('hidden'); if (pt) pt.textContent = ''; } else { pe.classList.remove('hidden'); pe.classList.toggle('no-key', !use); if (pt && pt.textContent !== txt) pt.textContent = txt; if (pk) pk.textContent = COARSE ? 'TAP' : 'SPACE'; } }
-    if (ab) ab.classList.toggle('ctx-use', use); if (al) al.textContent = use ? 'Use' : 'Strike';
+    if (ab) ab.classList.toggle('ctx-use', use); if (al) al.textContent = use ? T('Use') : T('Strike');
   }
   function manualStrike() {
     if (!state.started || state.over || state.paused || sheetOpen()) return;
@@ -2532,7 +2808,7 @@
     var pb = $('btn-pause'); if (pb) { pb.classList.toggle('paused', state.paused); pb.setAttribute('aria-pressed', state.paused ? 'true' : 'false'); pb.title = state.paused ? 'Resume (Esc)' : 'Pause (Esc)'; }
     var pm = pauseModal || $('pause-modal'); if (pm) pm.classList.toggle('hidden', !state.paused);
     doc.body.classList.toggle('paused', state.paused);
-    if (state.paused) setText('pause-sub', (state.mode === 'expedition' ? 'Expedition · ' : state.mode === 'daily' ? 'Daily Sprint · ' : '') + diff().name + ' · Day ' + state.day + ' · ' + zoneAt(player.x, player.z).name + ' · Campfire Lv ' + state.fireLevel + (state.fireLit ? ' (' + Math.round(state.fuel / FIRE_MAX[state.fireLevel] * 100) + '% fuel)' : ' (out)'));
+    if (state.paused) updatePauseSub();
   }
   /* ---------------------------------------------------------------- Auto-save & Continue (localStorage dvw_3d_save_v2) */
   var SAVE_KEY = 'dvw_3d_save_v2', SAVE_INTERVAL = 25, saveT = SAVE_INTERVAL;
@@ -2544,10 +2820,10 @@
     var cb = $('btn-continue-game'), sv = readSave(), has = !!sv;
     if (cb) {
       cb.classList.toggle('hidden', !has); cb.style.display = has ? '' : 'none';
-      if (has) { var sday = 1 + Math.floor(numOr(sv.clock, 8, 0, 1e7) / CYCLE); setText('continue-info', (sv.mode === 'expedition' ? 'Day ' + Math.min(10, sday) + '/10' : 'Day ' + sday) + ' · ' + (sv.mode === 'daily' ? 'Daily Sprint · ' : sv.mode === 'expedition' ? 'Expedition · ' : '') + (DIFFS[sv.diff] ? DIFFS[sv.diff].name : 'Standard') + ' · Fire Lv ' + Math.round(numOr(sv.fireLevel, 1, 1, 5))); }
+      if (has) { var sday = 1 + Math.floor(numOr(sv.clock, 8, 0, 1e7) / CYCLE); setText('continue-info', trDyn((sv.mode === 'expedition' ? 'Day ' + Math.min(10, sday) + '/10' : 'Day ' + sday) + ' · ' + (sv.mode === 'daily' ? 'Daily Sprint · ' : sv.mode === 'expedition' ? 'Expedition · ' : '') + T(DIFFS[sv.diff] ? DIFFS[sv.diff].name : 'Standard') + ' · Fire Lv ' + Math.round(numOr(sv.fireLevel, 1, 1, 5)))); }
     }
     var sb = $('btn-start-game'), lbl = $('btn-start-label');
-    if (sb && lbl) { sb.classList.remove('hidden'); sb.style.display = ''; lbl.textContent = state.over ? 'Play Again' : (has ? 'New Journey' : 'Begin Journey'); }
+    if (sb && lbl) { sb.classList.remove('hidden'); sb.style.display = ''; lbl.textContent = T(state.over ? 'Play Again' : (has ? 'New Journey' : 'Begin Journey')); }
   }
   function numOr(v, def, lo, hi) { v = +v; if (!isFinite(v)) return def; if (lo != null && v < lo) v = lo; if (hi != null && v > hi) v = hi; return v; }
   function saveGame(force) {
@@ -2556,7 +2832,7 @@
       if (!window.localStorage) return false;
       var bs = [], i, b;
       for (i = 0; i < buildings.length; i++) { b = buildings[i]; bs.push({ t: b.type, x: +b.x.toFixed(2), z: +b.z.toFixed(2), r: +(b.rot || 0).toFixed(3), f: b.fuel ? +b.fuel.toFixed(1) : 0, hp: Math.max(1, Math.round(b.hp)) }); }
-      var data = { v: 2, savedAt: Date.now(), clock: +state.clock.toFixed(2), hp: +state.hp.toFixed(1), warmth: +state.warmth.toFixed(1), hunger: +state.hunger.toFixed(1), wood: state.wood, stone: state.stone, meat: state.meat, cooked: state.cooked, bait: state.bait, goldfish: state.goldfish, iron: state.iron, crystal: state.crystal, shards: state.shards, ironAxe: !!state.ironAxe, furCoat: !!state.furCoat, frostAxe: !!state.frostAxe, frostArmor: !!state.frostArmor, flamethrower: !!state.flamethrower, forgeShard: !!state.forgeShard, shardAlpha: !!state.shardAlpha, diff: state.diff, goldfishCharm: !!state.goldfishCharm, reviveUsed: !!state.reviveUsed, mode: state.mode, siegeDay: state.siegeDay, weatherShift: state.weatherShift, dailyDate: state.dailyDate, fireLevel: state.fireLevel, fuel: +state.fuel.toFixed(1), fireLit: !!state.fireLit, thawed: !!state.thawed, branThawed: !!state.branThawed, lyraThawed: !!state.lyraThawed, shrineClaimed: !!shrine.claimed, victory: !!state.victory, endless: !!state.endless, siege: !!state.siege, px: +player.x.toFixed(2), pz: +player.z.toFixed(2), pyaw: +player.yaw.toFixed(3), buildings: bs };
+      var data = { v: 2, savedAt: Date.now(), clock: +state.clock.toFixed(2), hp: +state.hp.toFixed(1), warmth: +state.warmth.toFixed(1), hunger: +state.hunger.toFixed(1), wood: state.wood, stone: state.stone, meat: state.meat, cooked: state.cooked, bait: state.bait, goldfish: state.goldfish, fur: state.fur, iron: state.iron, crystal: state.crystal, shards: state.shards, ironAxe: !!state.ironAxe, furCoat: !!state.furCoat, frostAxe: !!state.frostAxe, frostArmor: !!state.frostArmor, flamethrower: !!state.flamethrower, forgeShard: !!state.forgeShard, shardAlpha: !!state.shardAlpha, diff: state.diff, goldfishCharm: !!state.goldfishCharm, reviveUsed: !!state.reviveUsed, wolfCloak: !!state.wolfCloak, bearCloak: !!state.bearCloak, coop: !!state.coop, mode: state.mode, siegeDay: state.siegeDay, weatherShift: state.weatherShift, dailyDate: state.dailyDate, fireLevel: state.fireLevel, fuel: +state.fuel.toFixed(1), fireLit: !!state.fireLit, thawed: !!state.thawed, branThawed: !!state.branThawed, lyraThawed: !!state.lyraThawed, shrineClaimed: !!shrine.claimed, victory: !!state.victory, endless: !!state.endless, siege: !!state.siege, px: +player.x.toFixed(2), pz: +player.z.toFixed(2), pyaw: +player.yaw.toFixed(3), buildings: bs };
       window.localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       return true;
     } catch (e) { return false; }
@@ -2566,9 +2842,9 @@
     resetGame(); // clean slate: fresh world, buildings cleared, companions frozen, wildlife reset
     state.clock = numOr(d.clock, 8, 0, 1e7); state.day = 1 + Math.floor(state.clock / CYCLE); state.tod = state.clock % CYCLE;
     state.hp = numOr(d.hp, 100, 1, 100); state.warmth = numOr(d.warmth, 100, 0, 150); state.hunger = numOr(d.hunger, 100, 0, 100);
-    state.wood = Math.round(numOr(d.wood, 0, 0, 99999)); state.stone = Math.round(numOr(d.stone, 0, 0, 99999)); state.meat = Math.round(numOr(d.meat, 0, 0, 9999)); state.cooked = Math.round(numOr(d.cooked, 0, 0, 9999)); state.bait = Math.round(numOr(d.bait, 1, 0, 9999)); state.goldfish = Math.round(numOr(d.goldfish, 0, 0, 9999));
+    state.wood = Math.round(numOr(d.wood, 0, 0, 99999)); state.stone = Math.round(numOr(d.stone, 0, 0, 99999)); state.meat = Math.round(numOr(d.meat, 0, 0, 9999)); state.cooked = Math.round(numOr(d.cooked, 0, 0, 9999)); state.bait = Math.round(numOr(d.bait, 1, 0, 9999)); state.goldfish = Math.round(numOr(d.goldfish, 0, 0, 9999)); state.fur = Math.round(numOr(d.fur, 0, 0, 9999));
     state.iron = Math.round(numOr(d.iron, 0, 0, 99999)); state.crystal = Math.round(numOr(d.crystal, 0, 0, 99999)); state.shards = Math.round(numOr(d.shards, 0, 0, 3));
-    state.ironAxe = !!d.ironAxe; state.furCoat = !!d.furCoat; state.frostAxe = !!d.frostAxe; state.frostArmor = !!d.frostArmor; state.flamethrower = !!d.flamethrower; state.forgeShard = !!d.forgeShard; state.shardAlpha = !!d.shardAlpha; state.goldfishCharm = !!d.goldfishCharm; state.reviveUsed = !!d.reviveUsed; state.mode = (d.mode === 'expedition' || d.mode === 'daily') ? d.mode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = Math.round(numOr(d.weatherShift, 0, 0, 5)); state.dailyDate = typeof d.dailyDate === 'string' ? d.dailyDate.slice(0, 10) : ''; state.diff = state.mode === 'daily' ? 'standard' : (DIFFS[d.diff] ? d.diff : 'standard'); state.duskDay = 0; state.warmth = Math.min(state.warmth, maxWarmth());
+    state.ironAxe = !!d.ironAxe; state.furCoat = !!d.furCoat; state.frostAxe = !!d.frostAxe; state.frostArmor = !!d.frostArmor; state.flamethrower = !!d.flamethrower; state.forgeShard = !!d.forgeShard; state.shardAlpha = !!d.shardAlpha; state.wolfCloak = !!d.wolfCloak; state.bearCloak = !!d.bearCloak; state.goldfishCharm = !!d.goldfishCharm; state.reviveUsed = !!d.reviveUsed; state.mode = (d.mode === 'expedition' || d.mode === 'daily') ? d.mode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = Math.round(numOr(d.weatherShift, 0, 0, 5)); state.dailyDate = typeof d.dailyDate === 'string' ? d.dailyDate.slice(0, 10) : ''; state.diff = state.mode === 'daily' ? 'standard' : (DIFFS[d.diff] ? d.diff : 'standard'); state.coop = !!d.coop; state.duskDay = 0; state.warmth = Math.min(state.warmth, maxWarmth());
     state.fireLevel = Math.round(numOr(d.fireLevel, 1, 1, 5)); state.fuel = numOr(d.fuel, 62, 0, FIRE_MAX[state.fireLevel]); state.fireLit = d.fireLit !== false;
     state.thawed = !!d.thawed; state.branThawed = !!d.branThawed; state.lyraThawed = !!d.lyraThawed;
     if (state.thawed) { crystal.visible = false; mitts.root.visible = true; mitts.x = crystal.position.x; mitts.z = crystal.position.z; mitts.root.position.set(mitts.x, terrainH(mitts.x, mitts.z), mitts.z); mitts.face = 0; mitts.state = 'seek'; mitts.target = null; mitts.idleT = 2; }
@@ -2578,7 +2854,7 @@
     if (Array.isArray(d.buildings)) { for (var i = 0; i < d.buildings.length && buildings.length < 30; i++) { var s = d.buildings[i]; if (!s || !ITEMS[s.t] || ITEMS[s.t].up) continue; var bx = numOr(s.x, null, -(WORLD_R - 2), WORLD_R - 2), bz = numOr(s.z, null, -(WORLD_R - 2), WORLD_R - 2); if (bx == null || bz == null) continue; if (ITEMS[s.t].max && countBuildings(s.t) >= ITEMS[s.t].max) continue; var nb = addBuilding(s.t, bx, bz); nb.rot = numOr(s.r, nb.rot, -100, 100); nb.mesh.rotation.y = nb.rot; if (nb.fuel !== undefined) nb.fuel = numOr(s.f, nb.fuel, 0, 100); nb.hp = numOr(s.hp, nb.maxHp, 1, nb.maxHp); } }
     player.x = numOr(d.px, 0, -(WORLD_R - 1.2), WORLD_R - 1.2); player.z = numOr(d.pz, 5.2, -(WORLD_R - 1.2), WORLD_R - 1.2); player.yaw = numOr(d.pyaw, Math.PI, -100, 100);
     var pr = Math.hypot(player.x, player.z), plim = WORLD_R - 1.2; if (pr > plim) { player.x *= plim / pr; player.z *= plim / pr; }
-    player.zone = zoneAt(player.x, player.z).id; player.zoneCd = 0; player.y = terrainH(player.x, player.z); dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw;
+    player.zone = zoneAt(player.x, player.z).id; player.zoneCd = 0; player.y = terrainH(player.x, player.z); dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw; initCoop2(); placeCoop2(); refreshCoopUI(); refreshHintsText();
     state.victory = !!d.victory; state.endless = !!state.victory && !!d.endless; state.siege = false; state.siegeStarted = state.victory; state.bloodMoon = false; state.bloodClass = false; state.weather = ''; state.blizzard = false; state.aurora = false;
     var isN = state.tod >= DAY_LEN; state.isNight = isN; state.wasNight = isN; // set before updateClock(0) so no night-transition toasts fire
     updateClock(0); state.wasNight = state.isNight;
@@ -2588,7 +2864,7 @@
     return true;
   }
   function resetGame() {
-    state.started = false; state.over = false; state.paused = false; state.clock = 8; state.tod = 8; state.isNight = false; state.wasNight = false; state.bloodMoon = false; state.bloodClass = false; state.blizzard = false; state.aurora = false; state.weather = 'clear'; doc.body.classList.remove('blood-moon-active'); state.day = 1; state.hp = 100; state.warmth = 100; state.hunger = 100; state.wood = 0; state.stone = 0; state.meat = 0; state.cooked = 0; state.bait = 1; state.goldfish = 0; state.iron = 0; state.crystal = 0; state.shards = 0; state.ironAxe = false; state.furCoat = false; state.frostAxe = false; state.frostArmor = false; state.flamethrower = false; state.forgeShard = false; state.shardAlpha = false; state.goldfishCharm = false; state.reviveUsed = false; state.duskDay = 0; state.mode = (typeof selectedMode === 'string' && (selectedMode === 'expedition' || selectedMode === 'daily')) ? selectedMode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = state.mode === 'daily' ? (todayDoy() % 6) : 0; state.dailyDate = state.mode === 'daily' ? todayKey() : ''; state.diff = state.mode === 'daily' ? 'standard' : ((typeof selectedDiff === 'string' && DIFFS[selectedDiff]) ? selectedDiff : 'standard'); state.fireLevel = 1; state.fuel = 62; state.fireLit = true; state.thawed = false; state.branThawed = false; state.lyraThawed = false; state.iframe = 0; state.target = null; state.targetKind = ''; state.victory = false; state.endless = false; state.siege = false; state.siegeStarted = false; snow.visible = true; saveT = SAVE_INTERVAL; while (entities.length) { var e0 = entities.pop(); if (e0.novaRing) scene.remove(e0.novaRing); scene.remove(e0.model.root); } while (buildings.length) scene.remove(buildings.pop().mesh); while (arrows.length) scene.remove(arrows.pop().g); while (lootDrops.length) scene.remove(lootDrops.pop().m); supplyDrop.active = false; supplyDrop.group.visible = false; trader.active = false; trader.group.visible = false;
+    state.started = false; state.over = false; state.paused = false; state.clock = 8; state.tod = 8; state.isNight = false; state.wasNight = false; state.bloodMoon = false; state.bloodClass = false; state.blizzard = false; state.aurora = false; state.weather = 'clear'; doc.body.classList.remove('blood-moon-active'); state.day = 1; state.hp = 100; state.warmth = 100; state.hunger = 100; state.wood = 0; state.stone = 0; state.meat = 0; state.cooked = 0; state.bait = 1; state.goldfish = 0; state.fur = 0; state.wolfCloak = false; state.bearCloak = false; state.coop = (typeof selectedCoop === 'boolean') ? selectedCoop : false; state.tutStep = 0; state.tutMove = 0; state.tutWood = 0; state.tutStoke = 0; state.iron = 0; state.crystal = 0; state.shards = 0; state.ironAxe = false; state.furCoat = false; state.frostAxe = false; state.frostArmor = false; state.flamethrower = false; state.forgeShard = false; state.shardAlpha = false; state.goldfishCharm = false; state.reviveUsed = false; state.duskDay = 0; state.mode = (typeof selectedMode === 'string' && (selectedMode === 'expedition' || selectedMode === 'daily')) ? selectedMode : 'full'; state.siegeDay = state.mode === 'expedition' ? 10 : 30; state.weatherShift = state.mode === 'daily' ? (todayDoy() % 6) : 0; state.dailyDate = state.mode === 'daily' ? todayKey() : ''; state.diff = state.mode === 'daily' ? 'standard' : ((typeof selectedDiff === 'string' && DIFFS[selectedDiff]) ? selectedDiff : 'standard'); state.fireLevel = 1; state.fuel = 62; state.fireLit = true; state.thawed = false; state.branThawed = false; state.lyraThawed = false; state.iframe = 0; state.target = null; state.targetKind = ''; state.victory = false; state.endless = false; state.siege = false; state.siegeStarted = false; snow.visible = true; saveT = SAVE_INTERVAL; while (entities.length) { var e0 = entities.pop(); if (e0.novaRing) scene.remove(e0.novaRing); scene.remove(e0.model.root); } while (buildings.length) scene.remove(buildings.pop().mesh); while (arrows.length) scene.remove(arrows.pop().g); while (lootDrops.length) scene.remove(lootDrops.pop().m); supplyDrop.active = false; supplyDrop.group.visible = false; trader.active = false; trader.group.visible = false;
     trees.forEach(function (t) { if (t.blocked) { t.alive = false; t.group.visible = false; return; } t.alive = true; t.hp = 3; t.barTimer = 0; t.regrow = 0; t.shake = 0; t.grow = 1; t.falling = 0; t.group.visible = true; t.group.scale.setScalar(t.baseS); t.group.rotation.x = 0; t.group.rotation.z = 0; }); rocks.forEach(function (r) { if (r.blocked) { r.alive = false; r.group.visible = false; return; } r.alive = true; r.hp = 4; r.barTimer = 0; r.regrow = 0; r.shake = 0; r.grow = 1; r.group.visible = true; r.group.scale.setScalar(r.baseS); r.group.rotation.x = 0; r.group.rotation.z = 0; }); crystal.visible = true; crystal.rotation.y = 0; mitts.root.visible = false; mitts.state = 'idle'; mitts.carry = 0; mitts.x = 0; mitts.z = 0; mitts.target = null; mitts.face = 0; mitts.swing = 0; player.x = 0; player.z = 5.2; player.y = terrainH(0, 5.2); player.yaw = Math.PI; player.swing = 0; player.chopCd = 0; player.anim = 0; player.zone = 1; player.zoneCd = 0; dude.root.position.set(player.x, player.y, player.z); dude.root.rotation.y = player.yaw;
     nodes.forEach(function (n) { n.alive = true; n.hp = n.maxHp; n.barTimer = 0; n.regrow = 0; n.shake = 0; n.grow = 1; n.group.visible = true; n.group.scale.setScalar(n.baseS); n.group.rotation.x = 0; n.group.rotation.z = 0; n.group.rotation.y = n.baseRot; });
     resetShrine();
@@ -2602,13 +2878,14 @@
     var pb = $('btn-pause'); if (pb) { pb.classList.remove('paused'); pb.setAttribute('aria-pressed', 'false'); pb.title = 'Pause (Esc)'; }
     if (menuOverlay) menuOverlay.classList.remove('hidden', 'is-death', 'is-victory');
     setText('menu-title', 'Winter Survival'); setText('menu-title-sub', 'Frostwilds 3D');
-    var mk2 = doc.querySelector('.menu-kicker'); if (mk2) mk2.textContent = 'A cozy survival game · 920 m Frostwilds';
-    setText('menu-subtitle', 'Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 920 m snowbound Frostwilds, build your camp and outlast the cold — and the Blood Moon.');
+    var mk2 = doc.querySelector('.menu-kicker'); if (mk2) mk2.textContent = T('A cozy survival game · 920 m Frostwilds');
+    setText('menu-subtitle', T('Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 920 m snowbound Frostwilds, build your camp and outlast the cold — and the Blood Moon.'));
     var gs = $('gameover-stats'); if (gs) gs.innerHTML = '';
     var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; }
     var rb = $('btn-restart-game'); if (rb) { rb.classList.add('hidden'); rb.style.display = 'none'; }
     var rv0 = $('revive-row'); if (rv0) rv0.classList.add('hidden');
-    refreshDiffPicker(); refreshModePicker();
+    refreshDiffPicker(); refreshModePicker(); initCoop2(); placeCoop2(); refreshCoopUI(); refreshHintsText();
+    if (menuOverlay) menuOverlay.scrollTop = 0;
     var shbR = $('btn-share-result'); if (shbR) { shbR.classList.add('hidden'); shbR.style.display = 'none'; }
     refreshContinueButton(); refreshPromptUI(''); promptTxt = '';
     doc.body.classList.remove('banner-on'); var bnEl = $('banner'); if (bnEl) bnEl.className = '';
@@ -2624,6 +2901,7 @@
     var pb = $('btn-pause'); if (pb) { pb.classList.remove('paused'); pb.setAttribute('aria-pressed', 'false'); pb.title = 'Pause (Esc)'; }
     if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur(); saveT = SAVE_INTERVAL;
     if (reset) { toast('Keep the campfire alive. Survive the winter!', 'success'); saveGame(true); if (state.mode === 'expedition') showBanner('Expedition · 10 Days', 'Short Winter', 'The Final Siege arrives on Night 10 — prepare fast!', 'quest'); else if (state.mode === 'daily') { var fb = ((3 - state.weatherShift) % 6 + 6) % 6 || 6; showBanner('Daily Sprint · ' + state.dailyDate, 'Weather Shift +' + state.weatherShift, 'Blood Moon falls on Night ' + fb + ' — Standard rules, race the clock!', 'quest'); } else showBanner('Day 1 · Camp Clearing', 'Winter Survival', 'Explore the 920 m Frostwilds and keep the campfire alive.', 'quest'); }
+    if (reset) { if (state.coop) { showBanner('2P Co-op', 'Second Survivor', 'Arrow keys move player 2 · shared fire, pantry and gear.', 'quest'); if (profile) { profile.stats.coopRuns = (profile.stats.coopRuns || 0) + 1; saveProfile(); } } startTutorialIfNeeded(); }
     else { toast(state.victory ? 'Golden sunrise restored — Day ' + state.day + '.' : 'Welcome back! Day ' + state.day + ' restored.', 'success'); showBanner('Day ' + state.day, 'Welcome Back, Survivor', state.victory ? 'The golden sunrise still holds over the Frostwilds.' : 'Your campfire is still burning — pick up where you left off.', 'quest'); }
     updateHUD(); renderBuild();
   }
@@ -2632,9 +2910,9 @@
     state.over = true; state.started = false; state.paused = false; state.hp = 0; closeAllSheets(); clearBanner(); clearWorldFx(); keys = {}; joyEnd(); refreshPromptUI('');
     doc.body.classList.remove('playing', 'paused');
     if (menuOverlay) { menuOverlay.classList.remove('hidden', 'is-victory'); menuOverlay.classList.add('is-death'); }
-    setText('menu-title', 'The Cold Won'); setText('menu-title-sub', 'The Long Night');
-    var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = 'Dude froze in the snow';
-    setText('menu-subtitle', 'The campfire could not hold back the Frostwilds. Gather wood faster, thaw Mitts early and keep a warm fire between expeditions — winter is patient, but so are you.');
+    setText('menu-title', T('The Cold Won')); setText('menu-title-sub', T('The Long Night'));
+    var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = T('Dude froze in the snow');
+    setText('menu-subtitle', trDyn('The campfire could not hold back the Frostwilds. Gather wood faster, thaw Mitts early and keep a warm fire between expeditions — winter is patient, but so are you.'));
     var st = $('gameover-stats'); if (st) st.innerHTML = '<span>Survived to <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + buildings.length + '</strong> buildings standing</span>';
     var eb = $('btn-endless-game'); if (eb) { eb.classList.add('hidden'); eb.style.display = 'none'; }
     var rb = $('btn-restart-game'); if (rb) { rb.classList.add('hidden'); rb.style.display = 'none'; }
@@ -2648,13 +2926,13 @@
     closeAllSheets(); clearBanner(); keys = {}; joyEnd(); refreshPromptUI('');
     doc.body.classList.remove('playing', 'paused');
     if (!menuOverlay) return; menuOverlay.classList.remove('hidden', 'is-death'); menuOverlay.classList.add('is-victory');
-    setText('menu-title', 'Victory!'); setText('menu-title-sub', 'Golden Sunrise');
-    var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = 'The Frost Monarch is defeated';
-    setText('menu-subtitle', 'The endless winter breaks and a golden sunrise floods the valley. Dude, Mitts, Bran and Lyra have outlasted Day ' + state.siegeDay + '!');
+    setText('menu-title', T('Victory!')); setText('menu-title-sub', T('Golden Sunrise'));
+    var k = doc.querySelector('.menu-kicker'); if (k) k.textContent = T('The Frost Monarch is defeated');
+    setText('menu-subtitle', trDyn('The endless winter breaks and a golden sunrise floods the valley. Dude, Mitts, Bran and Lyra have outlasted Day ' + state.siegeDay + '!'));
     var st = $('gameover-stats');
     if (st) {
       var comps = (state.thawed ? 1 : 0) + (state.branThawed ? 1 : 0) + (state.lyraThawed ? 1 : 0), gear = [state.frostAxe ? 'Frost Axe' : state.ironAxe ? 'Iron Axe' : null, state.frostArmor ? 'Frost Armor' : state.furCoat ? 'Fur Coat' : null].filter(Boolean).join(' + ') || 'Basic gear';
-      st.innerHTML = '<span>Victory on <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + state.shards + '/3</strong> Sun Shards</span><span><strong>' + buildings.length + '</strong> buildings standing</span><span><strong>' + comps + '/3</strong> companions</span><span>' + gear + '</span><span><strong>' + achCount() + '/' + ACHIEVEMENTS.length + '</strong> trophies</span><span><strong>' + (state.mode === 'expedition' ? 'Expedition' : state.mode === 'daily' ? 'Daily Sprint' : 'Full Winter') + '</strong> · ' + diff().name + '</span>';
+      st.innerHTML = '<span>Victory on <strong>Day ' + state.day + '</strong></span><span>Campfire <strong>Lv ' + state.fireLevel + '</strong></span><span><strong>' + state.shards + '/3</strong> Sun Shards</span><span><strong>' + buildings.length + '</strong> buildings standing</span><span><strong>' + comps + '/3</strong> companions</span><span>' + gear + '</span><span><strong>' + achCount() + '/' + ACHIEVEMENTS.length + '</strong> trophies</span><span><strong>' + T(state.mode === 'expedition' ? 'Expedition' : state.mode === 'daily' ? 'Daily Sprint' : 'Full Winter') + '</strong> · ' + T(diff().name) + '</span>';
     }
     var cont = $('btn-continue-game'); if (cont) { cont.classList.add('hidden'); cont.style.display = 'none'; }
     var sb = $('btn-start-game'); if (sb) { sb.classList.add('hidden'); sb.style.display = 'none'; }
@@ -2674,12 +2952,12 @@
     toast('Continue Endless — winter is broken, keep playing past Day 30!', 'success');
     saveGame(true);
   }
-  function onResize() { if (joy.active) joyEnd(); var w = window.innerWidth, h = window.innerHeight; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); renderer.setPixelRatio(qualityPR()); renderer.setSize(w, h); }
+  function onResize() { if (joy.active) joyEnd(); var w = window.innerWidth, h = window.innerHeight; if (typeof autoPortrait === 'function') autoPortrait(); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); renderer.setPixelRatio(qualityPR()); renderer.setSize(w, h); }
   window.addEventListener('resize', onResize); window.addEventListener('orientationchange', function () { setTimeout(onResize, 120); });
 
   // 3D Loot Magnet, Flamethrower, Supply Drops, Wandering Trader & Circular Radar Minimap
   var lootDrops = [], lootGeo = new THREE.DodecahedronGeometry(0.22, 0);
-  var LOOT_COLS = { wood: 0x9b5a28, stone: 0x7c8ca0, iron: 0x78b0e8, crystal: 0x3ef0ff, meat: 0xe85a50 };
+  var LOOT_COLS = { wood: 0x9b5a28, stone: 0x7c8ca0, iron: 0x78b0e8, crystal: 0x3ef0ff, meat: 0xe85a50, fur: 0xd9a066 };
   function spawnLootDrop(x, z, type, count) {
     var n = Math.min(4, Math.max(1, count || 1));
     for (var i = 0; i < n && lootDrops.length < 40; i++) {
@@ -2840,7 +3118,7 @@
   function stepGame(dt) {
     state.t += dt;
     var frozen = state.paused || sheetOpen();
-    if (state.started && !state.over && !frozen) { decayBarTimers(dt); updateClock(dt); updatePlayer(dt); updateFlamethrower(dt); updateMitts(dt); updateBran(dt); updateLyra(dt); updateSurvival(dt); manageSpawns(dt); saveT -= dt; if (saveT <= 0) { saveT = SAVE_INTERVAL; saveGame(); } }
+    if (state.started && !state.over && !frozen) { decayBarTimers(dt); updateClock(dt); updatePlayer(dt); updateCoop2(dt); updateFlamethrower(dt); updateMitts(dt); updateBran(dt); updateLyra(dt); updateSurvival(dt); manageSpawns(dt); saveT -= dt; if (saveT <= 0) { saveT = SAVE_INTERVAL; saveGame(); } }
     updateSky(); updateFire(dt); updateSnow(dt); updateSkin(dt);
     if (!frozen) { updateEntities(dt); updateBuildings(dt); updateArrows(dt); updateNature(dt); updateLootDrops(dt); updateBobMixers(dt); if (supplyDrop.active) supplyDrop.group.rotation.y += dt * 0.9; }
     var prompt = (state.started && !state.over && !frozen) ? (getInteract() || { label: '' }).label : '';
@@ -2859,7 +3137,7 @@
     setCam: function (i) { camI = ((i % CAMS.length) + CAMS.length) % CAMS.length; camSnap = true; },
     setTime: function (clock) { state.clock = clock; state.tod = clock % CYCLE; state.isNight = state.tod >= DAY_LEN; state.wasNight = state.isNight; state.day = 1 + Math.floor(clock / CYCLE); },
     tick: function (n, dt) { for (var i = 0; i < (n || 1); i++) stepGame(dt || 0.033); },
-    start: function () { startGame(true); }, profileData: function () { return profile; }, checkAchievements: checkAchievements, build: function (k) { tryBuild(k); }, addBuilding: function (t, x, z) { return addBuilding(t, x, z); }, skinState: function () { return skinState; }, todayKey: todayKey, todayDoy: todayDoy, hitEnemy: hitEnemy, damagePlayer: damagePlayer, gameOver: gameOver, showVictory: showVictory, triggerVictory: triggerVictory, refreshPromptUI: refreshPromptUI,
+    start: function () { startGame(true); }, profileData: function () { return profile; }, checkAchievements: checkAchievements, build: function (k) { tryBuild(k); }, addBuilding: function (t, x, z) { return addBuilding(t, x, z); }, skinState: function () { return skinState; }, coop2: function () { return { x: p2.x, z: p2.z, yaw: p2.yaw, active: p2.active, visible: dude2.root.visible, swing: p2.swing, glb: !!p2.glb, cape: !!p2Cape }; }, lbState: function () { return { top: LB_TOP, loading: LB_LOADING, err: LB_ERR, url: leaderboardUrl() }; }, fetchLB: function () { fetchLeaderboard(); }, pickDiff: function (d) { selectDiff(d); }, pickMode: function (m) { selectMode(m); }, selectCoop: function (on) { selectCoop(on); }, todayKey: todayKey, todayDoy: todayDoy, hitEnemy: hitEnemy, damagePlayer: damagePlayer, gameOver: gameOver, showVictory: showVictory, triggerVictory: triggerVictory, refreshPromptUI: refreshPromptUI,
     give: function (n) { state.wood += n; state.stone += n; state.iron += n; state.crystal += n; },
     spawn: function (kind, x, z) { return spawnEntity(kind, x == null ? player.x + 6 : x, z == null ? player.z : z); },
     info: function () { return { trees: trees.length, rocks: rocks.length, nodes: nodes.length, entities: entities.length, solids: solidProps.length, envReady: envReady, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, x: +player.x.toFixed(1), z: +player.z.toFixed(1), y: +player.y.toFixed(2), zone: zoneAt(player.x, player.z).name, weather: state.weather }; }

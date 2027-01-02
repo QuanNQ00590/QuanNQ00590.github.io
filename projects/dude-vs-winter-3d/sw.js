@@ -1,6 +1,6 @@
 /* Winter Survival 3D — Frostwilds · offline service worker
    Network-first for documents/scripts (always fresh when online), cache-first for static assets (icons, models, vendor libs). */
-var CACHE = 'dvw-frostwilds-v1';
+var CACHE = 'dvw-frostwilds-v2';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 
@@ -16,6 +16,7 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return; // never cache API / leaderboard responses
   var isDoc = req.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname);
   if (isDoc) {
     e.respondWith(fetch(req).then(function (res) {

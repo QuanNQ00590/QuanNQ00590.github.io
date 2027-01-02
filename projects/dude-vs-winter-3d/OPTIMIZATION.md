@@ -126,3 +126,53 @@ Bản nâng cấp này biến các điểm yếu đã nêu trong báo cáo đán
 - Wardrobe: chưa có goldfish bị chặn đúng; có 6 goldfish mua Pine Scout còn 2, cờ/cape đổi màu `49b07e` + viền `d9f7e6`, trophy Camp Fashionista; đổi qua lại Classic/Pine ok; trong game cape gắn vào Dude, cờ lượn sóng; Pause → Wardrobe mở/đóng bằng Esc.
 - Share/Leaderboard: clipboard nhận đúng chuỗi kết quả; `fetch` POST đúng payload khi đặt `DVW_LEADERBOARD_URL`.
 - `dvw_final2.js` + `dvw_opt_sim.js` + `dvw_opt_mobile.js`: pass toàn bộ, 0 lỗi console; title mobile landscape 844×390 vẫn thấy đủ nút Begin Journey (đã tinh chỉnh CSS màn hình thấp).
+
+## 12. Gói "Reach-10" (bản mở rộng cuối)
+
+Mục tiêu: thu hẹp khoảng cách với bản thương mại trên CrazyGames (co-op, leaderboard, i18n, chiều sâu trang bị, onboarding, mobile portrait) và đẩy độ hoàn thiện lên mức cao nhất có thể.
+
+### 12.1. Tutorial cầm tay chỉ việc (4 bước, chỉ hiện lần đầu)
+- Thẻ hướng dẫn nổi ở giữa phía dưới (không đè prompt/nút): **1) Di chuyển** (tích luỹ 5 m) → **2) Kiếm 4 gỗ** → **3) Giữ lửa** (thêm củi/nhóm lại/nâng cấp tại lửa trại) → **4) Đánh thức Mitts**. Mỗi bước tự hoàn thành khi làm đúng hành động, có chấm tiến độ, hiệu ứng nhấp nháy, nút **Skip guide**.
+- Hoàn thành/bỏ qua lưu `profile.tutorialDone` → lần sau vào thẳng game. Đã test cả 4 bước bằng input thật (WASD, SPACE) — 0 lỗi.
+
+### 12.2. Kinh tế lông thú + 2 trang phục mới
+- **Fur (lông thú)** rơi từ thú: sói +1, gấu +2, cáo 60% +1, heo rừng/hươu +1, Blood Alpha +4, Frost Monarch +6 (kèm hiệu ứng loot bay về người chơi); có chip HUD + thanh tài nguyên xưởng, lưu trong save & profile (`stats.fur`).
+- **Wolf Fur Cloak** (6 lông + 8 gỗ): chậm lạnh **50%** + **+8% tốc độ**.
+- **Bear Fur Mantle** (12 lông + 4 sắt): chậm lạnh **58%** + **giảm 15% mọi sát thương** (kể cả Frost Nova).
+- Luật cộng dồn: trang bị chống lạnh mạnh nhất có hiệu lực (Fur Coat 0.62 < Wolf 0.50 < Bear 0.42 < Frost Armor 0.35); Bear Mantle ×0.85 nhân với Frost Armor ×0.6. Kiểm chứng: mặc Bear Mantle giữa trời (vùng 1) 10 s mất 2.77 ấm (0.66×0.42); ăn đòn 20 → mất 17 HP.
+- 3 icon SVG mới: `res_fur.svg`, `build_wolf_cloak.svg`, `build_bear_cloak.svg`. Gear list giờ **9 mục** (tổng 17 mục build).
+
+### 12.3. Co-op 2 người cùng máy — "Second Survivor"
+- Bật ở **title (nút Local Co-op)** hoặc **Pause → Co-op → 2P On** (bật/tắt giữa chừng, lưu `dvw_3d_coop_v1` + trong save).
+- **P2**: người que thứ 2 (cùng model GLB Dude, mặc cape theo skin đang chọn), di chuyển bằng **phím mũi tên** (solo: mũi tên vẫn điều khiển P1 như cũ), tự động tấn công kẻ địch gần nhất (80% sát thương theo cấp rìu: 10–27/đòn, nhịp 0.44 s), va chạm đầy đủ với cây/đá/công trình/solid props.
+- Dùng chung kho đồ, lửa trại, thức ăn, máu/ấm/đói; P2 cũng được sưởi bởi lửa trại/cabin/brazier/tháp lửa/lò rèn.
+- **Quái nhắm người gần nhất**: sửa `updateEntities` chọn `heroTgt` (P1 hoặc P2), đòn đánh & knockback & số bay lên áp dụng đúng nạn nhân; Frost Nova trúng bất kỳ ai trong vòng; thorns tính theo vị trí người bị đánh.
+- HUD hint đổi sang "P1: WASD … | P2: ARROW KEYS …"; Pause hiển thị `2P Co-op`.
+- Kiểm chứng: ArrowRight chỉ di chuyển P2 (1.9→4.9), 'A' chỉ di chuyển P1; sói đứng cạnh P2 trong khi P1 ở xa 24 m → P2 tự hạ sói (46 HP) trong ~2.5 s, P2 bị cắn 1 lần (máu chung 100→96.4), kill +1; tắt co-op ẩn P2.
+
+### 12.4. Song ngữ English / Tiếng Việt
+- Tự nhận theo `navigator.language` (bắt đầu bằng `vi` → Tiếng Việt), đổi bất kỳ lúc nào trong **Pause → Language**, lưu `dvw_3d_lang_v1`, áp dụng không cần tải lại.
+- Phủ sóng: toàn bộ **title** (tagline, mô tả 3 độ khó, 3 chế độ, co-op, nút, foot), **HUD** (nhãn chỉ số, nhiệm vụ, tên vùng, pha thời gian, trạng thái lửa, danh hiệu, chip tài nguyên, nút hành động), **Pause**, **Build** (17 tên + mô tả + đơn vị giá), **Album** (kỷ lục, thành tựu 23, sổ sinh vật 9, leaderboard), **Wardrobe** (6 skin), **Tutorial**, **toasts/banners/prompt/objective** chính (hơn 90 luật regex động), màn hình Victory/Game Over, Continue-info, HUD hints.
+- Từ điển EN→VI (~420 khoá) + 120+ luật động nhúng trong `js/game3d.js`; Help sheet (tài liệu dài) giữ tiếng Anh.
+
+### 12.5. Bảng xếp hạng (local + server không phụ thuộc)
+- Mọi ván thắng được ghi vào `profile.records.runsLog` (20 ván gần nhất) → album hiển thị **Leaderboard local** (top 5 theo ngày giảm dần, cùng ngày ưu tiên thời gian ngắn).
+- **`server/server.js`** (Node thuần, 0 dependency): vừa phục vụ game vừa mở API `GET/POST /api/leaderboard`, tự inject `<meta name="dvw-leaderboard" content="/api/leaderboard">` vào `index.html`; lưu `server/leaderboard.json`; validate (day 1–9999, clock, difficulty/mode whitelist, tên ≤16 ký tự, lọc `<>&`), chống trùng (cùng tên + ngày + clock ±45 s), trả `{ok, rank, total, top}`.
+- Khi có URL leaderboard (meta hoặc `window.DVW_LEADERBOARD_URL`): thắng → tự POST; album tự GET top 10 + nút **Refresh**, tô sáng dòng của mình; đổi tên người chơi ngay trong album (nút `Name: …`).
+- Trên GitHub Pages tĩnh (không có API): không gọi mạng, hiển thị local bests + ghi chú cách bật server → 0 lỗi 404.
+- Service worker đã được sửa để **không bao giờ cache `/api/*`** (trước đó gây stale leaderboard).
+- Kiểm chứng: chạy `node server/server.js 8780` → thắng Day 12 (Alpha) → POST lưu; thêm Bravo Day 15 qua API → bấm Refresh → danh sách `1 Bravo … Day 15 / 2 Alpha … Day 12`; POST rác trả 400; GET trả JSON đúng.
+
+### 12.6. Mobile portrait chơi được ngay
+- Trên thiết bị cảm ứng (pointer coarse) ở chiều dọc ≤900 px: tự thêm `body.allow-portrait` → **bỏ overlay "Rotate your device"**, dùng layout dọc gọn (HUD 2 cột, joystick + nút hành động, tutorial đặt trên prompt). Desktop/khác vẫn giữ overlay nhắc xoay như cũ.
+- Kiểm chứng 390×844 (locale vi-VN): tự nhận tiếng Việt, rotate overlay ẩn, title vừa khít (không tràn ngang, không cần cuộn), tutorial & pause & album hiển thị đúng.
+
+### 12.7. Tổng kết kiểm chứng Reach-10
+| Bộ test | Kết quả |
+| --- | --- |
+| `dvw_ten_full.js` (desktop 1280×720) | Tutorial 4 bước bằng input thật ✔; VI/EN chuyển & lưu sau reload ✔; rơi lông + mua 2 áo choàng qua UI (17 mục build, 17 icon) ✔; giảm lạnh/nhiệt theo cloak ✔; co-op (điều khiển P2, P2 tự đánh, quái nhắm P2, tắt/bật) ✔; victory + runsLog + leaderboard local + đổi tên ✔; **0 lỗi console** |
+| `ten_server.js` (server 8780) | POST/GET/validate/refresh/anti-dup ✔; album online top 2 ✔ |
+| `ten_mobile.js` | Portrait tự động + tiếng Việt tự động ✔; landscape 844×390 vừa khít ✔; title EN/VI 1280×720 không tràn ✔; **0 lỗi** |
+| `dvw_final2.js` | Regression desktop/landscape/portrait: 17/17 icon build, 0 ảnh lỗi, 0 overlap, 0 lỗi console ✔ |
+| `dvw_opt_sim.js` | Toàn bộ sim gói trước (fence/thorns/boss phase/difficulty/revive/save) vẫn pass ✔ |
+| `check_ids.js` / `check_assets.js` | Sạch (chỉ còn id động `lb-*` do JS tạo & 3 icon tham chiếu động) ✔ |

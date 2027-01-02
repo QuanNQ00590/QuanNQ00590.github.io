@@ -997,8 +997,6 @@
     for (var zi = 4; zi >= 0; zi--) { c.beginPath(); c.arc(cx, cy, Math.min(ZONES[zi].maxR, WORLD_R + 10) * sc, 0, TAU); c.fillStyle = zc[zi]; c.fill(); }
     [ZONE_PINES, ZONE_RUINS, ZONE_BONEFIELDS, ZONE_GLACIER, WORLD_R].forEach(function (r, i) { c.beginPath(); c.arc(cx, cy, r * sc, 0, TAU); c.strokeStyle = ['rgba(143,200,255,.55)', 'rgba(183,162,255,.6)', 'rgba(255,208,138,.6)', 'rgba(181,140,255,.7)', 'rgba(220,235,255,.65)'][i]; c.lineWidth = i === 4 ? 4 : 2.2; c.stroke(); });
     for (var s = 0; s < 170; s++) { var a = (s * 2.399) % TAU, rr = Math.sqrt((s + 0.5) / 170) * WORLD_R * sc; c.fillStyle = 'rgba(255,255,255,' + (0.04 + (s % 3) * 0.025) + ')'; c.beginPath(); c.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2 + (s % 3) * 1.5, 0, TAU); c.fill(); }
-    c.textAlign = 'center'; c.font = '700 13px system-ui, sans-serif';
-    ZONES.forEach(function (z) { var lo = z.id === 1 ? 0 : ZONES[z.id - 2].maxR, mid = (lo + z.maxR) / 2; c.save(); c.fillStyle = 'rgba(230,244,255,.42)'; c.translate(mx(0), my(-mid)); c.fillText(T(z.name).toUpperCase(), 0, 0); c.restore(); });
     c.beginPath(); c.arc(mx(0), my(0), 9, 0, TAU); c.fillStyle = '#ff9d3b'; c.fill(); c.strokeStyle = '#fff3d6'; c.lineWidth = 2.5; c.stroke();
     c.font = '800 12px system-ui, sans-serif'; c.fillStyle = '#ffe2b3'; c.fillText(T('Camp'), 0 + mx(0), my(0) + 24);
     var pm = ensureProfileMap();
@@ -1019,6 +1017,10 @@
       if (b[gz * MAP_GRID + gx]) continue; c.fillStyle = 'rgba(4,9,17,.86)'; c.fillRect(mx(-MAP_HALF + gx * MAP_CELL) - 0.5, my(-MAP_HALF + gz * MAP_CELL) - 0.5, MAP_CELL * sc + 1, MAP_CELL * sc + 1);
     }
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, (WORLD_R + 30) * sc, 0, TAU, true); c.fillStyle = 'rgba(3,7,14,.92)'; c.fill('evenodd'); c.restore();
+    // zone borders & names stay legible above the fog of war so the shape of the world is always clear
+    [ZONE_PINES, ZONE_RUINS, ZONE_BONEFIELDS, ZONE_GLACIER].forEach(function (r, i) { c.beginPath(); c.arc(cx, cy, r * sc, 0, TAU); c.strokeStyle = ['rgba(143,200,255,.38)', 'rgba(183,162,255,.42)', 'rgba(255,208,138,.42)', 'rgba(181,140,255,.48)'][i]; c.lineWidth = 1.8; c.stroke(); });
+    c.textAlign = 'center'; c.font = '800 13px system-ui, sans-serif'; c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(3,8,16,.85)';
+    ZONES.forEach(function (z) { var lo = z.id === 1 ? 0 : ZONES[z.id - 2].maxR, mid = (lo + z.maxR) / 2, zn = T(z.name).toUpperCase(); c.save(); c.translate(mx(0), my(-mid)); c.strokeText(zn, 0, 0); c.fillStyle = 'rgba(225,240,255,.62)'; c.fillText(zn, 0, 0); c.restore(); });
     c.save(); c.translate(mx(player.x), my(player.z)); c.rotate(player.yaw); c.fillStyle = '#ffffff'; c.strokeStyle = '#08131f'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 12); c.lineTo(8, -8); c.lineTo(0, -3.5); c.lineTo(-8, -8); c.closePath(); c.fill(); c.stroke(); c.restore();
     c.fillStyle = 'rgba(230,244,255,.85)'; c.font = '900 17px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('N', cx, 24); c.beginPath(); c.moveTo(cx, 32); c.lineTo(cx - 6, 44); c.lineTo(cx + 6, 44); c.closePath(); c.fillStyle = 'rgba(230,244,255,.6)'; c.fill();
     var pct = exploredPct();

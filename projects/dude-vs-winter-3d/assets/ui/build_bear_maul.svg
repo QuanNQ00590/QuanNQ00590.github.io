@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bmlHalo" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.34"/>
+      <stop offset="58%" stop-color="#ee9c3c" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#3d2a18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bmlBone" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf5"/>
+      <stop offset="42%" stop-color="#ece2cc"/>
+      <stop offset="80%" stop-color="#c2b193"/>
+      <stop offset="100%" stop-color="#8c7b60"/>
+    </linearGradient>
+    <linearGradient id="bmlIron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8f1fb"/>
+      <stop offset="55%" stop-color="#9fb3c9"/>
+      <stop offset="100%" stop-color="#4f637c"/>
+    </linearGradient>
+    <linearGradient id="bmlWood" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3a2414"/>
+      <stop offset="55%" stop-color="#6e4526"/>
+      <stop offset="100%" stop-color="#a56a3c"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#bmlHalo)"/>
+  <!-- thick shaft -->
+  <path d="M11.2 54.2 L39.6 25.8" stroke="#08131f" stroke-width="9.6" stroke-linecap="round"/>
+  <path d="M11.2 54.2 L39.6 25.8" stroke="url(#bmlWood)" stroke-width="4.8" stroke-linecap="round"/>
+  <!-- iron bands -->
+  <path d="M30.4 32.2 L36.8 38.6 M34.2 28.4 L40.6 34.8" stroke="#08131f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30.4 32.2 L36.8 38.6 M34.2 28.4 L40.6 34.8" stroke="url(#bmlIron)" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- huge bear-skull maul head -->
+  <g transform="rotate(45 44 20)">
+    <path d="M27.8 12.6 Q37 6.2 50.2 8.2 Q59.8 12.2 59.4 21.6 Q58.8 30.8 49.6 32.6 Q40.4 34.4 32.8 29.8 Q26.8 25.4 26.2 19.2 Q26.2 15.2 27.8 12.6 Z" fill="url(#bmlBone)" stroke="#08131f" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- brow shade -->
+    <path d="M30.4 14.2 Q40 9.4 50.6 10.6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+    <path d="M33.6 24.6 Q42 29.2 52.4 27.4" fill="none" stroke="#8c7b60" stroke-width="1.9" stroke-linecap="round" opacity="0.75"/>
+    <!-- glowing amber eye sockets -->
+    <path d="M35.2 15.6 Q39.2 14.2 41.4 17.4 Q38.2 19.8 35 18.2 Z" fill="#ff9a2e" stroke="#08131f" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M45.4 14.4 Q49.8 13.6 52.2 16.8 Q48.8 19 45.2 17.2 Z" fill="#ff9a2e" stroke="#08131f" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- snout -->
+    <path d="M39.2 22.2 Q43.2 20.8 47.2 22.2 L46.2 26.8 Q43.2 28.2 40.2 26.8 Z" fill="#b7a688" stroke="#08131f" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <!-- bear fangs jutting from the top -->
+  <path d="M45.2 5.4 Q48.2 8.2 48.8 12.2 Q44.6 11.2 42.2 8.2 Z" fill="url(#bmlBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M55.2 6.2 Q59.4 9.2 60.6 13.8 Q55.6 12.6 52.8 9.2 Z" fill="url(#bmlBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- fur tuft at collar -->
+  <path d="M28.6 37.4 Q32.6 37.8 34.4 41.2 Q31.2 42.2 28.2 41.6 Q26.2 40.4 28.6 37.4 Z" fill="#9a6b40" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- pommel stone -->
+  <circle cx="9.6" cy="55.4" r="3.8" fill="url(#bmlIron)" stroke="#08131f" stroke-width="2.6"/>
+  <path d="M12.2 12.4 L13.0 14.6 L15.2 15.4 L13.0 16.2 L12.2 18.4 L11.4 16.2 L9.2 15.4 L11.4 14.6 Z" fill="#ffe6b8" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

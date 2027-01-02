@@ -9,16 +9,16 @@
 <link rel="apple-touch-icon" href="assets/ui/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="application-name" content="Winter Survival 3D">
-<meta name="description" content="Winter Survival 3D — Frostwilds is a free cozy 3D survival game in your browser. Explore a 920 m snowbound open world, thaw companions, hunt wildlife, build your camp and outlast the Blood Moon.">
-<meta name="keywords" content="Winter Survival, Winter Survival 3D, Frostwilds, cozy survival game, snow survival game, 3D browser game, open world survival, free survival game, base building, survival sandbox">
+<meta name="description" content="Winter Survival 3D — Frostwilds is a free cozy 3D survival game in your browser. Explore a 1,520 m snowbound open world in five zones, hunt beasts for bone, craft six bonecraft weapons, thaw companions, build your camp and outlast the Blood Moon.">
+<meta name="keywords" content="Winter Survival, Winter Survival 3D, Frostwilds, cozy survival game, snow survival game, 3D browser game, open world survival, free survival game, base building, survival sandbox, bone weapons, survival crafting">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Winter Survival 3D — Frostwilds">
 <meta property="og:title" content="Winter Survival 3D — Frostwilds | Cozy Snow Survival Game">
-<meta property="og:description" content="Explore a 920 m snowbound open world, thaw companions, hunt wildlife, build your camp and outlast the Blood Moon in this free cozy 3D browser survival game.">
+<meta property="og:description" content="Explore a 1,520 m snowbound open world in five wild zones, forge bone weapons from hunted beasts, thaw companions, chart landmarks and outlast the Blood Moon in this free cozy 3D browser survival game.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Winter Survival 3D — Frostwilds">
-<meta name="twitter:description" content="A free cozy 3D snow survival game: explore 920 m of Frostwilds, build your camp, thaw friends and survive the Blood Moon.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Winter Survival 3D — Frostwilds","alternateName":["Winter Survival","Winter Survival 3D"],"description":"A free cozy 3D snow survival game set in a 920 m open world. Thaw companions, hunt wildlife, build a camp and outlast the Blood Moon.","genre":["Survival","Sandbox","Adventure"],"gamePlatform":["Web browser","PC","Mobile"],"applicationCategory":"Game","operatingSystem":"Any (browser-based)","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta name="twitter:description" content="A free cozy 3D snow survival game: explore 1,520 m of Frostwilds, forge bone weapons, chart landmarks, build your camp and survive the Blood Moon.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Winter Survival 3D — Frostwilds","alternateName":["Winter Survival","Winter Survival 3D"],"description":"A free cozy 3D snow survival game set in a 1,520 m open world across five wild zones. Hunt beasts for bone and craft bonecraft weapons, thaw companions, chart landmarks, build a camp and outlast the Blood Moon.","genre":["Survival","Sandbox","Adventure"],"gamePlatform":["Web browser","PC","Mobile"],"applicationCategory":"Game","operatingSystem":"Any (browser-based)","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -892,6 +892,120 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
   .title-actions { gap: 6px; }
   .title-foot { margin-top: 8px; line-height: 1.4; }
 }
+
+/* ============================== WORLD EXPANSION PACK (1,520 m Frostwilds) ============================== */
+.rchip[data-res="bone"] strong { color: #f4ead6; }
+.rchip[data-res="antler"] strong { color: #ffd9a0; }
+.rchip[data-res="fang"] strong { color: #c8f4ff; }
+.zone-badge.zone-4 { color: #ffe9c2; background: rgba(255, 190, 110, .16); border-color: rgba(255, 200, 130, .52); }
+.zone-badge.zone-5 { color: #e6dcff; background: rgba(170, 140, 255, .2); border-color: rgba(190, 165, 255, .6); }
+.weapon-badge { color: #fff2d6; background: rgba(255, 210, 130, .12); border-color: rgba(255, 214, 140, .42); }
+.weapon-badge .zoneIco { width: 15px; height: 15px; }
+#minimapPanel { pointer-events: auto; cursor: pointer; transition: border-color .15s ease, transform .07s ease; }
+#minimapPanel:hover { border-color: rgba(130, 240, 225, .55); }
+#minimapPanel:active { transform: translateY(1px) scale(.99); }
+.qbtn#btn-open-map .icoSlot { color: #ffe08a; }
+
+/* Journal block inside the quest tracker */
+.qtQuest { margin-top: 6px; padding: 5px 7px 6px; border-radius: 9px; background: linear-gradient(160deg, rgba(255, 197, 92, .14), rgba(255, 197, 92, .05)); border: 1px solid rgba(255, 205, 120, .3); }
+.qtQTop { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 8px; font-weight: 900; letter-spacing: .9px; text-transform: uppercase; color: var(--gold); }
+.qtQTop .qtQLabel { display: inline-flex; align-items: center; gap: 4px; }
+.qtQLabel img { width: 12px; height: 12px; }
+.qtQRow { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 1px; }
+.qtQRow span { font-size: 11px; font-weight: 900; color: #fff6e2; line-height: 1.25; }
+.qtQRow b { flex: none; font-size: 10px; font-weight: 900; color: #ffe08a; }
+.qtQTrack { height: 4px; margin-top: 3px; }
+#qt-quest-bar { background: linear-gradient(90deg, #e7923a, #ffe08a); }
+.qtQReward { margin-top: 3px; font-size: 9px; font-weight: 700; color: #cfe0ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qtQuest.flash { animation: qtQuestFlash .9s ease; }
+@keyframes qtQuestFlash { 0% { box-shadow: 0 0 0 0 rgba(255, 224, 138, .85); } 100% { box-shadow: 0 0 0 14px rgba(255, 224, 138, 0); } }
+
+/* World map sheet */
+.map-sheet { width: min(1040px, 94vw); }
+.map-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; align-items: start; }
+.map-canvas-wrap { position: relative; border-radius: 16px; padding: 6px; background: linear-gradient(150deg, rgba(120, 220, 230, .22), rgba(6, 16, 28, .6)); border: 1px solid rgba(140, 210, 240, .28); box-shadow: inset 0 2px 12px rgba(0, 0, 0, .45); }
+#world-map-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 12px; background: #06111e; }
+.map-side { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.map-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.map-stat { padding: 8px 8px 7px; border-radius: 11px; background: rgba(6, 18, 30, .72); border: 1px solid rgba(255, 255, 255, .1); text-align: center; }
+.map-stat b { display: block; font-size: 19px; font-weight: 900; color: #fff3d9; line-height: 1.1; }
+.map-stat small { display: block; margin-top: 2px; font-size: 8.5px; font-weight: 900; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 10px; font-weight: 700; color: #c8dbea; }
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
+.map-list-head { font-size: 9px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+.map-list { display: flex; flex-direction: column; gap: 4px; max-height: 250px; overflow-y: auto; padding-right: 2px; }
+.map-poi-row { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 9px; background: rgba(6, 18, 30, .66); border: 1px solid rgba(255, 255, 255, .08); font-size: 11px; font-weight: 800; color: #e8f4fb; }
+.map-poi-row img { width: 18px; height: 18px; flex: none; }
+.map-poi-row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-poi-row em { font-style: normal; font-size: 9.5px; font-weight: 800; color: #9fb9cf; white-space: nowrap; }
+.map-poi-row.unknown { color: #8ea6ba; font-weight: 700; background: rgba(6, 18, 30, .38); border-style: dashed; }
+.map-note { margin: 0; font-size: 10px; line-height: 1.4; color: #9fb9cf; font-weight: 600; }
+
+.build-item.equipped { border-color: rgba(255, 213, 120, .85) !important; background: linear-gradient(165deg, rgba(255, 205, 110, .2), rgba(12, 28, 42, .86)) !important; box-shadow: 0 0 0 1px rgba(255, 220, 140, .35), 0 6px 16px rgba(0, 0, 0, .34); }
+.build-item.equipped .bi-cost { color: #ffe08a; }
+#map-modal .sheet-body { overflow: hidden; }
+#map-list::-webkit-scrollbar { width: 6px; }
+#map-list::-webkit-scrollbar-thumb { background: rgba(140, 200, 230, .35); border-radius: 99px; }
+
+/* compact landscape: 2-column quick buttons so the taller quest tracker still clears the touch cluster */
+@media (max-height: 520px) {
+  #quickCol { display: grid; grid-template-columns: 1fr 1fr; }
+  .qtQuest { margin-top: 3px; padding: 3px 5px 4px; border-radius: 8px; }
+  .qtQTop { display: none; }
+  .qtQReward { display: none; }
+  .qtQRow span { font-size: 9.5px; }
+  .qtQRow b { font-size: 8.5px; }
+  .qtQTrack { margin-top: 2px; height: 3px; }
+  #hud-time .weapon-badge { display: none; }
+  .map-body { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: start; gap: 10px; }
+  .map-canvas-wrap { max-width: min(100%, 58vh); margin: 0 auto; }
+  .map-list { max-height: 92px; }
+  .map-poi-row { padding: 3px 6px; font-size: 10px; }
+  .map-sheet .sheet-body { overflow-y: auto; }
+  .map-legend { font-size: 9px; }
+  .map-stat b { font-size: 14px; }
+}
+@media (max-height: 400px) {
+  .qtQReward { display: none; }
+  .qtQRow span { font-size: 8.8px; }
+  .map-stat { padding: 5px 5px 4px; }
+  .map-list { max-height: 70px; }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  body.allow-portrait #hud-time { top: calc(240px + env(safe-area-inset-top, 0px)); }
+  body.allow-portrait #nearestPrompt { bottom: calc(190px * var(--k) + env(safe-area-inset-bottom, 0px)); }
+  body.allow-portrait #bossBar { top: calc(276px + env(safe-area-inset-top, 0px)); }
+  body.allow-portrait #banner { top: calc(302px + env(safe-area-inset-top, 0px)); }
+  body.allow-portrait #toast-container { top: calc(300px + env(safe-area-inset-top, 0px)); }
+  body.allow-portrait.banner-on #toast-container { display: none; }
+  body.allow-portrait #quickCol { gap: 3px; }
+  body.allow-portrait .qbtn { width: 30px; height: 34px; }
+  body.allow-portrait .qbtn .icoSlot { width: 16px; height: 16px; }
+  body.allow-portrait #hud-right { width: 162px; }
+  body.allow-portrait .qtQuest { margin-top: 3px; padding: 3px 6px 4px; }
+  body.allow-portrait .qtQReward { display: none; }
+  body.allow-portrait .qtQTop { font-size: 7px; }
+  body.allow-portrait .qtQRow span { font-size: 10px; }
+  body.allow-portrait .qtQRow b { font-size: 8.5px; }
+  body.allow-portrait .qtQRow span { font-size: 9.5px; }
+  body.allow-portrait .qtQTop { letter-spacing: .3px; gap: 3px; }
+  body.allow-portrait .qtQLabel img { width: 10px; height: 10px; }
+  body.allow-portrait .campfireRow { max-width: 158px; overflow: hidden; }
+  body.allow-portrait .campfireRow .stat-label { display: none; }
+  body.allow-portrait .map-body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body.allow-portrait .map-canvas-wrap { max-width: min(100%, 42vh); margin: 0 auto; }
+  body.allow-portrait .map-list { max-height: 112px; }
+  body.allow-portrait .map-stat { padding: 5px 4px 4px; }
+  body.allow-portrait .map-stat b { font-size: 15px; }
+  body.allow-portrait .map-stat small { font-size: 7.5px; letter-spacing: .3px; }
+  body.allow-portrait .map-legend { font-size: 9.5px; gap: 4px 8px; }
+  body.allow-portrait .map-sheet .sheet-body { overflow-y: auto; }
+  body.allow-portrait .map-poi-row { padding: 4px 7px; }
+}
+@media (min-width: 701px) and (max-width: 1180px) {
+  #hud-time .weapon-badge { max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
+}
 </style>
 </head>
 <body>
@@ -925,6 +1039,9 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
         <li class="rchip" data-res="iron" title="Iron"><img class="rIco" src="assets/ui/res_iron.svg" alt=""><strong id="res-iron">0</strong></li>
         <li class="rchip" data-res="crystal" title="Frost crystal"><img class="rIco" src="assets/ui/res_crystal.svg" alt=""><strong id="res-crystal">0</strong></li>
         <li class="rchip hidden" data-res="fur" title="Fur"><img class="rIco" src="assets/ui/res_fur.svg" alt=""><strong id="res-fur">0</strong></li>
+        <li class="rchip" data-res="bone" title="Bone"><img class="rIco" src="assets/ui/res_bone.svg" alt=""><strong id="res-bone">0</strong></li>
+        <li class="rchip hidden" data-res="antler" title="Antler"><img class="rIco" src="assets/ui/res_antler.svg" alt=""><strong id="res-antler">0</strong></li>
+        <li class="rchip hidden" data-res="fang" title="Fang"><img class="rIco" src="assets/ui/res_fang.svg" alt=""><strong id="res-fang">0</strong></li>
         <li class="rchip" data-res="shards" title="Sun Shards"><img class="rIco" src="assets/ui/res_shard.svg" alt=""><strong id="res-shards">0/3</strong></li>
         <li class="rchip" data-res="bait" title="Bait"><img class="rIco" src="assets/ui/res_bait.svg" alt=""><strong id="res-bait">1</strong></li>
         <li class="rchip hidden" data-res="goldfish" title="Goldfish"><img class="rIco" src="assets/ui/res_goldfish.svg" alt=""><strong id="res-goldfish">0</strong></li>
@@ -935,19 +1052,20 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
   <!-- Top center: day, weather & zone strip -->
   <section id="hud-time" aria-label="Day, time and zone">
     <span class="time-group"><img id="time-icon" class="timeIco" src="assets/ui/wx_day.svg" alt="" data-k="wx_day"><strong id="day-display">Day 1</strong><span class="time-dot">•</span><span id="phase-display" class="phase-display">Morning</span></span>
-    <span class="time-group"><span id="zone-badge" class="zone-badge zone-1" title="Zone 1 — Camp Clearing (cold 1x)"><img id="zone-icon" class="zoneIco" src="assets/ui/zone_camp.svg" alt=""><span id="zone-text">Camp Clearing · 1x</span></span><span id="camp-dist" class="zone-badge" title="Distance from the campfire (world radius 460 m)"><img class="zoneIco" src="assets/ui/ui_compass.svg" alt=""><span id="camp-dist-text">0 m</span></span></span>
+    <span class="time-group"><span id="zone-badge" class="zone-badge zone-1" title="Zone 1 — Camp Clearing (cold 1x)"><img id="zone-icon" class="zoneIco" src="assets/ui/zone_camp.svg" alt=""><span id="zone-text">Camp Clearing · 1x</span></span><span id="camp-dist" class="zone-badge" title="Distance from the campfire (world radius 760 m)"><img class="zoneIco" src="assets/ui/ui_compass.svg" alt=""><span id="camp-dist-text">0 m</span></span><span id="weapon-badge" class="zone-badge weapon-badge" title="Equipped weapon"><img id="weapon-icon" class="zoneIco" src="assets/ui/act_strike.svg" alt=""><span id="weapon-name">Wood Axe</span></span></span>
   </section>
 
   <!-- Right: quick buttons, minimap, quest tracker -->
   <aside id="hud-right" aria-label="Quick menu, minimap and objective">
     <div id="hud-right-top">
       <div id="quickCol">
+        <button id="btn-open-map" class="qbtn" type="button" title="World map &amp; landmarks (M)" aria-label="Open world map"><span class="icoSlot"><img src="assets/ui/ui_map.svg" alt=""></span><span>Map</span><kbd>M</kbd></button>
         <button id="btn-build-menu" class="qbtn" type="button" title="Open build &amp; upgrade menu (B)" aria-label="Build menu"><span class="icoSlot"><img src="assets/ui/act_build.svg" alt=""></span><span>Build</span><kbd>B</kbd></button>
         <button id="btn-camera-angle" class="qbtn" type="button" title="Cycle camera zoom / orbit (Q)" aria-label="Cycle camera angle"><span class="icoSlot"><img src="assets/ui/ui_view.svg" alt=""></span><span>View</span><kbd>Q</kbd></button>
-        <button id="btn-mute" class="qbtn" type="button" title="Mute or unmute audio (M)" aria-label="Mute or unmute audio" aria-pressed="false"><span class="icoSlot ico-on"><img src="assets/ui/ui_sound_on.svg" alt=""></span><span class="icoSlot ico-off"><img src="assets/ui/ui_sound_off.svg" alt=""></span><span>Sound</span><kbd>M</kbd></button>
+        <button id="btn-mute" class="qbtn" type="button" title="Mute or unmute audio (N)" aria-label="Mute or unmute audio" aria-pressed="false"><span class="icoSlot ico-on"><img src="assets/ui/ui_sound_on.svg" alt=""></span><span class="icoSlot ico-off"><img src="assets/ui/ui_sound_off.svg" alt=""></span><span>Sound</span><kbd>N</kbd></button>
         <button id="btn-pause" class="qbtn" type="button" title="Pause / resume (Esc)" aria-label="Pause game" aria-pressed="false"><span class="icoSlot ico-pause"><img src="assets/ui/ui_pause.svg" alt=""></span><span class="icoSlot ico-resume"><img src="assets/ui/ui_play.svg" alt=""></span><span>Pause</span><kbd>Esc</kbd></button>
       </div>
-      <div id="minimapPanel" aria-label="Radar minimap, 118 m range">
+      <div id="minimapPanel" role="button" tabindex="0" title="Open world map (M)" aria-label="Radar minimap, 118 m range — activate to open the world map">
         <div id="minimapHead"><span id="miniRegion">Camp Clearing</span><span id="miniLevel"><img class="lvlIco" src="assets/ui/ui_compass.svg" alt=""><span id="miniLevel-text">0 m</span></span></div>
         <div class="minimapDisc"><canvas id="minimap-canvas" width="128" height="128"></canvas></div>
       </div>
@@ -960,6 +1078,12 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
         <div class="qtObj" id="qt-obj-shards"><span>Sun Shards</span><b id="qt-shards">0 / 3</b></div>
         <div class="qtObj" id="qt-obj-comps"><span>Companions thawed</span><b id="qt-comps">0 / 3</b></div>
         <div class="qtObj" id="qt-obj-fire"><span>Campfire</span><b id="qt-fire">Lv 1</b></div>
+      </div>
+      <div class="qtQuest" id="qt-quest">
+        <div class="qtQTop"><span class="qtQLabel"><img src="assets/ui/ui_book.svg" alt="">Journal</span><span id="qt-quest-count">1 / 17</span></div>
+        <div class="qtQRow"><span id="qt-quest-title">First Hunt</span><b id="qt-quest-prog">0 / 3</b></div>
+        <div class="miniTrack qtQTrack"><div id="qt-quest-bar" class="stat-fill"></div></div>
+        <div class="qtQReward" id="qt-quest-reward">Reward: 6 wood · 4 stone</div>
       </div>
     </div>
   </aside>
@@ -989,7 +1113,7 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
 </div>
 
 <!-- Desktop key hints -->
-<div class="desktopHints" id="desktopHints" aria-hidden="true">WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M mute · ESC pause</div>
+<div class="desktopHints" id="desktopHints" aria-hidden="true">WASD move · SHIFT sprint · SPACE interact · E eat · B build · Q camera · M map · N mute · ESC pause</div>
 
 <!-- ============================== TOUCH / POINTER CONTROLS ============================== -->
 <div id="controls" role="group" aria-label="Movement and action controls">
@@ -1016,10 +1140,10 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
       <div class="sheet-title" id="build-modal-title"><img class="sheet-ico" src="assets/ui/act_build.svg" alt=""><span>Build &amp; Upgrade</span></div>
       <div class="sheet-head-right"><span class="sheet-sub" id="build-sheet-sub">Camp workshop · place in front of Dude</span><button id="btn-close-build" class="icon-btn sheet-close" type="button" aria-label="Close build menu"><img src="assets/ui/ui_close.svg" alt=""></button></div>
     </div>
-    <div id="build-res-bar"><span><img class="brIco" src="assets/ui/res_wood.svg" alt="">Wood <strong id="build-res-wood">0</strong></span><span><img class="brIco" src="assets/ui/res_stone.svg" alt="">Stone <strong id="build-res-stone">0</strong></span><span><img class="brIco" src="assets/ui/res_iron.svg" alt="">Iron <strong id="build-res-iron">0</strong></span><span><img class="brIco" src="assets/ui/res_crystal.svg" alt="">Crystal <strong id="build-res-crystal">0</strong></span><span><img class="brIco" src="assets/ui/res_fur.svg" alt="">Fur <strong id="build-res-fur">0</strong></span><span><img class="brIco" src="assets/ui/res_shard.svg" alt="">Sun Shards <strong id="build-res-shards">0/3</strong></span><span><img class="brIco" src="assets/ui/res_goldfish.svg" alt="">Goldfish <strong id="build-res-goldfish">0</strong></span></div>
+    <div id="build-res-bar"><span><img class="brIco" src="assets/ui/res_wood.svg" alt="">Wood <strong id="build-res-wood">0</strong></span><span><img class="brIco" src="assets/ui/res_stone.svg" alt="">Stone <strong id="build-res-stone">0</strong></span><span><img class="brIco" src="assets/ui/res_iron.svg" alt="">Iron <strong id="build-res-iron">0</strong></span><span><img class="brIco" src="assets/ui/res_crystal.svg" alt="">Crystal <strong id="build-res-crystal">0</strong></span><span><img class="brIco" src="assets/ui/res_fur.svg" alt="">Fur <strong id="build-res-fur">0</strong></span><span><img class="brIco" src="assets/ui/res_bone.svg" alt="">Bone <strong id="build-res-bone">0</strong></span><span><img class="brIco" src="assets/ui/res_antler.svg" alt="">Antler <strong id="build-res-antler">0</strong></span><span><img class="brIco" src="assets/ui/res_fang.svg" alt="">Fang <strong id="build-res-fang">0</strong></span><span><img class="brIco" src="assets/ui/res_shard.svg" alt="">Sun Shards <strong id="build-res-shards">0/3</strong></span><span><img class="brIco" src="assets/ui/res_goldfish.svg" alt="">Goldfish <strong id="build-res-goldfish">0</strong></span></div>
     <div class="sheet-body">
       <div id="build-grid"></div>
-      <p class="overlay-help">Pick a blueprint to build it right in front of Dude, or craft gear on the spot. Quick keys: <kbd>1</kbd> Fence · <kbd>2</kbd> Watchtower · <kbd>3</kbd> Brazier · <kbd>4</kbd> Cabin · <kbd>5</kbd>–<kbd>9</kbd> gear &amp; forge shard. <kbd>B</kbd> or <kbd>ESC</kbd> closes this workshop.</p>
+      <p class="overlay-help">Pick a blueprint to build it right in front of Dude, or craft gear on the spot. Quick keys: <kbd>1</kbd> Fence · <kbd>2</kbd> Watchtower · <kbd>3</kbd> Brazier · <kbd>4</kbd> Cabin · <kbd>5</kbd>–<kbd>9</kbd> gear &amp; forge shard. Bonecraft weapons are crafted in the workshop and can be re-equipped any time. <kbd>B</kbd> or <kbd>ESC</kbd> closes this workshop.</p>
     </div>
   </div>
 </div>
@@ -1072,7 +1196,7 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
       <div class="sheet-head-right"><span class="sheet-sub">Winter Survival 3D · Frostwilds</span><button id="btn-close-help" class="icon-btn sheet-close" type="button" aria-label="Close help"><img src="assets/ui/ui_close.svg" alt=""></button></div>
     </div>
     <div class="sheet-body">
-      <p class="help-lead">You are <b>Dude</b>, the last cheerful camper in a 920 m snowbound wilderness. Keep the campfire burning, rescue your three frozen friends, build a cozy fortress and outlast the Blood Moon — then break the endless winter at the Final Siege.</p>
+      <p class="help-lead">You are <b>Dude</b>, the last cheerful camper in a 1,520 m snowbound wilderness. Keep the campfire burning, rescue your three frozen friends, hunt the beasts of five wild zones for bone, antler and fang, forge bonecraft weapons, build a cozy fortress and outlast the Blood Moon — then break the endless winter at the Final Siege.</p>
       <div class="help-grid">
         <div class="help-card">
           <h4><img class="hIco" src="assets/ui/ui_compass.svg" alt="">Move &amp; Explore</h4>
@@ -1080,7 +1204,8 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
             <li><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> or drag the <b>left joystick</b> to move.</li>
             <li>Hold <kbd>SHIFT</kbd> or tap the <b>sprint</b> button to run 1.55× faster.</li>
             <li>Press <kbd>Q</kbd> or tap <b>View</b> to cycle 6 camera angles &amp; orbits.</li>
-            <li>Watch the <b>radar minimap</b> — landmarks clamp to its rim with a pulse.</li>
+            <li>Watch the <b>radar minimap</b> — landmarks clamp to its rim with a pulse. Tap it or press <kbd>M</kbd> to open the <b>World Map</b> with fog of war, discovered landmarks and exploration %.</li>
+            <li>Five zones ring the camp: <b>Camp Clearing</b>, <b>Frozen Pines</b>, <b>Frostpeak Ruins</b>, <b>Bonefields</b> and the far <b>Aurora Glacier</b>. Geothermal <b>hot springs</b> restore warmth on long treks.</li>
           </ul>
         </div>
         <div class="help-card">
@@ -1101,23 +1226,60 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
             <li><b>Fences</b> block &amp; slow predators; <b>Stone Walls</b> reflect thorns when you are struck beside them. Enemies can smash buildings — repair by rebuilding.</li>
             <li>Spend <b>goldfish</b> in the <b>Wardrobe</b> on capes &amp; camp banners, or 4 goldfish on a <b>Goldfish Charm</b> (+20 max warmth, +10% speed, bait recovery).</li>
             <li>Hunt wolves, bears &amp; foxes for <b>fur</b>: craft the <b>Wolf Fur Cloak</b> (warmer + faster) or the <b>Bear Fur Mantle</b> (strong cold &amp; damage resistance).</li>
+            <li>Every beast yields <b>bone</b>; stags drop <b>antler</b>, predators drop <b>fang</b>. Craft six <b>bonecraft weapons</b> — Club, Spear, Bow (ranged), Antler War Scythe (cleave), Wolf-Fang Blade (lifesteal) and Bear Bone Maul (stun + splash). Build a <b>Bone Totem</b> to slow predators and amplify damage near camp.</li>
             <li>Build a <b>Sun Beacon</b> with 3 Sun Shards to summon the Frost Monarch on demand.</li>
           </ul>
         </div>
         <div class="help-card">
           <h4><img class="hIco" src="assets/ui/ui_snowflake.svg" alt="">Survive the Frostwilds</h4>
           <ul>
-            <li>Three zones: <b>Camp Clearing</b> (1×), <b>Frozen Pines</b> (148 m+, 1.55× cold), <b>Frostpeak Ruins</b> (304 m+, 2.2× cold).</li>
+            <li>Five zones: <b>Camp Clearing</b> (1×), <b>Frozen Pines</b> (148 m+, 1.55× cold), <b>Frostpeak Ruins</b> (304 m+, 2.2× cold), <b>Bonefields</b> (470 m+, 2.6× cold) and <b>Aurora Glacier</b> (620 m+, 3× cold). Elite beasts roam the outer rings.</li>
             <li>Each night the 3D scene shifts — beware <b>Blood Moons</b>, blizzards and aurora nights.</li>
             <li>Thaw <b>Mitts</b>, <b>Bran</b> and <b>Lyra</b> to gather, mine and fight by your side.</li>
             <li>Three difficulties — <b>Cozy</b>, <b>Standard</b>, <b>Frostbound</b> — and three journeys: <b>Full Winter</b> (30 days), <b>Expedition</b> (siege on Night 10) or <b>Daily Sprint</b>.</li>
-            <li>Frozen? A <b>Second Wind</b> can revive you once per run. Progress auto-saves; <kbd>ESC</kbd> pauses; <kbd>M</kbd> mutes.</li>
+            <li>Follow the <b>Journal</b> in the quest tracker — 17 chained goals guide you from first hunt to the Frost Monarch, each paying a reward.</li>
+            <li>Frozen? A <b>Second Wind</b> can revive you once per run. Progress auto-saves; <kbd>ESC</kbd> pauses; <kbd>M</kbd> opens the map; <kbd>N</kbd> mutes.</li>
             <li><b>Local co-op:</b> toggle 2P Co-op on the title or in Pause — player 2 moves with the <b>arrow keys</b> and auto-fights, sharing the fire, pantry and gear. Switch language (English / Tiếng Việt) in Pause.</li>
           </ul>
         </div>
       </div>
       <p class="help-note">On touch screens: drag anywhere on the left side to float the joystick, then tap the round buttons on the right. Press the <b>gold button</b> when it glows teal to interact!</p>
       <div class="help-actions"><button id="btn-help-done" class="btn btn-primary btn-lg" type="button"><span class="icoSlot"><img src="assets/ui/ui_play.svg" alt=""></span>Got it — let's go</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== WORLD MAP ============================== -->
+<div id="map-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
+  <div class="sheet map-sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="map-title"><img class="sheet-ico" src="assets/ui/ui_map.svg" alt=""><span>World Map</span></div>
+      <div class="sheet-head-right"><span class="sheet-sub" id="map-sub">Frostwilds · 1,520 m across</span><button id="btn-close-map" class="icon-btn sheet-close" type="button" aria-label="Close world map"><img src="assets/ui/ui_close.svg" alt=""></button></div>
+    </div>
+    <div class="sheet-body">
+      <div class="map-body">
+        <div class="map-canvas-wrap"><canvas id="world-map-canvas" width="640" height="640" aria-label="Map of the Frostwilds showing explored land and discovered landmarks"></canvas></div>
+        <div class="map-side">
+          <div class="map-stats">
+            <div class="map-stat"><b id="map-pct">0%</b><small>Explored</small></div>
+            <div class="map-stat"><b id="map-poi-count">0 / 17</b><small>Landmarks</small></div>
+            <div class="map-stat"><b id="map-dist">0 m</b><small>From camp</small></div>
+          </div>
+          <div class="map-legend">
+            <span><i style="background:#ff9d3b"></i>Campfire</span>
+            <span><i style="background:#ffd84a"></i>Sun Shrine</span>
+            <span><i style="background:#8ef2ff"></i>Hot spring</span>
+            <span><i style="background:#ffe055"></i>Expedition camp</span>
+            <span><i style="background:#f0e6cf"></i>Bone Graveyard</span>
+            <span><i style="background:#b58cff"></i>Aurora Spire</span>
+            <span><i style="background:#ff6a5a"></i>Direwolf Den</span>
+            <span><i style="background:#ffc46a"></i>Festival grove</span>
+          </div>
+          <div class="map-list-head">Discovered landmarks</div>
+          <div class="map-list" id="map-list"></div>
+          <p class="map-note">Landmarks stay hidden until you walk within sight of them. Clearing a site's guardians reveals bonus loot. Press <b>M</b> or <b>ESC</b> to close.</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1147,10 +1309,10 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
 <!-- ============================== TITLE / GAME-OVER OVERLAY ============================== -->
 <div id="menu-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
   <div class="title-hero">
-    <div class="title-head"><img class="title-crest" src="assets/ui/hero_crest.svg" width="78" height="78" alt="Winter Survival 3D crest"><div class="title-kicker"><span class="kLine"></span><span class="menu-kicker">A cozy survival game · 920 m Frostwilds</span><span class="kLine"></span></div></div>
+    <div class="title-head"><img class="title-crest" src="assets/ui/hero_crest.svg" width="78" height="78" alt="Winter Survival 3D crest"><div class="title-kicker"><span class="kLine"></span><span class="menu-kicker">A cozy survival game · 1,520 m Frostwilds</span><span class="kLine"></span></div></div>
     <h1 id="menu-title">Winter Survival</h1>
     <div class="tn-sub" id="menu-title-sub">Frostwilds 3D</div>
-    <p id="menu-subtitle" class="menu-tagline">Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 920 m snowbound Frostwilds, build your camp and outlast the cold — and the Blood Moon.</p>
+    <p id="menu-subtitle" class="menu-tagline">Keep the campfire alive, thaw Mitts, hunt deer, boar and fox across the huge 1,520 m snowbound Frostwilds, forge bone weapons, build your camp and outlast the cold — and the Blood Moon.</p>
     <div id="gameover-stats" aria-live="polite"></div>
     <div class="diff-picker" id="diff-picker" role="radiogroup" aria-label="Difficulty">
       <button class="diff-btn" type="button" role="radio" data-diff="cozy" aria-checked="false"><b>Cozy</b><small>Gentler cold &amp; softer foes</small></button>
@@ -1180,12 +1342,12 @@ body.allow-portrait #tutorial { bottom: calc(238px * var(--k) + env(safe-area-in
         <button id="btn-share-result" class="btn btn-ghost btn-lg hidden" type="button"><span class="icoSlot"><img src="assets/ui/ui_crown.svg" alt=""></span>Copy Result</button>
       </div>
     </div>
-    <div class="title-foot">Explore 920 m of Frostwilds · Thaw Mitts, Bran &amp; Lyra · Build a camp that survives the night · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — <b>Full Winter</b>, <b>Expedition</b> (10 days) or <b>Daily Sprint</b> — or flip on <b>Local Co-op</b> for a second survivor. <b>First time?</b> A short guide walks you through the first steps · Trophies, leaderboard &amp; bestiary in <b>Records</b> · Capes &amp; banners in the <b>Wardrobe</b>.</div>
+    <div class="title-foot">Explore 1,520 m of Frostwilds across five wild zones · Thaw Mitts, Bran &amp; Lyra · Hunt beasts for bone, antler &amp; fang and forge six <b>bonecraft weapons</b> · Chart landmarks on the <b>World Map</b> · Outlast the Blood Moon and break the endless winter. Pick a difficulty and a journey — <b>Full Winter</b>, <b>Expedition</b> (10 days) or <b>Daily Sprint</b>. <b>First time?</b> A short guide and the <b>Journal</b> lead the way · Trophies, leaderboard &amp; bestiary in <b>Records</b> · Capes &amp; banners in the <b>Wardrobe</b>.</div>
   </div>
   <div class="title-side">
     <button id="btn-title-wardrobe" class="icon-btn" type="button" aria-label="Wardrobe" title="Wardrobe"><img src="assets/ui/ui_wardrobe.svg" alt=""></button>
     <button id="btn-title-album" class="icon-btn" type="button" aria-label="Records and bestiary" title="Records &amp; Bestiary"><img src="assets/ui/ui_crown.svg" alt=""></button>
-    <button id="btn-title-sound" class="icon-btn" type="button" aria-label="Mute or unmute sound" aria-pressed="false" title="Sound (M)"><span class="icoSlot ico-on"><img src="assets/ui/ui_sound_on.svg" alt=""></span><span class="icoSlot ico-off"><img src="assets/ui/ui_sound_off.svg" alt=""></span></button>
+    <button id="btn-title-sound" class="icon-btn" type="button" aria-label="Mute or unmute sound" aria-pressed="false" title="Sound (N)"><span class="icoSlot ico-on"><img src="assets/ui/ui_sound_on.svg" alt=""></span><span class="icoSlot ico-off"><img src="assets/ui/ui_sound_off.svg" alt=""></span></button>
     <button id="btn-title-help" class="icon-btn" type="button" aria-label="How to play" title="How to Play"><img src="assets/ui/ui_book.svg" alt=""></button>
   </div>
 </div>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="boneHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f4faff" stop-opacity="0.34"/>
+      <stop offset="62%" stop-color="#9fb3c9" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#3d4b61" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boneBody" x1="14%" y1="8%" x2="84%" y2="94%">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="42%" stop-color="#efe6d2"/>
+      <stop offset="78%" stop-color="#c9b99b"/>
+      <stop offset="100%" stop-color="#96876d"/>
+    </linearGradient>
+    <linearGradient id="boneShade" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#cdbd9f"/>
+      <stop offset="100%" stop-color="#8f8069"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#boneHalo)"/>
+  <!-- diagonal cartoon bone -->
+  <g transform="rotate(-38 32 32)">
+    <!-- shaft shadow side -->
+    <path d="M18.5 27.5 L45.5 27.5 L45.5 36.5 L18.5 36.5 Z" fill="url(#boneShade)" stroke="#08131f" stroke-width="3" stroke-linejoin="round"/>
+    <!-- shaft top light -->
+    <path d="M18.5 27.5 L45.5 27.5 L45.5 33.4 L18.5 34.2 Z" fill="url(#boneBody)"/>
+    <!-- left knobs -->
+    <circle cx="16.2" cy="24.6" r="6.2" fill="url(#boneBody)" stroke="#08131f" stroke-width="3"/>
+    <circle cx="16.2" cy="39.4" r="6.2" fill="url(#boneBody)" stroke="#08131f" stroke-width="3"/>
+    <!-- right knobs -->
+    <circle cx="47.8" cy="24.6" r="6.2" fill="url(#boneBody)" stroke="#08131f" stroke-width="3"/>
+    <circle cx="47.8" cy="39.4" r="6.2" fill="url(#boneBody)" stroke="#08131f" stroke-width="3"/>
+    <!-- shaft redraw over knobs -->
+    <path d="M17 28.2 H47 V35.8 H17 Z" fill="url(#boneBody)"/>
+    <path d="M17 28.2 H47" stroke="#08131f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M17 35.8 H47" stroke="#08131f" stroke-width="3" stroke-linecap="round"/>
+    <!-- highlights -->
+    <path d="M13.8 22.6 Q15.4 20.4 18 20.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+    <path d="M45.2 22.6 Q43.6 20.4 41 20.6" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+    <path d="M22 30.4 Q31 29.6 42 30.4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+    <!-- crack -->
+    <path d="M36.6 32.2 L34.2 34.2 L36.2 36.4" fill="none" stroke="#8f8069" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M50.6 8.6 L51.4 10.8 L53.6 11.6 L51.4 12.4 L50.6 14.6 L49.8 12.4 L47.6 11.6 L49.8 10.8 Z" fill="#fff7cf" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="11.4" cy="12.4" r="1.5" fill="#eaf6ff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

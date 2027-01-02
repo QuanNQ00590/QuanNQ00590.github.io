@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="btmHalo" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#7fe9f0" stop-opacity="0.4"/>
+      <stop offset="58%" stop-color="#3fb8cb" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0d3a4c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="btmBone" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf5"/>
+      <stop offset="42%" stop-color="#ece2cc"/>
+      <stop offset="80%" stop-color="#c2b193"/>
+      <stop offset="100%" stop-color="#8c7b60"/>
+    </linearGradient>
+    <linearGradient id="btmWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5b3820"/>
+      <stop offset="50%" stop-color="#8a5630"/>
+      <stop offset="100%" stop-color="#472b17"/>
+    </linearGradient>
+    <linearGradient id="btmGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8fbff"/>
+      <stop offset="55%" stop-color="#63dff2"/>
+      <stop offset="100%" stop-color="#176078"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#btmHalo)"/>
+  <!-- snow mound base -->
+  <path d="M10.4 55.6 C12.4 49.8 21.6 48.6 32 48.6 C42.4 48.6 51.6 49.8 53.6 55.6 C50.2 59.6 42.4 61.2 32 61.2 C21.6 61.2 13.8 59.6 10.4 55.6 Z" fill="#f4faff" stroke="#08131f" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M16 56.8 C22 59.4 42 59.4 48 56.8 C44 58.8 38 59.4 32 59.4 C26 59.4 20 58.8 16 56.8 Z" fill="#bfe0f2"/>
+  <!-- totem pole -->
+  <rect x="26.6" y="21.4" width="10.8" height="31" fill="url(#btmWood)" stroke="#08131f" stroke-width="3"/>
+  <!-- carved runes -->
+  <path d="M32 45.2 L28.8 48.2 L32 51.2 L35.2 48.2 Z" fill="url(#btmGlow)" stroke="#08131f" stroke-width="2"/>
+  <path d="M27.6 37.6 H36.4 M30.2 34.4 L33.8 34.4 L33.8 37.6 L30.2 37.6 Z" fill="none" stroke="#08131f" stroke-width="2" stroke-linejoin="round" opacity="0.6"/>
+  <!-- big horned skull -->
+  <path d="M18.4 12.4 Q14.6 8.2 15.2 4.6 Q20.2 5.8 23.2 9.6 Z" fill="url(#btmBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M45.6 12.4 Q49.4 8.2 48.8 4.6 Q43.8 5.8 40.8 9.6 Z" fill="url(#btmBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M20.8 12.8 Q22.4 7.2 32 6.6 Q41.6 7.2 43.2 12.8 Q47.2 19.6 42.2 26.2 Q37.2 31.4 32 31.4 Q26.8 31.4 21.8 26.2 Q16.8 19.6 20.8 12.8 Z" fill="url(#btmBone)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <path d="M23.2 12.4 Q24.8 9.2 31.2 8.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <!-- glowing eyes -->
+  <path d="M22.8 16.2 Q26.4 14.6 29 17.6 Q26.2 20.4 22.8 18.8 Z" fill="url(#btmGlow)" stroke="#08131f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M41.2 16.2 Q37.6 14.6 35 17.6 Q37.8 20.4 41.2 18.8 Z" fill="url(#btmGlow)" stroke="#08131f" stroke-width="2" stroke-linejoin="round"/>
+  <!-- nose + teeth -->
+  <path d="M32 19.6 L29.4 24.2 L32 26.2 L34.6 24.2 Z" fill="#8c7b60" stroke="#08131f" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M26.4 27.4 L28 31.4 L29.6 27.8 M32 28 L32 32 L34.4 27.8" fill="none" stroke="#08131f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- side antler / bone spikes -->
+  <path d="M17.6 29.8 Q12.2 31.8 10.2 37.2 Q15.4 36.4 19.6 33.2 Z" fill="url(#btmBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M46.4 29.8 Q51.8 31.8 53.8 37.2 Q48.6 36.4 44.4 33.2 Z" fill="url(#btmBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- snow cap -->
+  <path d="M22.6 8.4 Q25.6 3.4 32 3.2 Q38.4 3.4 41.4 8.4 Q37.2 10.4 32 9.6 Q26.8 10.4 22.6 8.4 Z" fill="#ffffff" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- sparkles -->
+  <path d="M52.6 12.4 L53.4 14.6 L55.6 15.4 L53.4 16.2 L52.6 18.4 L51.8 16.2 L49.6 15.4 L51.8 14.6 Z" fill="#eafcff" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="11.4" cy="21.2" r="1.5" fill="#eafcff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

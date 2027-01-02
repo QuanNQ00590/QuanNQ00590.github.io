@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="fblHalo" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#ff7a8a" stop-opacity="0.34"/>
+      <stop offset="56%" stop-color="#ef5a4c" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#3d1420" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fblBone" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#f2ead8"/>
+      <stop offset="76%" stop-color="#c9b99b"/>
+      <stop offset="100%" stop-color="#927f63"/>
+    </linearGradient>
+    <linearGradient id="fblIron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8f1fb"/>
+      <stop offset="55%" stop-color="#9fb3c9"/>
+      <stop offset="100%" stop-color="#4f637c"/>
+    </linearGradient>
+    <linearGradient id="fblWood" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#472b17"/>
+      <stop offset="55%" stop-color="#7a4f2c"/>
+      <stop offset="100%" stop-color="#b97a45"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#fblHalo)"/>
+  <!-- hilt -->
+  <path d="M15.4 50.6 L25.4 40.6" stroke="#08131f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M15.4 50.6 L25.4 40.6" stroke="url(#fblWood)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M17.8 48.2 L21.2 51.4 M20.8 45.2 L24.2 48.4" stroke="#08131f" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M17.8 48.2 L21.2 51.4 M20.8 45.2 L24.2 48.4" stroke="#d98a5c" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- guard (iron) -->
+  <path d="M15.2 34.6 Q23.2 35.4 27.8 37.2 Q34.2 34.6 38.6 30.8" fill="none" stroke="#08131f" stroke-width="8.6" stroke-linecap="round"/>
+  <path d="M15.2 34.6 Q23.2 35.4 27.8 37.2 Q34.2 34.6 38.6 30.8" fill="none" stroke="url(#fblIron)" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- fang blade -->
+  <path d="M27.4 35.6 Q30.8 22.2 41.6 13.6 Q52.4 7.2 58.2 7.2 Q56.2 16.4 48.8 25.4 Q41.6 34.4 34.2 39.8 Q29.2 40.2 27.4 35.6 Z" fill="url(#fblBone)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <!-- outer shade -->
+  <path d="M47.2 27.4 Q54.2 19.4 57.2 9.4 Q57.6 15.6 48.8 25.4 Q41.6 34.4 34.2 39.8 Q40.4 32.8 47.2 27.4 Z" fill="#927f63" opacity="0.55"/>
+  <!-- edge highlight -->
+  <path d="M32.6 32.2 Q40.4 21.8 53.4 11.2" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+  <!-- fang runes -->
+  <path d="M38.6 24.2 L36.2 27.4 L39.2 29.2" fill="none" stroke="#ef5a4c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- red fang charm -->
+  <path d="M20.8 41.2 Q17.6 45.6 19.2 49.8 Q22.8 46.6 23.2 42.2 Z" fill="#ef5a4c" stroke="#08131f" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M11.4 13.4 L12.2 15.6 L14.4 16.4 L12.2 17.2 L11.4 19.4 L10.6 17.2 L8.4 16.4 L10.6 15.6 Z" fill="#ffe6d8" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="54.2" cy="50.2" r="1.5" fill="#ffe6d8" stroke="#08131f" stroke-width="1.1"/>
+</svg>

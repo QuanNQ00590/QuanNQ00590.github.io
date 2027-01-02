@@ -1,7 +1,7 @@
 {
   "name": "Winter Survival 3D — Frostwilds",
   "short_name": "Winter Survival",
-  "description": "A cozy 3D snow survival game in your browser: explore 920 m of Frostwilds, thaw friends, hunt wildlife, build a camp and outlast the Blood Moon.",
+  "description": "A cozy 3D snow survival game in your browser: explore 1,520 m of Frostwilds, hunt beasts for bone, craft bonecraft weapons, thaw friends, build a camp and outlast the Blood Moon.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

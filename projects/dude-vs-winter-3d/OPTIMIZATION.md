@@ -176,3 +176,42 @@ Mục tiêu: thu hẹp khoảng cách với bản thương mại trên CrazyGame
 | `dvw_final2.js` | Regression desktop/landscape/portrait: 17/17 icon build, 0 ảnh lỗi, 0 overlap, 0 lỗi console ✔ |
 | `dvw_opt_sim.js` | Toàn bộ sim gói trước (fence/thorns/boss phase/difficulty/revive/save) vẫn pass ✔ |
 | `check_ids.js` / `check_assets.js` | Sạch (chỉ còn id động `lb-*` do JS tạo & 3 icon tham chiếu động) ✔ |
+
+
+## 13. Gói mở rộng thế giới & Nghề xương (World Expansion + Bonecraft pack)
+
+Mục tiêu: ưu tiên single-player, kéo dài phiên chơi 30–45+ phút, làm thế giới rộng & giàu nội dung hơn dựa trên model có sẵn, thêm vũ khí chế từ xương động vật. Tài liệu thiết kế đầy đủ: `WORLD_EXPANSION.md`.
+
+### 13.1. Thế giới 1.520 m — 5 vòng đai
+- Bán kính 460 m → **760 m** (đường kính 1.520 m); thêm 2 vùng: **Bonefields** (470–620 m, lạnh ×2.6) và **Aurora Glacier** (620–760 m, lạnh ×3.0); địa hình gợn núi, màu tuyết, mây sương & sắc trời riêng, vòng sáng phân vùng mới, icon `zone_bones.svg` / `zone_aurora.svg`.
+- Thiên nhiên mở rộng theo diện tích: ~1.100 cây (trộn cây chết / cây phủ tuyết theo vùng), 300 tảng đá, 172 mạch khoáng, 118 đồi tuyết, ~600 trang trí; tất cả bằng model Poly Art có sẵn.
+
+### 13.2. 17 địa danh & bản đồ thế giới có sương mù
+- 5 **suối nước nóng** (hồi ấm như lửa trại, hơi nước động), 5 **trại bỏ hoang** (lều, cờ, thùng, hòm tiếp tế mở bằng SPACE), **Hang Sói Đầu Đàn**, **Nghĩa địa xương voi ma mút** (4 đống xương + vệ binh), **Tháp Cực Quang** (kết nối: +15 ấm tối đa, lộ toàn bộ địa danh), cùng Đền Thái Dương & 3 rừng lễ hội.
+- **Fog of war** lưới 64×64 lưu trong `profile.map.cells`; bản đồ thế giới mở bằng phím **M**, nút **Map** hoặc bấm minimap: thống kê % khám phá, số địa danh, danh sách đã phát hiện (khoảng cách + hướng), bản vẽ 5 vòng đai.
+- **Mute đổi sang phím N** để nhường **M** cho bản đồ; cập nhật hints/help/UI.
+
+### 13.3. 5 loài elite mới từ model có sẵn
+- **Dire Wolf** (wolf_black), **Ironhide Boar** (boar_red), **Frost Stag** (deer_frost), **Cave Bear** (bear_hero), **Ember Fox** (fox_ember): HP/sát thương/tốc độ riêng, hành vi lãnh thổ/nhút nhát/đàn đêm, rơi xương – lông – gạc – nanh – sắt; bestiary 9 → **14 loài**, thêm thành tựu Apex Hunter.
+- Hệ thống sinh thú theo vùng & theo đàn; elite vành đai ngoài chỉ xuất hiện khi người chơi tiến gần; đợt đêm có thêm sói đầu đàn (từ Ngày 6) & gấu hang (từ Ngày 11).
+
+### 13.4. Tài nguyên xương & 6 vũ khí xương + Bone Totem
+- **Bone / Antler / Fang** rơi từ thú (chip HUD, thanh tài nguyên xưởng, lưu save + profile).
+- **Bone Club** (18 dmg, 0.46 s) · **Bone Spear** (30 dmg, 0.38 s, tầm +1.25 m, xuyên mục tiêu phụ 50%) · **Bone Bow** (22 dmg, 0.62 s, tự bắn tên tới 13 m, săn cả thú) · **Antler War Scythe** (34 dmg, 0.48 s, quét 3 mục tiêu 70%) · **Wolf-Fang Blade** (30 dmg, 0.30 s, hút 14% máu) · **Bear Bone Maul** (52 dmg, 0.66 s, nổ lan 50%, choáng 1 s, đẩy lùi 1.5 m; cần Lò rèn).
+- **Bone Totem** (8 xương + 6 gỗ + 1 gạc): làm chậm 30% & tăng 15% sát thương quái trong 15 m.
+- Model 3D cầm tay cho từng vũ khí (che rìu gốc của GLB), badge vũ khí trên HUD, xưởng có mục **Bonecraft Weapons** (24 mục build; bấm để trang bị/hoán đổi, xưởng không đóng khi đổi vũ khí).
+
+### 13.5. Nhật ký sinh tồn 17 nhiệm vụ
+- Chuỗi nhiệm vụ có thưởng hiển thị trong quest tracker (tên, tiến độ, thanh bar, thưởng): First Hunt → Bonecraft → Spirit Ward → Trailblazer → Hunter's Kit → A Real Camp → Rest & Recover → Thaw the Trio → Deep Freeze → Apex Predator → Bone Artisan → Star Metal → Into the Bonefields → Call of the Aurora → Crown of Bone → Sun Beacon → Break the Endless Winter.
+- Thành tựu 23 → **30** (Bone Carver, Bonewright, Spirit Warden, Apex Hunter, Pathfinder, Cartographer, Thermal Therapy); album thêm 3 thẻ kỷ lục (Bones gathered, World explored, Landmarks found) → **14 thẻ**.
+
+### 13.6. Song ngữ EN/VI cho nội dung mới
+- Dịch thêm ~130 khoá + ~35 luật động cho vùng mới, tài nguyên, vũ khí & mô tả, 5 loài elite, 17 địa danh, 17 nhiệm vụ, 7 thành tựu, modal Bản đồ, banner/toast phát hiện địa danh.
+
+### 13.7. Kiểm chứng (xem chi tiết ở `WORLD_EXPANSION.md` mục 10)
+| Bộ test | Kết quả |
+| --- | --- |
+| `w_core.js` / `w_core2.js` | 5 vùng, bảng rơi 11 loài, chế/đổi 6 vũ khí qua UI, hiệu ứng từng vũ khí (18 / 30+15 / 22 / 34+24+24 / 30+hồi 4 / 52+26+choáng+đẩy), chuỗi 17 nhiệm vụ — **0 lỗi** |
+| `w_world.js` / `w_world2.js` | 17 địa danh + thưởng, hòm/đống xương SPACE, suối nóng, vệ binh, Tháp Cực Quang, fog lưu reload, album 14 thẻ / 30 thành tựu / 14 loài, save/continue, VI — **0 lỗi** |
+| `dvw_final2.js`, `dvw_opt_mobile.js`, `ten_mobile.js`, `dvw_opt_ui.js`, `dvw_ten_full.js` | Hồi quy giao diện + chức năng cũ (đã cập nhật kỳ vọng 24 mục build / 30 thành tựu / 14 thẻ; portrait bỏ bước bấm nút xoay máy) — **pass, 0 lỗi** |
+| `dvw_opt_sim.js` | Hồi quy cân bằng: Monarch 3 pha 6.0 s (frost gear) & 7.5 s (kite), Alpha sống sót 6.0 s, fence/thorns/charm/revive/save — **pass, 0 lỗi** |

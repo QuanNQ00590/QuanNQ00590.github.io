@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="ascHalo" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#b8f6ff" stop-opacity="0.34"/>
+      <stop offset="56%" stop-color="#63dff2" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0d3a4c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ascBone" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="42%" stop-color="#efe6d2"/>
+      <stop offset="80%" stop-color="#c3b295"/>
+      <stop offset="100%" stop-color="#8d7d62"/>
+    </linearGradient>
+    <linearGradient id="ascWood" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5b3820"/>
+      <stop offset="55%" stop-color="#8a5630"/>
+      <stop offset="100%" stop-color="#b97a45"/>
+    </linearGradient>
+    <linearGradient id="ascIron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8f1fb"/>
+      <stop offset="55%" stop-color="#9fb3c9"/>
+      <stop offset="100%" stop-color="#566b85"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#ascHalo)"/>
+  <!-- long shaft -->
+  <path d="M13.2 55.4 L38.4 20.4" stroke="#08131f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M13.2 55.4 L38.4 20.4" stroke="url(#ascWood)" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- iron ferrule -->
+  <path d="M32.8 28.2 L40.4 35.8" stroke="#08131f" stroke-width="8.8" stroke-linecap="round"/>
+  <path d="M32.8 28.2 L40.4 35.8" stroke="url(#ascIron)" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- big curved bone scythe blade sweeping right -->
+  <path d="M34.2 22.4 Q44.2 12.2 58.6 13.6 Q57.6 21.6 50.2 26.6 Q43.4 30.8 36.8 30.2 Q33.4 27.2 34.2 22.4 Z" fill="url(#ascBone)" stroke="#08131f" stroke-width="3.1" stroke-linejoin="round"/>
+  <!-- antler tines on blade back -->
+  <path d="M40.6 17.2 Q42.4 10.6 47.8 8.2 Q46.4 13.8 44.6 18.2 Z" fill="url(#ascBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M48.2 13.8 Q53.2 8.8 59.2 8.2 Q56.4 13.2 52.4 15.8 Z" fill="url(#ascBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- blade edge highlight -->
+  <path d="M38.4 24.8 Q48.2 17.6 56.2 16.2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+  <path d="M42.8 25.4 Q48.2 24.6 52.8 22.2" fill="none" stroke="#8d7d62" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
+  <!-- pommel antler crown -->
+  <path d="M10.6 58.2 Q8.4 52.4 10.2 48.8 Q13.6 51.6 15.4 54.4 Q17.6 52.2 20.4 51.2 Q20.2 55.8 16.4 59.2 Q13.2 60.8 10.6 58.2 Z" fill="url(#ascBone)" stroke="#08131f" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M51.2 39.4 L52.0 41.6 L54.2 42.4 L52.0 43.2 L51.2 45.4 L50.4 43.2 L48.2 42.4 L50.4 41.6 Z" fill="#eafcff" stroke="#08131f" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle cx="11.8" cy="21.4" r="1.5" fill="#eafcff" stroke="#08131f" stroke-width="1.1"/>
+</svg>

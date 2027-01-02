@@ -73,3 +73,13 @@ Xem chi tiết trong `OPTIMIZATION.md` ở thư mục gốc. Tóm tắt:
 - **Leaderboard**: local top runs trong album + server `node server/server.js` (API `/api/leaderboard`, inject meta, lưu `server/leaderboard.json`); service worker bỏ qua `/api/*`.
 - **Portrait mobile tự động**: điện thoại dọc vào thẳng layout dọc (bỏ overlay xoay máy), kiểm chứng 390×844.
 - 23 trophy (thêm Pelt Hunter, Fur Couture, Better Together); album thêm thẻ Fur collected + bảng Leaderboard + đổi tên người chơi.
+
+### Gói mở rộng thế giới & Nghề xương (World Expansion + Bonecraft)
+
+- **Thế giới 1.520 m, 5 vùng**: Camp Clearing → Frozen Pines → Frostpeak Ruins → **Bonefields** (470 m+) → **Aurora Glacier** (620 m+); 17 địa danh (5 suối nước nóng, 5 trại bỏ hoang, Hang Sói Đầu Đàn, Nghĩa địa xương, Tháp Cực Quang, Đền Thái Dương, 3 rừng lễ hội).
+- **Bản đồ thế giới + fog of war**: phím **M** / nút **Map** / bấm minimap; lưu `profile.map` (cells base64 + pois + revealed). Mute chuyển sang **N**.
+- **5 loài elite** từ model có sẵn: Dire Wolf, Ironhide Boar, Frost Stag, Cave Bear, Ember Fox → bestiary 14 loài.
+- **Bonecraft**: tài nguyên Bone/Antler/Fang; 6 vũ khí (Bone Club, Bone Spear, Bone Bow, Antler War Scythe, Wolf-Fang Blade, Bear Bone Maul) + công trình **Bone Totem**; build 24 mục, badge vũ khí HUD, model 3D cầm tay.
+- **Journal 17 nhiệm vụ** nối tiếp có thưởng (hiển thị trong quest tracker); **30 thành tựu**; album 14 thẻ kỷ lục.
+- **EN/VI**: dịch thêm toàn bộ nội dung mới (vùng, vũ khí, elite, địa danh, nhiệm vụ, thành tựu, modal bản đồ).
+- Tài liệu thiết kế & số liệu: `WORLD_EXPANSION.md`. Test: `w_core.js`, `w_core2.js`, `w_world.js`, `w_world2.js`, `w_visual.js`, `w_mobile_map.js`, `w_weapon_shot.js` (Playwright).
